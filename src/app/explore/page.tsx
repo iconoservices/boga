@@ -397,6 +397,8 @@ function ExploreContenido() {
       )
     : [];
 
+  const heroConPanelDerecho = !q && seccion !== 'servicios' && activeCategory === 'Todas';
+
   return (
     <>
       <PedirCuentaModal abierto={pedirCuenta} onCerrar={() => setPedirCuenta(false)} motivo="guardar tus favoritos" volverA="/explore" />
@@ -405,7 +407,9 @@ function ExploreContenido() {
         onCartClick={() => setIsCartOpen(true)}
       />
 
-      <MarketSecciones />
+      <div className={heroConPanelDerecho ? 'lg:hidden' : ''}>
+        <MarketSecciones />
+      </div>
 
       {seccion === 'productos' && activeCategory !== 'Todas' && !q && <MarketBannerSlider />}
 
@@ -553,13 +557,19 @@ function ExploreContenido() {
           <ServiciosContenido />
         </main>
       ) : (
-      <main className={`max-w-[1440px] mx-auto px-container-margin w-full pt-6 flex flex-col gap-6 lg:gap-12 pb-12 ${activeCategory === 'Todas' ? 'lg:grid lg:grid-cols-2 lg:gap-x-6 lg:gap-y-12 lg:*:col-span-2' : ''}`}>
+      <main className={`max-w-[1440px] mx-auto px-container-margin lg:px-6 w-full pt-4 lg:pt-5 flex flex-col gap-6 lg:gap-12 pb-12 ${activeCategory === 'Todas' ? 'lg:grid lg:grid-cols-2 lg:gap-x-6 lg:gap-y-12 lg:*:col-span-2' : ''}`}>
 
-        {/* Escritorio: el banner ocupa la mitad izquierda y los 4 botones la derecha. En celular va arriba, a todo el ancho. */}
+        {/* Escritorio: el banner ocupa la mitad izquierda y las pestañas + buscador + botones la derecha. En celular va arriba, a todo el ancho. */}
         {activeCategory === 'Todas' && <MarketBannerSlider embebido />}
 
         {/* Adaptive Macro-Categories Selector */}
-        <section className="flex flex-col gap-2 transition-all duration-500 lg:min-w-0 lg:[[data-banner]+&]:col-span-1">
+        <section className="flex flex-col gap-3 transition-all duration-500 lg:min-w-0 lg:[[data-banner]+&]:col-span-1 lg:justify-start lg:gap-4">
+          {activeCategory === 'Todas' && (
+            <div className="hidden lg:block">
+              <MarketSecciones embebido />
+            </div>
+          )}
+          <div className="flex flex-col gap-2">
           <div className="flex justify-between items-center px-1">
             <h2 className="font-headline-sm text-sm text-on-surface">{activeCategory === 'Todas' ? 'Secciones' : 'Categorías'}</h2>
             <div className="flex items-center gap-3 shrink-0">
@@ -594,38 +604,53 @@ function ExploreContenido() {
           </div>
           
           {activeCategory === 'Todas' ? (
-            /* "Todas" va aparte y primero (es «todo junto»); debajo, dos familias: Market (se compra) y Servicios. */
-            /* Fila de atajos: Todo se queda aquí; Comprar lleva a Tiendas, Servicios a su pestaña y Pensión a /pension. */
-            <div className="grid grid-cols-5 gap-2 transition-all duration-500 lg:grid-cols-3 lg:grid-rows-2 lg:gap-3 lg:flex-1">
-              <div
-                aria-current="page"
-                className="flex flex-col items-center justify-center gap-1 py-2 px-1.5 rounded-xl shadow-md bg-primary text-white border border-primary"
-              >
-                <span className="material-symbols-outlined text-xl lg:text-4xl text-white">explore</span>
-                <span className="font-label-md text-[10px] lg:text-sm leading-tight text-white">Descubrir</span>
-              </div>
+            /* Fila de atajos: Comprar lleva a Market, Promociones a /promotions, Servicios a su pestaña y Pensión a /pension. */
+            <div className="grid grid-cols-4 gap-2 transition-all duration-500 lg:grid-cols-3 lg:gap-2.5">
               {([
-                { href: '/market', nombre: 'Comprar', icon: 'shopping_bag' },
-                { href: '/promotions', nombre: 'Promociones', icon: 'loyalty' },
-                { href: '/explore?vista=servicios', nombre: 'Servicios', icon: 'handyman' },
+                { href: '/market', nombre: 'Comprar', sub: 'Catálogos y rubros', icon: 'shopping_bag', pill: 'lg:bg-red-50 lg:text-primary' },
+                { href: '/promotions', nombre: 'Promociones', sub: 'Combos y ofertas', icon: 'loyalty', pill: 'lg:bg-amber-50 lg:text-amber-600' },
+                { href: '/explore?vista=servicios', nombre: 'Servicios', sub: 'Salud, técnicos y más', icon: 'handyman', pill: 'lg:bg-slate-100 lg:text-slate-700' },
               ] as const).map((g) => (
                 <Link
                   key={g.nombre}
                   href={g.href}
-                  className="flex flex-col items-center justify-center gap-1 py-2 px-1.5 rounded-xl shadow-sm active:scale-95 transition-all bg-white border border-surface-container-highest text-secondary"
+                  className="group flex flex-col items-center lg:items-start justify-center lg:justify-between gap-1 lg:gap-2 py-2.5 px-1.5 lg:p-3.5 rounded-xl lg:rounded-2xl shadow-xs hover:shadow-md active:scale-95 lg:hover:-translate-y-0.5 transition-all bg-white border border-surface-container-highest hover:border-primary/40 text-secondary"
                 >
-                  <span className="material-symbols-outlined text-xl lg:text-4xl text-primary">{g.icon}</span>
-                  <span className="font-label-md text-[10px] lg:text-sm leading-tight text-secondary">{g.nombre}</span>
+                  <div className="lg:w-full lg:flex lg:items-center lg:justify-between">
+                    <span className={`lg:w-9 lg:h-9 lg:rounded-xl lg:flex lg:items-center lg:justify-center transition-colors ${g.pill}`}>
+                      <span className="material-symbols-outlined text-xl lg:text-[20px] text-primary lg:text-current">{g.icon}</span>
+                    </span>
+                    <span className="hidden lg:inline-flex material-symbols-outlined text-[15px] text-secondary/40 group-hover:text-primary group-hover:translate-x-0.5 transition-all">
+                      arrow_forward
+                    </span>
+                  </div>
+                  <div className="text-center lg:text-left">
+                    <span className="block font-label-md font-bold text-[10px] lg:text-[13px] leading-tight text-secondary lg:text-on-surface group-hover:text-primary transition-colors">{g.nombre}</span>
+                    <span className="hidden lg:block text-[11px] text-secondary/80 leading-snug mt-0.5">{g.sub}</span>
+                  </div>
                 </Link>
               ))}
-              {/* Pensión de almuerzos: destacada, no es una categoría. */}
+              {/* Pensión de almuerzos: destacada, ocupa toda la fila inferior en escritorio. */}
               <Link
                 href="/pension"
-                className="flex flex-col items-center justify-center gap-1 py-2 px-1.5 rounded-xl shadow-sm active:scale-95 transition-transform lg:col-span-2"
-                style={{ background: '#0f3d24' }}
+                className="group relative overflow-hidden flex flex-col lg:flex-row items-center justify-center lg:justify-between gap-1 lg:gap-3 py-2.5 px-1.5 lg:px-4 lg:py-3.5 rounded-xl lg:rounded-2xl shadow-sm hover:shadow-md active:scale-95 lg:hover:-translate-y-0.5 transition-all lg:col-span-3 bg-gradient-to-br from-[#0f3d24] to-[#165734]"
               >
-                <span className="material-symbols-outlined text-xl lg:text-4xl" style={{ color: '#e7b84b', fontVariationSettings: "'FILL' 1" }}>lunch_dining</span>
-                <span className="font-label-md text-[10px] lg:text-sm leading-tight font-bold" style={{ color: '#f4e7d3' }}>Pensión</span>
+                <div className="hidden lg:block absolute -right-8 -bottom-8 w-24 h-24 rounded-full bg-white/5 pointer-events-none" aria-hidden />
+                <div className="flex flex-col lg:flex-row items-center gap-1 lg:gap-3 relative z-10">
+                  <span className="lg:w-10 lg:h-10 lg:rounded-xl lg:bg-[#e7b84b]/15 lg:border lg:border-[#e7b84b]/30 lg:flex lg:items-center lg:justify-center shrink-0">
+                    <span className="material-symbols-outlined text-xl lg:text-[22px]" style={{ color: '#e7b84b', fontVariationSettings: "'FILL' 1" }}>lunch_dining</span>
+                  </span>
+                  <div className="text-center lg:text-left">
+                    <span className="block font-label-md text-[10px] lg:text-sm leading-tight font-bold" style={{ color: '#f4e7d3' }}>Pensión</span>
+                    <span className="hidden lg:block text-[11px] leading-snug mt-0.5" style={{ color: 'rgba(244, 231, 211, 0.78)' }}>
+                      Menús diarios y almuerzos semanales
+                    </span>
+                  </div>
+                </div>
+                <span className="hidden lg:inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-[11px] font-bold shrink-0 relative z-10 transition-transform group-hover:scale-105" style={{ background: '#e7b84b', color: '#0f3d24' }}>
+                  <span>Ver menús</span>
+                  <span className="material-symbols-outlined text-[14px]">arrow_forward</span>
+                </span>
               </Link>
             </div>
           ) : (
@@ -679,6 +704,7 @@ function ExploreContenido() {
             })}
           </div>
           )}
+          </div>
         </section>
 
         {/* Specific Sub-Categories (Filtered) */}

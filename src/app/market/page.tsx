@@ -27,7 +27,7 @@ export default function Home() {
     window.addEventListener('resize', handleResize);
     return () => window.removeEventListener('resize', handleResize);
   }, []);
-  
+
   const { addToCart, cartCount, setIsCartOpen } = useCart();
   const [addedItems, setAddedItems] = useState<Record<string, boolean>>({});
   const [activeSort, setActiveSort] = useState('Populares');
@@ -103,8 +103,8 @@ export default function Home() {
           const sProducts = formattedProducts.filter(p => p.slug === s.slug).slice(0, 5);
           return {
             ...s,
-            products: sProducts.length > 0 
-              ? sProducts.map(p => ({ name: p.title, price: p.price, original: p.original, img: p.image })) 
+            products: sProducts.length > 0
+              ? sProducts.map(p => ({ name: p.title, price: p.price, original: p.original, img: p.image }))
               : s.products
           };
         }));
@@ -174,7 +174,7 @@ export default function Home() {
                 if (catId === 'Moda') title = 'Moda y Estilo 👗';
                 if (catId === 'Salud') title = 'Salud y Bienestar 💊';
                 if (catId === 'Servicios') title = 'Servicios 🛠️';
-                
+
                 updated.push({
                   id: catId,
                   title: title,
@@ -261,7 +261,7 @@ export default function Home() {
 
   const handleAddToCartWithAnim = (product: any) => {
     addToCart(product);
-    
+
     // Trigger micro-animation
     setAddedItems(prev => ({ ...prev, [product.name]: true }));
     setTimeout(() => {
@@ -270,69 +270,69 @@ export default function Home() {
   };
 
   const macroCategories = [
-    { id: 'Todas',           name: 'Descubrir',       icon: 'explore'          },
-    { id: 'Combos & Promos', name: 'Promos y Combos', icon: 'loyalty'          },
-    { id: 'Comida',          name: 'Comida',          icon: 'restaurant'       },
-    { id: 'Bebidas',         name: 'Bebidas',         icon: 'local_bar'        },
-    { id: 'Mercado',         name: 'Mercado',         icon: 'storefront'       },
-    { id: 'Salud',           name: 'Salud',           icon: 'medical_services' },
-    { id: 'Moda',            name: 'Moda',            icon: 'apparel'          },
-    { id: 'Servicios',       name: 'Servicios',       icon: 'handyman'         },
+    { id: 'Todas', name: 'Descubrir', icon: 'explore' },
+    { id: 'Combos & Promos', name: 'Promos y Combos', icon: 'loyalty' },
+    { id: 'Comida', name: 'Comida', icon: 'restaurant' },
+    { id: 'Bebidas', name: 'Bebidas', icon: 'local_bar' },
+    { id: 'Mercado', name: 'Mercado', icon: 'storefront' },
+    { id: 'Salud', name: 'Salud', icon: 'medical_services' },
+    { id: 'Moda', name: 'Moda', icon: 'apparel' },
+    { id: 'Servicios', name: 'Servicios', icon: 'handyman' },
   ];
 
-  const subCategories: Record<string, {name: string, icon: string}[]> = {
+  const subCategories: Record<string, { name: string, icon: string }[]> = {
     'Combos & Promos': [
-      { name: 'Combos Comida',  icon: 'lunch_dining'    },
-      { name: 'Packs Bebidas',  icon: 'celebration'     },
-      { name: 'Menú Semanal',   icon: 'calendar_month'  },
-      { name: 'Promociones flash', icon: 'bolt'            },
+      { name: 'Combos Comida', icon: 'lunch_dining' },
+      { name: 'Packs Bebidas', icon: 'celebration' },
+      { name: 'Menú Semanal', icon: 'calendar_month' },
+      { name: 'Promociones flash', icon: 'bolt' },
     ],
     'Comida': [
-      { name: 'Menú del Día',   icon: 'set_meal'        },
-      { name: 'Criollo',        icon: 'soup_kitchen'    },
-      { name: 'Hamburguesas',   icon: 'lunch_dining'    },
-      { name: 'Pizzas',         icon: 'local_pizza'     },
-      { name: 'Sándwiches',     icon: 'bakery_dining'   },
-      { name: 'Desayunos',      icon: 'breakfast_dining'},
-      { name: 'Ensaladas',      icon: 'eco'             },
-      { name: 'Postres',        icon: 'cake'            },
+      { name: 'Menú del Día', icon: 'set_meal' },
+      { name: 'Criollo', icon: 'soup_kitchen' },
+      { name: 'Hamburguesas', icon: 'lunch_dining' },
+      { name: 'Pizzas', icon: 'local_pizza' },
+      { name: 'Sándwiches', icon: 'bakery_dining' },
+      { name: 'Desayunos', icon: 'breakfast_dining' },
+      { name: 'Ensaladas', icon: 'eco' },
+      { name: 'Postres', icon: 'cake' },
     ],
     'Bebidas': [
-      { name: 'Piqueos & Snacks', icon: 'tapas'            },
-      { name: 'Cervezas',          icon: 'sports_bar'      },
-      { name: 'Licores',           icon: 'liquor'          },
-      { name: 'Jugos & Smoothies', icon: 'blender'         },
-      { name: 'Café & Té',         icon: 'coffee'          },
-      { name: 'Gaseosas',          icon: 'water_full'      },
-      { name: 'Cócteles',          icon: 'local_bar'       },
+      { name: 'Piqueos & Snacks', icon: 'tapas' },
+      { name: 'Cervezas', icon: 'sports_bar' },
+      { name: 'Licores', icon: 'liquor' },
+      { name: 'Jugos & Smoothies', icon: 'blender' },
+      { name: 'Café & Té', icon: 'coffee' },
+      { name: 'Gaseosas', icon: 'water_full' },
+      { name: 'Cócteles', icon: 'local_bar' },
     ],
     'Mercado': [
-      { name: 'Carnes',         icon: 'kebab_dining'    },
-      { name: 'Frutas',         icon: 'nutrition'       },
-      { name: 'Verduras',       icon: 'eco'             },
-      { name: 'Lácteos',        icon: 'egg'             },
-      { name: 'Panadería',      icon: 'bakery_dining'   },
+      { name: 'Carnes', icon: 'kebab_dining' },
+      { name: 'Frutas', icon: 'nutrition' },
+      { name: 'Verduras', icon: 'eco' },
+      { name: 'Lácteos', icon: 'egg' },
+      { name: 'Panadería', icon: 'bakery_dining' },
     ],
     'Salud': [
-      { name: 'Medicamentos',       icon: 'medication'      },
-      { name: 'Cuidado Personal',   icon: 'face_6'          },
-      { name: 'Suplementos',        icon: 'pill'            },
+      { name: 'Medicamentos', icon: 'medication' },
+      { name: 'Cuidado Personal', icon: 'face_6' },
+      { name: 'Suplementos', icon: 'pill' },
     ],
     'Moda': [
-      { name: 'Relojes',        icon: 'watch'           },
-      { name: 'Calzado',        icon: 'steps'           },
-      { name: 'Camisas',        icon: 'checkroom'       },
-      { name: 'Accesorios',     icon: 'shopping_bag'    },
+      { name: 'Relojes', icon: 'watch' },
+      { name: 'Calzado', icon: 'steps' },
+      { name: 'Camisas', icon: 'checkroom' },
+      { name: 'Accesorios', icon: 'shopping_bag' },
     ],
     'Servicios': [
-      { name: 'Limpieza',       icon: 'cleaning_services'},
-      { name: 'Reparación',     icon: 'build'           },
-      { name: 'Delivery',       icon: 'delivery_dining' },
+      { name: 'Limpieza', icon: 'cleaning_services' },
+      { name: 'Reparación', icon: 'build' },
+      { name: 'Delivery', icon: 'delivery_dining' },
     ],
   };
 
-  const subBase = activeCategory === 'Todas' 
-    ? Object.values(subCategories).flat() 
+  const subBase = activeCategory === 'Todas'
+    ? Object.values(subCategories).flat()
     : subCategories[activeCategory] || [];
 
   // Arranca vacio: antes tenia productos de ejemplo (Classic Burger, Ají de
@@ -342,9 +342,9 @@ export default function Home() {
   // que sí vino de una tienda dinamica.
   const [sections, setSections] = useState<{ id: string; title: string; link?: string; products: any[] }[]>([
     { id: 'Combos & Promos', title: 'Promociones 🏷️', link: '/promotions', products: [] },
-    { id: 'Comida',          title: 'Comida Destacada 🍱',                     products: [] },
-    { id: 'Bebidas',         title: 'Bebidas & Piqueos 🥤',                    products: [] },
-    { id: 'Mercado',         title: 'Mercado Fresco 🥬',                       products: [] },
+    { id: 'Comida', title: 'Comida Destacada 🍱', products: [] },
+    { id: 'Bebidas', title: 'Bebidas & Piqueos 🥤', products: [] },
+    { id: 'Mercado', title: 'Mercado Fresco 🥬', products: [] },
   ]);
 
   // Dentro de Promos y Combos las "subcategorías" son los rubros que tienen ofertas ahora mismo;
@@ -390,16 +390,12 @@ export default function Home() {
         <MarketCityBanner />
       </div>
 
-      <main className="max-w-[1440px] mx-auto w-full flex flex-col gap-4 lg:gap-6 mt-1 lg:mt-2 pb-12">
-        {/* Explorar Categorías y productos (el banner ahora vive en Explorar: components/MarketBannerSlider.tsx) */}
+      <main className="max-w-[1440px] mx-auto w-full flex flex-col gap-4 lg:gap-6 mt-2 lg:mt-4 pb-12">
+        {/* Categorías y productos (el banner ahora vive en Explorar: components/MarketBannerSlider.tsx) */}
         <div className="lg:px-6">
-        {/* Categorías + subcategorías — la otra mitad, junto al banner en escritorio */}
-        <div className="flex flex-col gap-4 lg:gap-4 mt-1 lg:mt-0">
+        <div className="flex flex-col gap-3 lg:gap-4">
           {/* Adaptive Macro-Categories Selector */}
-          <section className="flex flex-col gap-2 lg:gap-3 transition-all duration-500 px-container-margin lg:px-0">
-            <div className="flex justify-between items-center px-1">
-              <h2 className="font-headline-lg text-on-surface">Explorar Categorías</h2>
-            </div>
+          <section className="flex flex-col gap-2 transition-all duration-500 px-container-margin lg:px-0">
             <div className="flex gap-3 overflow-x-auto hide-scrollbar pb-1.5 transition-all duration-500 ease-in-out"
               style={{ scrollbarWidth: 'none' }}
             >
@@ -416,60 +412,59 @@ export default function Home() {
                       flex flex-row items-center gap-1.5 px-4 py-1.5 rounded-full shadow-sm
                       transition-all duration-300 active:scale-95 shrink-0 group
                       ${isActive
-                        ? 'bg-primary text-white border-primary shadow-md'
-                        : 'bg-white border border-surface-container-highest text-secondary'
-                      }
+                          ? 'bg-primary text-white border-primary shadow-md'
+                          : 'bg-white border border-surface-container-highest text-secondary'
+                        }
                     `}
-                  >
-                    <span className={`material-symbols-outlined shrink-0 transition-all text-[18px] ${isActive ? 'text-white' : 'text-primary'}`}>
-                      {cat.icon}
-                    </span>
-                    <span className={`font-label-md transition-all text-[11px] whitespace-nowrap ${isActive ? 'text-white' : 'text-secondary group-hover:text-on-primary-container'}`}>
-                      {cat.name}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-          </section>
+                    >
+                      <span className={`material-symbols-outlined shrink-0 transition-all text-[18px] ${isActive ? 'text-white' : 'text-primary'}`}>
+                        {cat.icon}
+                      </span>
+                      <span className={`font-label-md transition-all text-[11px] whitespace-nowrap ${isActive ? 'text-white' : 'text-secondary group-hover:text-on-primary-container'}`}>
+                        {cat.name}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </section>
 
-          {/* Specific Sub-Categories (Filtered): solo salen cuando eligen una categoría; con «Todas» estorban. */}
-          {activeCategory !== 'Todas' && currentSubCategories.length > 0 && (
-          <section className="hide-scrollbar overflow-x-auto w-full px-container-margin lg:px-0">
-            <div
-              className={`py-0.5 ${showAllSubCategories ? 'flex flex-wrap gap-2' : 'flex gap-2 items-center'}`}
-              style={{ scrollbarWidth: 'none' }}
-            >
-              <button
-                type="button"
-                onClick={() => setShowAllSubCategories(!showAllSubCategories)}
-                className="shrink-0 h-8 w-8 rounded-full bg-primary-fixed text-primary flex items-center justify-center shadow-sm active:scale-90 transition-transform"
-                aria-label={showAllSubCategories ? 'Ver menos' : 'Ver todo'}
-              >
-                <span className="material-symbols-outlined text-[18px]" style={{ fontVariationSettings: "'FILL' 1" }}>
-                  {showAllSubCategories ? 'unfold_less' : 'unfold_more'}
-                </span>
-              </button>
-              {currentSubCategories.map((sub, idx) => {
-                const activa = subActiva === sub.name;
-                return (
+            {/* Specific Sub-Categories (Filtered): solo salen cuando eligen una categoría; con «Todas» estorban. */}
+            {activeCategory !== 'Todas' && currentSubCategories.length > 0 && (
+              <section className="hide-scrollbar overflow-x-auto w-full px-container-margin lg:px-0">
+                <div
+                  className={`py-0.5 ${showAllSubCategories ? 'flex flex-wrap gap-2' : 'flex gap-2 items-center'}`}
+                  style={{ scrollbarWidth: 'none' }}
+                >
                   <button
                     type="button"
-                    key={idx}
-                    onClick={() => setSubSel(activa ? null : { cat: activeCategory, sub: sub.name })}
-                    className={`shrink-0 h-8 px-3 rounded-full flex items-center gap-1.5 text-[11px] font-label-md shadow-sm active:scale-95 transition-all border ${
-                      activa ? 'bg-primary text-white border-primary' : 'bg-white text-secondary border-surface-container-highest hover:border-primary'
-                    }`}
+                    onClick={() => setShowAllSubCategories(!showAllSubCategories)}
+                    className="shrink-0 h-8 w-8 rounded-full bg-primary-fixed text-primary flex items-center justify-center shadow-sm active:scale-90 transition-transform"
+                    aria-label={showAllSubCategories ? 'Ver menos' : 'Ver todo'}
                   >
-                    <span className="material-symbols-outlined text-[16px]" style={{ color: activa ? '#fff' : undefined }}>{sub.icon}</span>
-                    {sub.name}
+                    <span className="material-symbols-outlined text-[18px]" style={{ fontVariationSettings: "'FILL' 1" }}>
+                      {showAllSubCategories ? 'unfold_less' : 'unfold_more'}
+                    </span>
                   </button>
-                );
-              })}
-            </div>
-          </section>
-          )}
-        </div>
+                  {currentSubCategories.map((sub, idx) => {
+                    const activa = subActiva === sub.name;
+                    return (
+                      <button
+                        type="button"
+                        key={idx}
+                        onClick={() => setSubSel(activa ? null : { cat: activeCategory, sub: sub.name })}
+                        className={`shrink-0 h-8 px-3 rounded-full flex items-center gap-1.5 text-[11px] font-label-md shadow-sm active:scale-95 transition-all border ${activa ? 'bg-primary text-white border-primary' : 'bg-white text-secondary border-surface-container-highest hover:border-primary'
+                          }`}
+                      >
+                        <span className="material-symbols-outlined text-[16px]" style={{ color: activa ? '#fff' : undefined }}>{sub.icon}</span>
+                        {sub.name}
+                      </button>
+                    );
+                  })}
+                </div>
+              </section>
+            )}
+          </div>
         </div>
         {/* fin del bloque banner + categorías + subcategorías */}
 
@@ -561,7 +556,7 @@ export default function Home() {
                           <div className="flex items-center justify-between mt-3">
                             <span className={`font-price-lg ${prod.original ? 'text-red-600' : 'text-slate-900'} font-bold text-base`}>{prod.price}{prod.original && <span className="ml-1.5 text-[11px] font-normal text-secondary line-through">{prod.original}</span>}</span>
                             <div className="flex items-center gap-2">
-                              <button 
+                              <button
                                 onClick={(e) => {
                                   e.preventDefault();
                                   toggleFavorite(prod);
@@ -588,7 +583,7 @@ export default function Home() {
                     >
                       <div className="relative aspect-square overflow-hidden bg-surface-container-low p-4">
                         <img loading="lazy" decoding="async" alt={prod.title} className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-500" src={prod.image} />
-                        <button 
+                        <button
                           onClick={(e) => {
                             e.preventDefault();
                             toggleFavorite(prod);
@@ -631,11 +626,10 @@ export default function Home() {
                   <button
                     key={sort}
                     onClick={() => setActiveSort(sort)}
-                    className={`px-3 py-1 rounded-full text-[11px] font-label-md shrink-0 transition-all shadow-sm ${
-                      activeSort === sort
-                        ? 'bg-primary text-white border border-primary shadow-md'
-                        : 'bg-white border border-surface-container-highest text-secondary hover:shadow-md'
-                    }`}
+                    className={`px-3 py-1 rounded-full text-[11px] font-label-md shrink-0 transition-all shadow-sm ${activeSort === sort
+                      ? 'bg-primary text-white border border-primary shadow-md'
+                      : 'bg-white border border-surface-container-highest text-secondary hover:shadow-md'
+                      }`}
                   >
                     {sort}
                   </button>
@@ -665,7 +659,7 @@ export default function Home() {
                   >
                     <div className="relative aspect-square overflow-hidden bg-surface-container-low p-4">
                       <img loading="lazy" decoding="async" className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-500" src={p.img} alt={p.name} />
-                      <button 
+                      <button
                         onClick={(e) => {
                           e.preventDefault();
                           e.stopPropagation();
@@ -675,10 +669,9 @@ export default function Home() {
                       >
                         <span className="material-symbols-outlined text-[18px] text-secondary" style={isFav ? { fontVariationSettings: "'FILL' 1" } : {}}>favorite</span>
                       </button>
-                      <div className={`absolute top-2 left-2 text-white text-[10px] font-black px-2 py-0.5 rounded-lg ${
-                        p.esCombo ? 'bg-gradient-to-r from-amber-500 to-orange-500' :
+                      <div className={`absolute top-2 left-2 text-white text-[10px] font-black px-2 py-0.5 rounded-lg ${p.esCombo ? 'bg-gradient-to-r from-amber-500 to-orange-500' :
                         p.badge === 'Oferta' ? 'bg-red-500' : 'bg-primary'
-                      }`}>{p.esCombo ? '🔥 Combo' : p.badge}</div>
+                        }`}>{p.esCombo ? '🔥 Combo' : p.badge}</div>
                     </div>
                     <div className="p-3 flex flex-col flex-1 justify-between">
                       <div>

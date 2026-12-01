@@ -16,7 +16,23 @@ export default function MarketBannerSlider({ embebido = false }: { embebido?: bo
   const bannerIdxRef = useRef(0);
   const [banners, setBanners] = useState<Banner[]>([]);
   const [bannerStyle, setBannerStyle] = useState<BannerStyle>('center');
+  const [ratios, setRatios] = useState<Record<string, number>>({});
   const bannerCount = banners.length;
+
+  const registrarRatio = useCallback((id: string, img: HTMLImageElement | null) => {
+    if (!img) return;
+    const medir = () => {
+      if (img.naturalWidth > 0 && img.naturalHeight > 0) {
+        const r = img.naturalWidth / img.naturalHeight;
+        setRatios((prev) => (prev[id] === r ? prev : { ...prev, [id]: r }));
+      }
+    };
+    if (img.complete) medir();
+    else img.addEventListener('load', medir, { once: true });
+  }, []);
+
+  const rawRatio = banners[bannerIdx] ? ratios[banners[bannerIdx].id] : undefined;
+  const ratioActual = rawRatio ? Math.max(1.0, Math.min(2.6, rawRatio)) : 16 / 9;
 
   useEffect(() => {
     let vivo = true;
@@ -111,34 +127,50 @@ export default function MarketBannerSlider({ embebido = false }: { embebido?: bo
   return (
     <div data-banner className={embebido ? 'w-full min-w-0 lg:[&[data-banner]]:col-span-1' : 'max-w-[1440px] mx-auto w-full lg:px-6 mt-4'}>
       <section className="w-screen mx-[calc(50%-50vw)] px-container-margin lg:w-auto lg:mx-0 lg:px-0">
-        {/* Scroll-snap slider — clientWidth based, no clone tricks */}
-        <div className="relative rounded-xl overflow-hidden">
+        {/* Scroll-snap slider — el espacio toma el tamaño/proporción real del banner */}
+        <div className="relative rounded-xl overflow-hidden shadow-sm">
           <div
             ref={sliderRef}
-            className="flex overflow-x-auto hide-scrollbar"
-            style={{ scrollSnapType: 'x mandatory', scrollbarWidth: 'none', msOverflowStyle: 'none' } as React.CSSProperties}
+            className={`flex overflow-x-auto hide-scrollbar w-full transition-[aspect-ratio] duration-300 ${!embebido ? 'lg:max-h-[360px]' : ''}`}
+            style={{
+              aspectRatio: String(ratioActual),
+              scrollSnapType: 'x mandatory',
+              scrollbarWidth: 'none',
+              msOverflowStyle: 'none',
+            } as React.CSSProperties}
           >
             {banners.map((b) => {
               // Ancla nativa (no Link de Next) a propósito: el destino puede ser una ruta interna o una url
               // externa, cargada libremente desde superadmin.
               const Slide = (b.link ? 'a' : 'div') as any;
               const slideProps = b.link ? { href: b.link } : {};
+              const rSlide = ratios[b.id];
+              const esVertical = rSlide !== undefined && rSlide < 1.0;
               return (
                 <Slide
                   key={b.id}
                   {...slideProps}
-                  className="relative aspect-[16/9] sm:aspect-[21/9] lg:aspect-auto lg:h-[300px] overflow-hidden shadow-sm shrink-0 group w-full block"
+                  className="relative w-full h-full overflow-hidden shrink-0 group block"
                   style={{ scrollSnapAlign: 'start', flex: '0 0 100%' }}
                 >
-                  {b.pura ? (
+                  {b.pura && (esVertical || !embebido) ? (
                     <>
-                      {/* Imagen ya armada (flyer de Canva, etc.): se ve completa, sin recortar al ratio del
-                          banner. El fondo borroso rellena los espacios en vez de dejar barras negras. */}
+                      {/* Fondo difuminado si el flyer es vertical o en ancho completo para evitar recortes */}
                       <img alt="" aria-hidden className="absolute inset-0 w-full h-full object-cover blur-2xl scale-110 opacity-60" src={b.img} />
-                      <img alt="" className="absolute inset-0 w-full h-full object-contain" src={b.img} />
+                      <img
+                        ref={(el) => { registrarRatio(b.id, el); }}
+                        alt=""
+                        className="relative w-full h-full object-contain"
+                        src={b.img}
+                      />
                     </>
                   ) : (
-                    <img alt="" className="absolute inset-0 w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-700" src={b.img} />
+                    <img
+                      ref={(el) => { registrarRatio(b.id, el); }}
+                      alt=""
+                      className={`w-full h-full object-cover ${!b.pura ? 'transform group-hover:scale-105 transition-transform duration-700' : ''}`}
+                      src={b.img}
+                    />
                   )}
                   <BannerOverlay style={bannerStyle} tag={b.tag} title1={b.title1} title2={b.title2} sub={b.sub} />
                 </Slide>

@@ -43,8 +43,37 @@ export function useCatalogo(store: StoreConfig, initialProductId?: string) {
   const [cargando, setCargando] = useState(true);
   const [activeCategory, setActiveCategory] = useState('all');
   // clave de la linea -> cantidad. La clave es el id del producto, o "id|medida" si se pidio una presentacion
-  // (ver claveLinea). Antes era un contador suelto y el resumen del pedido mostraba siempre el mismo plato.
+  // (ver claveLinea). Se persiste en localStorage por tienda para no perder el pedido si el navegador móvil recarga.
+  const cartStorageKey = store.demoDePlantilla ? null : `boga_cart_${store.slug}`;
   const [cart, setCart] = useState<Record<string, number>>({});
+  const [cartListo, setCartListo] = useState(false);
+
+  useEffect(() => {
+    setCartListo(false);
+    if (!cartStorageKey) { setCart({}); setCartListo(true); return; }
+    try {
+      const saved = localStorage.getItem(cartStorageKey);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+          setCart(parsed as Record<string, number>);
+        }
+      } else {
+        setCart({});
+      }
+    } catch {
+      setCart({});
+    }
+    setCartListo(true);
+  }, [cartStorageKey]);
+
+  useEffect(() => {
+    if (!cartStorageKey || !cartListo) return;
+    try {
+      if (Object.keys(cart).length === 0) localStorage.removeItem(cartStorageKey);
+      else localStorage.setItem(cartStorageKey, JSON.stringify(cart));
+    } catch { /* sin storage disponible */ }
+  }, [cart, cartStorageKey, cartListo]);
 
   // Clave estable de las categorias: store.categories es un array nuevo en cada
   // render del padre y como dependencia reejecutaba la carga sin parar.

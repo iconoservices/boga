@@ -25,31 +25,40 @@ export default function SplashInicial({ tienda }: { tienda?: Tienda }) {
   const esTienda = !!tienda;
   const activo = esTienda ? true : esDeBoga;
 
-  // useLayoutEffect: si el splash se monta cuando la página ya cargó (HTML viejo guardado por el navegador o el service worker,
-  // sin splash), se quita ANTES de pintarse; si no, aparecería un instante encima de la app ya visible.
   useLayoutEffect(() => {
+    const w = window as unknown as { __bogaAppHidratada?: boolean; __bogaSplashVisto?: boolean };
+    const yaHidratada = Boolean(w.__bogaAppHidratada || w.__bogaSplashVisto);
+    w.__bogaAppHidratada = true;
+
     if (!activo) return;
-    // No va dentro de la vista previa del admin (iframe). Sale en cada carga completa (entrar directo, abrir un enlace o recargar);
-    // al navegar dentro del sitio no vuelve a salir porque el layout no se vuelve a montar.
+    // No va dentro de la vista previa del admin (iframe).
     if (esTienda && window.parent !== window) { setFase('fuera'); return; }
-    // Una vez que el splash ya salió en ESTA carga, no vuelve a aparecer aunque el componente se vuelva a montar
-    // (cambio de plantilla/estado que remonta el árbol, recarga en caliente, navegación dentro del sitio mientras
-    // el navegador aún tiene algún recurso lento pendiente). Se reinicia solo con una carga completa nueva.
-    const w = window as unknown as { __bogaSplashVisto?: boolean };
-    if (w.__bogaSplashVisto) { setFase('fuera'); return; }
-    const salir = () => { w.__bogaSplashVisto = true; setFase((f) => (f === 'visible' ? 'saliendo' : f)); };
-    // Está desde el primer instante (viene en el HTML del servidor) y se desvanece cuando la página terminó de cargar.
-    const listo = () => salir();
-    if (document.readyState === 'complete') { w.__bogaSplashVisto = true; setFase('fuera'); return; }
-    window.addEventListener('load', listo, { once: true });
-    // Tope de seguridad: nunca dejar la pantalla tapada más de 3 s.
-    const tope = setTimeout(salir, 3000);
-    return () => { clearTimeout(tope); window.removeEventListener('load', listo); };
+    // Si la app ya hidrató antes (navegación interna, streaming tardío de tienda o caché viejo),
+    // se oculta ANTES de pintarse para nunca tapar una página que ya está visible.
+    if (yaHidratada) {
+      w.__bogaSplashVisto = true;
+      setFase('fuera');
+      return;
+    }
+
+    // En PWA instalada el sistema operativo ya mostró su splash nativo: no bloquear 3s esperando imágenes.
+    // Apenas React hidrata la pantalla inicial, se desvanece suave de inmediato.
+    w.__bogaSplashVisto = true;
+    const raf = requestAnimationFrame(() => {
+      setFase((f) => (f === 'visible' ? 'saliendo' : f));
+    });
+    const tope = setTimeout(() => {
+      setFase((f) => (f === 'visible' ? 'saliendo' : f));
+    }, 350);
+    return () => {
+      cancelAnimationFrame(raf);
+      clearTimeout(tope);
+    };
   }, [activo, esTienda]);
 
   useEffect(() => {
     if (fase !== 'saliendo') return;
-    const t = setTimeout(() => setFase('fuera'), 400);
+    const t = setTimeout(() => setFase('fuera'), 260);
     return () => clearTimeout(t);
   }, [fase]);
 

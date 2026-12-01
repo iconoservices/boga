@@ -235,7 +235,7 @@ html[data-tienda] aside[aria-label="Plaza BogaHub"] { display: none !important; 
   justify-content: center;
   gap: 28px;
   background: #fff;
-  transition: opacity 0.4s ease;
+  transition: opacity 0.25s ease;
 }
 .boga-splash--out { opacity: 0; pointer-events: none; }
 html[data-tienda] .boga-splash:not(.boga-splash--tienda) { display: none; }
