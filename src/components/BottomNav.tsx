@@ -15,7 +15,48 @@ const EXTRA_ROUTES = ['/explore', '/promotions', '/login', '/guia'];
 export default function BottomNav() {
   const pathname = usePathname();
   const [sheetOpen, setSheetOpen] = useState(false);
+  const [ocultoScroll, setOcultoScroll] = useState(false);
   const activeRef = useRef<HTMLAnchorElement>(null);
+
+  // En Inicio (/) ocultamos la pastilla al bajar haciendo scroll para dar más aire al contenido,
+  // y vuelve a aparecer al subir, al inicio de la página o al llegar al final.
+  useEffect(() => {
+    setOcultoScroll(false);
+    if (pathname !== '/') return;
+    let lastY = window.scrollY;
+    let pivotY = lastY;
+    let lastDir = 0;
+    const onScroll = () => {
+      const y = window.scrollY;
+      const alFinal = window.innerHeight + y >= document.documentElement.scrollHeight - 48;
+      if (y < 60 || alFinal) {
+        setOcultoScroll(false);
+        pivotY = y;
+        lastY = y;
+        return;
+      }
+      const dir = y > lastY ? 1 : y < lastY ? -1 : lastDir;
+      if (dir !== lastDir) {
+        pivotY = lastY;
+        lastDir = dir;
+      }
+      const delta = y - pivotY;
+      if (dir === 1 && delta > 18 && y > 80) {
+        setOcultoScroll(true);
+      } else if (dir === -1 && delta < -14) {
+        setOcultoScroll(false);
+      }
+      lastY = y;
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, [pathname]);
+
+  const esconder = ocultoScroll && !sheetOpen;
+
+  useEffect(() => {
+    window.dispatchEvent(new CustomEvent('boga:bottomnav', { detail: esconder ? 'hidden' : 'shown' }));
+  }, [esconder]);
 
   // La fila es scrolleable y no todas las pestañas entran en pantalla; si la
   // activa cae fuera de vista (ej. Taxi Seguro) queda pegada a un borde en
@@ -52,13 +93,15 @@ export default function BottomNav() {
   return (
     <>
       {/* Spacer para que el contenido no quede tapado por la pastilla flotante */}
-      <div className="h-[84px] w-full shrink-0 lg:hidden" aria-hidden="true" />
+      <div className="h-[92px] w-full shrink-0 lg:hidden" aria-hidden="true" />
 
       <nav
         aria-label="Navegación principal"
-        className="fixed inset-x-3 bottom-[max(12px,env(safe-area-inset-bottom))] z-50 flex justify-center pointer-events-none lg:hidden"
+        className={`fixed inset-x-3 bottom-[max(20px,calc(env(safe-area-inset-bottom)+12px))] z-50 flex justify-center pointer-events-none lg:hidden transition-all duration-300 ease-out ${
+          esconder ? 'translate-y-[calc(100%+36px)] opacity-0' : 'translate-y-0 opacity-100'
+        }`}
       >
-        <div className="pointer-events-auto flex items-stretch w-full max-w-[440px] rounded-full overflow-hidden bg-surface-container-lowest/95 dark:bg-inverse-surface/95 backdrop-blur-md border border-surface-container-highest shadow-[0_8px_28px_rgba(0,0,0,0.14)] p-1.5">
+        <div className={`flex items-stretch w-full max-w-[440px] rounded-full overflow-hidden bg-surface-container-lowest/95 dark:bg-inverse-surface/95 backdrop-blur-md border border-surface-container-highest shadow-[0_8px_28px_rgba(0,0,0,0.14)] p-1.5 ${esconder ? 'pointer-events-none' : 'pointer-events-auto'}`}>
           <div
             className="flex-1 flex items-center gap-1 overflow-x-auto hide-scrollbar pl-2 pr-1 snap-x scroll-pl-2"
             style={{ scrollbarWidth: 'none' }}

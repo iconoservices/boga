@@ -184,7 +184,7 @@ export default function PlazaChatBubble() {
             const nuevos = list.filter((m) => Boolean(m.created_at) && new Date(m.created_at!).getTime() > seenMs).length;
             if (nuevos > 0) setUnreadCount(nuevos);
           }
-        } catch {}
+        } catch { }
       }
     } catch {
       setMessages(FALLBACK_MESSAGES);
@@ -211,7 +211,7 @@ export default function PlazaChatBubble() {
           if (!isOpenRef.current) {
             setUnreadCount((c) => c + 1);
           } else if (nuevo.created_at) {
-            try { localStorage.setItem('boga_plaza_last_seen', nuevo.created_at); } catch {}
+            try { localStorage.setItem('boga_plaza_last_seen', nuevo.created_at); } catch { }
           }
         }
       )
@@ -250,7 +250,7 @@ export default function PlazaChatBubble() {
       try {
         const latest = messages[messages.length - 1]?.created_at;
         if (latest) localStorage.setItem('boga_plaza_last_seen', latest);
-      } catch {}
+      } catch { }
       const timer = setTimeout(() => {
         messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
       }, 120);
@@ -270,8 +270,10 @@ export default function PlazaChatBubble() {
   // En escritorio con menú lateral abierto, el botón se acopla arriba de la píldora derecha
   const [dockSlot, setDockSlot] = useState<HTMLElement | null>(null);
   const [esDesktop, setEsDesktop] = useState(false);
+  const [bottomNavOculto, setBottomNavOculto] = useState(false);
 
   useEffect(() => {
+    setBottomNavOculto(false);
     const mq = window.matchMedia('(min-width: 1024px)');
     const actualizar = () => {
       setEsDesktop(mq.matches);
@@ -281,11 +283,17 @@ export default function PlazaChatBubble() {
     const enCambioSidebar = () => {
       requestAnimationFrame(() => setDockSlot(document.getElementById('boga-side-chat-slot')));
     };
+    const enCambioBottomNav = (ev: Event) => {
+      const detail = (ev as CustomEvent<'hidden' | 'shown'>).detail;
+      setBottomNavOculto(detail === 'hidden');
+    };
     mq.addEventListener('change', actualizar);
     window.addEventListener('boga:sidebar', enCambioSidebar);
+    window.addEventListener('boga:bottomnav', enCambioBottomNav);
     return () => {
       mq.removeEventListener('change', actualizar);
       window.removeEventListener('boga:sidebar', enCambioSidebar);
+      window.removeEventListener('boga:bottomnav', enCambioBottomNav);
     };
   }, [pathname]);
 
@@ -451,7 +459,11 @@ export default function PlazaChatBubble() {
         ) : (
           <div
             className={`fixed z-40 transition-all duration-300 ${isOpen ? 'scale-0 opacity-0 pointer-events-none' : 'scale-100 opacity-100'
-              } bottom-[calc(80px+env(safe-area-inset-bottom)+12px)] right-4 sm:bottom-24 sm:right-5`}
+              } ${
+                bottomNavOculto
+                  ? 'bottom-[max(20px,calc(env(safe-area-inset-bottom)+12px))]'
+                  : 'bottom-[calc(90px+env(safe-area-inset-bottom)+12px)]'
+              } right-4 sm:bottom-24 sm:right-5`}
           >
             {burbuja}
           </div>
