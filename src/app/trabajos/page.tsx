@@ -12,7 +12,8 @@ import PixelEvent from '@/components/PixelEvent';
 // (sin tabla en Supabase todavía): gente que ofrece su oficio y avisos de
 // trabajo de negocios de la zona. El contacto sale por WhatsApp directo.
 
-type Vista = 'servicios' | 'empleos';
+type Vista = 'servicios' | 'empleos' | 'guardados';
+const LS_SAVED_KEY = 'boga_trabajos_guardados';
 
 // Discreto a propósito: una línea de texto (sin caja ni fondo) al pie de cada aviso, no una
 // tarjeta de alerta que compita visualmente con el puesto o el botón de postular.
@@ -72,13 +73,41 @@ export default function Servicios() {
   const [empleos, setEmpleos] = useState<any[]>([]);
   const [cargado, setCargado] = useState(false);
   const [busqueda, setBusqueda] = useState('');
+  const [guardadosSlugs, setGuardadosSlugs] = useState<string[]>([]);
   const [wspBoga, setWspBoga] = useState('51987911213');
+
+  useEffect(() => {
+    const cargarGuardados = () => {
+      try {
+        const raw = localStorage.getItem(LS_SAVED_KEY);
+        if (!raw) { setGuardadosSlugs([]); return; }
+        const parsed = JSON.parse(raw);
+        setGuardadosSlugs(
+          Array.isArray(parsed)
+            ? parsed.map((x: { slug?: string }) => String(x?.slug || '')).filter(Boolean)
+            : [],
+        );
+      } catch {
+        setGuardadosSlugs([]);
+      }
+    };
+    cargarGuardados();
+    window.addEventListener('focus', cargarGuardados);
+    window.addEventListener('storage', cargarGuardados);
+    return () => {
+      window.removeEventListener('focus', cargarGuardados);
+      window.removeEventListener('storage', cargarGuardados);
+    };
+  }, []);
 
   const norm = (t: string) => (t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
   const q = norm(busqueda.trim());
   const empleosFiltrados = q
     ? empleos.filter((e) => norm(`${e.puesto} ${e.negocio} ${e.zona} ${e.tipo} ${e.descripcion}`).includes(q))
     : empleos;
+  const empleosGuardados = empleosFiltrados.filter((e) => guardadosSlugs.includes(slugEmpleo(e)));
+  const guardadosActivosCount = empleos.filter((e) => guardadosSlugs.includes(slugEmpleo(e))).length;
+  const listaEmpleosVista = vista === 'guardados' ? empleosGuardados : empleosFiltrados;
   const serviciosFiltrados = q
     ? servicios.filter((s) => norm(`${s.nombre} ${s.oficio} ${s.zona}`).includes(q))
     : servicios;
@@ -129,7 +158,7 @@ export default function Servicios() {
         <h1 className="sr-only">Trabajos en Pucallpa</h1>
         <div className="flex flex-col gap-3">
           <div className="-mx-2 sm:mx-0 bg-white sm:rounded-2xl sm:border sm:border-surface-container-highest border-b border-surface-container-high shadow-[0_2px_8px_rgba(0,0,0,0.02)]">
-            <div className="grid grid-cols-3 lg:flex lg:items-center lg:gap-2 lg:px-2">
+            <div className="grid grid-cols-4 lg:flex lg:items-center lg:gap-2 lg:px-2">
               <button
                 type="button"
                 onClick={() => setVista('empleos')}
@@ -140,7 +169,7 @@ export default function Servicios() {
                   work
                 </span>
                 <span className="font-label-md text-[10px] lg:text-xs font-extrabold uppercase tracking-wider">Empleos</span>
-                {vista === 'empleos' && <span className="absolute bottom-0 inset-x-3 h-[2.5px] rounded-full bg-primary" />}
+                {vista === 'empleos' && <span className="absolute bottom-0 inset-x-2 lg:inset-x-3 h-[2.5px] rounded-full bg-primary" />}
               </button>
 
               <button
@@ -153,7 +182,27 @@ export default function Servicios() {
                   construction
                 </span>
                 <span className="font-label-md text-[10px] lg:text-xs font-extrabold uppercase tracking-wider">Oficios</span>
-                {vista === 'servicios' && <span className="absolute bottom-0 inset-x-3 h-[2.5px] rounded-full bg-primary" />}
+                {vista === 'servicios' && <span className="absolute bottom-0 inset-x-2 lg:inset-x-3 h-[2.5px] rounded-full bg-primary" />}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setVista('guardados')}
+                className={`relative flex flex-col lg:flex-row items-center justify-center gap-1 lg:gap-2 py-2.5 lg:py-3 lg:px-4 transition-colors active:scale-95 ${vista === 'guardados' ? 'text-primary' : 'text-secondary hover:text-on-surface'
+                  }`}
+              >
+                <span className="relative inline-flex">
+                  <span className="material-symbols-outlined text-[21px]" style={vista === 'guardados' ? { fontVariationSettings: "'FILL' 1" } : {}}>
+                    bookmark
+                  </span>
+                  {guardadosActivosCount > 0 && (
+                    <span className="absolute -top-1 -right-2 min-w-[16px] h-4 px-1 rounded-full bg-primary text-white text-[9px] font-black flex items-center justify-center border border-white">
+                      {guardadosActivosCount > 9 ? '9+' : guardadosActivosCount}
+                    </span>
+                  )}
+                </span>
+                <span className="font-label-md text-[10px] lg:text-xs font-extrabold uppercase tracking-wider">Guardados</span>
+                {vista === 'guardados' && <span className="absolute bottom-0 inset-x-2 lg:inset-x-3 h-[2.5px] rounded-full bg-primary" />}
               </button>
 
               <button
@@ -167,7 +216,7 @@ export default function Servicios() {
               >
                 <span className="material-symbols-outlined text-[21px]" style={publicarOpen ? { fontVariationSettings: "'FILL' 1" } : {}}>campaign</span>
                 <span className="font-label-md text-[10px] lg:text-xs font-extrabold uppercase tracking-wider">Publicar</span>
-                {publicarOpen && <span className="absolute bottom-0 inset-x-3 h-[2.5px] rounded-full bg-primary" />}
+                {publicarOpen && <span className="absolute bottom-0 inset-x-2 lg:inset-x-3 h-[2.5px] rounded-full bg-primary" />}
               </button>
             </div>
           </div>
@@ -180,7 +229,7 @@ export default function Servicios() {
                 type="search"
                 value={busqueda}
                 onChange={(ev) => setBusqueda(ev.target.value)}
-                placeholder={vista === 'empleos' ? 'Busca por puesto, empresa o lugar...' : 'Busca por oficio, nombre o zona...'}
+                placeholder={vista === 'servicios' ? 'Busca por oficio, nombre o zona...' : 'Busca por puesto, empresa o lugar...'}
                 className="flex-1 min-w-0 bg-transparent text-sm text-on-surface placeholder:text-secondary/70 outline-none"
               />
               {busqueda && (
@@ -302,25 +351,44 @@ export default function Servicios() {
           </div>
         )}
 
-        {/* Avisos de empleo */}
-        {vista === 'empleos' && (
+        {/* Avisos de empleo y Guardados */}
+        {(vista === 'empleos' || vista === 'guardados') && (
           <div className="flex flex-col gap-2.5 sm:grid sm:grid-cols-2 lg:grid-cols-3 sm:gap-4 sm:items-stretch">
-            {cargado && empleosFiltrados.length === 0 && (
+            {cargado && listaEmpleosVista.length === 0 && (
               <div className="col-span-full bg-white rounded-2xl border border-dashed border-surface-container-highest p-8 text-center">
-                <span className="material-symbols-outlined text-secondary/40 text-[32px]">work</span>
+                <span className="material-symbols-outlined text-secondary/40 text-[32px]">
+                  {vista === 'guardados' ? 'bookmark_border' : 'work'}
+                </span>
                 <p className="font-headline-sm text-sm text-on-surface mt-2">
-                  {q ? `Sin avisos para «${busqueda.trim()}»` : 'Todavía no hay avisos de empleo'}
+                  {q
+                    ? `Sin avisos para «${busqueda.trim()}»`
+                    : vista === 'guardados'
+                      ? 'Todavía no tienes avisos guardados'
+                      : 'Todavía no hay avisos de empleo'}
                 </p>
                 {q ? (
                   <button type="button" onClick={() => setBusqueda('')} className="mt-3 text-xs font-bold text-primary underline">
                     Limpiar búsqueda
                   </button>
+                ) : vista === 'guardados' ? (
+                  <>
+                    <p className="text-secondary font-body-md text-xs mt-1">
+                      Entra a cualquier empleo y toca el ícono de guardar arriba a la derecha para tenerlo siempre a mano.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => setVista('empleos')}
+                      className="mt-4 inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-primary text-white text-xs font-bold active:scale-95 transition-transform"
+                    >
+                      Explorar empleos
+                    </button>
+                  </>
                 ) : (
                   <p className="text-secondary font-body-md text-xs mt-1">Publica el tuyo gratis desde la pestaña «Publicar» arriba.</p>
                 )}
               </div>
             )}
-            {empleosFiltrados.map((e) => (
+            {listaEmpleosVista.map((e) => (
               <React.Fragment key={e.id}>
                 {/* ── Móvil: tarjeta compacta con miniatura a sangre a la izquierda ── */}
                 <Link
