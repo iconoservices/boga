@@ -52,11 +52,13 @@ interface Props {
   initialProductId?: string;
   // Solo desde /<tienda>/<sección>: la pestaña que se abre primero (ver lib/rutasTienda.ts).
   initialTab?: string;
+  // Opcional desde /<tienda>/<categoria> (p. ej. /delva/lentes, /delva/relojes).
+  initialCategory?: string;
 }
 
 import SplashInicial from '@/components/SplashInicial';
 
-export default function StoreRenderer({ store: initialStore, initialProductId, initialTab }: Props) {
+export default function StoreRenderer({ store: initialStore, initialProductId, initialTab, initialCategory }: Props) {
   const [store, setStore] = useState<StoreConfig>(initialStore);
 
   // Sync state if props change (e.g. initial load)
@@ -189,7 +191,7 @@ export default function StoreRenderer({ store: initialStore, initialProductId, i
     case 'tecnologia':
       return <TecnologiaTemplate store={store} initialProductId={initialProductId} initialTab={initialTab} />;
     case 'delva':
-      return <DelvaTemplate store={store} initialProductId={initialProductId} initialTab={initialTab} />;
+      return <DelvaTemplate store={store} initialProductId={initialProductId} initialTab={initialTab} initialCategory={initialCategory} />;
     case 'bazar':
       return <BazarTemplate store={store} initialProductId={initialProductId} initialTab={initialTab} />;
     case 'flores':

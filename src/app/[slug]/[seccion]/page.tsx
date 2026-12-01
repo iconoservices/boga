@@ -1,22 +1,72 @@
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
+import { cache } from 'react';
 import StoreRenderer from '../StoreRenderer';
 import { getDynamicStore } from '../cargarTienda';
-import { seccionDe } from '@/lib/rutasTienda';
+import { RUTAS_PLANTILLA, seccionDe, slugCategoria, type SeccionRuta } from '@/lib/rutasTienda';
+import { supabase } from '@/lib/supabase';
+import type { StoreConfig } from '@/lib/stores.config';
 
-// Una pestaña de la tienda con dirección propia: /<tienda>/servicios, /<tienda>/obras, /<tienda>/contacto…
-// Abre la MISMA tienda (misma plantilla que /<tienda>) ya posicionada en esa pestaña. Qué pestañas existen por plantilla, y su
-// título para Google, está en lib/rutasTienda.ts: cualquier otro segmento es 404 (así /<tienda>/cualquiercosa no se indexa).
+// Una pestaña o categoría de la tienda con dirección propia: /<tienda>/tienda, /<tienda>/relojes, /<tienda>/lentes…
+// Abre la MISMA tienda (misma plantilla que /<tienda>) ya posicionada en esa pestaña o categoría.
 
 export const dynamic = 'force-dynamic';
 
 type Params = { slug: string; seccion: string };
 
+type SeccionResuelta =
+  | { tipo: 'tab'; tab: string; def: SeccionRuta }
+  | { tipo: 'categoria'; tab: string; categoryId: string; def: SeccionRuta };
+
+const resolverSeccion = cache(async (store: StoreConfig, seccion: string): Promise<SeccionResuelta | null> => {
+  const def = seccionDe(store.template, seccion);
+  if (def) return { tipo: 'tab', tab: seccion, def };
+
+  // Categorías con ruta propia (p. ej. /delva/relojes, /delva/lentes, /delva/tecnologia).
+  if (store.template !== 'delva') return null;
+
+  const objetivo = slugCategoria(seccion);
+  if (!objetivo) return null;
+
+  const catConfig = (store.categories ?? []).find(
+    (c) => slugCategoria(c.href || c.name) === objetivo || slugCategoria(c.name) === objetivo,
+  );
+  if (catConfig) {
+    return {
+      tipo: 'categoria',
+      tab: RUTAS_PLANTILLA[store.template]?.inicial ?? 'home',
+      categoryId: catConfig.href || catConfig.name,
+      def: { titulo: catConfig.name },
+    };
+  }
+
+  // Respaldo: categorías creadas directamente en los productos de la tienda en Supabase.
+  const { data: rows } = await supabase
+    .from('products')
+    .select('category')
+    .eq('store', store.slug)
+    .neq('status', 'Inactivo');
+
+  const matchProd = (rows ?? []).find((r: { category?: string | null }) => slugCategoria(r.category || '') === objetivo);
+  if (matchProd?.category) {
+    const label = matchProd.category.trim();
+    return {
+      tipo: 'categoria',
+      tab: RUTAS_PLANTILLA[store.template]?.inicial ?? 'home',
+      categoryId: objetivo,
+      def: { titulo: label },
+    };
+  }
+
+  return null;
+});
+
 export async function generateMetadata({ params }: { params: Promise<Params> }): Promise<Metadata> {
   const { slug, seccion } = await params;
   const store = await getDynamicStore(slug);
-  const def = store ? seccionDe(store.template, seccion) : null;
-  if (!store || !def) return { title: 'Página no encontrada' };
+  const res = store ? await resolverSeccion(store, seccion) : null;
+  if (!store || !res) return { title: 'Página no encontrada' };
+  const { def } = res;
 
   const descripcion = store.tagline
     ? `${def.titulo} de ${store.name}: ${store.tagline}`
@@ -39,6 +89,13 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
 export default async function SeccionTiendaPage({ params }: { params: Promise<Params> }) {
   const { slug, seccion } = await params;
   const store = await getDynamicStore(slug);
-  if (!store || !seccionDe(store.template, seccion)) notFound();
-  return <StoreRenderer store={store} initialTab={seccion} />;
+  const res = store ? await resolverSeccion(store, seccion) : null;
+  if (!store || !res) notFound();
+  return (
+    <StoreRenderer
+      store={store}
+      initialTab={res.tab}
+      initialCategory={res.tipo === 'categoria' ? res.categoryId : undefined}
+    />
+  );
 }

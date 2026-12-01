@@ -320,6 +320,7 @@ export default function Home() {
     ],
     'Moda': [
       { name: 'Relojes', icon: 'watch' },
+      { name: 'Lentes', icon: 'eyeglasses' },
       { name: 'Calzado', icon: 'steps' },
       { name: 'Camisas', icon: 'checkroom' },
       { name: 'Accesorios', icon: 'shopping_bag' },
@@ -393,22 +394,22 @@ export default function Home() {
       <main className="max-w-[1440px] mx-auto w-full flex flex-col gap-4 lg:gap-6 mt-2 lg:mt-4 pb-12">
         {/* Categorías y productos (el banner ahora vive en Explorar: components/MarketBannerSlider.tsx) */}
         <div className="lg:px-6">
-        <div className="flex flex-col gap-3 lg:gap-4">
-          {/* Adaptive Macro-Categories Selector */}
-          <section className="flex flex-col gap-2 transition-all duration-500 px-container-margin lg:px-0">
-            <div className="flex gap-3 overflow-x-auto hide-scrollbar pb-1.5 transition-all duration-500 ease-in-out"
-              style={{ scrollbarWidth: 'none' }}
-            >
-              {macroCategories.map((cat) => {
-                const isActive = activeCategory === cat.id;
-                return (
-                  <button
-                    key={cat.id}
-                    onClick={() => {
-                      setActiveCategory(cat.id);
-                      setShowAllSubCategories(false);
-                    }}
-                    className={`
+          <div className="flex flex-col gap-3 lg:gap-4">
+            {/* Adaptive Macro-Categories Selector */}
+            <section className="flex flex-col gap-2 transition-all duration-500 px-container-margin lg:px-0">
+              <div className="flex gap-3 overflow-x-auto hide-scrollbar pb-1.5 transition-all duration-500 ease-in-out"
+                style={{ scrollbarWidth: 'none' }}
+              >
+                {macroCategories.map((cat) => {
+                  const isActive = activeCategory === cat.id;
+                  return (
+                    <button
+                      key={cat.id}
+                      onClick={() => {
+                        setActiveCategory(cat.id);
+                        setShowAllSubCategories(false);
+                      }}
+                      className={`
                       flex flex-row items-center gap-1.5 px-4 py-1.5 rounded-full shadow-sm
                       transition-all duration-300 active:scale-95 shrink-0 group
                       ${isActive

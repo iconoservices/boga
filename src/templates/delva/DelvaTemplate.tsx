@@ -6,6 +6,7 @@ import { enviarPedidoPorWhatsApp } from '@/lib/whatsapp';
 import StoreFloatingActions from '@/components/StoreFloatingActions';
 import { useCatalogo } from '../shared/useCatalogo';
 import { useTabRuta } from '../shared/useTabRuta';
+import { slugCategoria } from '@/lib/rutasTienda';
 import { useCicloFotos } from '../shared/useCicloFotos';
 import { soles, soloConsulta, type Producto } from '../shared/tokens';
 import { porcentajeOferta } from '@/lib/ofertas';
@@ -19,6 +20,8 @@ interface Props {
   initialProductId?: string;
   /** Pestaña con la que abre (desde /<tienda>/<sección>). */
   initialTab?: string;
+  /** Categoría inicial cuando se entra por /<tienda>/<categoria> (p. ej. /delva/lentes). */
+  initialCategory?: string;
 }
 
 type Filtro = 'all' | 'promos' | 'novedad' | 'reserva';
@@ -215,6 +218,12 @@ function Banner({ slides }: { slides: Slide[] }) {
                 <span className="dv-hero-cta">Ver producto</span>
               </div>
             </>
+          ) : s.limpio ? (
+            <>
+              <img src={s.img} alt="" aria-hidden="true" className="dv-hero-img-bg" />
+              <div className="dv-hero-art-shade" />
+              <img src={s.img} alt={s.titulo || 'Banner'} className="dv-hero-img-art" />
+            </>
           ) : <img src={s.img} alt="" className="dv-hero-img" />}
           {!s.limpio && !s.producto && (
             <>
@@ -255,7 +264,7 @@ function Banner({ slides }: { slides: Slide[] }) {
  *  · Barra inferior flotante con emojis (solo en el celular).
  * Comparte motor (catálogo, carrito, WhatsApp, ofertas, medidas, otras monedas, favoritos) con las demás plantillas.
  */
-export default function DelvaTemplate({ store, initialProductId, initialTab }: Props) {
+export default function DelvaTemplate({ store, initialProductId, initialTab, initialCategory }: Props) {
   const t = store.theme;
   const c = useCatalogo(store, initialProductId);
   const [tab, setTab] = useTabRuta(store.slug, 'home', initialTab);
@@ -263,8 +272,59 @@ export default function DelvaTemplate({ store, initialProductId, initialTab }: P
   const [busqueda, setBusqueda] = useState('');
   const [lupa, setLupa] = useState(false);
   const lupaRef = useRef<HTMLInputElement>(null);
+  const categoriaInicialAplicada = useRef(false);
 
   useEffect(() => { if (lupa) lupaRef.current?.focus(); }, [lupa]);
+
+  const categorias = c.categoryTabs.filter((x) => x.id !== 'all' && x.id !== '__combos__');
+
+  // Aplicar categoría inicial cuando se entra directo a /<tienda>/<categoria> (ej. /delva/lentes o /delva/relojes).
+  useEffect(() => {
+    if (!initialCategory || categoriaInicialAplicada.current) return;
+    const obj = slugCategoria(initialCategory);
+    const match = categorias.find((cat) => slugCategoria(cat.id) === obj || slugCategoria(cat.label) === obj);
+    if (match) {
+      c.setActiveCategory(match.id);
+      categoriaInicialAplicada.current = true;
+    } else if (!c.cargando) {
+      c.setActiveCategory(initialCategory);
+      categoriaInicialAplicada.current = true;
+    }
+  }, [initialCategory, categorias, c.cargando]);
+
+  // Sincronizar botón atrás/adelante del navegador para rutas de categoría (/<tienda>/lentes, /<tienda>/relojes…).
+  useEffect(() => {
+    const alVolver = () => {
+      if (window.location.pathname.startsWith('/preview/')) return;
+      const partes = window.location.pathname.split('/').filter(Boolean);
+      if (partes[0] !== store.slug) return;
+      if (partes[1] === 'producto') return;
+      if (!partes[1] || ['tienda', 'pedidos', 'contacto'].includes(partes[1])) {
+        c.setActiveCategory('all');
+        return;
+      }
+      const obj = slugCategoria(partes[1]);
+      const match = categorias.find((cat) => slugCategoria(cat.id) === obj || slugCategoria(cat.label) === obj);
+      if (match) c.setActiveCategory(match.id);
+    };
+    window.addEventListener('popstate', alVolver);
+    return () => window.removeEventListener('popstate', alVolver);
+  }, [store.slug, categorias]);
+
+  const seleccionarCategoria = (categoriaId: string) => {
+    setFiltro('all');
+    c.setActiveCategory(categoriaId);
+    if (tab !== 'home' && tab !== 'tienda') setTab('home');
+    if (typeof window !== 'undefined' && !window.location.pathname.startsWith('/preview/')) {
+      const cat = categorias.find((x) => x.id === categoriaId);
+      const slug = cat ? slugCategoria(cat.id || cat.label) : slugCategoria(categoriaId);
+      const ruta = categoriaId === 'all'
+        ? (tab === 'tienda' ? `/${store.slug}/tienda` : `/${store.slug}`)
+        : `/${store.slug}/${slug}`;
+      if (window.location.pathname !== ruta) window.history.pushState(null, '', ruta);
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
 
   const ir = (nueva: string, categoria = 'all') => {
     setTab(nueva);
@@ -272,7 +332,6 @@ export default function DelvaTemplate({ store, initialProductId, initialTab }: P
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const categorias = c.categoryTabs.filter((x) => x.id !== 'all' && x.id !== '__combos__');
   const nombreCategoria = (id: string) => c.categoryTabs.find((x) => x.id === id)?.label ?? '';
   const q = sinAcentos(busqueda.trim());
   const coincide = (p: Producto) => !q || sinAcentos(`${p.name} ${p.desc} ${nombreCategoria(p.category)}`).includes(q);
@@ -334,7 +393,7 @@ export default function DelvaTemplate({ store, initialProductId, initialTab }: P
     lista.length === 0 ? (
       <div className="dv-vacio">
         <p>No hay productos por aquí todavía.</p>
-        <button onClick={() => { setFiltro('all'); setBusqueda(''); c.setActiveCategory('all'); }}>Ver todo</button>
+        <button onClick={() => { setFiltro('all'); setBusqueda(''); seleccionarCategoria('all'); }}>Ver todo</button>
       </div>
     ) : (
       <div className="dv-grid">
@@ -359,9 +418,9 @@ export default function DelvaTemplate({ store, initialProductId, initialTab }: P
 
   const chipsCategoria = categorias.length > 0 && (
     <div className="dv-cat-chips dv-solo-movil">
-      <button className={`dv-cat-chip ${c.activeCategory === 'all' ? 'on' : ''}`} onClick={() => c.setActiveCategory('all')}>Todo</button>
+      <button className={`dv-cat-chip ${c.activeCategory === 'all' ? 'on' : ''}`} onClick={() => seleccionarCategoria('all')}>Todo</button>
       {categorias.map((cat) => (
-        <button key={cat.id} className={`dv-cat-chip ${c.activeCategory === cat.id ? 'on' : ''}`} onClick={() => c.setActiveCategory(c.activeCategory === cat.id ? 'all' : cat.id)}>
+        <button key={cat.id} className={`dv-cat-chip ${c.activeCategory === cat.id ? 'on' : ''}`} onClick={() => seleccionarCategoria(c.activeCategory === cat.id ? 'all' : cat.id)}>
           {cat.label}
         </button>
       ))}
@@ -403,7 +462,7 @@ export default function DelvaTemplate({ store, initialProductId, initialTab }: P
             {[{ id: 'all', label: 'Todo' }, ...categorias].map((cat) => {
               const n = cat.id === 'all' ? c.products.length : c.products.filter((p) => p.category === cat.id).length;
               return (
-                <button key={cat.id} className={c.activeCategory === cat.id ? 'on' : ''} onClick={() => { c.setActiveCategory(cat.id); window.scrollTo({ top: 0, behavior: 'smooth' }); }}>
+                <button key={cat.id} className={c.activeCategory === cat.id ? 'on' : ''} onClick={() => seleccionarCategoria(cat.id)}>
                   <span>{cat.label}</span><span className="dv-side-n">{n}</span>
                 </button>
               );
@@ -467,12 +526,6 @@ export default function DelvaTemplate({ store, initialProductId, initialTab }: P
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
           </button>
           <CustomerAccountButton variant="encabezado" color={t.onSurface} background={t.surfaceContainer} />
-          {(c.whatsappVisible || store.demoDePlantilla) && (
-            <button className="dv-wa-btn" aria-label="WhatsApp" onClick={consultarWa}>
-              <IconoWhatsApp className="w-[18px] h-[18px]" />
-              WhatsApp
-            </button>
-          )}
         </div>
       </nav>
 
@@ -514,22 +567,28 @@ export default function DelvaTemplate({ store, initialProductId, initialTab }: P
 
       <main className="dv-main">
         {(tab === 'home' || tab === 'tienda') && (
+          <div className="dv-announce" aria-label="Avisos">
+            <div className="dv-announce-inner">
+              <span className="dv-announce-brand">{store.name}</span>
+              <div className="dv-announce-marquee">
+                <div className="dv-announce-track">
+                  {[0, 1].map((copia) => (
+                    <div className="dv-announce-group" key={copia} aria-hidden={copia === 1}>
+                      {avisos.map((m) => <span key={m} className="dv-announce-item">{m}</span>)}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+        {(tab === 'home' || tab === 'tienda') && (
         <div className="dv-layout">
         {barraLateral}
         <div className="dv-col">
         {/* ─── INICIO ─── */}
         {tab === 'home' && (
           <div className="animate-fade-in">
-            <div className="dv-announce" aria-label="Avisos">
-              <div className="dv-announce-track">
-                {[0, 1].map((copia) => (
-                  <div className="dv-announce-group" key={copia} aria-hidden={copia === 1}>
-                    {avisos.map((m) => <span key={m} className="dv-announce-item">{m}</span>)}
-                  </div>
-                ))}
-              </div>
-            </div>
-
             {slides.length > 0 && (
               <div className="dv-hero-wrap relative">
                 <Banner slides={slides} />
@@ -560,7 +619,7 @@ export default function DelvaTemplate({ store, initialProductId, initialTab }: P
                 {seccion('promos', '🔥 Promos', ofertas, () => setFiltro('promos'))}
                 {seccion('nuevos', '✨ Novedades', nuevos, () => ir('tienda'))}
                 {reservados.length > 0 && seccion('reserva', '🗓️ Reserva', reservados, () => setFiltro('reserva'))}
-                {categorias.map((cat) => seccion(`cat-${cat.id}`, cat.label, enStock.filter((p) => p.category === cat.id), () => ir('tienda', cat.id)))}
+                {categorias.map((cat) => seccion(`cat-${cat.id}`, cat.label, enStock.filter((p) => p.category === cat.id), () => seleccionarCategoria(cat.id)))}
                 {c.products.length > 0 && (
                   <div className="dv-see-all-wrap">
                     <button className="dv-see-all-btn" onClick={() => ir('tienda')}>Ver toda la tienda →</button>
@@ -710,20 +769,26 @@ const CSS = `
 .dv-search-active { display: inline-flex; align-items: center; gap: 10px; background: var(--dv-chip); border-radius: 999px; padding: 8px 8px 8px 16px; font-size: 0.85rem; margin: 8px 14px 0; }
 .dv-search-active button { background: #fff; border: none; border-radius: 50%; width: 24px; height: 24px; font-size: 0.65rem; font-weight: 800; color: var(--dv-ink-soft); }
 
-/* Cinta de avisos */
-.dv-announce { background: var(--dv-primary); color: var(--dv-on-primary); overflow: hidden; white-space: nowrap; }
-.dv-announce-track { display: flex; width: max-content; animation: dv-announce 26s linear infinite; }
+/* Cinta de avisos (ancho completo debajo de la cabecera, estilo BogaHub) */
+.dv-announce { background: var(--dv-primary); color: var(--dv-on-primary); overflow: hidden; white-space: nowrap; width: 100%; }
+.dv-announce-inner { max-width: 1400px; margin: 0 auto; padding: 6px 16px; display: flex; align-items: center; gap: 18px; }
+.dv-announce-brand { display: none; font-weight: 800; font-size: 0.85rem; letter-spacing: 0.03em; color: #fff; text-transform: uppercase; flex-shrink: 0; }
+.dv-announce-marquee { flex: 1; min-width: 0; overflow: hidden; }
+.dv-announce-track { display: flex; width: max-content; animation: dv-announce 28s linear infinite; }
 .dv-announce:hover .dv-announce-track { animation-play-state: paused; }
 .dv-announce-group { display: flex; flex-shrink: 0; }
-.dv-announce-item { padding: 9px 28px; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em; }
-.dv-announce-item::after { content: '•'; margin-left: 56px; color: #D9A441; }
+.dv-announce-item { padding: 1px 22px; font-size: 0.71rem; font-weight: 600; letter-spacing: 0.06em; color: rgba(255,255,255,0.88); }
+.dv-announce-item::after { content: '•'; margin-left: 44px; color: #D9A441; }
 @keyframes dv-announce { from { transform: translateX(0); } to { transform: translateX(-50%); } }
 @media (prefers-reduced-motion: reduce) { .dv-announce-track { animation: none; } }
 
 /* Banner */
-.dv-hero { position: relative; width: 100%; height: clamp(190px, 58vw, 320px); overflow: hidden; background: #050a0f; user-select: none; cursor: pointer; }
+.dv-hero { position: relative; width: 100%; height: clamp(205px, 54vw, 320px); overflow: hidden; background: #072d1c; user-select: none; cursor: pointer; }
 .dv-hero-slide { position: absolute; inset: 0; transition: opacity 0.7s cubic-bezier(0.4,0,0.2,1), transform 0.7s cubic-bezier(0.4,0,0.2,1); }
 .dv-hero-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.dv-hero-img-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform: scale(1.12); filter: blur(22px) saturate(1.15); opacity: 0.72; pointer-events: none; }
+.dv-hero-art-shade { position: absolute; inset: 0; background: linear-gradient(135deg, rgba(6, 44, 24, 0.42), rgba(6, 44, 24, 0.22)); pointer-events: none; }
+.dv-hero-img-art { position: relative; z-index: 1; width: 100%; height: 100%; object-fit: contain; display: block; }
 .dv-hero-shade { position: absolute; inset: 0; background: linear-gradient(105deg, color-mix(in srgb, var(--dv-primary) 88%, #000) 0%, color-mix(in srgb, var(--dv-primary) 40%, transparent) 60%, transparent 100%); }
 .dv-hero-text { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; padding: 0 25px; }
 .dv-hero-tag { color: #FF5722; font-weight: 900; font-size: 0.65rem; letter-spacing: 1px; margin-bottom: 6px; }
@@ -736,7 +801,7 @@ const CSS = `
 .dv-hero-text-prod h2 { font-size: clamp(1.05rem, 4.6vw, 1.7rem); }
 .dv-hero-text-prod .dv-hero-precio { color: #fff; font-size: clamp(1.2rem, 5.5vw, 1.9rem); font-weight: 900; margin: 0 0 2px; }
 .dv-hero-cta { display: inline-block; align-self: flex-start; margin-top: 10px; background: #FF5722; color: #fff; font-weight: 800; font-size: 0.75rem; padding: 7px 16px; border-radius: 999px; }
-.dv-hero-dots { position: absolute; bottom: 12px; right: 25px; display: flex; gap: 8px; z-index: 3; }
+.dv-hero-dots { position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%); display: flex; gap: 7px; z-index: 3; padding: 5px 10px; border-radius: 999px; background: rgba(0, 0, 0, 0.28); backdrop-filter: blur(6px); }
 .dv-hero-dots button { width: 8px; height: 8px; border-radius: 10px; background: rgba(255,255,255,0.3); border: none; padding: 0; transition: all 0.3s ease; }
 .dv-hero-dots button.on { width: 22px; background: #FF5722; }
 .dv-hero-arrow { position: absolute; top: 50%; transform: translateY(-50%); z-index: 4; width: 38px; height: 38px; border-radius: 50%; border: none; background: rgba(0,0,0,0.35); color: #fff; font-size: 1.6rem; line-height: 1; display: flex; align-items: center; justify-content: center; padding: 0 0 3px; backdrop-filter: blur(4px); }
@@ -865,16 +930,17 @@ const CSS = `
   .dv-grid { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 18px; }
 }
 @media (min-width: 1025px) {
-  .dv-navbar { height: 64px; padding: 0 max(20px, calc((100% - 1400px) / 2 + 20px)); }
+  .dv-navbar { height: 64px; padding: 0 max(24px, calc((100% - 1100px) / 2 + 20px)); }
   .dv-main { padding-top: 64px; }
   .dv-search { top: 64px; }
   .dv-wordmark { font-size: 1.3rem; }
   .dv-layout { max-width: 1400px; margin: 0 auto; padding: 20px 20px 0; display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 28px; align-items: start; }
   .dv-solo-movil { display: none !important; }
-  .dv-side { display: flex; flex-direction: column; position: sticky; top: 84px; background: #fff; border: 1px solid var(--dv-line); border-radius: 22px; padding: 18px 16px; }
-  .dv-col .dv-announce { border-radius: 14px; margin-bottom: 14px; }
+  .dv-announce-inner { padding: 7px 20px; }
+  .dv-announce-brand { display: inline-block; }
+  .dv-side { display: flex; flex-direction: column; position: sticky; top: 84px; background: #fff; border: 1px solid var(--dv-line); border-radius: 22px; padding: 18px 16px; box-shadow: 0 4px 20px rgba(15, 31, 24, 0.04); }
   .dv-col .dv-hero-wrap { padding: 0; }
-  .dv-hero { border-radius: 22px; height: clamp(240px, 24vw, 360px); }
+  .dv-hero { border-radius: 22px; height: clamp(300px, 31vw, 430px); box-shadow: 0 12px 32px rgba(15, 31, 24, 0.1); border: 1px solid color-mix(in srgb, var(--dv-primary) 16%, transparent); }
   .dv-col .dv-pad, .dv-col .dv-section-head { padding-left: 0; padding-right: 0; }
   .dv-col .dv-pcar-track { padding-left: 0; padding-right: 0; }
   .dv-col .dv-search-active { margin-left: 0; }

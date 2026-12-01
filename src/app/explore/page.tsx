@@ -346,6 +346,7 @@ function ExploreContenido() {
     ],
     'Moda': [
       { name: 'Relojes',        icon: 'watch'           },
+      { name: 'Lentes',         icon: 'eyeglasses'      },
       { name: 'Calzado',        icon: 'steps'           },
       { name: 'Camisas',        icon: 'checkroom'       },
       { name: 'Accesorios',     icon: 'shopping_bag'    },

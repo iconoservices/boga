@@ -4,7 +4,7 @@ import { getNotasPublicadas } from '@/lib/revista.data';
 import { supabase } from '@/lib/supabase';
 import { getEmpleosActivos, slugEmpleo } from '@/lib/chamba.data';
 import { PRODUCTOS_MOSTRADOR } from '@/lib/productos';
-import { RUTAS_PLANTILLA } from '@/lib/rutasTienda';
+import { RUTAS_PLANTILLA, slugCategoria } from '@/lib/rutasTienda';
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://bogahub.app';
 
@@ -52,7 +52,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   // Cada tienda activa como URL propia e indexable (antes solo se descubrían
   // por los links internos de /market y /explore, nunca por el sitemap).
-  const { data: activeStores } = await supabase.from('stores').select('slug,subdominio_activo,template').eq('status', 'active');
+  const { data: activeStores } = await supabase.from('stores').select('slug,subdominio_activo,template,categories').eq('status', 'active');
   const tiendas: MetadataRoute.Sitemap = (activeStores ?? []).map((s) => ({
     // Una tienda con subdominio propio activo se lista en su propia dirección (es la oficial: ver canonical)
     url: s.subdominio_activo ? `https://${s.slug}.${new URL(SITE_URL).host}` : `${SITE_URL}/${s.slug}`,
@@ -76,10 +76,32 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // Con sus fotos (`image`, `images`): Google Imágenes las descubre desde el sitemap. Si la columna de galería aún no existe, se piden solo las principales.
   let { data: productosActivos, error: errProductos } = await supabase
     .from('products')
-    .select('id,store,image,images')
+    .select('id,store,category,image,images')
     .neq('status', 'Inactivo')
     .neq('status', 'Agotado');
-  if (errProductos) ({ data: productosActivos } = await supabase.from('products').select('id,store,image').neq('status', 'Inactivo').neq('status', 'Agotado') as any);
+  if (errProductos) ({ data: productosActivos } = await supabase.from('products').select('id,store,category,image').neq('status', 'Inactivo').neq('status', 'Agotado') as any);
+
+  // Rutas por categoría para tiendas Delva (p. ej. /delva/relojes, /delva/lentes, /delva/tecnologia).
+  const categoriasDelva: MetadataRoute.Sitemap = (activeStores ?? [])
+    .filter((s) => s.template === 'delva')
+    .flatMap((s) => {
+      const slugs = new Set<string>();
+      for (const c of Array.isArray((s as { categories?: unknown }).categories) ? ((s as { categories: { href?: string; name?: string }[] }).categories) : []) {
+        const sl = slugCategoria(c?.href || c?.name || '');
+        if (sl) slugs.add(sl);
+      }
+      for (const pr of productosActivos ?? []) {
+        if (pr.store === s.slug && (pr as { category?: string }).category) {
+          const sl = slugCategoria((pr as { category: string }).category);
+          if (sl) slugs.add(sl);
+        }
+      }
+      return Array.from(slugs).map((sl) => ({
+        url: s.subdominio_activo ? `https://${s.slug}.${new URL(SITE_URL).host}/${s.slug}/${sl}` : `${SITE_URL}/${s.slug}/${sl}`,
+        changeFrequency: 'weekly' as const,
+        priority: 0.65,
+      }));
+    });
   const fichasTienda: MetadataRoute.Sitemap = (productosActivos ?? [])
     .filter((pr) => tiendaPorSlug.has(pr.store))
     .map((pr) => {
@@ -109,5 +131,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.4,
   }));
 
-  return [...rutasFijas, ...tiendas, ...secciones, ...fichasTienda, ...notas, ...empleos, ...fichasProductos];
+  return [...rutasFijas, ...tiendas, ...secciones, ...categoriasDelva, ...fichasTienda, ...notas, ...empleos, ...fichasProductos];
 }

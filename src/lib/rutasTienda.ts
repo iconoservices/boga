@@ -49,3 +49,13 @@ export const RUTAS_PLANTILLA: Record<string, RutasPlantilla> = {
 export function seccionDe(plantilla: string, seccion: string): SeccionRuta | null {
   return RUTAS_PLANTILLA[plantilla]?.secciones[seccion] ?? null;
 }
+
+/** Convierte un nombre o href de categoría ("Relojes", "Tecnología", "Lentes") en slug URL limpio. */
+export function slugCategoria(valor: string): string {
+  return (valor || '')
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+}

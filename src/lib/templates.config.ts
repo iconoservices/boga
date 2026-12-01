@@ -1093,6 +1093,7 @@ const TEMPLATES: Record<string, TemplateConfig> = {
     },
     categories: [
       { name: 'Relojes', icon: 'watch', href: 'relojes' },
+      { name: 'Lentes', icon: 'eyeglasses', href: 'lentes' },
       { name: 'Accesorios', icon: 'diamond', href: 'accesorios' },
       { name: 'Hogar', icon: 'chair', href: 'hogar' },
       { name: 'Tecnología', icon: 'headphones', href: 'tecnologia' },
@@ -1100,7 +1101,7 @@ const TEMPLATES: Record<string, TemplateConfig> = {
     demoProducts: [
       { name: 'Reloj clásico de cuero negro', price: 79.00, priceAnterior: 99.00, ofertaDias: 3, category: 'Relojes', image: 'https://images.unsplash.com/photo-1524592094714-0f0654e20314?w=600&q=80', description: 'Correa de cuero\nResistente al agua\nGarantía de 3 meses' },
       { name: 'Reloj deportivo digital', price: 59.00, category: 'Relojes', image: 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=600&q=80', description: 'Cronómetro y alarma\nLuz nocturna' },
-      { name: 'Lentes de sol polarizados', price: 45.00, priceAnterior: 60.00, ofertaDias: 3, category: 'Accesorios', image: 'https://images.unsplash.com/photo-1572635196237-14b3f281503f?w=600&q=80', description: 'Protección UV400\nIncluye estuche' },
+      { name: 'Lentes de sol polarizados', price: 45.00, priceAnterior: 60.00, ofertaDias: 3, category: 'Lentes', image: 'https://images.unsplash.com/photo-1572635196237-14b3f281503f?w=600&q=80', description: 'Protección UV400\nIncluye estuche' },
       { name: 'Mochila urbana impermeable', price: 89.00, category: 'Accesorios', image: 'https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=600&q=80', description: 'Compartimento para laptop 15.6"\nTela impermeable' },
       { name: 'Audífonos inalámbricos', price: 69.00, category: 'Tecnología', image: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=600&q=80', description: 'Bluetooth 5.3\nHasta 20 horas de batería' },
       { name: 'Lámpara de mesa de madera', price: 55.00, category: 'Hogar', image: 'https://images.unsplash.com/photo-1507473885765-e6ed057f782c?w=600&q=80', description: 'Madera natural\nFoco LED incluido' },
