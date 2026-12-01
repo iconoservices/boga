@@ -15,7 +15,7 @@ import { hrefTienda, esFuera } from '@/lib/tiendaUrl';
 // manicura = servicio). Mismo catálogo cacheado que usa el Market (fetchCatalogo), sin pegarle aparte
 // a Supabase.
 
-const RUBROS = [
+export const RUBROS_SERVICIOS = [
   { icon: 'gavel', nombre: 'Abogados y trámites', desc: 'Consultas legales, notarías y gestiones.' },
   { icon: 'medical_services', nombre: 'Salud y clínicas', desc: 'Consultorios, odontólogos y laboratorios.' },
   { icon: 'fitness_center', nombre: 'Gimnasios y deporte', desc: 'Planes, clases y entrenadores.' },
@@ -107,7 +107,7 @@ export default function ServiciosContenido() {
           <h2 className="font-headline-sm text-base font-bold">Explora por rubro</h2>
         )}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {RUBROS.map((r) => (
+          {RUBROS_SERVICIOS.map((r) => (
             <div key={r.nombre} className="bg-surface-container-lowest border border-surface-container-highest rounded-2xl p-5 flex flex-col gap-2">
               <div className="w-11 h-11 rounded-xl bg-primary/10 flex items-center justify-center">
                 <span className="material-symbols-outlined text-primary">{r.icon}</span>

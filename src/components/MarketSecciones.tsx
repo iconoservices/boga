@@ -9,6 +9,7 @@
 import { Suspense, useState, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import { CitySwitcher } from '@/components/CityWaitlist';
 
 const PESTANAS = [
   { id: 'explorar', href: '/explore', label: 'Explorar', icon: 'explore' },
@@ -82,13 +83,11 @@ function Barra({ embebido = false }: { embebido?: boolean }) {
                   }
                 }}
                 aria-current={isActiva ? 'page' : undefined}
-                className={`relative flex flex-col items-center justify-center gap-1 transition-colors active:scale-95 whitespace-nowrap ${
-                  embebido
+                className={`relative flex flex-col items-center justify-center gap-1 transition-colors active:scale-95 whitespace-nowrap ${embebido
                     ? 'py-2 px-2'
                     : 'py-2.5 lg:flex-row lg:gap-2 lg:py-3 lg:px-4'
-                } ${
-                  isActiva ? 'text-primary' : 'text-secondary hover:text-on-surface'
-                }`}
+                  } ${isActiva ? 'text-primary' : 'text-secondary hover:text-on-surface'
+                  }`}
               >
                 <span
                   className="material-symbols-outlined text-[21px]"
@@ -106,42 +105,49 @@ function Barra({ embebido = false }: { embebido?: boolean }) {
         </div>
       </div>
 
-      {/* Buscador de Market */}
-      <form
-        onSubmit={manejarBuscar}
-        className={embebido ? 'w-full' : 'w-full lg:flex-1 shrink-0'}
-      >
-        <div className="relative flex items-center w-full">
-          <span className="material-symbols-outlined absolute left-4 text-secondary/70 text-[20px] pointer-events-none">
-            search
-          </span>
-          <input
-            type="text"
-            value={texto}
-            onChange={(e) => {
-              const val = e.target.value;
-              setTexto(val);
-              if (!val && qParam) {
-                router.push(vista ? `/explore?vista=${vista}` : '/explore');
-              }
-            }}
-            placeholder="Buscar productos, tiendas o servicios…"
-            className={`w-full pl-11 pr-10 rounded-2xl bg-white border border-surface-container-highest text-on-surface placeholder:text-secondary/70 focus:outline-none focus:border-primary/60 focus:ring-2 focus:ring-primary/15 transition-all shadow-[0_2px_10px_rgba(0,0,0,0.03)] ${
-              embebido ? 'h-11 text-sm' : 'h-12 text-sm'
-            }`}
-          />
-          {texto ? (
-            <button
-              type="button"
-              onClick={limpiar}
-              className="absolute right-3 w-6 h-6 rounded-full bg-surface-container-low text-secondary flex items-center justify-center hover:text-on-surface hover:bg-surface-container-high active:scale-90 transition"
-              title="Limpiar búsqueda"
-            >
-              <span className="material-symbols-outlined text-[15px]">close</span>
-            </button>
-          ) : null}
-        </div>
-      </form>
+      {/* Buscador de Market + selector de ciudad móvil */}
+      <div className={embebido ? 'w-full' : 'w-full lg:flex-1 shrink-0 flex items-center gap-2'}>
+        <form
+          onSubmit={manejarBuscar}
+          className="flex-1 min-w-0"
+        >
+          <div className="relative flex items-center w-full">
+            <span className="material-symbols-outlined absolute left-4 text-secondary/70 text-[20px] pointer-events-none">
+              search
+            </span>
+            <input
+              type="text"
+              value={texto}
+              onChange={(e) => {
+                const val = e.target.value;
+                setTexto(val);
+                if (!val && qParam) {
+                  router.push(vista ? `/explore?vista=${vista}` : '/explore');
+                }
+              }}
+              placeholder="Buscar productos, tiendas o servicios…"
+              className={`w-full pl-11 pr-10 rounded-2xl bg-white border border-surface-container-highest text-on-surface placeholder:text-secondary/70 focus:outline-none focus:border-primary/60 focus:ring-2 focus:ring-primary/15 transition-all shadow-[0_2px_10px_rgba(0,0,0,0.03)] ${embebido ? 'h-11 text-sm' : 'h-12 text-sm'
+                }`}
+            />
+            {texto ? (
+              <button
+                type="button"
+                onClick={limpiar}
+                className="absolute right-3 w-6 h-6 rounded-full bg-surface-container-low text-secondary flex items-center justify-center hover:text-on-surface hover:bg-surface-container-high active:scale-90 transition"
+                title="Limpiar búsqueda"
+              >
+                <span className="material-symbols-outlined text-[15px]">close</span>
+              </button>
+            ) : null}
+          </div>
+        </form>
+
+        {!embebido && (
+          <div className="lg:hidden shrink-0">
+            <CitySwitcher variant="pill" />
+          </div>
+        )}
+      </div>
     </div>
   );
 

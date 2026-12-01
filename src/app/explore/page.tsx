@@ -10,7 +10,7 @@ import { fetchCatalogo } from '@/lib/catalogo';
 import { hrefTienda, esFuera } from '@/lib/tiendaUrl';
 import MarketSecciones from '@/components/MarketSecciones';
 import MarketBannerSlider from '@/components/MarketBannerSlider';
-import ServiciosContenido from '@/components/ServiciosContenido';
+import ServiciosContenido, { RUBROS_SERVICIOS } from '@/components/ServiciosContenido';
 import { useFavoritos } from '@/lib/useFavoritos';
 import PedirCuentaModal from '@/components/PedirCuentaModal';
 
@@ -168,7 +168,7 @@ function ExploreContenido() {
             price: p.price > 0 ? `S/ ${p.price.toFixed(2)}` : 'Consultar',
             priceNum: p.price,
             original: p.price_anterior > 0 ? `S/ ${Number(p.price_anterior).toFixed(2)}` : undefined,
-            badge: p.es_combo === true ? 'Combo' : enOferta ? 'Oferta' : 'Nuevo',
+            badge: p.es_servicio === true && !enOferta && !p.es_combo ? 'Servicio' : p.es_combo === true ? 'Combo' : enOferta ? 'Oferta' : 'Nuevo',
             img: p.image || 'https://images.unsplash.com/photo-1513104890138-7c749659a591?w=800&q=80',
             status: p.status || 'Activo',
             store: storeDef?.name || p.store,
@@ -209,9 +209,9 @@ function ExploreContenido() {
           return salida;
         };
 
-        // Filas mixtas: de todas las categorías y tiendas a la vez
+        // Filas mixtas: productos variados de todas las categorías y tiendas (sin servicios ni promos)
         const todos = Object.keys(newSectionsProducts)
-          .filter((k) => k !== 'Combos & Promos')
+          .filter((k) => k !== 'Combos & Promos' && k !== 'Servicios')
           .flatMap((k) => newSectionsProducts[k]);
         const mezcla = intercalar(todos);
         const cortes = [0, 14, 28];
@@ -222,7 +222,11 @@ function ExploreContenido() {
         };
         // Cada categoría también sale mezclada entre tiendas
         Object.keys(newSectionsProducts).forEach((k) => { newSectionsProducts[k] = intercalar(newSectionsProducts[k]); });
-        Object.keys(filasMixtas).forEach((k) => { if (filasMixtas[k].length >= 4) newSectionsProducts[k] = filasMixtas[k]; });
+        Object.keys(filasMixtas).forEach((k) => {
+          if (k === 'Para ti' ? filasMixtas[k].length > 0 : filasMixtas[k].length >= 4) {
+            newSectionsProducts[k] = filasMixtas[k];
+          }
+        });
 
         setSections(prev => {
           const updated = [...prev];
@@ -239,7 +243,7 @@ function ExploreContenido() {
                 if (catId === 'Servicios') title = 'Servicios 🛠️';
                 if (catId === 'Tecnología') title = 'Tecnología 🎧';
                 if (catId === 'Hogar') title = 'Hogar y Decoración 🏠';
-                if (catId === 'Para ti') title = 'Para ti 🎁';
+                if (catId === 'Para ti') title = 'Productos para ti 🎁';
                 if (catId === 'Descubre más') title = 'Descubre más ✨';
                 if (catId === 'Variedad del día') title = 'Variedad del día 🛍️';
                 
@@ -748,10 +752,122 @@ function ExploreContenido() {
         )}
 
         {/* Discovery Mode (Todas) or Listing Mode (Specific Category) */}
-        {activeCategory === 'Todas' && viewMode === 'products' ? (
+        {activeCategory === 'Todas' && viewMode === 'products' ? (() => {
+          const paraTiSection = sections.find((s) => s.id === 'Para ti' && s.products.length > 0);
+          const serviciosSection = sections.find((s) => s.id === 'Servicios' && s.products.length > 0);
+          const restoSections = sections.filter(
+            (s) => s.id !== 'Para ti' && s.id !== 'Servicios' && s.products.length > 0,
+          );
+
+          const renderCarruselSeccion = (section: SectionType, hrefTodo?: string) => (
+            <section key={section.id} className="flex flex-col gap-3">
+              <div className="flex justify-between items-end mb-1">
+                <h3 className="font-headline-md text-on-surface">{section.title}</h3>
+                {hrefTodo ? (
+                  <Link
+                    href={hrefTodo}
+                    className="text-primary font-label-md text-sm bg-primary-fixed px-3 py-1 rounded-full active:scale-95 transition-all"
+                  >
+                    Ver todo
+                  </Link>
+                ) : (
+                  <button
+                    onClick={() => setActiveCategory(section.id)}
+                    className="text-primary font-label-md text-sm bg-primary-fixed px-3 py-1 rounded-full active:scale-95 transition-all"
+                  >
+                    Ver todo
+                  </button>
+                )}
+              </div>
+              <div className="flex gap-3 overflow-x-auto hide-scrollbar -mx-container-margin px-container-margin pb-3 snap-x scroll-pl-container-margin lg:scroll-pl-0" style={{ scrollbarWidth: 'none' }}>
+                {section.products.slice(0, 12).map((p: any, idx) => (
+                  <Link
+                    key={idx}
+                    href={hrefTienda(p.slug, p.externalUrl)}
+                    target={esFuera(hrefTienda(p.slug, p.externalUrl)) ? '_blank' : undefined}
+                    rel={esFuera(hrefTienda(p.slug, p.externalUrl)) ? 'noopener' : undefined}
+                    className="min-w-[160px] w-[160px] bg-white rounded-2xl shadow-[0_15px_15px_rgba(0,0,0,0.04)] overflow-hidden flex flex-col border border-surface-container-highest snap-start"
+                  >
+                    <div className="relative aspect-square overflow-hidden bg-surface-container-low">
+                      <img className={`w-full h-full object-cover ${p.status === 'Agotado' ? 'grayscale opacity-60' : ''}`} src={p.img} alt={p.name} />
+                      <div className="absolute top-2 left-2 bg-[#dc3225] text-white text-[10px] font-black px-2 py-0.5 rounded-lg">{p.badge}</div>
+                      <button
+                        type="button"
+                        onClick={(e) => toggleFavorito(e, p)}
+                        aria-label={esFavorito(p.slug, p.id) ? 'Quitar de favoritos' : 'Guardar en favoritos'}
+                        className="absolute top-2 right-2 w-8 h-8 bg-white/85 backdrop-blur rounded-full flex items-center justify-center shadow-sm active:scale-90 transition-transform z-10"
+                      >
+                        <span className="material-symbols-outlined text-[18px]" style={{ color: esFavorito(p.slug, p.id) ? '#dc2626' : undefined, fontVariationSettings: esFavorito(p.slug, p.id) ? "'FILL' 1" : "'FILL' 0" }}>favorite</span>
+                      </button>
+                      {p.store && (
+                        <div className="absolute bottom-2 left-2 bg-white/95 backdrop-blur-sm shadow-sm rounded-lg px-2 py-1 flex items-center gap-1 border border-surface-container-highest">
+                          {p.logo ? (
+                            <img loading="lazy" decoding="async" alt={p.store} className="w-3.5 h-3.5 rounded-full object-cover" src={p.logo} />
+                          ) : (
+                            <span className="w-3.5 h-3.5 rounded-full bg-surface-container-highest flex items-center justify-center text-[7px] font-bold text-secondary shrink-0">{p.store.charAt(0)}</span>
+                          )}
+                          <span className="text-[9px] font-label-md text-on-surface uppercase truncate max-w-[65px]">{p.store}</span>
+                        </div>
+                      )}
+                      {p.status === 'Agotado' && (
+                        <div className="absolute inset-0 bg-white/40 flex items-center justify-center backdrop-blur-[1px]">
+                          <span className="bg-black/85 text-white text-[10px] font-black px-2 py-0.5 rounded-full tracking-wider uppercase shadow-md">Agotado</span>
+                        </div>
+                      )}
+                    </div>
+                    <div className="p-3 flex flex-col flex-1 justify-between">
+                      <div>
+                        <h4 className={`font-headline-sm text-sm line-clamp-1 ${p.status === 'Agotado' ? 'text-secondary/50' : 'text-on-surface'}`}>{p.name}</h4>
+                      </div>
+                      <div className="flex items-center mt-2">
+                        <span className={`font-price-lg ${p.original ? 'text-red-600' : 'text-slate-900'} font-bold text-sm ${p.status === 'Agotado' ? 'text-secondary/50' : ''}`}>{p.price}{p.original && <span className="ml-1.5 text-[11px] font-normal text-secondary line-through">{p.original}</span>}</span>
+                      </div>
+                    </div>
+                  </Link>
+                ))}
+              </div>
+            </section>
+          );
+
+          const serviciosBloque = serviciosSection ? (
+            renderCarruselSeccion(serviciosSection, '/explore?vista=servicios')
+          ) : (
+            <section className="flex flex-col gap-3">
+              <div className="flex justify-between items-end mb-1">
+                <h3 className="font-headline-md text-on-surface">Servicios 🛠️</h3>
+                <Link
+                  href="/explore?vista=servicios"
+                  className="text-primary font-label-md text-sm bg-primary-fixed px-3 py-1 rounded-full active:scale-95 transition-all"
+                >
+                  Ver todo
+                </Link>
+              </div>
+              <div className="flex gap-3 overflow-x-auto hide-scrollbar -mx-container-margin px-container-margin pb-3 snap-x scroll-pl-container-margin lg:scroll-pl-0" style={{ scrollbarWidth: 'none' }}>
+                {RUBROS_SERVICIOS.map((r) => (
+                  <Link
+                    key={r.nombre}
+                    href="/explore?vista=servicios"
+                    className="min-w-[175px] w-[175px] bg-white rounded-2xl p-3.5 shadow-[0_15px_15px_rgba(0,0,0,0.04)] border border-surface-container-highest snap-start flex flex-col gap-2.5 hover:border-primary/30 active:scale-[0.98] transition-all"
+                  >
+                    <div className="w-10 h-10 rounded-xl bg-primary-fixed flex items-center justify-center shrink-0">
+                      <span className="material-symbols-outlined text-primary text-[20px]">{r.icon}</span>
+                    </div>
+                    <div className="min-w-0">
+                      <h4 className="font-headline-sm text-sm text-on-surface leading-snug line-clamp-2">{r.nombre}</h4>
+                      <p className="font-body-md text-[11px] text-secondary line-clamp-2 mt-1 leading-snug">{r.desc}</p>
+                    </div>
+                  </Link>
+                ))}
+              </div>
+            </section>
+          );
+
+          return (
           <div className="flex flex-col gap-6">
-            
-            {/* Tiendas Destacadas */}
+            {/* 1. Productos para ti */}
+            {paraTiSection && renderCarruselSeccion(paraTiSection)}
+
+            {/* 2. Tiendas Destacadas */}
             <section className="flex flex-col gap-3">
               <div className="flex justify-between items-end mb-1">
                 <h3 className="font-headline-md text-on-surface">Tiendas Destacadas</h3>
@@ -796,68 +912,17 @@ function ExploreContenido() {
               </div>
             </section>
 
-            {sections.filter((section) => section.products.length > 0).map((section) => (
-              <section key={section.id} className="flex flex-col gap-3">
-                <div className="flex justify-between items-end mb-1">
-                  <h3 className="font-headline-md text-on-surface">{section.title}</h3>
-                  <button 
-                    onClick={() => setActiveCategory(section.id)}
-                    className="text-primary font-label-md text-sm bg-primary-fixed px-3 py-1 rounded-full active:scale-95 transition-all"
-                  >
-                    Ver todo
-                  </button>
-                </div>
-                <div className="flex gap-3 overflow-x-auto hide-scrollbar -mx-container-margin px-container-margin pb-3 snap-x scroll-pl-container-margin lg:scroll-pl-0" style={{ scrollbarWidth: 'none' }}>
-                  {section.products.slice(0, 12).map((p: any, idx) => (
-                    <Link
-                      key={idx}
-                      href={hrefTienda(p.slug, p.externalUrl)}
-                      target={esFuera(hrefTienda(p.slug, p.externalUrl)) ? '_blank' : undefined}
-                      rel={esFuera(hrefTienda(p.slug, p.externalUrl)) ? 'noopener' : undefined}
-                      className="min-w-[160px] w-[160px] bg-white rounded-2xl shadow-[0_15px_15px_rgba(0,0,0,0.04)] overflow-hidden flex flex-col border border-surface-container-highest snap-start"
-                    >
-                      <div className="relative aspect-square overflow-hidden bg-surface-container-low">
-                        <img className={`w-full h-full object-cover ${p.status === 'Agotado' ? 'grayscale opacity-60' : ''}`} src={p.img} alt={p.name} />
-                        <div className="absolute top-2 left-2 bg-[#dc3225] text-white text-[10px] font-black px-2 py-0.5 rounded-lg">{p.badge}</div>
-                        <button
-                          type="button"
-                          onClick={(e) => toggleFavorito(e, p)}
-                          aria-label={esFavorito(p.slug, p.id) ? 'Quitar de favoritos' : 'Guardar en favoritos'}
-                          className="absolute top-2 right-2 w-8 h-8 bg-white/85 backdrop-blur rounded-full flex items-center justify-center shadow-sm active:scale-90 transition-transform z-10"
-                        >
-                          <span className="material-symbols-outlined text-[18px]" style={{ color: esFavorito(p.slug, p.id) ? '#dc2626' : undefined, fontVariationSettings: esFavorito(p.slug, p.id) ? "'FILL' 1" : "'FILL' 0" }}>favorite</span>
-                        </button>
-                        {p.store && (
-                          <div className="absolute bottom-2 left-2 bg-white/95 backdrop-blur-sm shadow-sm rounded-lg px-2 py-1 flex items-center gap-1 border border-surface-container-highest">
-                            {p.logo ? (
-                              <img loading="lazy" decoding="async" alt={p.store} className="w-3.5 h-3.5 rounded-full object-cover" src={p.logo} />
-                            ) : (
-                              <span className="w-3.5 h-3.5 rounded-full bg-surface-container-highest flex items-center justify-center text-[7px] font-bold text-secondary shrink-0">{p.store.charAt(0)}</span>
-                            )}
-                            <span className="text-[9px] font-label-md text-on-surface uppercase truncate max-w-[65px]">{p.store}</span>
-                          </div>
-                        )}
-                        {p.status === 'Agotado' && (
-                          <div className="absolute inset-0 bg-white/40 flex items-center justify-center backdrop-blur-[1px]">
-                            <span className="bg-black/85 text-white text-[10px] font-black px-2 py-0.5 rounded-full tracking-wider uppercase shadow-md">Agotado</span>
-                          </div>
-                        )}
-                      </div>
-                      <div className="p-3 flex flex-col flex-1 justify-between">
-                        <div>
-                          <h4 className={`font-headline-sm text-sm line-clamp-1 ${p.status === 'Agotado' ? 'text-secondary/50' : 'text-on-surface'}`}>{p.name}</h4>
-                        </div>
-                        <div className="flex items-center mt-2">
-                          <span className={`font-price-lg ${p.original ? 'text-red-600' : 'text-slate-900'} font-bold text-sm ${p.status === 'Agotado' ? 'text-secondary/50' : ''}`}>{p.price}{p.original && <span className="ml-1.5 text-[11px] font-normal text-secondary line-through">{p.original}</span>}</span>
-                        </div>
-                      </div>
-                    </Link>
-                  ))}
-                </div>
-              </section>
-            ))}
+            {/* 3 y 4. Primeras filas de productos / promociones */}
+            {restoSections.slice(0, 2).map((section) => renderCarruselSeccion(section))}
+
+            {/* 5. Servicios */}
+            {serviciosBloque}
+
+            {/* 6+. Resto de productos y categorías */}
+            {restoSections.slice(2).map((section) => renderCarruselSeccion(section))}
           </div>
-        ) : viewMode === 'stores' ? (
+          );
+        })() : viewMode === 'stores' ? (
           <section className="flex flex-col gap-5">
             <div className="flex flex-col gap-1">
               <h2 className="font-headline-md text-on-surface">Nuestras Tiendas</h2>

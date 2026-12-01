@@ -104,7 +104,7 @@ export function useCiudad() {
 // ── Selector del header ─────────────────────────────────────────────────────
 // Reemplaza el "Entregar en <dirección>" hardcodeado del AppHeader. Muestra la
 // ciudad elegida y, al tocar, abre un panel con la lista + "usar mi ubicación".
-export function CitySwitcher({ variant }: { variant: 'mobile' | 'desktop' }) {
+export function CitySwitcher({ variant }: { variant: 'mobile' | 'desktop' | 'pill' }) {
   const { slug, ciudad, listo, detectando, avisoGeo, cerrarAviso, elegir, detectar } = useCiudad();
   const [abierto, setAbierto] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
@@ -139,14 +139,17 @@ export function CitySwitcher({ variant }: { variant: 'mobile' | 'desktop' }) {
           setAbierto((v) => !v);
           if (!abierto) cerrarAviso();
         }}
+        aria-label={`Ciudad: ${etiqueta}`}
         className={
           variant === 'mobile'
             ? 'flex items-center gap-2 min-w-0 flex-1 pr-2 text-left'
-            : 'flex items-center gap-1.5 text-secondary group cursor-pointer'
+            : variant === 'pill'
+              ? 'flex items-center gap-1.5 px-3 h-12 rounded-2xl bg-white border border-surface-container-highest shadow-[0_2px_10px_rgba(0,0,0,0.03)] hover:border-primary/40 active:scale-95 transition-all'
+              : 'flex items-center gap-1.5 text-secondary group cursor-pointer'
         }
       >
         <span
-          className="material-symbols-outlined text-primary text-[20px]"
+          className={`material-symbols-outlined text-primary ${variant === 'pill' ? 'text-[18px]' : 'text-[20px]'}`}
           style={{ fontVariationSettings: "'FILL' 1" }}
         >
           location_on
@@ -163,6 +166,15 @@ export function CitySwitcher({ variant }: { variant: 'mobile' | 'desktop' }) {
               <span className="material-symbols-outlined text-sm text-secondary">expand_more</span>
             </span>
           </span>
+        ) : variant === 'pill' ? (
+          <>
+            <span className="font-label-md text-xs font-bold text-on-surface max-w-[92px] truncate">
+              {ciudad ? ciudad.nombre : 'Ciudad'}
+            </span>
+            <span className="material-symbols-outlined text-[16px] text-secondary shrink-0">
+              expand_more
+            </span>
+          </>
         ) : (
           <>
             <span className="font-label-md text-label-md group-hover:text-primary transition-colors">
@@ -177,7 +189,7 @@ export function CitySwitcher({ variant }: { variant: 'mobile' | 'desktop' }) {
 
       {/* Aviso adaptativo si falló la detección: no desborda la pantalla y se puede cerrar */}
       {!abierto && avisoGeo && (
-        <div className="absolute left-0 top-full mt-2 z-[70] w-[min(calc(100vw-32px),320px)] bg-white/95 backdrop-blur-md border border-surface-container-highest shadow-[0_10px_25px_rgba(0,0,0,0.12)] rounded-2xl p-2.5 flex items-start gap-2 animate-in fade-in slide-in-from-top-1 duration-200">
+        <div className={`absolute ${variant === 'pill' ? 'right-0' : 'left-0'} top-full mt-2 z-[70] w-[min(calc(100vw-32px),320px)] bg-white/95 backdrop-blur-md border border-surface-container-highest shadow-[0_10px_25px_rgba(0,0,0,0.12)] rounded-2xl p-2.5 flex items-start gap-2 animate-in fade-in slide-in-from-top-1 duration-200`}>
           <span
             className="material-symbols-outlined text-[17px] text-amber-600 shrink-0 mt-0.5"
             style={{ fontVariationSettings: "'FILL' 1" }}
@@ -204,7 +216,7 @@ export function CitySwitcher({ variant }: { variant: 'mobile' | 'desktop' }) {
       )}
 
       {abierto && (
-        <div className="absolute left-0 top-full mt-2 z-[60] w-[280px] rounded-2xl border border-surface-container-highest bg-surface shadow-[0_20px_40px_rgba(0,0,0,0.12)] p-2">
+        <div className={`absolute ${variant === 'pill' ? 'right-0' : 'left-0'} top-full mt-2 z-[60] w-[280px] rounded-2xl border border-surface-container-highest bg-surface shadow-[0_20px_40px_rgba(0,0,0,0.12)] p-2`}>
           <button
             type="button"
             onClick={detectar}

@@ -122,25 +122,69 @@ function SectionHead({ title, href, cta = 'Ver todo' }: { title: string; href: s
 const CAROUSEL = "flex gap-3 overflow-x-auto hide-scrollbar -mx-container-margin px-container-margin lg:mx-0 lg:px-0 pb-2 snap-x scroll-pl-container-margin lg:scroll-pl-0";
 
 // Un solo banner de portada que rota entre notas de la Revista y promos.
-// Mismo diseño en móvil y escritorio: foto a sangre, kicker + titular abajo,
-// flechas a los lados y puntos de posición. Rota solo cada 6 s.
+// Mismo diseño en móvil y escritorio: foto a sangre, deslizable con el dedo (swipe),
+// puntos de posición y botón "Ir" abajo a la derecha cuando el banner tiene enlace activo.
 function PortadaCarrusel({ notas, promos, style, cargando }: { notas: NotaHome[]; promos: Slide[]; style: BannerStyle; cargando: boolean }) {
   const slides = React.useMemo(() => armarSlides(notas, promos), [notas, promos]);
   const [i, setI] = useState(0);
+  const [dragX, setDragX] = useState(0);
   const n = slides.length;
+
+  const touchStartX = React.useRef<number | null>(null);
+  const touchStartY = React.useRef<number | null>(null);
+  const ejeBloqueado = React.useRef<'x' | 'y' | null>(null);
+  const didSwipe = React.useRef(false);
+  const pausaHasta = React.useRef(0);
 
   // Si cambia la cantidad de slides (llegan las notas reales), no dejar el
   // índice fuera de rango.
   useEffect(() => { setI((v) => (v < n ? v : 0)); }, [n]);
 
   const next = useCallback(() => setI((v) => (n ? (v + 1) % n : 0)), [n]);
-  const prev = () => setI((v) => (n ? (v - 1 + n) % n : 0));
+  const prev = useCallback(() => setI((v) => (n ? (v - 1 + n) % n : 0)), [n]);
 
   useEffect(() => {
     if (n < 2) return;
-    const id = setInterval(next, 6000);
+    const id = setInterval(() => {
+      if (Date.now() < pausaHasta.current || touchStartX.current !== null) return;
+      next();
+    }, 6000);
     return () => clearInterval(id);
   }, [next, n]);
+
+  const onTouchStart = (e: React.TouchEvent) => {
+    if (n < 2) return;
+    touchStartX.current = e.touches[0].clientX;
+    touchStartY.current = e.touches[0].clientY;
+    ejeBloqueado.current = null;
+    didSwipe.current = false;
+    pausaHasta.current = Date.now() + 6000;
+  };
+
+  const onTouchMove = (e: React.TouchEvent) => {
+    if (touchStartX.current === null || touchStartY.current === null) return;
+    const dx = e.touches[0].clientX - touchStartX.current;
+    const dy = e.touches[0].clientY - touchStartY.current;
+    if (!ejeBloqueado.current && (Math.abs(dx) > 8 || Math.abs(dy) > 8)) {
+      ejeBloqueado.current = Math.abs(dx) >= Math.abs(dy) ? 'x' : 'y';
+    }
+    if (ejeBloqueado.current === 'x') {
+      didSwipe.current = true;
+      setDragX(dx);
+    }
+  };
+
+  const onTouchEnd = () => {
+    if (ejeBloqueado.current === 'x' && Math.abs(dragX) > 45 && n > 1) {
+      if (dragX < 0) next();
+      else prev();
+      pausaHasta.current = Date.now() + 6000;
+    }
+    touchStartX.current = null;
+    touchStartY.current = null;
+    ejeBloqueado.current = null;
+    setDragX(0);
+  };
 
   // Mientras llegan los datos reales: recuadro gris neutro (nunca un flyer de muestra).
   if (cargando) {
@@ -152,99 +196,168 @@ function PortadaCarrusel({ notas, promos, style, cargando }: { notas: NotaHome[]
   }
   if (n === 0) return null;
 
+  const slideActual = slides[i];
+  const linkActual = slideActual?.href?.trim() || '';
+
   return (
     <div className="w-screen mx-[calc(50%-50vw)] lg:w-full lg:mx-0">
-      <div className="relative overflow-hidden lg:rounded-2xl bg-surface-container-low shadow-sm aspect-video">
-        <div className="flex h-full transition-transform duration-500 ease-out" style={{ transform: `translateX(-${i * 100}%)` }}>
-          {slides.map((s, idx) => (
-            // La primera imagen es lo más grande de la pantalla (LCP): se pide primero y con prioridad; el resto espera.
-            <Link key={`${idx}-${s.href}`} href={s.href} className="group relative w-full h-full shrink-0">
-              {s.esEvento ? (
-                <div className="relative w-full h-full overflow-hidden bg-slate-950 flex items-center">
-                  {/* Fondo difuminado vivo y colorido del mismo flyer */}
-                  <img
-                    src={s.img}
-                    alt=""
-                    aria-hidden
-                    loading={idx === 0 ? 'eager' : 'lazy'}
-                    className="absolute inset-0 w-full h-full object-cover blur-2xl scale-125 brightness-95 saturate-150 pointer-events-none"
-                  />
-                  {/* Degradado suave para asegurar lectura perfecta del texto en el lado izquierdo */}
-                  <div className="absolute inset-0 bg-gradient-to-r from-black/75 via-black/40 to-transparent pointer-events-none" />
+      <div
+        onTouchStart={onTouchStart}
+        onTouchMove={onTouchMove}
+        onTouchEnd={onTouchEnd}
+        onTouchCancel={onTouchEnd}
+        className="relative overflow-hidden lg:rounded-2xl bg-surface-container-low shadow-sm aspect-video touch-pan-y select-none"
+      >
+        <div
+          className={`flex h-full ${dragX !== 0 ? 'transition-none' : 'transition-transform duration-500 ease-out'}`}
+          style={{ transform: `translateX(calc(-${i * 100}% + ${dragX}px))` }}
+        >
+          {slides.map((s, idx) => {
+            const href = s.href?.trim() || '';
+            const contenido = (
+              <>
+                {s.esEvento ? (
+                  <div className="relative w-full h-full overflow-hidden bg-slate-950 flex items-center">
+                    {/* Fondo difuminado vivo y colorido del mismo flyer */}
+                    <img
+                      src={s.img}
+                      alt=""
+                      aria-hidden
+                      loading={idx === 0 ? 'eager' : 'lazy'}
+                      className="absolute inset-0 w-full h-full object-cover blur-2xl scale-125 brightness-95 saturate-150 pointer-events-none"
+                    />
+                    {/* Degradado suave para asegurar lectura perfecta del texto en el lado izquierdo */}
+                    <div className="absolute inset-0 bg-gradient-to-r from-black/75 via-black/40 to-transparent pointer-events-none" />
 
-                  {/* 2 Columnas: Izquierda texto y detalles, Derecha flyer completo */}
-                  <div className="relative z-10 w-full h-full flex items-center justify-between p-3.5 sm:p-7 lg:p-10 gap-3 sm:gap-6">
-                    <div className="flex-1 min-w-0 max-w-[62%] sm:max-w-[58%] flex flex-col justify-center gap-1 sm:gap-2.5">
-                      {s.kicker && (
-                        <div className="inline-flex items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-full bg-emerald-500/25 border border-emerald-400/50 text-emerald-200 font-extrabold text-[9px] sm:text-xs tracking-wider uppercase w-fit truncate backdrop-blur-xs shadow-xs">
-                          <span className="material-symbols-outlined text-[11px] sm:text-[14px]">celebration</span>
-                          <span className="truncate">{s.kicker}</span>
+                    {/* 2 Columnas: Izquierda texto y detalles, Derecha flyer completo */}
+                    <div className="relative z-10 w-full h-full flex items-center justify-between p-3.5 sm:p-7 lg:p-10 gap-3 sm:gap-6">
+                      <div className="flex-1 min-w-0 max-w-[62%] sm:max-w-[58%] flex flex-col justify-center gap-1 sm:gap-2.5">
+                        {s.kicker && (
+                          <div className="inline-flex items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-full bg-emerald-500/25 border border-emerald-400/50 text-emerald-200 font-extrabold text-[9px] sm:text-xs tracking-wider uppercase w-fit truncate backdrop-blur-xs shadow-xs">
+                            <span className="material-symbols-outlined text-[11px] sm:text-[14px]">celebration</span>
+                            <span className="truncate">{s.kicker}</span>
+                          </div>
+                        )}
+                        <h2 className="font-extrabold text-white text-sm sm:text-2xl lg:text-3xl leading-tight line-clamp-2 drop-shadow-[0_2px_10px_rgba(0,0,0,0.8)]">
+                          {s.title}
+                        </h2>
+                        {s.sub && (
+                          <p className="text-white/90 text-[10px] sm:text-sm line-clamp-1 sm:line-clamp-2 max-w-md drop-shadow-[0_1px_4px_rgba(0,0,0,0.8)]">
+                            {s.sub}
+                          </p>
+                        )}
+                        <div className="pt-0.5 sm:pt-1">
+                          <span className="inline-flex items-center gap-1 px-2.5 py-1 sm:px-4 sm:py-2 rounded-full bg-white text-slate-900 font-extrabold text-[10px] sm:text-xs lg:text-sm group-hover:bg-emerald-400 group-hover:text-slate-950 transition-colors shadow-lg">
+                            <span>Ver evento</span>
+                            <span className="material-symbols-outlined text-[13px] sm:text-[16px]">arrow_forward</span>
+                          </span>
                         </div>
-                      )}
-                      <h2 className="font-extrabold text-white text-sm sm:text-2xl lg:text-3xl leading-tight line-clamp-2 drop-shadow-[0_2px_10px_rgba(0,0,0,0.8)]">
-                        {s.title}
-                      </h2>
-                      {s.sub && (
-                        <p className="text-white/90 text-[10px] sm:text-sm line-clamp-1 sm:line-clamp-2 max-w-md drop-shadow-[0_1px_4px_rgba(0,0,0,0.8)]">
-                          {s.sub}
-                        </p>
-                      )}
-                      <div className="pt-0.5 sm:pt-1">
-                        <span className="inline-flex items-center gap-1 px-2.5 py-1 sm:px-4 sm:py-2 rounded-full bg-white text-slate-900 font-extrabold text-[10px] sm:text-xs lg:text-sm group-hover:bg-emerald-400 group-hover:text-slate-950 transition-colors shadow-lg">
-                          <span>Ver evento</span>
-                          <span className="material-symbols-outlined text-[13px] sm:text-[16px]">arrow_forward</span>
-                        </span>
+                      </div>
+
+                      {/* Flyer completo a la derecha, sin recortar */}
+                      <div className="h-full max-h-full max-w-[36%] sm:max-w-[40%] flex items-center justify-center shrink-0">
+                        <img
+                          src={s.img}
+                          alt={s.title}
+                          loading={idx === 0 ? 'eager' : 'lazy'}
+                          fetchPriority={idx === 0 ? 'high' : 'auto'}
+                          className="h-full w-auto max-h-[90%] object-contain rounded-lg sm:rounded-2xl shadow-2xl border border-white/25 group-hover:scale-105 transition-transform duration-500"
+                        />
                       </div>
                     </div>
-
-                    {/* Flyer completo a la derecha, sin recortar */}
-                    <div className="h-full max-h-full max-w-[36%] sm:max-w-[40%] flex items-center justify-center shrink-0">
-                      <img
-                        src={s.img}
-                        alt={s.title}
-                        loading={idx === 0 ? 'eager' : 'lazy'}
-                        fetchPriority={idx === 0 ? 'high' : 'auto'}
-                        className="h-full w-auto max-h-[90%] object-contain rounded-lg sm:rounded-2xl shadow-2xl border border-white/25 group-hover:scale-105 transition-transform duration-500"
-                      />
-                    </div>
                   </div>
+                ) : s.pura ? (
+                  <>
+                    <img src={s.img} alt="" aria-hidden loading={idx === 0 ? 'eager' : 'lazy'} className="absolute inset-0 w-full h-full object-cover blur-2xl scale-110 opacity-60" />
+                    <img src={s.img} alt={s.title} loading={idx === 0 ? 'eager' : 'lazy'} fetchPriority={idx === 0 ? 'high' : 'auto'} className="absolute inset-0 w-full h-full object-contain" />
+                  </>
+                ) : (
+                  <img src={s.img} alt={s.title} loading={idx === 0 ? 'eager' : 'lazy'} fetchPriority={idx === 0 ? 'high' : 'auto'} className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.03]" />
+                )}
+                {s.portrait && (
+                  <div className="absolute top-3 left-3 lg:top-5 lg:left-5 w-16 h-16 lg:w-24 lg:h-24 rounded-full overflow-hidden border-4 border-white shadow-xl z-10">
+                    <img src={s.portrait} alt="" className="w-full h-full object-cover" />
+                  </div>
+                )}
+                {!s.esEvento && <BannerOverlay style={style} tag={s.kicker} title1={s.title} />}
+              </>
+            );
+
+            if (!href) {
+              return (
+                <div key={`${idx}-sin-link`} className="group relative w-full h-full shrink-0">
+                  {contenido}
                 </div>
-              ) : s.pura ? (
-                <>
-                  <img src={s.img} alt="" aria-hidden loading={idx === 0 ? 'eager' : 'lazy'} className="absolute inset-0 w-full h-full object-cover blur-2xl scale-110 opacity-60" />
-                  <img src={s.img} alt={s.title} loading={idx === 0 ? 'eager' : 'lazy'} fetchPriority={idx === 0 ? 'high' : 'auto'} className="absolute inset-0 w-full h-full object-contain" />
-                </>
-              ) : (
-                <img src={s.img} alt={s.title} loading={idx === 0 ? 'eager' : 'lazy'} fetchPriority={idx === 0 ? 'high' : 'auto'} className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.03]" />
-              )}
-              {s.portrait && (
-                <div className="absolute top-3 left-3 lg:top-5 lg:left-5 w-16 h-16 lg:w-24 lg:h-24 rounded-full overflow-hidden border-4 border-white shadow-xl z-10">
-                  <img src={s.portrait} alt="" className="w-full h-full object-cover" />
-                </div>
-              )}
-              {!s.esEvento && <BannerOverlay style={style} tag={s.kicker} title1={s.title} />}
-            </Link>
-          ))}
+              );
+            }
+            if (esFuera(href)) {
+              return (
+                <a
+                  key={`${idx}-${href}`}
+                  href={href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={(e) => { if (didSwipe.current) { e.preventDefault(); didSwipe.current = false; } }}
+                  className="group relative w-full h-full shrink-0"
+                >
+                  {contenido}
+                </a>
+              );
+            }
+            return (
+              <Link
+                key={`${idx}-${href}`}
+                href={href}
+                onClick={(e) => { if (didSwipe.current) { e.preventDefault(); didSwipe.current = false; } }}
+                className="group relative w-full h-full shrink-0"
+              >
+                {contenido}
+              </Link>
+            );
+          })}
         </div>
 
-        <div className="absolute bottom-3 right-3 flex gap-1.5 z-20 sm:contents">
-        <button onClick={(e) => { e.preventDefault(); prev(); }} aria-label="Anterior" className="flex sm:absolute sm:left-3 sm:top-1/2 sm:-translate-y-1/2 w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-white/90 items-center justify-center shadow-md active:scale-90 transition-transform">
-          <span className="material-symbols-outlined text-[18px] sm:text-[20px] text-on-surface">chevron_left</span>
-        </button>
-        <button onClick={(e) => { e.preventDefault(); next(); }} aria-label="Siguiente" className="flex sm:absolute sm:right-3 sm:top-1/2 sm:-translate-y-1/2 w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-white/90 items-center justify-center shadow-md active:scale-90 transition-transform">
-          <span className="material-symbols-outlined text-[18px] sm:text-[20px] text-on-surface">chevron_right</span>
-        </button>
-        </div>
-        <div className="absolute bottom-3 left-0 right-0 flex justify-center gap-1.5">
-          {slides.map((_, idx) => (
-            <button
-              key={idx}
-              onClick={(e) => { e.preventDefault(); setI(idx); }}
-              aria-label={`Ir al banner ${idx + 1}`}
-              className={`h-1.5 rounded-full transition-all ${idx === i ? 'w-5 bg-white' : 'w-1.5 bg-white/50'}`}
-            />
-          ))}
-        </div>
+        {/* Botón "Ir" donde iban los controles de cambio, visible solo si el banner tiene link activado */}
+        {linkActual && (
+          esFuera(linkActual) ? (
+            <a
+              href={linkActual}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="absolute bottom-3 right-3 z-20 inline-flex items-center gap-1 px-3.5 py-1.5 rounded-full bg-white/95 hover:bg-white text-on-surface font-headline-sm text-xs font-extrabold shadow-md active:scale-95 transition-all"
+            >
+              <span>Ir</span>
+              <span className="material-symbols-outlined text-[15px]">arrow_forward</span>
+            </a>
+          ) : (
+            <Link
+              href={linkActual}
+              className="absolute bottom-3 right-3 z-20 inline-flex items-center gap-1 px-3.5 py-1.5 rounded-full bg-white/95 hover:bg-white text-on-surface font-headline-sm text-xs font-extrabold shadow-md active:scale-95 transition-all"
+            >
+              <span>Ir</span>
+              <span className="material-symbols-outlined text-[15px]">arrow_forward</span>
+            </Link>
+          )
+        )}
+
+        {n > 1 && (
+          <div className="absolute bottom-3 left-0 right-0 flex justify-center gap-1.5 z-10 pointer-events-none">
+            {slides.map((_, idx) => (
+              <button
+                key={idx}
+                type="button"
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  setI(idx);
+                  pausaHasta.current = Date.now() + 6000;
+                }}
+                aria-label={`Ir al banner ${idx + 1}`}
+                className={`pointer-events-auto h-1.5 rounded-full transition-all ${idx === i ? 'w-5 bg-white' : 'w-1.5 bg-white/50'}`}
+              />
+            ))}
+          </div>
+        )}
       </div>
     </div>
   );

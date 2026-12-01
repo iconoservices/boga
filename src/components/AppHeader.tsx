@@ -60,6 +60,7 @@ export default function AppHeader({
 
   const displayCartCount = propCartCount !== undefined ? propCartCount : contextCartCount;
   const handleCartClick = propOnCartClick || (() => setIsCartOpen(true));
+  const enMarket = pathname.startsWith('/market') || pathname.startsWith('/explore');
 
   return (
     <header
@@ -72,8 +73,13 @@ export default function AppHeader({
       <div className="flex lg:hidden flex-col px-container-margin pt-4 pb-2">
         {/* Location & Icons Row */}
         <div className="flex items-center justify-between">
-          {/* Address Selection — o wordmark en pantallas de lectura */}
-          {showLocation ? (
+          {/* En Market muestra la marca "Boga Market" y el selector pasa junto al buscador; en pantallas de lectura muestra "BogaHub" */}
+          {enMarket ? (
+            <Link href="/explore" className="flex items-center gap-2 min-w-0 flex-1 pr-2">
+              <img src="/logo-mark.svg" alt="" className="w-8 h-8 shrink-0" />
+              <span className="font-headline-sm text-headline-sm text-on-surface truncate">Boga Market</span>
+            </Link>
+          ) : showLocation ? (
             <CitySwitcher variant="mobile" />
           ) : (
             <Link href="/" className="flex items-center gap-2 min-w-0 flex-1 pr-2">

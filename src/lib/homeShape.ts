@@ -69,11 +69,13 @@ export function armarPromos(banners: any[]): HomeSlide[] {
       (b.tag && /pr[oó]ximo evento/i.test(b.tag)) ||
       (b.id && String(b.id).startsWith('auto-event-'));
 
+    const rawLink = typeof b.link === 'string' ? b.link.trim() : '';
+
     return {
       kicker: conTexto ? (b.tag || 'Promo') : '',
       title: conTexto ? [b.title1, b.title2].filter(Boolean).join(' ') : '',
       sub: b.sub || '',
-      href: b.link || (esEvento ? '/eventos' : '/explore'),
+      href: rawLink || (esEvento ? '/eventos' : ''),
       img: b.image,
       pura: !conTexto && !esEvento,
       esEvento: !!esEvento,
