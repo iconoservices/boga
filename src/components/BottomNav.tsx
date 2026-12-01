@@ -18,11 +18,11 @@ export default function BottomNav() {
   const [ocultoScroll, setOcultoScroll] = useState(false);
   const activeRef = useRef<HTMLAnchorElement>(null);
 
-  // En Inicio (/) ocultamos la pastilla al bajar haciendo scroll para dar más aire al contenido,
-  // y vuelve a aparecer al subir, al inicio de la página o al llegar al final.
+  // En Inicio (/) y Trabajos (/trabajos*) ocultamos la pastilla al bajar haciendo scroll
+  // para dar más aire al contenido, y vuelve a aparecer al subir, al inicio o al final.
   useEffect(() => {
     setOcultoScroll(false);
-    if (pathname !== '/') return;
+    if (pathname !== '/' && !pathname.startsWith('/trabajos')) return;
     let lastY = window.scrollY;
     let pivotY = lastY;
     let lastDir = 0;
