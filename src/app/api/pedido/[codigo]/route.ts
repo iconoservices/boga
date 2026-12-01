@@ -127,7 +127,7 @@ export async function PATCH(request: Request, { params }: Params) {
     await avisarChofer(db, id, {
       title: '🛵 Pedido para entregar',
       body: `${r.tienda?.name ?? o.store}: ${o.customer_address || 'delivery'}`,
-      url: '/transporte/chofer',
+      url: '/repartidor',
       tag: `entrega-${codigo}`,
       requireInteraction: true,
       vibrate: [250, 120, 250],

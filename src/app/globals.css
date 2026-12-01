@@ -141,6 +141,9 @@ body { transition: padding-left 0.2s ease; }
     opacity: 0;
     border-top-color: transparent;
   }
+  html[data-sidebar='open'] [data-app-header] {
+    display: none;
+  }
 }
 
 /* Texto en loop de la banda "Descubre Pucallpa". Solo mueve `transform`

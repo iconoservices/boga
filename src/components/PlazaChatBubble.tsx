@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
+import { createPortal } from 'react-dom';
 import { usePathname } from 'next/navigation';
 import { RUTAS_DE_BOGAHUB } from '@/lib/rutasBoga';
 import { supabase } from '@/lib/supabase';
@@ -106,13 +107,16 @@ export default function PlazaChatBubble() {
   const [inputText, setInputText] = useState('');
   const [authorName, setAuthorName] = useState('');
   const [isEditingName, setIsEditingName] = useState(false);
-  const [hasNewBadge, setHasNewBadge] = useState(true);
+  const [unreadCount, setUnreadCount] = useState(0);
+  const [scrollNudge, setScrollNudge] = useState(0);
   const [likedIds, setLikedIds] = useState<(string | number)[]>([]);
   const [cargando, setCargando] = useState(false);
   const [enviando, setEnviando] = useState(false);
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const isOpenRef = useRef(isOpen);
+  useEffect(() => { isOpenRef.current = isOpen; }, [isOpen]);
 
   // 1. Detectar si estamos en un subdominio de tienda
   useEffect(() => {
@@ -167,7 +171,20 @@ export default function PlazaChatBubble() {
         // Si la tabla aún no se ha creado o está vacía, mostrar semillas para dar vida
         setMessages(FALLBACK_MESSAGES);
       } else {
-        setMessages(data as PlazaMessage[]);
+        const list = data as PlazaMessage[];
+        setMessages(list);
+        try {
+          const lastSeen = localStorage.getItem('boga_plaza_last_seen');
+          if (!lastSeen) {
+            // Primera visita: guarda el último mensaje actual para avisar recién cuando llegue uno nuevo después
+            const latest = list[list.length - 1]?.created_at;
+            if (latest) localStorage.setItem('boga_plaza_last_seen', latest);
+          } else if (!isOpenRef.current) {
+            const seenMs = new Date(lastSeen).getTime();
+            const nuevos = list.filter((m) => Boolean(m.created_at) && new Date(m.created_at!).getTime() > seenMs).length;
+            if (nuevos > 0) setUnreadCount(nuevos);
+          }
+        } catch {}
       }
     } catch {
       setMessages(FALLBACK_MESSAGES);
@@ -191,8 +208,10 @@ export default function PlazaChatBubble() {
             if (prev.some((m) => String(m.id) === String(nuevo.id))) return prev;
             return [...prev, nuevo];
           });
-          if (!isOpen) {
-            setHasNewBadge(true);
+          if (!isOpenRef.current) {
+            setUnreadCount((c) => c + 1);
+          } else if (nuevo.created_at) {
+            try { localStorage.setItem('boga_plaza_last_seen', nuevo.created_at); } catch {}
           }
         }
       )
@@ -201,12 +220,37 @@ export default function PlazaChatBubble() {
     return () => {
       supabase.removeChannel(canal);
     };
-  }, [isOpen, cargarMensajes]);
+  }, [cargarMensajes]);
 
-  // Scroll suave al último mensaje
+  // Movimiento sutil tipo burbuja al hacer scroll en la página
+  useEffect(() => {
+    let lastY = window.scrollY;
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    const onScroll = () => {
+      const y = window.scrollY;
+      const dy = y - lastY;
+      lastY = y;
+      if (Math.abs(dy) < 2) return;
+      const nudge = Math.max(-7, Math.min(7, -dy * 0.25));
+      setScrollNudge(nudge);
+      if (timer) clearTimeout(timer);
+      timer = setTimeout(() => setScrollNudge(0), 180);
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      if (timer) clearTimeout(timer);
+    };
+  }, []);
+
+  // Scroll suave al último mensaje y marcar como leídos al abrir
   useEffect(() => {
     if (isOpen && messages.length > 0) {
-      setHasNewBadge(false);
+      setUnreadCount(0);
+      try {
+        const latest = messages[messages.length - 1]?.created_at;
+        if (latest) localStorage.setItem('boga_plaza_last_seen', latest);
+      } catch {}
       const timer = setTimeout(() => {
         messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
       }, 120);
@@ -222,6 +266,28 @@ export default function PlazaChatBubble() {
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isOpen]);
+
+  // En escritorio con menú lateral abierto, el botón se acopla arriba de la píldora derecha
+  const [dockSlot, setDockSlot] = useState<HTMLElement | null>(null);
+  const [esDesktop, setEsDesktop] = useState(false);
+
+  useEffect(() => {
+    const mq = window.matchMedia('(min-width: 1024px)');
+    const actualizar = () => {
+      setEsDesktop(mq.matches);
+      setDockSlot(document.getElementById('boga-side-chat-slot'));
+    };
+    actualizar();
+    const enCambioSidebar = () => {
+      requestAnimationFrame(() => setDockSlot(document.getElementById('boga-side-chat-slot')));
+    };
+    mq.addEventListener('change', actualizar);
+    window.addEventListener('boga:sidebar', enCambioSidebar);
+    return () => {
+      mq.removeEventListener('change', actualizar);
+      window.removeEventListener('boga:sidebar', enCambioSidebar);
+    };
+  }, [pathname]);
 
   // Mostrar únicamente en el Home / Portada de BogaHub
   if (pathname !== '/') return null;
@@ -310,7 +376,7 @@ export default function PlazaChatBubble() {
     setLikedIds(newLikedIds);
     try {
       localStorage.setItem('boga_plaza_likes', JSON.stringify(newLikedIds));
-    } catch {}
+    } catch { }
 
     const delta = isLiked ? -1 : 1;
     const updatedLikes = Math.max(0, (msg.likes || 0) + delta);
@@ -327,43 +393,69 @@ export default function PlazaChatBubble() {
           .from('plaza_messages')
           .update({ likes: updatedLikes })
           .eq('id', msg.id);
-      } catch {}
+      } catch { }
     }
   };
 
+  const burbuja = (
+    <div
+      className="relative group transition-transform duration-300 ease-out"
+      style={{ transform: `translateY(${scrollNudge}px)` }}
+    >
+      {/* Micro-burbujas decorativas sutiles arriba a la izquierda */}
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute -top-2 -left-1 w-2.5 h-2.5 rounded-full bg-gradient-to-br from-rose-300/80 to-primary/70 border border-white/60 shadow-xs transition-transform duration-300 group-hover:-translate-y-1 group-hover:-translate-x-0.5"
+        style={scrollNudge ? { transform: `translateY(${scrollNudge * 0.5}px)` } : undefined}
+      />
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute -top-3.5 left-2 w-1.5 h-1.5 rounded-full bg-rose-200/85 border border-white/70 transition-transform duration-500 group-hover:-translate-y-1.5"
+        style={scrollNudge ? { transform: `translateY(${scrollNudge * 0.8}px)` } : undefined}
+      />
+
+      <button
+        onClick={() => setIsOpen(true)}
+        aria-label={unreadCount > 0 ? `Abrir Chat Boga (${unreadCount} mensajes nuevos)` : 'Abrir Chat Boga'}
+        title="Abrir Chat Boga"
+        className="relative w-14 h-14 flex flex-col items-center justify-center gap-0.5 bg-gradient-to-br from-[#e2362b] via-primary to-[#9c0f0a] text-white rounded-full shadow-[0_8px_20px_rgba(184,19,14,0.32),inset_0_2px_4px_rgba(255,255,255,0.35)] hover:shadow-[0_10px_24px_rgba(184,19,14,0.42),inset_0_2px_4px_rgba(255,255,255,0.45)] hover:-translate-y-0.5 hover:scale-105 active:scale-95 transition-all duration-200 border border-white/30 cursor-pointer overflow-visible"
+      >
+        {/* Brillo suave de burbuja arriba a la izquierda */}
+        <span aria-hidden="true" className="pointer-events-none absolute top-1.5 left-2.5 w-4 h-2 rounded-full bg-white/30 rotate-[-25deg] blur-[0.5px]" />
+
+        <span className="material-symbols-outlined text-[21px] text-white leading-none relative z-10 transition-transform duration-200 group-hover:scale-105">
+          forum
+        </span>
+        <span className="font-extrabold text-[9px] leading-none tracking-wide text-white/95 relative z-10">
+          Chat
+        </span>
+
+        {/* Notificación solo si hay mensaje nuevo sin leer */}
+        {unreadCount > 0 && (
+          <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-emerald-500 text-white font-black text-[9px] leading-none flex items-center justify-center border-2 border-white shadow-sm animate-bounce" style={{ animationIterationCount: 2 }}>
+            {unreadCount > 9 ? '9+' : unreadCount}
+          </span>
+        )}
+      </button>
+    </div>
+  );
+
+  const acopladoEnPildora = esDesktop && dockSlot;
+
   return (
     <>
-      {/* 🔴 Botón Burbuja Flotante */}
+      {/* 🔴 Botón Burbuja Flotante (en escritorio con menú abierto va arriba de la píldora lateral) */}
       <aside aria-label="Chat Boga" className="contents">
-        <div
-          className={`fixed z-40 transition-all duration-300 ${
-            isOpen ? 'scale-0 opacity-0 pointer-events-none' : 'scale-100 opacity-100'
-          } bottom-[calc(80px+env(safe-area-inset-bottom)+12px)] right-4 sm:bottom-6 sm:right-6`}
-        >
-          <button
-            onClick={() => setIsOpen(true)}
-            aria-label="Abrir Chat Boga"
-            className="group relative flex items-center gap-2 px-4 py-3 bg-gradient-to-r from-primary via-[#d82a20] to-[#b3140c] text-white rounded-full shadow-[0_8px_25px_rgba(184,19,14,0.4)] hover:shadow-[0_12px_32px_rgba(184,19,14,0.6)] active:scale-95 transition-all duration-200 border border-white/20"
+        {acopladoEnPildora ? (
+          !isOpen && createPortal(burbuja, dockSlot)
+        ) : (
+          <div
+            className={`fixed z-40 transition-all duration-300 ${isOpen ? 'scale-0 opacity-0 pointer-events-none' : 'scale-100 opacity-100'
+              } bottom-[calc(80px+env(safe-area-inset-bottom)+12px)] right-4 sm:bottom-24 sm:right-5`}
           >
-            <div className="relative flex items-center justify-center">
-              <span className="material-symbols-outlined text-[24px] text-white">
-                forum
-              </span>
-              <span className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
-              <span className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-emerald-400"></span>
-            </div>
-
-            <span className="font-bold text-xs tracking-wide hidden sm:inline">
-              Chat Boga
-            </span>
-
-            {hasNewBadge && (
-              <span className="bg-amber-400 text-amber-950 font-black text-[10px] px-2 py-0.5 rounded-full shadow-sm">
-                EN VIVO
-              </span>
-            )}
-          </button>
-        </div>
+            {burbuja}
+          </div>
+        )}
       </aside>
 
       {/* 💬 Ventana Modal / Drawer de Chat */}
@@ -426,11 +518,10 @@ export default function PlazaChatBubble() {
                   <button
                     key={ch.id}
                     onClick={() => setActiveChannel(ch.id)}
-                    className={`px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all flex items-center gap-1.5 ${
-                      active
-                        ? 'bg-primary text-white shadow-[0_2px_8px_rgba(184,19,14,0.35)] scale-[1.02]'
-                        : 'bg-white dark:bg-neutral-800/80 text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-neutral-700 border border-gray-200/70 dark:border-white/5'
-                    }`}
+                    className={`px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all flex items-center gap-1.5 ${active
+                      ? 'bg-primary text-white shadow-[0_2px_8px_rgba(184,19,14,0.35)] scale-[1.02]'
+                      : 'bg-white dark:bg-neutral-800/80 text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-neutral-700 border border-gray-200/70 dark:border-white/5'
+                      }`}
                   >
                     <span>{ch.label}</span>
                   </button>
@@ -467,26 +558,23 @@ export default function PlazaChatBubble() {
                   return (
                     <div
                       key={msg.id}
-                      className={`flex items-start gap-2.5 transition-all animate-in fade-in duration-200 ${
-                        isOwn ? 'flex-row-reverse' : ''
-                      }`}
+                      className={`flex items-start gap-2.5 transition-all animate-in fade-in duration-200 ${isOwn ? 'flex-row-reverse' : ''
+                        }`}
                     >
                       {/* Avatar */}
                       <div
-                        className={`w-8 h-8 rounded-full text-white font-extrabold text-xs flex items-center justify-center shrink-0 shadow-xs ${
-                          msg.avatar_color || 'bg-emerald-600'
-                        }`}
+                        className={`w-8 h-8 rounded-full text-white font-extrabold text-xs flex items-center justify-center shrink-0 shadow-xs ${msg.avatar_color || 'bg-emerald-600'
+                          }`}
                       >
                         {msg.author.charAt(0).toUpperCase()}
                       </div>
 
                       {/* Tarjeta de Mensaje */}
                       <div
-                        className={`max-w-[82%] rounded-2xl p-3 shadow-xs border transition-all ${
-                          isOwn
-                            ? 'bg-red-50/70 dark:bg-primary/15 border-primary/25 rounded-tr-xs text-gray-900 dark:text-white'
-                            : 'bg-white dark:bg-[#232227] border-gray-200/70 dark:border-white/10 rounded-tl-xs text-gray-900 dark:text-gray-100'
-                        }`}
+                        className={`max-w-[82%] rounded-2xl p-3 shadow-xs border transition-all ${isOwn
+                          ? 'bg-red-50/70 dark:bg-primary/15 border-primary/25 rounded-tr-xs text-gray-900 dark:text-white'
+                          : 'bg-white dark:bg-[#232227] border-gray-200/70 dark:border-white/10 rounded-tl-xs text-gray-900 dark:text-gray-100'
+                          }`}
                       >
                         {/* Cabecera del mensaje */}
                         <div className="flex items-center justify-between gap-2 mb-1">
@@ -524,11 +612,10 @@ export default function PlazaChatBubble() {
 
                           <button
                             onClick={() => handleToggleLike(msg)}
-                            className={`flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full transition-all active:scale-90 ${
-                              isLiked
-                                ? 'bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-800/40'
-                                : 'text-gray-400 hover:text-rose-500 hover:bg-gray-100 dark:hover:bg-neutral-800'
-                            }`}
+                            className={`flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full transition-all active:scale-90 ${isLiked
+                              ? 'bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-800/40'
+                              : 'text-gray-400 hover:text-rose-500 hover:bg-gray-100 dark:hover:bg-neutral-800'
+                              }`}
                           >
                             <span className="text-xs">{isLiked ? '❤️' : '🤍'}</span>
                             <span>{msg.likes > 0 ? msg.likes : ''}</span>

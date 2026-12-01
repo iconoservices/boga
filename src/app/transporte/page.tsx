@@ -9,6 +9,8 @@ import { fetchChoferes, type Chofer } from '@/lib/drivers';
 import { disponibleAhora, proximaApertura, resumenHorario } from '@/lib/horario';
 import { ubicacionActual, enlaceMapa, direccionDePunto, type ErrorUbicacion } from '@/lib/ubicacion';
 import { zonaMasCercana } from '@/lib/zonasTransporte';
+import { useEsSuperadmin } from '@/lib/superadmin';
+import { BannerVistaSuperadmin, SeccionEnPausa } from '@/components/SeccionEnPausa';
 
 // Taxi Seguro: por ahora es SOLO UN DIRECTORIO de choferes verificados
 // (mototaxi / auto / moto). No hay reserva ni pago dentro de la app todavía —
@@ -462,6 +464,7 @@ function QuickOrderCard() {
 }
 
 export default function TaxiSeguro() {
+  const { esSuperadmin, cargando: cargandoAdmin } = useEsSuperadmin();
   const { cartCount, setIsCartOpen } = useCart();
   const [filtro, setFiltro] = useState<Filtro>('Todos');
   const [interesado, setInteresado] = useState(false);
@@ -491,8 +494,12 @@ export default function TaxiSeguro() {
     .map((x) => x.c);
   const cuenta = (f: Filtro) => (f === 'Todos' ? choferes.length : choferes.filter((c) => c.tipo === f).length);
 
+  if (cargandoAdmin) return <div className="min-h-screen bg-background flex items-center justify-center text-secondary text-sm">Cargando…</div>;
+  if (!esSuperadmin) return <SeccionEnPausa titulo="Taxi Seguro" icono="local_taxi" />;
+
   return (
     <div style={themeVars}>
+      <BannerVistaSuperadmin seccion="Taxi Seguro" />
       <AppHeader cartCount={cartCount} onCartClick={() => setIsCartOpen(true)} />
 
       {/* Banda cívica */}

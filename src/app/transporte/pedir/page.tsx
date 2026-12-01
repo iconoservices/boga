@@ -9,11 +9,14 @@ import { useRouter } from 'next/navigation';
 import { ZONAS_TRANSPORTE, TIPOS_PEDIDO, CLAVE_PEDIDO_TAXI, zonaMasCercana } from '@/lib/zonasTransporte';
 import { ubicacionActual, mensajeUbicacion, type ErrorUbicacion, type Punto } from '@/lib/ubicacion';
 import { guardarCliente, leerCliente, normalizarCelular } from '@/lib/cliente';
+import { useEsSuperadmin } from '@/lib/superadmin';
+import { BannerVistaSuperadmin, SeccionEnPausa } from '@/components/SeccionEnPausa';
 
 const VERDE = '#00875A';
 const OFERTAS = [3, 4, 5, 6, 8, 10];
 
 export default function PedirTaxiPage() {
+  const { esSuperadmin, cargando: cargandoAdmin } = useEsSuperadmin();
   const router = useRouter();
   const [nombre, setNombre] = useState('');
   const [celular, setCelular] = useState('');
@@ -112,8 +115,12 @@ export default function PedirTaxiPage() {
   const chip = (activo: boolean) =>
     `px-3.5 py-2 rounded-full text-sm font-bold border transition-colors ${activo ? 'text-white border-transparent' : 'bg-white text-gray-700 border-gray-300'}`;
 
+  if (cargandoAdmin) return <div className="min-h-screen bg-[#f7f9f8] flex items-center justify-center text-gray-500 text-sm">Cargando…</div>;
+  if (!esSuperadmin) return <SeccionEnPausa titulo="Taxi Seguro" icono="local_taxi" />;
+
   return (
     <div className="min-h-screen bg-[#f7f9f8] text-gray-900">
+      <BannerVistaSuperadmin seccion="Pedir Taxi Seguro" />
       <header className="bg-white border-b border-black/5">
         <div className="max-w-xl mx-auto px-4 py-3 flex items-center gap-3">
           <Link href="/transporte" aria-label="Volver" className="w-9 h-9 rounded-full bg-gray-100 flex items-center justify-center font-bold">←</Link>

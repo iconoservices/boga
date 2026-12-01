@@ -55,6 +55,9 @@ export default function ProfilePage() {
   const [networkStoreName, setNetworkStoreName] = useState<string>('');
   const [hasNetworkStore, setHasNetworkStore] = useState(false);
 
+  // Acceso como Repartidor (solo visible si la cuenta está registrada o tiene token activo en este equipo)
+  const [repartidorAcceso, setRepartidorAcceso] = useState<{ nombre: string; storeSlug: string | null; token: string | null } | null>(null);
+
   const handleChangePassword = async (e: React.FormEvent) => {
     e.preventDefault();
     setPasswordError(null);
@@ -128,6 +131,41 @@ export default function ProfilePage() {
         }
       }
     } catch {}
+
+    // Verificar si la cuenta está registrada como repartidor activo (o tiene token guardado localmente)
+    supabase.auth.getSession().then(async ({ data }) => {
+      const accessToken = data.session?.access_token;
+      if (accessToken) {
+        try {
+          const res = await fetch('/api/repartidores/mio', {
+            headers: { Authorization: `Bearer ${accessToken}` },
+          });
+          if (res.ok) {
+            const info = await res.json();
+            if (info?.activo && info.token) {
+              setRepartidorAcceso({ nombre: info.nombre || 'Repartidor', storeSlug: info.storeSlug ?? null, token: info.token });
+              return;
+            }
+          }
+        } catch {}
+      }
+      try {
+        const tokLocal = localStorage.getItem('boga_chofer_token');
+        if (tokLocal) {
+          const res2 = await fetch(`/api/transporte/chofer?t=${encodeURIComponent(tokLocal)}`);
+          if (res2.ok) {
+            const info2 = await res2.json();
+            if (info2?.chofer?.nombre) {
+              setRepartidorAcceso({
+                nombre: info2.chofer.nombre,
+                storeSlug: info2.repartidorDe?.tienda ?? null,
+                token: tokLocal,
+              });
+            }
+          }
+        }
+      } catch {}
+    });
   }, [authLoading, authUser, router]);
 
   const initials = (user.name || '?').split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase();
@@ -297,6 +335,27 @@ export default function ProfilePage() {
                       </div>
                     </div>
                     <span className="material-symbols-outlined text-emerald-400 group-hover:text-emerald-700 group-hover:translate-x-0.5 transition text-[18px] shrink-0">chevron_right</span>
+                  </Link>
+                )}
+
+                {/* Repartidor · Entregas (solo aparece si la cuenta es repartidor activo) */}
+                {repartidorAcceso && (
+                  <Link
+                    href={repartidorAcceso.token ? `/repartidor?t=${encodeURIComponent(repartidorAcceso.token)}` : '/repartidor'}
+                    className="bg-white hover:bg-emerald-50/40 border border-emerald-200/80 rounded-2xl p-3.5 shadow-2xs hover:shadow-md transition-all flex items-center justify-between gap-3 group active:scale-[0.98]"
+                  >
+                    <div className="flex items-center gap-3 min-w-0">
+                      <div className="w-10 h-10 rounded-xl bg-[#00875A] text-white flex items-center justify-center shrink-0 shadow-2xs group-hover:scale-105 transition">
+                        <span className="material-symbols-outlined text-[20px]">two_wheeler</span>
+                      </div>
+                      <div className="min-w-0">
+                        <span className="text-[9px] font-extrabold text-[#00875A] uppercase tracking-wider block">
+                          {repartidorAcceso.storeSlug ? `Repartidor · ${repartidorAcceso.storeSlug}` : 'Repartidor BogaHub'}
+                        </span>
+                        <span className="text-xs font-black text-slate-900 truncate block mt-0.5">Mis entregas</span>
+                      </div>
+                    </div>
+                    <span className="material-symbols-outlined text-slate-400 group-hover:text-[#00875A] group-hover:translate-x-0.5 transition text-[18px] shrink-0">chevron_right</span>
                   </Link>
                 )}
               </div>

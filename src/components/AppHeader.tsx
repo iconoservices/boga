@@ -52,7 +52,7 @@ export default function AppHeader({
   const handleCartClick = propOnCartClick || (() => setIsCartOpen(true));
 
   return (
-    <header className="bg-surface sticky top-0 z-50 w-full shadow-[0px_15px_15px_rgba(0,0,0,0.04)] border-b border-surface-container-high">
+    <header data-app-header className="bg-surface sticky top-0 z-50 w-full shadow-[0px_15px_15px_rgba(0,0,0,0.04)] border-b border-surface-container-high">
       {/* Mobile Nav Row */}
       <div className="flex lg:hidden flex-col px-container-margin pt-4 pb-2">
         {/* Location & Icons Row */}
@@ -131,19 +131,19 @@ export default function AppHeader({
         </div>
       </div>
 
-      {/* Desktop Nav Row */}
-      <div className="hidden lg:flex items-center justify-between px-container-margin py-2.5 max-w-[1440px] mx-auto gap-4">
+      {/* Desktop Nav Row — una sola fila compacta con logo, secciones y acciones */}
+      <div className="hidden lg:flex items-center justify-between px-container-margin lg:px-6 py-2.5 max-w-[1440px] mx-auto gap-4">
         {/* Left: Brand logo & Location */}
-        <div className="flex items-center gap-5 shrink-0">
+        <div className="flex items-center gap-4 shrink-0">
           <Link href="/" className="flex items-center shrink-0" aria-label="BogaHub — Inicio">
             <img src="/logo.svg" alt="BogaHub" className="h-8 w-auto" />
           </Link>
           {showLocation && <CitySwitcher variant="desktop" />}
         </div>
 
-        <div className="flex-1" />
+        <SectionNav inline />
 
-        {/* Right: Actions — soporte · notificaciones · pedidos · carrito · perfil */}
+        {/* Right: Actions — soporte · notificaciones · compartir · carrito · perfil */}
         <div className="flex items-center gap-1.5 shrink-0">
           {showChat && (
             <button className="w-9 h-9 hover:bg-surface-container-high transition-colors rounded-full active:scale-95 flex items-center justify-center" title="Soporte por WhatsApp">
@@ -204,11 +204,6 @@ export default function AppHeader({
         </div>
       </div>
 
-      {/* Barra de secciones — debajo del header, a todo el ancho. Solo en
-          desktop: en mobile ya está el BottomNav con las mismas secciones. */}
-      <div className="hidden lg:block">
-        <SectionNav />
-      </div>
     </header>
   );
 }

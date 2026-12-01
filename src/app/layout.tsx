@@ -166,7 +166,7 @@ export default function RootLayout({
               var p=window.location.pathname;
               var routes=${JSON.stringify(RUTAS_HUB)};
               var show=p==='/'||routes.some(function(r){return p.indexOf(r)===0;});
-              if(show){document.documentElement.dataset.sidebar=localStorage.getItem('boga_sidebar_open')==='1'?'open':'rail';}
+              if(show){document.documentElement.dataset.sidebar=localStorage.getItem('boga_sidebar_open')==='0'?'rail':'open';}
             }catch(e){}})();`,
           }}
         />

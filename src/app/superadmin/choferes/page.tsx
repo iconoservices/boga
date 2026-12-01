@@ -213,6 +213,7 @@ export default function ChoferesAdmin() {
   };
 
   const enlaceDe = (a: DriverRow) => `${window.location.origin}/transporte/chofer?t=${a.token}`;
+  const enlaceRepartidor = (a: DriverRow) => `${window.location.origin}/repartidor?t=${a.token}`;
 
   const copiarEnlace = async (a: DriverRow) => {
     try { await navigator.clipboard.writeText(enlaceDe(a)); setCopiado(a.driver_id); setTimeout(() => setCopiado(null), 1800); }
@@ -672,7 +673,8 @@ export default function ChoferesAdmin() {
                       {appAbierta === d.id && accesos[d.id] && (() => {
                         const a = accesos[d.id];
                         const c = celulares[d.id];
-                        const wa = `https://wa.me/${(d.tel || '').replace(/\D/g, '')}?text=${encodeURIComponent(`Hola ${String(d.nombre).split(' ')[0]}, este es tu enlace PERSONAL de la app de repartidores de BogaHub. Ábrelo desde tu celular, toca "Activar avisos" y así te llegan los pedidos que te asignen para entregar. No lo compartas:\n\n${enlaceDe(a)}`)}`;
+                        const linkRep = enlaceRepartidor(a);
+                        const wa = `https://wa.me/${(d.tel || '').replace(/\D/g, '')}?text=${encodeURIComponent(`Hola ${String(d.nombre).split(' ')[0]}, este es tu enlace PERSONAL de la app de repartidores de BogaHub. Ábrelo desde tu celular, toca "Activar avisos" y así te llegan los pedidos que te asignen para entregar. No lo compartas:\n\n${linkRep}`)}`;
                         return (
                           <div className="w-full mt-2 pt-2 border-t border-surface-container-highest flex flex-col gap-2 bg-surface-container-low p-3 rounded-lg text-xs">
                             <div className="flex items-center justify-between gap-2">
@@ -680,10 +682,10 @@ export default function ChoferesAdmin() {
                               <span className="font-mono text-secondary text-[11px]">Token: {a.token.slice(0, 8)}…</span>
                             </div>
                             <div className="flex flex-wrap items-center gap-2">
-                              <input readOnly value={enlaceDe(a)} className="flex-1 min-w-[200px] bg-surface-container-lowest border border-surface-container-highest rounded px-2 py-1 text-[11px] font-mono text-secondary" />
-                              <button type="button" onClick={() => copiarEnlace(a)} className="px-2 py-1 rounded bg-surface-container-highest text-on-surface font-bold text-[11px]">{copiado === a.driver_id ? '✓ Copiado' : 'Copiar'}</button>
-                              <a href={enlaceDe(a)} target="_blank" rel="noreferrer" className="px-2.5 py-1 rounded bg-[#2170e4] text-white font-bold text-[11px] hover:bg-[#1a5ec4]">Abrir app ↗</a>
-                              <a href={`/transporte/chofer?ver=${d.id}`} target="_blank" rel="noreferrer" className="px-2.5 py-1 rounded bg-blue-50 border border-blue-200 text-blue-700 font-bold text-[11px] hover:bg-blue-100">👁 Ver como chofer</a>
+                              <input readOnly value={linkRep} className="flex-1 min-w-[200px] bg-surface-container-lowest border border-surface-container-highest rounded px-2 py-1 text-[11px] font-mono text-secondary" />
+                              <button type="button" onClick={async () => { try { await navigator.clipboard.writeText(linkRep); setCopiado(a.driver_id); setTimeout(() => setCopiado(null), 1800); } catch { setMsg('No se pudo copiar.'); } }} className="px-2 py-1 rounded bg-surface-container-highest text-on-surface font-bold text-[11px]">{copiado === a.driver_id ? '✓ Copiado' : 'Copiar'}</button>
+                              <a href={linkRep} target="_blank" rel="noreferrer" className="px-2.5 py-1 rounded bg-[#2170e4] text-white font-bold text-[11px] hover:bg-[#1a5ec4]">Abrir app ↗</a>
+                              <a href={`/repartidor?ver=${d.id}`} target="_blank" rel="noreferrer" className="px-2.5 py-1 rounded bg-blue-50 border border-blue-200 text-blue-700 font-bold text-[11px] hover:bg-blue-100">👁 Ver como repartidor</a>
                               <a href={wa} target="_blank" rel="noreferrer" className="px-2 py-1 rounded text-white font-bold text-[11px]" style={{ backgroundColor: VERDE }}>Enviar por WhatsApp</a>
                             </div>
                             <div className="flex items-center justify-between text-[11px] text-secondary">

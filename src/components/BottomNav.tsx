@@ -44,8 +44,8 @@ export default function BottomNav() {
   // pantalla limpia; en la portada de la Revista (/revista) sí se ve.
   const leyendoNota = pathname.startsWith('/revista/');
 
-  // El pedido de taxi y la app del chofer son pantallas de uso: sin la barra inferior.
-  const enPantallaDeTaxi = /^\/transporte\/(chofer|pedir|pedido)/.test(pathname);
+  // El pedido de taxi, la app del chofer y repartidor son pantallas de uso: sin la barra inferior.
+  const enPantallaDeTaxi = /^\/transporte\/(chofer|pedir|pedido)/.test(pathname) || pathname.startsWith('/repartidor');
 
   if (!onNavRoute || leyendoNota || enPantallaDeTaxi) return null;
 

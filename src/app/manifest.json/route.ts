@@ -44,8 +44,8 @@ export async function GET(request: NextRequest) {
   // publico (raiz) y el panel de administracion. Por defecto, el marketplace.
   // Tambien es lo que se instala desde una tienda SIN subdominio propio (ver mas abajo).
   const app = request.nextUrl.searchParams.get('app');
-  const respuestaPlataforma = (isAdmin: boolean) => {
-    const manifest = isAdmin
+  const respuestaPlataforma = (modo: 'admin' | 'repartidor' | 'boga') => {
+    const manifest = modo === 'admin'
       ? {
           id: '/admin',
           name: 'Boga Dash',
@@ -54,6 +54,16 @@ export async function GET(request: NextRequest) {
           start_url: '/admin',
           scope: '/admin',
           theme_color: '#5244e1',
+        }
+      : modo === 'repartidor'
+      ? {
+          id: '/repartidor',
+          name: 'Boga Repartidor',
+          short_name: 'Repartidor',
+          description: 'App privada de entregas y repartidores en BogaHub.',
+          start_url: '/repartidor',
+          scope: '/repartidor',
+          theme_color: '#00875A',
         }
       : {
           id: '/',
@@ -72,7 +82,7 @@ export async function GET(request: NextRequest) {
         background_color: '#ffffff',
         lang: 'es',
         orientation: 'portrait',
-        icons: isAdmin
+        icons: modo === 'admin'
           ? [
               {
                 src: BOGA_DEFAULT_ICON,
@@ -90,7 +100,7 @@ export async function GET(request: NextRequest) {
       { headers: { 'Content-Type': 'application/manifest+json' } }
     );
   };
-  if (!slug) return respuestaPlataforma(app === 'admin');
+  if (!slug) return respuestaPlataforma(app === 'admin' ? 'admin' : app === 'repartidor' ? 'repartidor' : 'boga');
 
   let dbLogo: string | null = null;
   let dbHero: string | null = null;
@@ -105,7 +115,7 @@ export async function GET(request: NextRequest) {
     // nombre y su logo. Sin subdominio, "Instalar" instala BogaHub: nombre e ícono de Boga, no los de la tienda.
     // (Con subdominio, dominio propio o enlace externo propio la tienda sí tiene app propia: ver lib/appPropia.ts.)
     if (data && slugDeSubdominio !== slug
-      && !tieneAppPropia({ subdominioActivo: data.subdominio_activo, modulos: data.modulos, externalUrl: data.external_url })) return respuestaPlataforma(false);
+      && !tieneAppPropia({ subdominioActivo: data.subdominio_activo, modulos: data.modulos, externalUrl: data.external_url })) return respuestaPlataforma('boga');
     if (data) {
       storeName = data.name;
       storeSlug = slug;

@@ -5,6 +5,8 @@ import AppHeader from '@/components/AppHeader';
 import { useCart } from '@/context/CartContext';
 import { fetchSorteos, type Sorteo } from '@/lib/sorteos';
 import { CarruselSorteos, LIMA, fechaCorta } from '@/components/SorteosCarrusel';
+import { useEsSuperadmin } from '@/lib/superadmin';
+import { BannerVistaSuperadmin, SeccionEnPausa } from '@/components/SeccionEnPausa';
 
 // Sorteos de BogaHub: sorteos patrocinados por negocios de Pucallpa. Cada sorteo
 // tiene una META de tickets; a medida que se van registrando, la barra se llena y
@@ -15,6 +17,7 @@ import { CarruselSorteos, LIMA, fechaCorta } from '@/components/SorteosCarrusel'
 type Pestana = 'abiertos' | 'ganadores' | 'como';
 
 export default function Sorteos() {
+  const { esSuperadmin, cargando: cargandoAdmin } = useEsSuperadmin();
   const { cartCount, setIsCartOpen } = useCart();
   const [sorteos, setSorteos] = useState<Sorteo[]>([]);
   const [cargado, setCargado] = useState(false);
@@ -33,8 +36,12 @@ export default function Sorteos() {
     { id: 'como', label: 'Cómo funciona' },
   ];
 
+  if (cargandoAdmin) return <div className="min-h-screen bg-background flex items-center justify-center text-secondary text-sm">Cargando…</div>;
+  if (!esSuperadmin) return <SeccionEnPausa titulo="Sorteos" icono="confirmation_number" />;
+
   return (
     <>
+      <BannerVistaSuperadmin seccion="Sorteos" />
       <AppHeader cartCount={cartCount} onCartClick={() => setIsCartOpen(true)} />
 
       <div className="min-h-screen bg-[#3a1a6e] text-white">

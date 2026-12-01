@@ -14,7 +14,7 @@ import { HUBS, isHubActive, type Hub } from '@/lib/hubs';
 
 const apartHubs = HUBS.filter((h) => h.apart);
 
-export default function SectionNav() {
+export default function SectionNav({ inline = false }: { inline?: boolean }) {
   const pathname = usePathname();
   const active = (href: string) => isHubActive(pathname, href);
 
@@ -22,16 +22,40 @@ export default function SectionNav() {
     <Link
       key={l.href}
       href={l.href}
-      className={`shrink-0 px-3 py-2.5 font-headline-sm font-bold text-sm lg:text-[15px] tracking-tight whitespace-nowrap relative transition-colors ${extra} ${
+      className={`shrink-0 font-headline-sm font-bold tracking-tight whitespace-nowrap relative transition-colors ${
+        inline ? 'px-2 xl:px-2.5 py-1.5 text-[13px] xl:text-[14px]' : 'px-3 py-2.5 text-sm lg:text-[15px]'
+      } ${extra} ${
         active(l.href) ? 'text-primary' : 'text-on-surface hover:text-primary'
       }`}
     >
       {l.long ?? l.label}
       {active(l.href) && (
-        <span className="absolute left-3 right-3 -bottom-px h-[3px] bg-primary rounded-full" />
+        <span
+          className={`absolute bg-primary rounded-full ${
+            inline ? 'left-2 right-2 xl:left-2.5 xl:right-2.5 -bottom-0.5 h-[2.5px]' : 'left-3 right-3 -bottom-px h-[3px]'
+          }`}
+        />
       )}
     </Link>
   );
+
+  if (inline) {
+    return (
+      <nav data-section-nav className="flex items-center min-w-0 flex-1">
+        <div
+          className="flex items-center gap-0.5 overflow-x-auto hide-scrollbar flex-1 min-w-0 justify-start xl:justify-center"
+          style={{ scrollbarWidth: 'none' }}
+        >
+          {HUBS.map((l) => item(l, l.apart ? 'lg:hidden' : ''))}
+        </div>
+        {apartHubs.length > 0 && (
+          <div className="flex items-center shrink-0 pl-2 ml-1 border-l border-surface-container-high">
+            {apartHubs.map((l) => item(l))}
+          </div>
+        )}
+      </nav>
+    );
+  }
 
   return (
     <nav data-section-nav className="border-t border-surface-container-high bg-surface">

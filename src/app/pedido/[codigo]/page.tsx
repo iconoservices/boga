@@ -194,7 +194,7 @@ export default function PedidoPage({ params }: { params: Promise<{ codigo: strin
     await cargar();
   };
 
-  const enlaceApp = (rp: Repartidor) => `${window.location.origin}/transporte/chofer?t=${rp.token}`;
+  const enlaceApp = (rp: Repartidor) => `${window.location.origin}/repartidor?t=${rp.token}`;
   const enviarEnlace = (rp: Repartidor) => {
     if (!rp.token || !p) return;
     const msg = `Hola ${rp.nombre.split(' ')[0]}, te agregué como repartidor de ${p.tienda.nombre} en BogaHub. Abre este enlace en tu celular (es solo tuyo, no lo compartas): ${enlaceApp(rp)}\n\nToca «Activar avisos» para que te suene cuando te asigne un pedido.`;
