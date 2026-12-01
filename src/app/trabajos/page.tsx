@@ -7,6 +7,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { fetchChamba, haceCuanto, fechaAviso, slugEmpleo } from '@/lib/chamba';
 import PixelEvent from '@/components/PixelEvent';
+import { CitySwitcher } from '@/components/CityWaitlist';
 
 // Servicios = tablero local de trabajo, oficios y empleos. Por ahora es un DIRECTORIO curado a mano
 // (sin tabla en Supabase todavía): gente que ofrece su oficio y avisos de
@@ -222,27 +223,32 @@ export default function Servicios() {
           </div>
 
           <div className="flex flex-col lg:flex-row lg:items-center gap-3">
-            {/* Buscador */}
-            <label className="w-full lg:flex-1 shrink-0 flex items-center gap-2.5 bg-white rounded-2xl border border-surface-container-highest shadow-[0_2px_10px_rgba(0,0,0,0.03)] px-4 h-12 focus-within:border-primary/50 transition-colors">
-              <span className="material-symbols-outlined text-secondary/70 text-[20px] shrink-0">search</span>
-              <input
-                type="search"
-                value={busqueda}
-                onChange={(ev) => setBusqueda(ev.target.value)}
-                placeholder={vista === 'servicios' ? 'Busca por oficio, nombre o zona...' : 'Busca por puesto, empresa o lugar...'}
-                className="flex-1 min-w-0 bg-transparent text-sm text-on-surface placeholder:text-secondary/70 outline-none"
-              />
-              {busqueda && (
-                <button
-                  type="button"
-                  aria-label="Borrar búsqueda"
-                  onClick={() => setBusqueda('')}
-                  className="w-6 h-6 rounded-full bg-surface-container-low text-secondary flex items-center justify-center hover:bg-surface-container-high active:scale-90 transition"
-                >
-                  <span className="material-symbols-outlined text-[15px]">close</span>
-                </button>
-              )}
-            </label>
+            {/* Buscador + selector de ciudad móvil */}
+            <div className="w-full lg:flex-1 shrink-0 flex items-center gap-2">
+              <label className="flex-1 min-w-0 flex items-center gap-2.5 bg-white rounded-2xl border border-surface-container-highest shadow-[0_2px_10px_rgba(0,0,0,0.03)] px-4 h-12 focus-within:border-primary/50 transition-colors">
+                <span className="material-symbols-outlined text-secondary/70 text-[20px] shrink-0">search</span>
+                <input
+                  type="search"
+                  value={busqueda}
+                  onChange={(ev) => setBusqueda(ev.target.value)}
+                  placeholder={vista === 'servicios' ? 'Busca por oficio, nombre o zona...' : 'Busca por puesto, empresa o lugar...'}
+                  className="flex-1 min-w-0 bg-transparent text-sm text-on-surface placeholder:text-secondary/70 outline-none"
+                />
+                {busqueda && (
+                  <button
+                    type="button"
+                    aria-label="Borrar búsqueda"
+                    onClick={() => setBusqueda('')}
+                    className="w-6 h-6 rounded-full bg-surface-container-low text-secondary flex items-center justify-center hover:bg-surface-container-high active:scale-90 transition"
+                  >
+                    <span className="material-symbols-outlined text-[15px]">close</span>
+                  </button>
+                )}
+              </label>
+              <div className="lg:hidden shrink-0">
+                <CitySwitcher variant="pill" />
+              </div>
+            </div>
 
             {/* Gana Dinero con Boga — banner completo sin recortes */}
             <Link
