@@ -82,26 +82,16 @@ export default function Eventos() {
     <>
       <AppHeader cartCount={cartCount} onCartClick={() => setIsCartOpen(true)} />
 
-      <main className="max-w-[1440px] mx-auto px-container-margin lg:px-6 w-full pt-4 flex flex-col gap-8 pb-14">
+      <main className="max-w-[1440px] mx-auto px-container-margin lg:px-6 w-full pt-0 lg:pt-4 flex flex-col gap-5 lg:gap-8 pb-14">
 
-        {/* Encabezado principal (en móvil va arriba; en desktop con carrusel va en la columna derecha) */}
-        <header className={`flex flex-col gap-1 pt-1 ${carrusel.length > 0 ? 'lg:hidden' : ''}`}>
-          <h1 className="font-headline-lg font-extrabold text-xl sm:text-2xl text-on-surface tracking-tight leading-tight">
-            Agenda y Eventos en Pucallpa
-          </h1>
-          <p className="font-body-md text-xs sm:text-sm text-secondary max-w-2xl leading-relaxed">
-            Conciertos, festivales, ferias y cultura en Pucallpa y Yarinacocha.
-          </p>
-        </header>
+        {/* Destacado a la izquierda + título y categorías a la derecha en escritorio (abajo del banner en móvil, como Inicio) */}
+        <div className={carrusel.length > 0 ? 'flex flex-col gap-5 lg:grid lg:grid-cols-[1.25fr_1fr] lg:gap-8 lg:items-center' : 'contents'}>
 
-        {/* Destacado a la izquierda + categorías a la derecha en escritorio */}
-        <div className={carrusel.length > 0 ? 'flex flex-col gap-8 lg:grid lg:grid-cols-[1.25fr_1fr] lg:gap-8 lg:items-center' : 'contents'}>
-
-        {/* Carrusel destacado (lado izquierdo en desktop) con diseño flyer + textos */}
+        {/* Carrusel destacado (full-bleed horizontal en móvil como Inicio/Market) */}
         {carrusel.length > 0 && (
-        <section className="w-full">
+        <section className="-mx-container-margin lg:mx-0 lg:w-full">
           <div
-            className="relative overflow-hidden rounded-2xl shadow-sm h-[340px] sm:h-auto sm:aspect-[21/9] lg:aspect-auto lg:h-[380px] w-full"
+            className="relative overflow-hidden rounded-none lg:rounded-2xl shadow-sm h-[230px] sm:h-[260px] lg:h-[380px] w-full"
             onTouchStart={(e) => { swipeX.current = e.touches[0].clientX; }}
             onTouchEnd={(e) => {
               if (swipeX.current === null) return;
@@ -173,20 +163,20 @@ export default function Eventos() {
                         <button
                           type="button"
                           onClick={(ev) => { ev.stopPropagation(); setEventoAbierto(c); }}
-                          className="inline-flex items-center gap-1.5 px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-full bg-emerald-500 hover:bg-emerald-400 text-white font-extrabold text-[11px] sm:text-xs group-hover:scale-105 transition-all shadow-lg active:scale-95"
+                          className="inline-flex items-center gap-1.5 px-4 py-1.5 sm:py-2 rounded-full bg-white hover:bg-white/95 text-on-surface font-extrabold text-[11px] sm:text-xs group-hover:scale-105 transition-all shadow-lg active:scale-95"
                         >
                           <span>Ver evento</span>
-                          <span className="material-symbols-outlined text-[13px] sm:text-[15px]">arrow_forward</span>
+                          <span className="material-symbols-outlined text-[14px]">arrow_forward</span>
                         </button>
                       </div>
                     </div>
 
-                    {/* Flyer completo a la derecha, sin recortar */}
-                    <div className="h-full max-h-full max-w-[42%] sm:max-w-[44%] flex items-center justify-center shrink-0">
+                    {/* Flyer completo a la derecha, abrazado al tamaño real sin marco vacío */}
+                    <div className="h-full max-h-full w-[42%] sm:w-[44%] flex items-center justify-center shrink-0">
                       <img
                         src={c.img}
                         alt={c.titulo}
-                        className="h-full w-auto max-h-[92%] object-contain rounded-xl sm:rounded-2xl shadow-2xl border border-white/20 group-hover:scale-105 transition-transform duration-500"
+                        className="max-h-full max-w-full w-auto h-auto object-contain rounded-xl sm:rounded-2xl shadow-2xl border border-white/20 group-hover:scale-105 transition-transform duration-500"
                       />
                     </div>
                   </div>
@@ -195,54 +185,51 @@ export default function Eventos() {
             </div>
 
             {carrusel.length > 1 && (
-              <div className="absolute bottom-3 right-3 flex gap-1.5 z-20">
-                <button
-                  type="button"
-                  onClick={(ev) => { ev.stopPropagation(); prev(); }}
-                  aria-label="Anterior"
-                  className="flex w-8 h-8 rounded-full bg-white/90 hover:bg-white items-center justify-center shadow-md active:scale-90 transition-transform"
-                >
-                  <span className="material-symbols-outlined text-[18px] text-on-surface">chevron_left</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={(ev) => { ev.stopPropagation(); next(); }}
-                  aria-label="Siguiente"
-                  className="flex w-8 h-8 rounded-full bg-white/90 hover:bg-white items-center justify-center shadow-md active:scale-90 transition-transform"
-                >
-                  <span className="material-symbols-outlined text-[18px] text-on-surface">chevron_right</span>
-                </button>
-              </div>
+              <>
+                <div className="absolute bottom-2.5 left-0 right-0 flex justify-center gap-1.5 z-10 pointer-events-auto">
+                  {carrusel.map((_, i) => (
+                    <button
+                      key={i}
+                      onClick={(ev) => { ev.stopPropagation(); setSlide(i); }}
+                      aria-label={`Ir al destacado ${i + 1}`}
+                      className={`h-1.5 rounded-full transition-all duration-300 ${i === slide ? 'w-5 bg-white' : 'w-1.5 bg-white/50'}`}
+                    />
+                  ))}
+                </div>
+                <div className="absolute bottom-2.5 right-3 flex gap-1.5 z-20">
+                  <button
+                    type="button"
+                    onClick={(ev) => { ev.stopPropagation(); prev(); }}
+                    aria-label="Anterior"
+                    className="flex w-8 h-8 rounded-full bg-white/90 hover:bg-white items-center justify-center shadow-md active:scale-90 transition-transform"
+                  >
+                    <span className="material-symbols-outlined text-[18px] text-on-surface">chevron_left</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={(ev) => { ev.stopPropagation(); next(); }}
+                    aria-label="Siguiente"
+                    className="flex w-8 h-8 rounded-full bg-white/90 hover:bg-white items-center justify-center shadow-md active:scale-90 transition-transform"
+                  >
+                    <span className="material-symbols-outlined text-[18px] text-on-surface">chevron_right</span>
+                  </button>
+                </div>
+              </>
             )}
           </div>
-
-          {carrusel.length > 1 && (
-            <div className="flex justify-center gap-1.5 mt-2">
-              {carrusel.map((_, i) => (
-                <button
-                  key={i}
-                  onClick={() => setSlide(i)}
-                  aria-label={`Ir al destacado ${i + 1}`}
-                  className={`rounded-full transition-all duration-300 ${i === slide ? 'w-4 h-1.5 bg-primary' : 'w-1.5 h-1.5 bg-surface-container-highest'}`}
-                />
-              ))}
-            </div>
-          )}
         </section>
         )}
 
-        {/* Lado derecho en escritorio: Encabezado compacto + Categorías */}
-        <div className="flex flex-col gap-4 justify-center">
-          {carrusel.length > 0 && (
-            <header className="hidden lg:flex flex-col gap-1">
-              <h1 className="font-headline-lg font-extrabold text-xl lg:text-2xl text-on-surface tracking-tight leading-tight">
-                Agenda y Eventos en Pucallpa
-              </h1>
-              <p className="font-body-md text-xs text-secondary leading-relaxed">
-                Conciertos, festivales, ferias y cultura en Pucallpa y Yarinacocha.
-              </p>
-            </header>
-          )}
+        {/* Abajo del banner en móvil / Lado derecho en escritorio: Título + Categorías */}
+        <div className={`flex flex-col gap-3.5 justify-center ${carrusel.length === 0 ? 'pt-4' : ''}`}>
+          <header className="flex flex-col gap-1">
+            <h1 className="font-headline-lg font-extrabold tracking-tight text-on-surface text-lg sm:text-xl lg:text-2xl leading-tight">
+              Agenda y Eventos en Pucallpa
+            </h1>
+            <p className="font-body-md text-secondary text-xs leading-relaxed">
+              Conciertos, festivales, ferias y cultura en Pucallpa y Yarinacocha.
+            </p>
+          </header>
 
           {/* Categorías */}
           <section className="flex flex-col gap-2">
