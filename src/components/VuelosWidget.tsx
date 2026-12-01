@@ -35,38 +35,35 @@ export default function VuelosWidget({
   }, [primaryColor, destinos]);
 
   return (
-    <div className="relative overflow-hidden rounded-2xl bg-white border border-surface-container-highest shadow-md flex flex-col">
-      {/* Cabecera integrada: Rojo Boga uniforme */}
-      <div className="p-4 sm:p-5 bg-gradient-to-r from-[#B8130E] to-[#cf211b] text-white flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div className="flex items-start gap-3">
-          <div className="w-11 h-11 rounded-xl bg-white/15 backdrop-blur-sm flex items-center justify-center shrink-0 border border-white/20">
-            <span className="material-symbols-outlined text-[26px] text-white">flight_takeoff</span>
+    <div className="relative overflow-hidden rounded-2xl bg-white border border-surface-container-highest shadow-sm flex flex-col w-full">
+      {/* Cabecera compacta: Rojo Boga */}
+      <div className="px-3.5 py-3 sm:px-5 sm:py-3.5 bg-gradient-to-r from-[#B8130E] to-[#cf211b] text-white flex items-center justify-between gap-3">
+        <div className="flex items-center gap-3 min-w-0">
+          <div className="w-10 h-10 rounded-xl bg-white/15 backdrop-blur-sm flex items-center justify-center shrink-0 border border-white/20">
+            <span className="material-symbols-outlined text-[22px] text-white rotate-45">flight</span>
           </div>
-          <div className="flex flex-col">
+          <div className="flex flex-col min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
-              <span className="bg-white/20 text-white text-[10px] font-label-md px-2 py-0.5 rounded-full uppercase tracking-wider font-semibold">
-                Aeropuerto Pucallpa (PCL)
-              </span>
-              <span className="bg-black/20 text-white/90 text-[10px] font-label-md px-2 py-0.5 rounded-full">
-                Precios en Soles (PEN)
+              <h3 className="font-headline-sm text-sm sm:text-base font-bold leading-tight text-white">
+                Vuelos desde Pucallpa
+              </h3>
+              <span className="bg-white/20 text-white text-[10px] font-label-md px-2 py-0.5 rounded-full font-semibold">
+                PCL · Soles (PEN)
               </span>
             </div>
-            <h3 className="font-headline-sm text-base sm:text-lg font-bold leading-tight mt-1 text-white">
-              Vuelos y pasajes baratos desde Pucallpa
-            </h3>
-            <p className="text-white/80 font-body-md text-xs mt-0.5">
-              Compara tarifas a Lima, Iquitos, Tarapoto y conexiones nacionales e internacionales en tiempo real.
+            <p className="text-white/85 font-body-md text-[11px] sm:text-xs leading-snug mt-0.5">
+              Compara tarifas a Lima, todo el Perú y el mundo en tiempo real.
             </p>
           </div>
         </div>
       </div>
 
-      {/* Contenedor del Widget Interactivo de Vuelos */}
-      <div className="p-4 sm:p-5 flex flex-col gap-3">
-        <div ref={containerRef} className="tp-flight-widget w-full min-h-[140px]" />
+      {/* Contenedor del Widget Interactivo de Vuelos — aprovechamiento completo del ancho */}
+      <div className="p-2.5 sm:p-5 flex flex-col gap-3 w-full">
+        <div ref={containerRef} className="tp-flight-widget w-full min-h-[140px] [&>div]:w-full [&_iframe]:w-full" />
 
         {/* Píldoras de beneficios combinados */}
-        <div className="pt-3 border-t border-surface-container flex items-center justify-between flex-wrap gap-2 text-[11px] text-secondary">
+        <div className="pt-3 px-1.5 sm:px-0 border-t border-surface-container flex items-center justify-between flex-wrap gap-2 text-[11px] text-secondary">
           <div className="flex items-center gap-1.5">
             <span className="material-symbols-outlined text-primary text-[15px]">verified</span>
             <span>Tarifas actualizadas en vivo</span>

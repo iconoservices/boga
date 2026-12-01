@@ -1,26 +1,19 @@
 "use client";
 
 import React, { useEffect, useState } from 'react';
-import Link from 'next/link';
 import AppHeader from '@/components/AppHeader';
 import ViajesCabecera from '@/components/ViajesCabecera';
 import VuelosWidget from '@/components/VuelosWidget';
 import { useCart } from '@/context/CartContext';
 import { fetchViajes } from '@/lib/viajes';
-import { fetchNotasRevista, type NotaCard } from '@/lib/revista';
 
 // Viajes & Transporte desde Pucallpa — directorio de agencias de transporte
 // fluvial (rápidos), terrestre (colectivos/buses) y aéreo (vuelos).
-// Contenido de muestra hasta que se cree una tabla en Supabase.
 
 type Medio = 'todos' | 'fluvial' | 'terrestre' | 'aereo';
 
-const FILTROS: { id: Medio; label: string; icon: string }[] = [
-  { id: 'todos',     label: 'Todos',      icon: 'travel_explore' },
-  { id: 'fluvial',   label: 'Fluvial',    icon: 'directions_boat' },
-  { id: 'terrestre', label: 'Terrestre',  icon: 'directions_bus' },
-  { id: 'aereo',     label: 'Vuelos',     icon: 'flight' },
-];
+const MENSAJE_PUBLICAR =
+  'Hola BogaHub, soy agencia de transporte y quiero contactarme con ustedes para publicar en la sección Pasajes.';
 
 type Ruta = {
   id: string;
@@ -40,46 +33,6 @@ function waLink(numero: string, texto: string) {
   return `https://wa.me/${numero}?text=${encodeURIComponent(texto)}`;
 }
 
-const KIWI_AFFILIATE_URL = 'https://kiwi.tpo.lv/QQudEv2V';
-
-// Notas de la Revista ("Yo Soy de la Selva") sobre viajar: rutas, ríos, carreteras y destinos.
-// Enlaza contenido real (y de paso refuerza los enlaces internos para Google).
-const RE_VIAJE = /viaj|lancha|contamana|boquer|carretera|puente|shanay|cordillera|r[aá]pido|pasaje|aguayt|laguna|catarata/i;
-
-function NotasDeViaje() {
-  const [notas, setNotas] = useState<NotaCard[]>([]);
-  useEffect(() => {
-    fetchNotasRevista().then((todas) => {
-      const deViaje = todas.filter((n) => n.kicker === 'Rutas' || RE_VIAJE.test(`${n.titulo} ${n.dek}`));
-      setNotas(deViaje.slice(0, 3));
-    });
-  }, []);
-  if (notas.length === 0) return null;
-  return (
-    <section className="flex flex-col gap-3">
-      <div className="flex items-baseline justify-between gap-2">
-        <h2 className="font-headline-sm text-base text-on-surface">Antes de viajar, lee</h2>
-        <Link href="/revista" className="text-primary font-label-md text-[12px]">Ver la Revista</Link>
-      </div>
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        {notas.map((n) => (
-          <Link
-            key={n.slug}
-            href={`/revista/${n.slug}`}
-            className="group flex sm:flex-col gap-3 bg-white rounded-2xl border border-surface-container-highest overflow-hidden active:scale-[0.99] transition-transform"
-          >
-            <img src={n.img} alt="" loading="lazy" className="w-28 h-24 sm:w-full sm:h-32 object-cover shrink-0" />
-            <div className="p-3 sm:pt-0 flex flex-col gap-1 min-w-0">
-              <span className="text-[10px] font-bold uppercase tracking-wide text-primary">{n.kicker}</span>
-              <span className="font-headline-sm text-[13px] leading-snug text-on-surface line-clamp-3">{n.titulo}</span>
-            </div>
-          </Link>
-        ))}
-      </div>
-    </section>
-  );
-}
-
 export default function Viajes() {
   const { cartCount, setIsCartOpen } = useCart();
   const [filtro, setFiltro] = useState<Medio>('todos');
@@ -88,6 +41,7 @@ export default function Viajes() {
   const [rutas, setRutas] = useState<Ruta[]>([]);
   const [cargado, setCargado] = useState(false);
   const [wspBoga, setWspBoga] = useState('51987911213');
+  const [publicarOpen, setPublicarOpen] = useState(false);
 
   useEffect(() => {
     fetch('/api/contacto')
@@ -95,6 +49,19 @@ export default function Viajes() {
       .then(d => { if (d?.whatsapp) setWspBoga(d.whatsapp); })
       .catch(() => {});
   }, []);
+  useEffect(() => {
+    if (!publicarOpen) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKey = (ev: KeyboardEvent) => {
+      if (ev.key === 'Escape') setPublicarOpen(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => {
+      document.body.style.overflow = prev;
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [publicarOpen]);
   useEffect(() => {
     const m = new URLSearchParams(window.location.search).get('medio');
     if (m === 'fluvial' || m === 'terrestre' || m === 'aereo' || m === 'vuelos') {
@@ -117,60 +84,29 @@ export default function Viajes() {
     <>
       <AppHeader cartCount={cartCount} onCartClick={() => setIsCartOpen(true)} />
 
-      <main className="max-w-[1440px] mx-auto px-container-margin lg:px-6 w-full pt-5 flex flex-col gap-6 pb-14">
+      <main className="max-w-[1440px] mx-auto px-2.5 sm:px-container-margin lg:px-6 w-full pt-0 sm:pt-4 flex flex-col gap-3.5 sm:gap-5 pb-14">
 
         <h1 className="sr-only">Pasajes</h1>
 
-        {/* Fila de navegación: Pestañas a la izquierda + Contacto para agencias a la derecha */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <ViajesCabecera
-            activo={filtro}
-            onSelect={setFiltro}
-            conteo={{ fluvial: conteo.fluvial, terrestre: conteo.terrestre }}
-          />
-
-          <a
-            href={waLink(wspBoga, 'Hola BogaHub, soy agencia de transporte y quiero contactarme con ustedes para publicar en la sección Pasajes.')}
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-semibold bg-white hover:bg-surface-container-low border border-surface-container-highest text-secondary hover:text-on-surface transition-all shrink-0 shadow-xs active:scale-95 w-fit"
-          >
-            <span className="material-symbols-outlined text-[16px] text-primary">add_business</span>
-            <span>¿Eres agencia de transporte? Publica aquí</span>
-            <span className="material-symbols-outlined text-[14px]">chevron_right</span>
-          </a>
-        </div>
+        {/* Barra superior estilo tabs limpios igual que Trabajos e Inmuebles */}
+        <ViajesCabecera
+          activo={filtro}
+          onSelect={(m) => {
+            setPublicarOpen(false);
+            setFiltro(m);
+          }}
+          onPublicar={() => setPublicarOpen(true)}
+          publicarActivo={publicarOpen}
+          conteo={{ fluvial: conteo.fluvial, terrestre: conteo.terrestre }}
+        />
 
         {/* Grilla de rutas y contenido según la pestaña seleccionada */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {/* Si eligió Vuelos, muestra el cotizador directamente en esta misma página sin saltar */}
-          {filtro === 'aereo' && (
+          {/* En Todos y en Vuelos muestra el cotizador completo directamente (por ahora solo hay vuelos) */}
+          {(filtro === 'todos' || filtro === 'aereo') && (
             <div className="col-span-full">
               <VuelosWidget primaryColor="B8130E" destinos={4} />
             </div>
-          )}
-
-          {/* En "Todos", muestra el banner llamativo para cotizar vuelos */}
-          {filtro === 'todos' && (
-            <button
-              type="button"
-              onClick={() => setFiltro('aereo')}
-              className="col-span-full group relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#B8130E] to-[#cf211b] text-white p-4 sm:p-5 flex items-center gap-4 text-left active:scale-[0.99] transition-transform cursor-pointer"
-            >
-              <div className="absolute -right-8 -top-10 w-40 h-40 bg-white/10 rounded-full blur-2xl pointer-events-none" aria-hidden="true" />
-              <span className="relative w-12 h-12 rounded-xl bg-white/15 border border-white/20 flex items-center justify-center shrink-0">
-                <span className="material-symbols-outlined text-[26px]">flight_takeoff</span>
-              </span>
-              <span className="relative min-w-0 flex-1 leading-tight">
-                <span className="block font-headline-sm text-base sm:text-lg font-bold">Compra tu pasaje o cotiza tu vuelo con Boga</span>
-                <span className="block font-body-md text-xs sm:text-sm text-white/80 mt-0.5">Compara tarifas desde Pucallpa, en soles</span>
-              </span>
-              <span className="relative hidden sm:inline-flex items-center gap-1 bg-white text-[#B8130E] text-sm font-label-md font-bold px-4 py-2 rounded-full group-hover:opacity-90">
-                Buscar vuelos
-                <span className="material-symbols-outlined text-[18px]">arrow_forward</span>
-              </span>
-              <span className="relative sm:hidden material-symbols-outlined text-[22px] text-white/80">chevron_right</span>
-            </button>
           )}
 
           {/* Si eligió Fluvial o Terrestre y aún no hay rutas cargadas */}
@@ -181,7 +117,7 @@ export default function Viajes() {
                 {`Próximamente: rutas ${filtro === 'fluvial' ? 'fluviales' : 'terrestres'} desde Pucallpa`}
               </p>
               <p className="text-secondary font-body-md text-xs mt-1">
-                Si eres empresa de transporte, contáctanos arriba para publicar tus horarios.
+                Si eres empresa de transporte, toca Publicar arriba para anunciar tus horarios.
               </p>
             </div>
           )}
@@ -253,11 +189,80 @@ export default function Viajes() {
           ))}
         </div>
 
-        <NotasDeViaje />
-
         <p className="text-secondary/70 font-body-md text-[11px] text-center pt-2">
           Los horarios y precios son referenciales. Confirma directamente con la agencia antes de viajar. BogaHub solo conecta.
         </p>
+
+        {/* Modal informativo para agencias de transporte (mismo estilo que Trabajos / Inmuebles) */}
+        {publicarOpen && (
+          <div
+            className="fixed inset-0 z-50 bg-black/55 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4"
+            onClick={() => setPublicarOpen(false)}
+          >
+            <div
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="publicar-viajes-titulo"
+              onClick={(ev) => ev.stopPropagation()}
+              className="w-full sm:max-w-md bg-white rounded-t-3xl sm:rounded-3xl border border-surface-container-highest shadow-2xl p-5 sm:p-6 flex flex-col gap-4"
+            >
+              <div className="flex items-start justify-between gap-3">
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="w-10 h-10 rounded-xl bg-primary-fixed text-primary flex items-center justify-center shrink-0">
+                    <span className="material-symbols-outlined text-[22px]">add_business</span>
+                  </div>
+                  <div className="min-w-0">
+                    <h2 id="publicar-viajes-titulo" className="font-headline-sm text-base sm:text-lg font-extrabold text-on-surface leading-tight">
+                      ¿Eres agencia de transporte?
+                    </h2>
+                    <p className="font-body-md text-xs text-secondary mt-0.5">
+                      Publica tus rutas en Pasajes de BogaHub
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  aria-label="Cerrar"
+                  onClick={() => setPublicarOpen(false)}
+                  className="w-8 h-8 rounded-full bg-surface-container-low text-secondary flex items-center justify-center hover:bg-surface-container-high active:scale-90 transition shrink-0"
+                >
+                  <span className="material-symbols-outlined text-[18px]">close</span>
+                </button>
+              </div>
+
+              <p className="font-body-md text-xs sm:text-[13px] text-on-surface/80 leading-relaxed">
+                Publica gratis los horarios, rutas fluviales o terrestres y tarifas de tu empresa para que los viajeros de Pucallpa te contacten directo.
+              </p>
+
+              <div className="rounded-2xl bg-surface-container-low border border-surface-container-highest p-3.5 select-none">
+                <div className="flex items-center justify-between gap-2 mb-1.5">
+                  <span className="font-label-md text-[10px] uppercase tracking-wider text-secondary font-bold">
+                    Mensaje que se enviará
+                  </span>
+                  <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-secondary/80">
+                    <span className="material-symbols-outlined text-[12px]">lock</span>
+                    Predeterminado
+                  </span>
+                </div>
+                <p className="font-body-md text-xs sm:text-[13px] text-on-surface leading-relaxed">
+                  “{MENSAJE_PUBLICAR}”
+                </p>
+              </div>
+
+              <a
+                href={waLink(wspBoga, MENSAJE_PUBLICAR)}
+                target="_blank"
+                rel="noreferrer"
+                onClick={() => setPublicarOpen(false)}
+                className="w-full h-11 rounded-2xl bg-[#25D366] hover:bg-[#1ebe5b] text-white font-headline-sm text-sm font-bold flex items-center justify-center gap-2 shadow-md active:scale-[0.98] transition-all"
+              >
+                <span className="material-symbols-outlined text-[19px]" style={{ fontVariationSettings: "'FILL' 1" }}>chat</span>
+                Enviar mensaje por WhatsApp
+                <span className="material-symbols-outlined text-[17px]">arrow_forward</span>
+              </a>
+            </div>
+          </div>
+        )}
       </main>
     </>
   );
