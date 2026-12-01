@@ -69,7 +69,7 @@ export const viewport: Viewport = {
   initialScale: 1,
   maximumScale: 1,
   userScalable: false,
-  themeColor: '#B8130E',
+  themeColor: '#f8f9fa',
 };
 
 import { CartProvider } from '@/context/CartContext';

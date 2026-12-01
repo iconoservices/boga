@@ -1,4 +1,11 @@
 @import "tailwindcss";
+/* Por ahora el modo oscuro es manual (solo cuando <html> tenga clase .dark),
+   no automático según el celular, para mantener el tema estándar uniforme. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  color-scheme: light;
+}
 
 @theme {
   --color-surface: #f8f9fa;

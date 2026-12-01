@@ -72,7 +72,7 @@ export async function GET(request: NextRequest) {
           description: 'El sistema operativo digital de Pucallpa: comercio, movilidad, trabajo, inmuebles, viajes y eventos.',
           start_url: '/',
           scope: '/',
-          theme_color: '#B8130E',
+          theme_color: '#f8f9fa',
         };
 
     return new Response(
