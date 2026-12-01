@@ -81,14 +81,14 @@ export default function BottomNav() {
     };
   }, [sheetOpen]);
 
-  // Leyendo una nota de la Revista (/revista/<slug>) la barra se oculta para dejar la
-  // pantalla limpia; en la portada de la Revista (/revista) sí se ve.
-  const leyendoNota = pathname.startsWith('/revista/');
+  // En detalle de nota (/revista/<slug>) o aviso de empleo (/trabajos/<slug>) ocultamos la barra
+  // inferior para dejar pantalla completa sin tapar botones; en las portadas (/revista, /trabajos) sí se ve.
+  const enDetalle = pathname.startsWith('/revista/') || pathname.startsWith('/trabajos/');
 
   // El pedido de taxi, la app del chofer y repartidor son pantallas de uso: sin la barra inferior.
   const enPantallaDeTaxi = /^\/transporte\/(chofer|pedir|pedido)/.test(pathname) || pathname.startsWith('/repartidor');
 
-  if (!onNavRoute || leyendoNota || enPantallaDeTaxi) return null;
+  if (!onNavRoute || enDetalle || enPantallaDeTaxi) return null;
 
   return (
     <>

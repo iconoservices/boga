@@ -11,6 +11,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import AppHeader from '@/components/AppHeader';
 import AficheModal from '@/components/AficheModal';
+import TrabajoDetalleHeader from './TrabajoDetalleHeader';
 import { getEmpleoPorSlug, getEmpleosActivos } from '@/lib/chamba.data';
 import { slugEmpleo, haceCuanto, fechaAviso } from '@/lib/chamba';
 import PixelEvent from '@/components/PixelEvent';
@@ -153,11 +154,14 @@ export default async function EmpleoPage({ params }: Props) {
       />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbLd) }} />
-      <AppHeader />
+      <TrabajoDetalleHeader trabajo={{ slug, puesto: e.puesto, negocio: e.negocio, zona: e.zona }} />
+      <div className="hidden lg:block">
+        <AppHeader />
+      </div>
 
-      <main className="max-w-[1240px] mx-auto px-container-margin lg:px-6 pt-5 pb-16 flex flex-col gap-5">
-        {/* Navegación superior / volver */}
-        <div className="flex items-center justify-between gap-4">
+      <main className="max-w-[1240px] mx-auto px-container-margin lg:px-6 pt-4 lg:pt-5 pb-16 flex flex-col gap-5">
+        {/* Navegación superior / volver (en móvil ya está < en la cabecera) */}
+        <div className="hidden lg:flex items-center justify-between gap-4">
           <Link
             href="/trabajos"
             className="inline-flex items-center gap-1.5 text-secondary hover:text-primary font-label-md text-xs sm:text-sm transition-colors group"
