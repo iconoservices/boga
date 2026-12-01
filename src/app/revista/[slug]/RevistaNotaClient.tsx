@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { VERDE, VERDE_CLARO } from '@/lib/revista';
+import { useOcultarAlScroll } from '@/lib/useOcultarAlScroll';
 
 type NotaRef = {
   slug: string;
@@ -92,10 +93,15 @@ function useNotaActions(nota: NotaRef) {
 /** Cabecera limpia de lectura en móvil (< lg): volver (<), marca, compartir y guardar. */
 export function RevistaNotaMobileHeader({ nota }: { nota: NotaRef }) {
   const { guardada, toast, compartir, toggleGuardar } = useNotaActions(nota);
+  const ocultoScroll = useOcultarAlScroll();
 
   return (
     <>
-      <header className="lg:hidden sticky top-0 z-50 w-full bg-surface/95 backdrop-blur-md border-b border-surface-container-high">
+      <header
+        className={`lg:hidden sticky top-0 z-50 w-full bg-surface/95 backdrop-blur-md border-b border-surface-container-high transition-transform duration-300 ease-out ${
+          ocultoScroll ? '-translate-y-full' : 'translate-y-0'
+        }`}
+      >
         <div className="flex items-center justify-between h-14 px-container-margin">
           <div className="flex items-center gap-1 min-w-0">
             <Link

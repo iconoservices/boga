@@ -1,6 +1,7 @@
 "use client";
 
 import Link from 'next/link';
+import { useEffect } from 'react';
 import { usePathname } from 'next/navigation';
 import { useCart } from '@/context/CartContext';
 import { useAuth } from '@/context/AuthContext';
@@ -8,6 +9,7 @@ import SectionNav from '@/components/SectionNav';
 import { CitySwitcher } from '@/components/CityWaitlist';
 import BogaPushBell from '@/components/BogaPushBell';
 import { useInstalarBoga } from '@/lib/useInstalarBoga';
+import { useOcultarAlScroll } from '@/lib/useOcultarAlScroll';
 
 interface AppHeaderProps {
   cartCount?: number;
@@ -31,6 +33,14 @@ export default function AppHeader({
   const { user } = useAuth();
   const instalarApp = useInstalarBoga();
   const pathname = usePathname();
+  const ocultoScroll = useOcultarAlScroll();
+
+  useEffect(() => {
+    const el = document.documentElement;
+    if (ocultoScroll) el.dataset.headerHidden = '1';
+    else delete el.dataset.headerHidden;
+    return () => { delete el.dataset.headerHidden; };
+  }, [ocultoScroll]);
 
   const firstName = user?.user_metadata?.name?.split(' ')[0] || user?.email?.split('@')[0] || null;
 
@@ -52,7 +62,12 @@ export default function AppHeader({
   const handleCartClick = propOnCartClick || (() => setIsCartOpen(true));
 
   return (
-    <header data-app-header className="bg-surface sticky top-0 z-50 w-full shadow-[0px_15px_15px_rgba(0,0,0,0.04)] border-b border-surface-container-high">
+    <header
+      data-app-header
+      className={`bg-surface sticky top-0 z-50 w-full shadow-[0px_15px_15px_rgba(0,0,0,0.04)] border-b border-surface-container-high transition-transform duration-300 ease-out ${
+        ocultoScroll ? '-translate-y-full lg:translate-y-0' : 'translate-y-0'
+      }`}
+    >
       {/* Mobile Nav Row */}
       <div className="flex lg:hidden flex-col px-container-margin pt-4 pb-2">
         {/* Location & Icons Row */}

@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
+import { useOcultarAlScroll } from '@/lib/useOcultarAlScroll';
 
 type TrabajoRef = {
   slug: string;
@@ -27,6 +28,7 @@ function readSaved(): TrabajoRef[] {
 export default function TrabajoDetalleHeader({ trabajo }: { trabajo: TrabajoRef }) {
   const [guardado, setGuardado] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
+  const ocultoScroll = useOcultarAlScroll();
 
   useEffect(() => {
     setGuardado(readSaved().some((x) => x.slug === trabajo.slug));
@@ -74,7 +76,11 @@ export default function TrabajoDetalleHeader({ trabajo }: { trabajo: TrabajoRef 
 
   return (
     <>
-      <header className="lg:hidden sticky top-0 z-50 w-full bg-surface/95 backdrop-blur-md border-b border-surface-container-high">
+      <header
+        className={`lg:hidden sticky top-0 z-50 w-full bg-surface/95 backdrop-blur-md border-b border-surface-container-high transition-transform duration-300 ease-out ${
+          ocultoScroll ? '-translate-y-full' : 'translate-y-0'
+        }`}
+      >
         <div className="flex items-center justify-between h-14 px-container-margin">
           <div className="flex items-center gap-1 min-w-0">
             <Link

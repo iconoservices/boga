@@ -256,7 +256,8 @@ export default function RevistaIndex({ notas }: { notas: Nota[] }) {
     <>
       <AppHeader />
       <style>{`
-        .rv-nav-sticky { position: sticky; top: 64px; z-index: 30; }
+        .rv-nav-sticky { position: sticky; top: 64px; z-index: 30; transition: top 0.3s ease-out; }
+        html[data-header-hidden='1'] .rv-nav-sticky { top: 0; }
         @media (min-width: 1024px) {
           .rv-nav-sticky { top: 56px; }
           html[data-sidebar='open'] .rv-nav-sticky { top: 0; }

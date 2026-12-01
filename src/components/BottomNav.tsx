@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useState, useEffect, useRef } from 'react';
 import { HUBS, ACCOUNT_LINKS, isHubActive } from '@/lib/hubs';
+import { useOcultarAlScroll } from '@/lib/useOcultarAlScroll';
 
 // Barra inferior móvil. Lleva TODAS las secciones (hubs + cuenta), en el mismo
 // orden que el riel y el SectionNav (fuente única: lib/hubs). La fila se
@@ -15,41 +16,8 @@ const EXTRA_ROUTES = ['/explore', '/promotions', '/login', '/guia'];
 export default function BottomNav() {
   const pathname = usePathname();
   const [sheetOpen, setSheetOpen] = useState(false);
-  const [ocultoScroll, setOcultoScroll] = useState(false);
+  const ocultoScroll = useOcultarAlScroll();
   const activeRef = useRef<HTMLAnchorElement>(null);
-
-  // Ocultamos la pastilla al bajar haciendo scroll en todas las secciones para dar más
-  // aire al contenido, y vuelve a aparecer al subir, al inicio o al llegar al final.
-  useEffect(() => {
-    setOcultoScroll(false);
-    let lastY = window.scrollY;
-    let pivotY = lastY;
-    let lastDir = 0;
-    const onScroll = () => {
-      const y = window.scrollY;
-      const alFinal = window.innerHeight + y >= document.documentElement.scrollHeight - 48;
-      if (y < 60 || alFinal) {
-        setOcultoScroll(false);
-        pivotY = y;
-        lastY = y;
-        return;
-      }
-      const dir = y > lastY ? 1 : y < lastY ? -1 : lastDir;
-      if (dir !== lastDir) {
-        pivotY = lastY;
-        lastDir = dir;
-      }
-      const delta = y - pivotY;
-      if (dir === 1 && delta > 18 && y > 80) {
-        setOcultoScroll(true);
-      } else if (dir === -1 && delta < -14) {
-        setOcultoScroll(false);
-      }
-      lastY = y;
-    };
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, [pathname]);
 
   const esconder = ocultoScroll && !sheetOpen;
 
