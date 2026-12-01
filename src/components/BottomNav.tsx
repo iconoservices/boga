@@ -51,47 +51,53 @@ export default function BottomNav() {
 
   return (
     <>
-      {/* Spacer para que el contenido no quede tapado por la barra fija */}
-      <div className="h-[80px] w-full shrink-0 lg:hidden" aria-hidden="true" />
+      {/* Spacer para que el contenido no quede tapado por la pastilla flotante */}
+      <div className="h-[84px] w-full shrink-0 lg:hidden" aria-hidden="true" />
 
-      <nav className="fixed bottom-0 left-0 w-full z-50 flex items-stretch bg-surface-container-lowest dark:bg-inverse-surface shadow-[0_-4px_15px_rgba(0,0,0,0.04)] rounded-t-xl border-t border-surface-container-high lg:hidden pb-[max(12px,env(safe-area-inset-bottom))]">
-        <div
-          className="flex-1 flex gap-1 overflow-x-auto hide-scrollbar px-4 py-3 snap-x scroll-pl-4"
-          style={{ scrollbarWidth: 'none' }}
-        >
-          {ALL.map((item) => {
-            const isActive = isHubActive(pathname, item.href);
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                ref={isActive ? activeRef : undefined}
-                className={`snap-start shrink-0 min-w-[62px] flex flex-col items-center justify-center rounded-xl px-2.5 py-1.5 transition-transform duration-150 active:scale-90 ${
-                  isActive
-                    ? 'bg-primary-fixed text-primary dark:bg-primary-container dark:text-on-primary-container'
-                    : 'text-secondary dark:text-secondary-fixed-dim hover:bg-surface-container-high'
-                }`}
-              >
-                <span
-                  className="material-symbols-outlined text-[23px]"
-                  style={isActive ? { fontVariationSettings: "'FILL' 1" } : {}}
+      <nav
+        aria-label="Navegación principal"
+        className="fixed inset-x-3 bottom-[max(12px,env(safe-area-inset-bottom))] z-50 flex justify-center pointer-events-none lg:hidden"
+      >
+        <div className="pointer-events-auto flex items-stretch w-full max-w-[440px] rounded-full overflow-hidden bg-surface-container-lowest/95 dark:bg-inverse-surface/95 backdrop-blur-md border border-surface-container-highest shadow-[0_8px_28px_rgba(0,0,0,0.14)] p-1.5">
+          <div
+            className="flex-1 flex items-center gap-1 overflow-x-auto hide-scrollbar pl-2 pr-1 snap-x scroll-pl-2"
+            style={{ scrollbarWidth: 'none' }}
+          >
+            {ALL.map((item) => {
+              const isActive = isHubActive(pathname, item.href);
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  ref={isActive ? activeRef : undefined}
+                  className={`snap-start shrink-0 min-w-[58px] flex flex-col items-center justify-center rounded-full px-2.5 py-1.5 transition-transform duration-150 active:scale-90 ${
+                    isActive
+                      ? 'bg-primary-fixed text-primary dark:bg-primary-container dark:text-on-primary-container'
+                      : 'text-secondary dark:text-secondary-fixed-dim hover:bg-surface-container-high'
+                  }`}
                 >
-                  {item.icon}
-                </span>
-                <span className="font-label-md text-[10px] mt-0.5 whitespace-nowrap">{item.label}</span>
-              </Link>
-            );
-          })}
-        </div>
+                  <span
+                    className="material-symbols-outlined text-[22px] leading-none"
+                    style={isActive ? { fontVariationSettings: "'FILL' 1" } : {}}
+                  >
+                    {item.icon}
+                  </span>
+                  <span className="font-label-md text-[10px] mt-0.5 leading-none whitespace-nowrap">{item.label}</span>
+                </Link>
+              );
+            })}
+          </div>
 
-        <button
-          onClick={() => setSheetOpen(true)}
-          aria-label="Ver todas las secciones"
-          className="shrink-0 w-14 flex flex-col items-center justify-center gap-0.5 border-l border-surface-container-high text-secondary dark:text-secondary-fixed-dim active:scale-90 transition-transform"
-        >
-          <span className="material-symbols-outlined text-[24px]">apps</span>
-          <span className="font-label-md text-[10px]">Más</span>
-        </button>
+          <button
+            type="button"
+            onClick={() => setSheetOpen(true)}
+            aria-label="Ver todas las secciones"
+            className="shrink-0 w-13 pr-1.5 flex flex-col items-center justify-center gap-0.5 border-l border-surface-container-high/80 text-secondary dark:text-secondary-fixed-dim active:scale-90 transition-transform"
+          >
+            <span className="material-symbols-outlined text-[22px] leading-none">apps</span>
+            <span className="font-label-md text-[10px] leading-none">Más</span>
+          </button>
+        </div>
       </nav>
 
       {/* Hoja "Todo BogaHub" */}

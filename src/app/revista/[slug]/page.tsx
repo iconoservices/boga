@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import AppHeader from '@/components/AppHeader';
+import { RevistaNotaMobileHeader, RevistaNotaCompartirBar } from './RevistaNotaClient';
 import {
   notaHref, relacionadasDe, fechaISO,
   VERDE, VERDE_CLARO, ORO, type Nota,
@@ -120,19 +121,31 @@ export default async function ArticuloPage({ params }: Props) {
     ],
   };
 
+  const notaRef = {
+    slug: nota.slug,
+    titulo: nota.titulo,
+    kicker: nota.kicker,
+    img: nota.img,
+    fecha: nota.fecha,
+    dek: nota.dek,
+  };
+
   return (
     <>
-      <AppHeader showLocation={false} showChat={false} showCart={false} />
+      <RevistaNotaMobileHeader nota={notaRef} />
+      <div className="hidden lg:block">
+        <AppHeader showLocation={false} showChat={false} showCart={false} />
+      </div>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
 
       <main className="w-full pb-16">
         <article className="pb-4">
-          <div className="max-w-[720px] mx-auto px-container-margin lg:px-8 pt-6">
-            <Link href="/revista" className="flex items-center gap-1.5 font-label-md text-[12px] uppercase tracking-wider text-secondary hover:text-on-surface transition-colors">
+          <div className="max-w-[720px] mx-auto px-container-margin lg:px-8 pt-4 lg:pt-6">
+            <Link href="/revista" className="hidden lg:flex items-center gap-1.5 font-label-md text-[12px] uppercase tracking-wider text-secondary hover:text-on-surface transition-colors">
               <span className="material-symbols-outlined text-[16px]">arrow_back</span>
               Volver a De la Selva
             </Link>
-            <span className="inline-block mt-5 font-label-md text-[11px] uppercase tracking-[0.25em]" style={{ color: VERDE_CLARO }}>
+            <span className="inline-block lg:mt-5 font-label-md text-[11px] uppercase tracking-[0.25em]" style={{ color: VERDE_CLARO }}>
               {nota.kicker}
             </span>
             <h1 className="font-headline-lg font-extrabold tracking-tight text-on-surface leading-[1.08] text-2xl sm:text-4xl lg:text-[42px] mt-2">
@@ -201,14 +214,7 @@ export default async function ArticuloPage({ params }: Props) {
               </p>
             )}
 
-            <div className="mt-10 pt-5 border-t border-on-surface/15 flex items-center gap-3">
-              <span className="font-label-md text-[11px] uppercase tracking-wider text-secondary">Compartir</span>
-              {['share', 'link', 'chat'].map((ic) => (
-                <span key={ic} className="w-8 h-8 rounded-full border border-surface-container-highest flex items-center justify-center text-secondary">
-                  <span className="material-symbols-outlined text-[16px]">{ic}</span>
-                </span>
-              ))}
-            </div>
+            <RevistaNotaCompartirBar nota={notaRef} />
           </div>
 
           {rel.length > 0 && (
