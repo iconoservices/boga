@@ -322,13 +322,13 @@ export default function Servicios() {
             )}
             {empleosFiltrados.map((e) => (
               <React.Fragment key={e.id}>
-                {/* ── Móvil: tarjeta compacta ocupando casi todo el ancho ── */}
+                {/* ── Móvil: tarjeta compacta con miniatura a sangre a la izquierda ── */}
                 <Link
                   href={`/trabajos/${slugEmpleo(e)}`}
-                  className="sm:hidden w-full group bg-white rounded-2xl shadow-[0_10px_15px_rgba(0,0,0,0.04)] border border-surface-container-highest p-2.5 flex items-center gap-2.5 active:scale-[0.99] hover:border-primary/30 transition-all"
+                  className="sm:hidden w-full group bg-white rounded-2xl shadow-[0_10px_15px_rgba(0,0,0,0.04)] border border-surface-container-highest overflow-hidden flex items-stretch min-h-[104px] active:scale-[0.99] hover:border-primary/30 transition-all"
                 >
                   {e.img ? (
-                    <div className="shrink-0 w-[68px] aspect-[3/4] rounded-lg overflow-hidden border border-surface-container-highest bg-surface-container-low">
+                    <div className="shrink-0 w-[92px] bg-surface-container-low border-r border-surface-container-highest/60">
                       <img
                         src={e.img}
                         alt={e.puesto}
@@ -338,44 +338,46 @@ export default function Servicios() {
                       />
                     </div>
                   ) : (
-                    <div className="w-[68px] aspect-[3/4] rounded-lg flex items-center justify-center shrink-0" style={{ background: colorEmpleo(e.id) }}>
-                      <span className="material-symbols-outlined text-white text-[22px]">work</span>
+                    <div className="w-[92px] flex items-center justify-center shrink-0" style={{ background: colorEmpleo(e.id) }}>
+                      <span className="material-symbols-outlined text-white text-[26px]">work</span>
                     </div>
                   )}
 
-                  <div className="flex-1 min-w-0 flex flex-col justify-center gap-1">
-                    <h2 className="font-headline-sm text-sm font-bold text-on-surface leading-tight line-clamp-2 group-hover:text-primary transition-colors">
-                      {e.puesto}
-                    </h2>
-                    <span className="text-secondary font-body-md text-xs line-clamp-1">
-                      {[e.negocio, e.zona].filter(Boolean).join(' · ')}
-                    </span>
-                    <div className="flex flex-wrap items-center gap-1.5 mt-0.5">
-                      {e.tipo && (
-                        <span className="text-[10px] font-label-md text-secondary bg-surface-container-low px-2 py-0.5 rounded-full border border-surface-container-highest">
-                          {e.tipo}
-                        </span>
-                      )}
-                      {e.pago && (
-                        <span className="text-[10px] font-label-md text-primary font-bold bg-primary-fixed/60 px-2 py-0.5 rounded-full">
-                          {e.pago}
-                        </span>
-                      )}
-                      {haceCuanto(e.subido) && (
-                        <span className="text-[10px] font-label-md text-secondary/80 flex items-center gap-0.5">
-                          <span className="material-symbols-outlined text-[12px]">schedule</span>
-                          {haceCuantoCorto(e.subido)}
-                        </span>
-                      )}
+                  <div className="flex-1 min-w-0 p-3 flex items-center gap-2">
+                    <div className="flex-1 min-w-0 flex flex-col justify-center gap-1">
+                      <h2 className="font-headline-sm text-sm font-bold text-on-surface leading-tight line-clamp-2 group-hover:text-primary transition-colors">
+                        {e.puesto}
+                      </h2>
+                      <span className="text-secondary font-body-md text-xs line-clamp-1">
+                        {[e.negocio, e.zona].filter(Boolean).join(' · ')}
+                      </span>
+                      <div className="flex flex-wrap items-center gap-1.5 mt-0.5">
+                        {e.tipo && (
+                          <span className="text-[10px] font-label-md text-secondary bg-surface-container-low px-2 py-0.5 rounded-full border border-surface-container-highest">
+                            {e.tipo}
+                          </span>
+                        )}
+                        {e.pago && (
+                          <span className="text-[10px] font-label-md text-primary font-bold bg-primary-fixed/60 px-2 py-0.5 rounded-full">
+                            {e.pago}
+                          </span>
+                        )}
+                        {haceCuanto(e.subido) && (
+                          <span className="text-[10px] font-label-md text-secondary/80 flex items-center gap-0.5">
+                            <span className="material-symbols-outlined text-[12px]">schedule</span>
+                            {haceCuantoCorto(e.subido)}
+                          </span>
+                        )}
+                      </div>
                     </div>
-                  </div>
 
-                  <span className="material-symbols-outlined text-[18px] text-secondary/50 shrink-0 -mr-0.5 group-hover:translate-x-0.5 group-hover:text-primary transition-all">
-                    chevron_right
-                  </span>
+                    <span className="material-symbols-outlined text-[18px] text-secondary/50 shrink-0 -mr-1 group-hover:translate-x-0.5 group-hover:text-primary transition-all">
+                      chevron_right
+                    </span>
+                  </div>
                 </Link>
 
-                {/* ── Desde sm: tarjeta con foto y todo a la vista (clickeable completa) ── */}
+                {/* ── Desde sm: tarjeta con miniatura ocupando el lado izquierdo completo ── */}
                 <div
                   role="link"
                   tabIndex={0}
@@ -392,7 +394,7 @@ export default function Servicios() {
                       router.push(`/trabajos/${slugEmpleo(e)}`);
                     }
                   }}
-                  className="hidden sm:flex bg-white rounded-2xl p-4 shadow-[0_10px_15px_rgba(0,0,0,0.04)] border border-surface-container-highest items-start gap-3.5 cursor-pointer hover:border-primary/40 hover:shadow-md transition-all group"
+                  className="hidden sm:flex bg-white rounded-2xl overflow-hidden shadow-[0_10px_15px_rgba(0,0,0,0.04)] border border-surface-container-highest items-stretch min-h-[144px] cursor-pointer hover:border-primary/40 hover:shadow-md transition-all group"
                 >
                   {e.img ? (
                     <button
@@ -402,7 +404,7 @@ export default function Servicios() {
                         setVisor(e);
                       }}
                       aria-label={`Ver imagen del aviso de ${e.puesto} en grande`}
-                      className="group/img relative w-24 md:w-28 aspect-[3/4] rounded-xl overflow-hidden bg-surface-container-low shrink-0 border border-surface-container-highest active:scale-95 transition-transform"
+                      className="group/img relative w-28 md:w-32 shrink-0 overflow-hidden bg-surface-container-low border-r border-surface-container-highest/60 transition-transform"
                     >
                       <img src={e.img} alt={e.puesto} loading="lazy" referrerPolicy="no-referrer" className="w-full h-full object-cover object-top" />
                       <span className="absolute inset-0 flex items-center justify-center bg-black/0 group-hover/img:bg-black/30 transition-colors">
@@ -410,12 +412,12 @@ export default function Servicios() {
                       </span>
                     </button>
                   ) : (
-                    <div className="w-24 md:w-28 aspect-[3/4] rounded-xl flex items-center justify-center shrink-0" style={{ background: colorEmpleo(e.id) }}>
-                      <span className="material-symbols-outlined text-white text-[28px]">work</span>
+                    <div className="w-28 md:w-32 flex items-center justify-center shrink-0" style={{ background: colorEmpleo(e.id) }}>
+                      <span className="material-symbols-outlined text-white text-[30px]">work</span>
                     </div>
                   )}
 
-                  <div className="flex flex-col min-w-0 flex-1 gap-2 self-stretch justify-between">
+                  <div className="flex flex-col min-w-0 flex-1 p-4 gap-2 self-stretch justify-between">
                     <div className="flex flex-col gap-1.5 min-w-0">
                       <div className="flex flex-col min-w-0">
                         <h2 className="font-headline-sm text-sm sm:text-[15px] font-bold text-on-surface leading-snug line-clamp-2 group-hover:text-primary transition-colors">

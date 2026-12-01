@@ -7,6 +7,12 @@
   color-scheme: light;
 }
 
+@media (pointer: coarse) {
+  html, body {
+    overscroll-behavior-y: contain;
+  }
+}
+
 @theme {
   --color-surface: #f8f9fa;
   --color-surface-dim: #d9dadb;

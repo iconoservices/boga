@@ -85,6 +85,7 @@ import HomeFloatingActions from '@/components/HomeFloatingActions';
 import { RUTAS_HUB } from '@/lib/rutasHub';
 import MetaPixelTracker from '@/components/MetaPixelTracker';
 import SplashInicial from '@/components/SplashInicial';
+import PullToRefresh from '@/components/PullToRefresh';
 
 export default function RootLayout({
   children,
@@ -173,6 +174,7 @@ export default function RootLayout({
       </head>
       <body className="bg-background text-on-background font-body-md min-h-screen overflow-x-hidden">
         <SplashInicial />
+        <PullToRefresh />
         <noscript><style>{`.boga-splash{display:none}`}</style></noscript>
         <AuthProvider>
           <StoreSettingsProvider>
