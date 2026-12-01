@@ -10,6 +10,7 @@ import { CitySwitcher } from '@/components/CityWaitlist';
 import BogaPushBell from '@/components/BogaPushBell';
 import { useInstalarBoga } from '@/lib/useInstalarBoga';
 import { useOcultarAlScroll } from '@/lib/useOcultarAlScroll';
+import { useLogoRevista } from '@/lib/revistaLogo';
 
 interface AppHeaderProps {
   cartCount?: number;
@@ -60,15 +61,16 @@ export default function AppHeader({
 
   const displayCartCount = propCartCount !== undefined ? propCartCount : contextCartCount;
   const handleCartClick = propOnCartClick || (() => setIsCartOpen(true));
+  const logoRevista = useLogoRevista();
   const marcaSeccion =
     pathname.startsWith('/market') || pathname.startsWith('/explore')
-      ? { label: 'Boga Market', href: '/explore' }
+      ? { label: 'Boga Market', href: '/explore', logo: '/logo-mark.svg' }
       : pathname.startsWith('/eventos')
-        ? { label: 'Boga Eventos', href: '/eventos' }
+        ? { label: 'Boga Eventos', href: '/eventos', logo: '/logo-mark.svg' }
         : pathname.startsWith('/trabajos')
-          ? { label: 'Boga Trabajos', href: '/trabajos' }
+          ? { label: 'Boga Trabajos', href: '/trabajos', logo: '/logo-mark.svg' }
           : pathname.startsWith('/revista')
-            ? { label: 'De la Selva', href: '/revista' }
+            ? { label: 'De la Selva', href: '/revista', logo: logoRevista }
             : null;
 
   return (
@@ -85,7 +87,7 @@ export default function AppHeader({
           {/* En Market/Eventos/Trabajos muestra la marca de la sección; en pantallas de lectura muestra "BogaHub" */}
           {marcaSeccion ? (
             <Link href={marcaSeccion.href} className="flex items-center gap-2 min-w-0 flex-1 pr-2">
-              <img src="/logo-mark.svg" alt="" className="w-8 h-8 shrink-0" />
+              <img src={marcaSeccion.logo} alt="" className="w-8 h-8 shrink-0 object-contain rounded-lg" />
               <span className="font-headline-sm text-headline-sm text-on-surface truncate">{marcaSeccion.label}</span>
             </Link>
           ) : showLocation ? (

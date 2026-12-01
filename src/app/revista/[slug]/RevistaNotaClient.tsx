@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { VERDE, VERDE_CLARO } from '@/lib/revista';
 import { useOcultarAlScroll } from '@/lib/useOcultarAlScroll';
+import { useLogoRevista } from '@/lib/revistaLogo';
 
 type NotaRef = {
   slug: string;
@@ -94,6 +95,7 @@ function useNotaActions(nota: NotaRef) {
 export function RevistaNotaMobileHeader({ nota }: { nota: NotaRef }) {
   const { guardada, toast, compartir, toggleGuardar } = useNotaActions(nota);
   const ocultoScroll = useOcultarAlScroll();
+  const logoRevista = useLogoRevista();
 
   return (
     <>
@@ -112,7 +114,7 @@ export function RevistaNotaMobileHeader({ nota }: { nota: NotaRef }) {
               <span className="material-symbols-outlined text-[24px]">chevron_left</span>
             </Link>
             <Link href="/revista" aria-label="Revista De la Selva" className="flex items-center gap-2 min-w-0">
-              <img src="/logo-mark.svg" alt="" className="w-7 h-7 shrink-0" />
+              <img src={logoRevista} alt="" className="w-7 h-7 shrink-0 object-contain rounded-md" />
               <span className="font-headline-sm font-black tracking-tight text-on-surface text-[17px] truncate">
                 De la <span style={{ color: VERDE_CLARO }}>Selva</span>
               </span>

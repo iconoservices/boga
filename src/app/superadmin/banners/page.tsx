@@ -16,6 +16,7 @@ import { useDemo } from '@/context/DemoContext';
 import { useStoreSettings } from '@/context/StoreSettingsContext';
 import { PRODUCTOS_MOSTRADOR, portadaDe } from '@/lib/productos';
 import { armarCatalogoHome, type HomeMarketConfig } from '@/lib/homeShape';
+import { actualizarCacheLogoRevista } from '@/lib/revistaLogo';
 
 export default function BannersAdmin() {
   const { esSuperadmin, cargando } = useEsSuperadmin();
@@ -42,8 +43,15 @@ export default function BannersAdmin() {
   // market_banners (via el mismo endpoint cacheado /api/catalog).
   const [marketBanners, setMarketBanners] = useState<any[]>([]);
   const [isLoadingMarketBanners, setIsLoadingMarketBanners] = useState(true);
-  // Que carrusel se esta editando: /market, Inicio "/", /negocios o /productos.
-  const [bannerPageTab, setBannerPageTab] = useState<'market' | 'home' | 'lo_que_se_pide' | 'negocios' | 'productos'>('home');
+  // Que carrusel o recurso visual se esta editando: /market, Inicio "/", /negocios, /productos o logo De la Selva.
+  const [bannerPageTab, setBannerPageTab] = useState<'market' | 'home' | 'lo_que_se_pide' | 'negocios' | 'productos' | 'logos'>('home');
+  const [revistaLogo, setRevistaLogo] = useState<string>('');
+  const fetchRevistaLogo = async () => {
+    try {
+      const { data } = await supabase.from('site_settings').select('valor').eq('clave', 'revista_logo').maybeSingle();
+      if (typeof data?.valor === 'string') setRevistaLogo(data.valor);
+    } catch {}
+  };
   const [homeMarketConfig, setHomeMarketConfig] = useState<HomeMarketConfig>({
     tiendasPrioritarias: ['delva'],
     tiendasOcultas: [],
@@ -185,6 +193,23 @@ export default function BannersAdmin() {
     setGuardandoTodo(true);
     setGuardadoExito(false);
     try {
+      // Guardar logo personalizado de Revista "De la Selva"
+      if (bannerPageTab === 'logos') {
+        const clean = revistaLogo.trim();
+        const { error } = clean
+          ? await supabase.from('site_settings').upsert({
+              clave: 'revista_logo',
+              valor: clean,
+              updated_at: new Date().toISOString(),
+            })
+          : await supabase.from('site_settings').delete().eq('clave', 'revista_logo');
+        if (error) throw error;
+        actualizarCacheLogoRevista(clean || null);
+        setHayCambios(false);
+        setGuardadoExito(true);
+        setTimeout(() => setGuardadoExito(false), 4500);
+        return;
+      }
       // Guardar configuración de "Lo que se pide en Market" (Inicio)
       if (bannerPageTab === 'lo_que_se_pide') {
         const { error } = await supabase.from('site_settings').upsert({
@@ -484,7 +509,7 @@ export default function BannersAdmin() {
     setMarketBanners(data || []);
   };
 
-  React.useEffect(() => { fetchMarketBanners(); fetchBannerStyles(); fetchProductosBanners(); fetchAutoEventoSetting(); fetchHomeMarketConfig(); fetchCatalogForPreview(); }, []);
+  React.useEffect(() => { fetchMarketBanners(); fetchBannerStyles(); fetchProductosBanners(); fetchAutoEventoSetting(); fetchHomeMarketConfig(); fetchRevistaLogo(); fetchCatalogForPreview(); }, []);
 
   const handleOpenNewMarketBanner = () => {
     setEditingMarketBannerId('new');
@@ -642,7 +667,7 @@ export default function BannersAdmin() {
 
               <div className="px-5 pt-3 flex items-center justify-between flex-wrap gap-2">
                 <div className="flex gap-1.5 flex-wrap">
-                  {([['home', 'Inicio (Banners)'], ['lo_que_se_pide', '«Lo que se pide» (Inicio)'], ['market', 'Market'], ['negocios', 'Foto de /negocios'], ['productos', 'Productos (/productos)']] as const).map(([id, label]) => (
+                  {([['home', 'Inicio (Banners)'], ['lo_que_se_pide', '«Lo que se pide» (Inicio)'], ['market', 'Market'], ['negocios', 'Foto de /negocios'], ['productos', 'Productos (/productos)'], ['logos', 'Logo De la Selva']] as const).map(([id, label]) => (
                     <button
                       key={id}
                       onClick={() => { setBannerPageTab(id); setHayCambios(false); setGuardadoExito(false); }}
@@ -654,7 +679,7 @@ export default function BannersAdmin() {
                   ))}
                 </div>
 
-                {bannerPageTab !== 'productos' && bannerPageTab !== 'lo_que_se_pide' && (
+                {bannerPageTab !== 'productos' && bannerPageTab !== 'lo_que_se_pide' && bannerPageTab !== 'logos' && (
                   <div className="flex items-center gap-2">
                     <span className="text-[10px] font-bold text-[#727785] uppercase tracking-wide">Estilo del carrusel:</span>
                     <div className="flex gap-1 bg-[#f2f3fd] p-0.5 rounded-full">
@@ -673,11 +698,17 @@ export default function BannersAdmin() {
                 )}
               </div>
 
-              {bannerPageTab !== 'productos' && bannerPageTab !== 'lo_que_se_pide' ? (
+              {bannerPageTab === 'logos' ? (
+                <div className="px-5 pb-2 pt-1 border-b border-[#ecedf7]">
+                  <p className="text-[11px] text-[#424754] font-medium">
+                    Personaliza el ícono que acompaña al título <b>De la Selva</b> en la cabecera móvil de <a href="/revista" target="_blank" className="text-[#0058be] underline font-bold">/revista</a> y sus artículos.
+                  </p>
+                </div>
+              ) : bannerPageTab !== 'productos' && bannerPageTab !== 'lo_que_se_pide' ? (
                 <p className="px-5 pb-1 text-[10px] text-[#727785] font-semibold">
                   Afecta a TODOS los banners de {{ market: '/market', home: 'el Inicio', negocios: 'la portada de /negocios (se usa la primera foto activa)' }[bannerPageTab]}, no solo al que estés editando.
                 </p>
-              ) : (
+              ) : bannerPageTab === 'productos' ? (
                 <div className="px-5 pb-2 pt-1 flex items-center justify-between gap-2 flex-wrap border-b border-[#ecedf7]">
                   <p className="text-[11px] text-[#424754] font-medium">
                     Portadas de las tarjetas de <a href="/productos" target="_blank" className="text-[#0058be] underline font-bold">/productos</a>. Sube una imagen (16:9) o pega un enlace para personalizar cada solución.
@@ -688,10 +719,88 @@ export default function BannersAdmin() {
                     </span>
                   )}
                 </div>
-              )}
+              ) : null}
 
               <div className="p-4">
-                {bannerPageTab === 'lo_que_se_pide' ? (
+                {bannerPageTab === 'logos' ? (
+                  <div className="max-w-xl space-y-5 animate-fade-in">
+                    <div className="bg-white rounded-xl border border-[#c2c6d6] p-5 space-y-4 shadow-xs">
+                      <div className="flex items-start justify-between gap-3">
+                        <div>
+                          <h3 className="font-bold text-sm text-[#191b23]">Logo de la Revista «De la Selva»</h3>
+                          <p className="text-xs text-[#545f73] mt-0.5">
+                            Recomendado: imagen cuadrada (ej. PNG o SVG con fondo transparente, 128×128 px).
+                          </p>
+                        </div>
+                        <span className={`text-[10px] font-bold uppercase px-2 py-0.5 rounded shrink-0 ${revistaLogo.trim() ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-600'}`}>
+                          {revistaLogo.trim() ? 'Personalizado' : 'Por defecto'}
+                        </span>
+                      </div>
+
+                      {/* Vista previa tal como sale en la cabecera de /revista */}
+                      <div className="rounded-xl bg-[#f8f9fa] border border-[#e6e7f2] p-3">
+                        <span className="block text-[10px] font-bold uppercase tracking-wider text-[#727785] mb-2">
+                          Vista previa en cabecera móvil
+                        </span>
+                        <div className="bg-white rounded-xl border border-[#e6e7f2] px-3 py-2 flex items-center justify-between shadow-2xs">
+                          <div className="flex items-center gap-2 min-w-0">
+                            <img
+                              src={revistaLogo.trim() || '/logo-mark.svg'}
+                              alt="Vista previa logo De la Selva"
+                              className="w-8 h-8 object-contain rounded-lg shrink-0"
+                            />
+                            <span className="font-bold text-sm text-[#191b23]">De la Selva</span>
+                          </div>
+                          <div className="flex items-center gap-1.5 text-[#727785]">
+                            <span className="material-symbols-outlined text-[16px]">shopping_cart</span>
+                            <span className="material-symbols-outlined text-[16px]">notifications</span>
+                            <span className="material-symbols-outlined text-[16px]">person</span>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="space-y-2">
+                        <label className="text-[10px] font-extrabold text-[#424754] uppercase tracking-wider block">
+                          Subir archivo o pegar URL del logo:
+                        </label>
+                        <ImageUploadInput
+                          value={revistaLogo}
+                          onChange={(url) => {
+                            setRevistaLogo(url);
+                            setHayCambios(true);
+                            setGuardadoExito(false);
+                          }}
+                          placeholder="URL del logo de De la Selva o sube un archivo..."
+                        />
+                        {revistaLogo.trim() && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setRevistaLogo('');
+                              setHayCambios(true);
+                              setGuardadoExito(false);
+                            }}
+                            className="text-[11px] font-semibold text-red-600 hover:text-red-800"
+                          >
+                            Usar ícono de Boga por defecto
+                          </button>
+                        )}
+                      </div>
+
+                      <div className="pt-2 border-t border-[#ecedf7] flex items-center justify-end gap-2">
+                        <button
+                          type="button"
+                          onClick={handleGuardarCambios}
+                          disabled={guardandoTodo || !hayCambios}
+                          className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-200 disabled:text-slate-400 text-white font-bold text-xs rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer disabled:cursor-not-allowed"
+                        >
+                          <span className="material-symbols-outlined text-[16px]">save</span>
+                          {guardandoTodo ? 'Guardando...' : 'Guardar logo'}
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                ) : bannerPageTab === 'lo_que_se_pide' ? (
                   <div className="space-y-6 animate-fade-in">
                     {/* Tarjeta Explicativa */}
                     <div className="bg-[#f2f3fd]/60 border border-[#c2c6d6] rounded-xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
