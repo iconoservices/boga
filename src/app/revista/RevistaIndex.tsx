@@ -8,6 +8,7 @@ import {
   notaHref, type Nota,
 } from "@/lib/revista";
 import { CATEGORIAS_2025 } from "@/lib/guia2025";
+import { useBannerRevista } from "@/lib/revistaLogo";
 
 // "Yo Soy de la Selva" — portada de la revista/blog digital de BogaHub.
 // Masthead editorial + nav de secciones + Guía Comercial 2025 + grilla de notas.
@@ -226,6 +227,7 @@ function AnuncioGuia2025Sticky() {
 export default function RevistaIndex({ notas }: { notas: Nota[] }) {
   const [seccion, setSeccion] = useState<string>("Portada");
   const [guardadasSlugs, setGuardadasSlugs] = useState<string[]>([]);
+  const bannerRevista = useBannerRevista();
 
   useEffect(() => {
     try {
@@ -273,46 +275,66 @@ export default function RevistaIndex({ notas }: { notas: Nota[] }) {
             background: `radial-gradient(circle at 85% 20%, #15663b 0%, ${VERDE} 55%, #072f1b 100%)`,
           }}
         >
-          {/* Deco diagonal sutil */}
-          <div
-            className="absolute inset-0 opacity-[0.06] pointer-events-none"
-            style={{
-              backgroundImage: "repeating-linear-gradient(-60deg,#fff 0,#fff 1px,transparent 0,transparent 30px)",
-            }}
-          />
+          {bannerRevista ? (
+            <>
+              <img
+                src={bannerRevista}
+                alt=""
+                aria-hidden="true"
+                className="absolute inset-0 w-full h-full object-cover pointer-events-none"
+              />
+              <div
+                className="absolute inset-0 pointer-events-none"
+                style={{
+                  background: "linear-gradient(95deg, rgba(7,47,27,0.88) 0%, rgba(11,77,44,0.68) 55%, rgba(0,0,0,0.35) 100%)",
+                }}
+              />
+            </>
+          ) : (
+            /* Deco diagonal sutil */
+            <div
+              className="absolute inset-0 opacity-[0.06] pointer-events-none"
+              style={{
+                backgroundImage: "repeating-linear-gradient(-60deg,#fff 0,#fff 1px,transparent 0,transparent 30px)",
+              }}
+            />
+          )}
 
           {/* Banda dorada superior */}
           <div className="h-1" style={{ backgroundColor: ORO }} />
 
           <div className="relative max-w-[1260px] mx-auto px-container-margin lg:px-8">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 py-4 lg:py-5">
-              <button onClick={() => irASeccion("Portada")} className="text-left group">
-                <p className="text-[9px] font-extrabold uppercase tracking-[0.42em] mb-1 text-white/70">
+            <div className="flex items-center justify-between gap-3 py-4 lg:py-5">
+              <button onClick={() => irASeccion("Portada")} className="text-left group min-w-0 flex-1">
+                <p className="text-[9px] font-extrabold uppercase tracking-[0.42em] mb-1 text-white/75">
                   BogaHub · Revista
                 </p>
-                <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                <div className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
                   <h1 className="font-headline-lg font-black tracking-tighter leading-none text-3xl sm:text-4xl lg:text-[42px]">
                     De la <span style={{ color: ORO_CLARO }}>Selva</span>
                   </h1>
-                  <span className="hidden md:inline text-xs text-white/70 font-medium">
+                  <span className="hidden md:inline text-xs text-white/80 font-medium">
                     Crónicas, cultura y rutas de Pucallpa
                   </span>
                 </div>
+                <p className="md:hidden text-[11px] text-white/80 font-medium mt-1 leading-snug truncate">
+                  Crónicas, cultura y rutas de Pucallpa
+                </p>
               </button>
 
-              {/* Edición + acceso rápido a notas guardadas */}
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="font-label-md text-[10px] uppercase tracking-widest px-3 py-1.5 rounded-full bg-white/10 border border-white/15 text-white/85">
+              {/* Año + acceso rápido a notas guardadas */}
+              <div className="flex flex-col sm:flex-row items-end sm:items-center gap-1.5 sm:gap-2 shrink-0">
+                <span className="font-label-md text-[10px] font-bold uppercase tracking-widest px-3 py-1 rounded-full bg-white/15 border border-white/20 text-white/90">
                   {EDICION}
                 </span>
                 {guardadasSlugs.length > 0 && (
                   <button
                     type="button"
                     onClick={() => irASeccion(seccion === "Guardadas" ? "Portada" : "Guardadas")}
-                    className={`inline-flex items-center gap-1.5 font-label-md text-[11px] font-bold px-3 py-1.5 rounded-full border transition-all active:scale-95 ${
+                    className={`inline-flex items-center gap-1.5 font-label-md text-[11px] font-bold px-3 py-1 rounded-full border transition-all active:scale-95 ${
                       seccion === "Guardadas"
                         ? "bg-white text-[#0b4d2c] border-white"
-                        : "bg-black/20 text-white border-white/20 hover:bg-black/35"
+                        : "bg-black/25 text-white border-white/20 hover:bg-black/40"
                     }`}
                   >
                     <span className="material-symbols-outlined text-[14px]" style={{ fontVariationSettings: "'FILL' 1" }}>

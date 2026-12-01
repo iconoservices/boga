@@ -6,7 +6,7 @@
 // 26 notas originales, que sirven de (a) semilla para poblar la tabla y (b)
 // fallback si la tabla está vacía o falla, para que /revista nunca quede en blanco.
 
-export const EDICION = 'Edición 07 · Septiembre 2026';
+export const EDICION = '2026';
 
 // Secciones = categorías del blog. "Portada" es la vista curada; el resto filtra.
 export const SECCIONES = [

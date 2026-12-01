@@ -87,7 +87,15 @@ export default function AppHeader({
           {/* En Market/Eventos/Trabajos muestra la marca de la sección; en pantallas de lectura muestra "BogaHub" */}
           {marcaSeccion ? (
             <Link href={marcaSeccion.href} className="flex items-center gap-2 min-w-0 flex-1 pr-2">
-              <img src={marcaSeccion.logo} alt="" className="w-8 h-8 shrink-0 object-contain rounded-lg" />
+              <img
+                src={marcaSeccion.logo}
+                alt=""
+                className={
+                  pathname.startsWith('/revista') && logoRevista !== '/logo-mark.svg'
+                    ? 'w-10 h-10 shrink-0 object-contain rounded-lg'
+                    : 'w-8 h-8 shrink-0 object-contain rounded-lg'
+                }
+              />
               <span className="font-headline-sm text-headline-sm text-on-surface truncate">{marcaSeccion.label}</span>
             </Link>
           ) : showLocation ? (

@@ -114,7 +114,15 @@ export function RevistaNotaMobileHeader({ nota }: { nota: NotaRef }) {
               <span className="material-symbols-outlined text-[24px]">chevron_left</span>
             </Link>
             <Link href="/revista" aria-label="Revista De la Selva" className="flex items-center gap-2 min-w-0">
-              <img src={logoRevista} alt="" className="w-7 h-7 shrink-0 object-contain rounded-md" />
+              <img
+                src={logoRevista}
+                alt=""
+                className={
+                  logoRevista !== '/logo-mark.svg'
+                    ? 'w-9 h-9 shrink-0 object-contain rounded-lg'
+                    : 'w-7 h-7 shrink-0 object-contain rounded-md'
+                }
+              />
               <span className="font-headline-sm font-black tracking-tight text-on-surface text-[17px] truncate">
                 De la <span style={{ color: VERDE_CLARO }}>Selva</span>
               </span>

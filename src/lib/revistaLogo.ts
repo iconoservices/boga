@@ -3,64 +3,75 @@
 import { useEffect, useState } from 'react';
 import { supabase } from '@/lib/supabase';
 
-const LS_KEY = 'boga_revista_logo';
-const EVT = 'boga:revista-logo';
+const cacheMemoria: Record<string, string | null | undefined> = {};
 
-let cacheMemoria: string | null | undefined;
-
-export function actualizarCacheLogoRevista(url: string | null) {
+function emitirCambio(clave: string, lsKey: string, evt: string, url: string | null) {
   const limpio = url?.trim() || null;
-  cacheMemoria = limpio;
+  cacheMemoria[clave] = limpio;
   try {
-    if (limpio) localStorage.setItem(LS_KEY, limpio);
-    else localStorage.removeItem(LS_KEY);
-    window.dispatchEvent(new CustomEvent(EVT, { detail: limpio }));
+    if (limpio) localStorage.setItem(lsKey, limpio);
+    else localStorage.removeItem(lsKey);
+    window.dispatchEvent(new CustomEvent(evt, { detail: limpio }));
   } catch {}
 }
 
-/** Lee el logo personalizado de la revista «De la Selva» (site_settings: revista_logo). */
-export function useLogoRevista(): string {
-  const [logo, setLogo] = useState<string>(() => {
-    if (cacheMemoria) return cacheMemoria;
-    return '/logo-mark.svg';
-  });
+function useImagenSiteSetting(clave: string, lsKey: string, evt: string, fallback: string): string {
+  const [url, setUrl] = useState<string>(() => cacheMemoria[clave] || fallback);
 
   useEffect(() => {
     let vivo = true;
     try {
-      const guardado = localStorage.getItem(LS_KEY);
+      const guardado = localStorage.getItem(lsKey);
       if (guardado) {
-        cacheMemoria = guardado;
-        setLogo(guardado);
+        cacheMemoria[clave] = guardado;
+        setUrl(guardado);
       }
     } catch {}
 
     supabase
       .from('site_settings')
       .select('valor')
-      .eq('clave', 'revista_logo')
+      .eq('clave', clave)
       .maybeSingle()
       .then(({ data, error }) => {
         if (!vivo || error) return;
         const limpio = typeof data?.valor === 'string' ? data.valor.trim() : '';
-        cacheMemoria = limpio || null;
+        cacheMemoria[clave] = limpio || null;
         try {
-          if (limpio) localStorage.setItem(LS_KEY, limpio);
-          else localStorage.removeItem(LS_KEY);
+          if (limpio) localStorage.setItem(lsKey, limpio);
+          else localStorage.removeItem(lsKey);
         } catch {}
-        setLogo(limpio || '/logo-mark.svg');
+        setUrl(limpio || fallback);
       });
 
     const onCambio = (e: Event) => {
       const val = (e as CustomEvent<string | null>).detail;
-      setLogo(val?.trim() || '/logo-mark.svg');
+      setUrl(val?.trim() || fallback);
     };
-    window.addEventListener(EVT, onCambio);
+    window.addEventListener(evt, onCambio);
     return () => {
       vivo = false;
-      window.removeEventListener(EVT, onCambio);
+      window.removeEventListener(evt, onCambio);
     };
-  }, []);
+  }, [clave, lsKey, evt, fallback]);
 
-  return logo;
+  return url;
+}
+
+export function actualizarCacheLogoRevista(url: string | null) {
+  emitirCambio('revista_logo', 'boga_revista_logo', 'boga:revista-logo', url);
+}
+
+export function actualizarCacheBannerRevista(url: string | null) {
+  emitirCambio('revista_banner', 'boga_revista_banner', 'boga:revista-banner', url);
+}
+
+/** Lee el logo personalizado de la revista «De la Selva» (site_settings: revista_logo). */
+export function useLogoRevista(): string {
+  return useImagenSiteSetting('revista_logo', 'boga_revista_logo', 'boga:revista-logo', '/logo-mark.svg');
+}
+
+/** Lee el banner opcional de fondo para la cabecera editorial de «De la Selva» (site_settings: revista_banner). */
+export function useBannerRevista(): string {
+  return useImagenSiteSetting('revista_banner', 'boga_revista_banner', 'boga:revista-banner', '');
 }
