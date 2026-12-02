@@ -5,7 +5,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
 import type { NotaCard } from '@/lib/revista';
-import type { Evento } from '@/lib/eventos';
+import { slugEvento, type Evento } from '@/lib/eventos';
 import type { Lugar } from '@/lib/lugares';
 import type { Empleo, Oficio } from '@/lib/chamba';
 import type { RutaViaje } from '@/lib/viajes';
@@ -26,7 +26,17 @@ export type HomeSlide = {
   esEvento?: boolean;
 };
 export type NotaHome = Pick<NotaCard, 'slug' | 'kicker' | 'titulo' | 'img'>;
-export type QueHacerItem = { id: string; title: string; img: string; tag: string; meta: string };
+export type QueHacerItem = {
+  id: string;
+  title: string;
+  img: string;
+  tag: string;
+  meta: string;
+  dia?: string;
+  mes?: string;
+  lugar?: string;
+  href?: string;
+};
 export type EmpleoHome = { id: string; puesto: string; negocio: string; zona: string; tipo: string; pago: string; img: string; subido: string };
 export type OficioHome = { id: string; nombre: string; oficio: string; zona: string; img: string };
 export type ViajeHome = { id: string; titulo: string; medio: string; tiempo: string; precio: string; icon: string };
@@ -83,19 +93,34 @@ export function armarPromos(banners: any[]): HomeSlide[] {
   });
 }
 
+function formatoPrecioEvento(precio?: string): string {
+  const limpio = (precio || '').trim();
+  if (!limpio) return 'Por confirmar';
+  if (/^desde\b/i.test(limpio) || !/\d/.test(limpio)) return limpio;
+  return `Desde ${limpio}`;
+}
+
 // "Qué hacer en Pucallpa hoy": la agenda (events) y los lugares para visitar (lugares) en una sola tira.
 export function armarQueHacer(eventos: Evento[], lugares: Lugar[]): QueHacerItem[] {
   return [
     ...eventos.slice(0, 4).map((e) => ({
-      id: e.id, title: e.titulo, img: e.img,
+      id: e.id,
+      title: e.titulo,
+      img: e.img,
       tag: [e.dia, e.mes].filter(Boolean).join(' ') || 'Evento',
-      // el precio ya viene escrito como «Desde S/30» en la base: no se le antepone otro «Desde»
-      meta: e.precio ? (/^desde/i.test(e.precio.trim()) ? e.precio.trim() : `Desde ${e.precio}`) : 'Ver evento',
+      meta: formatoPrecioEvento(e.precio),
+      dia: e.dia,
+      mes: e.mes,
+      lugar: e.lugar,
+      href: `/eventos/${slugEvento(e)}`,
     })),
     ...lugares.slice(0, 4).map((l) => ({
-      id: l.id, title: l.nombre, img: l.img,
+      id: l.id,
+      title: l.nombre,
+      img: l.img,
       tag: l.tag || 'Para visitar',
       meta: 'Para visitar',
+      href: '/eventos',
     })),
   ];
 }

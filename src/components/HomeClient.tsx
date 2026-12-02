@@ -700,26 +700,48 @@ export default function HomeClient({ inicial }: { inicial: HomeData }) {
           </div>
         </Link>
 
-        {/* Qué hacer en Pucallpa hoy — justo después de Market */}
+        {/* Qué hacer en Pucallpa hoy — estilo tarjeta legible con fecha en calendario */}
         {queHacer.length > 0 && (
         <section className="flex flex-col gap-4">
           <SectionHead title="Qué hacer en Pucallpa hoy" href="/eventos" cta="Ver eventos" />
           <div className={CAROUSEL} style={{ scrollbarWidth: 'none' }}>
             {queHacer.map((e) => (
-              <Link href="/eventos" key={e.id} className="min-w-[220px] w-[220px] lg:min-w-[260px] lg:w-[260px] bg-white border border-surface-container-highest overflow-hidden shadow-sm rounded-2xl snap-start group flex flex-col">
-                <div className="relative h-40 overflow-hidden bg-surface-container-low flex items-center justify-center">
-                  {/* Si la foto no carga (p. ej. un enlace de Facebook que caducó) se ve este ícono, no el texto roto */}
-                  <span className="material-symbols-outlined text-[40px] text-secondary/40" aria-hidden>event</span>
-                  {/* El afiche se ve ENTERO (cada uno tiene su forma); el fondo es la misma imagen difuminada para que no queden bandas vacías. */}
-                  <img aria-hidden loading="lazy" src={e.img} alt="" onError={(ev) => { ev.currentTarget.style.display = 'none'; }} className="absolute inset-0 w-full h-full object-cover blur-xl scale-125 opacity-60" />
-                  <img loading="lazy" src={e.img} alt={e.title} onError={(ev) => { ev.currentTarget.style.display = 'none'; }} className="relative z-[1] w-full h-full object-contain group-hover:scale-[1.03] transition-transform duration-500" />
-                  <span className="absolute z-[2] top-2 left-2 bg-white/95 backdrop-blur-sm text-on-surface text-[10px] font-label-md px-2 py-0.5 flex items-center gap-1">
-                    <span className="material-symbols-outlined text-[12px]">schedule</span>{e.tag}
-                  </span>
+              <Link
+                href={e.href || '/eventos'}
+                key={e.id}
+                className="min-w-[205px] w-[205px] lg:min-w-[238px] lg:w-[238px] bg-white border border-black/[0.06] overflow-hidden shadow-[0_6px_18px_rgba(0,0,0,0.04)] hover:shadow-md rounded-2xl snap-start group flex flex-col active:scale-[0.98] transition-all"
+              >
+                <div className="relative h-44 sm:h-48 overflow-hidden bg-[#f4f3ee] flex items-center justify-center">
+                  {e.img ? (
+                    <>
+                      <img aria-hidden loading="lazy" src={e.img} alt="" onError={(ev) => { ev.currentTarget.style.display = 'none'; }} className="absolute inset-0 w-full h-full object-cover blur-xl scale-125 opacity-60" />
+                      <img loading="lazy" src={e.img} alt={e.title} onError={(ev) => { ev.currentTarget.style.display = 'none'; }} className="relative z-[1] w-full h-full object-contain group-hover:scale-[1.03] transition-transform duration-500" />
+                    </>
+                  ) : (
+                    <span className="material-symbols-outlined text-[40px] text-secondary/35" aria-hidden>event</span>
+                  )}
+
+                  {e.dia && e.mes ? (
+                    <span className="absolute z-[2] top-2.5 left-2.5 bg-white rounded-xl px-2.5 py-1.5 shadow-md text-center min-w-[40px] leading-none">
+                      <span className="block text-[15px] font-black text-[#102e24] leading-none">{e.dia}</span>
+                      <span className="block text-[9px] font-extrabold text-emerald-800 uppercase tracking-wider mt-0.5">{e.mes}</span>
+                    </span>
+                  ) : (
+                    <span className="absolute z-[2] top-2.5 left-2.5 bg-white/95 backdrop-blur-sm text-on-surface text-[10px] font-bold px-2.5 py-1 rounded-full shadow-sm">
+                      {e.tag}
+                    </span>
+                  )}
                 </div>
-                <div className="p-3 flex flex-col gap-1 flex-1">
-                  <h4 className="font-headline-sm text-sm text-on-surface line-clamp-2">{e.title}</h4>
-                  <span className="text-secondary font-label-md text-[11px] mt-auto"><span className="font-price-lg text-primary text-sm">{e.meta}</span></span>
+                <div className="p-3.5 flex flex-col gap-1 flex-1">
+                  <h4 className="font-headline-sm text-[13px] sm:text-sm font-extrabold text-on-surface line-clamp-2 leading-snug group-hover:text-primary transition-colors">
+                    {e.title}
+                  </h4>
+                  {e.lugar && (
+                    <span className="text-[11px] sm:text-xs text-secondary truncate">{e.lugar}</span>
+                  )}
+                  <span className="text-[11px] sm:text-xs font-extrabold text-emerald-700 mt-auto pt-1 truncate">
+                    {e.meta}
+                  </span>
                 </div>
               </Link>
             ))}

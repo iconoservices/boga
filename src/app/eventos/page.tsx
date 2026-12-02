@@ -280,28 +280,28 @@ export default function Eventos() {
               <Link
                 key={e.id}
                 href={`/eventos/${slugEvento(e)}`}
-                className="min-w-[176px] w-[176px] lg:min-w-[215px] lg:w-[215px] bg-white rounded-2xl overflow-hidden shadow-[0_6px_18px_rgba(0,0,0,0.04)] border border-black/[0.04] snap-start flex flex-col active:scale-[0.98] transition-all group"
+                className="min-w-[190px] w-[190px] lg:min-w-[225px] lg:w-[225px] bg-white rounded-2xl overflow-hidden shadow-[0_6px_18px_rgba(0,0,0,0.04)] border border-black/[0.06] hover:shadow-md snap-start flex flex-col active:scale-[0.98] transition-all group"
               >
-                <div className="relative aspect-[4/3] overflow-hidden bg-[#f4f3ee]">
-                  <Foto src={e.img} alt={e.titulo} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
-                  <span className="absolute top-2 left-2 bg-white/95 backdrop-blur-xs text-on-surface text-[10px] font-extrabold px-2 py-0.5 rounded-full shadow-xs">
-                    {e.dia} {e.mes}
+                <div className="relative aspect-[4/3] overflow-hidden bg-[#f4f3ee] flex items-center justify-center">
+                  {e.img && (
+                    <img aria-hidden src={e.img} alt="" className="absolute inset-0 w-full h-full object-cover blur-xl scale-125 opacity-60 pointer-events-none" />
+                  )}
+                  <Foto src={e.img} alt={e.titulo} className="relative z-[1] w-full h-full object-contain group-hover:scale-[1.03] transition-transform duration-300" />
+                  <span className="absolute z-[2] top-2.5 left-2.5 bg-white rounded-xl px-2.5 py-1.5 shadow-md text-center min-w-[40px] leading-none">
+                    <span className="block text-[15px] font-black text-[#102e24] leading-none">{e.dia}</span>
+                    <span className="block text-[9px] font-extrabold text-emerald-800 uppercase tracking-wider mt-0.5">{e.mes}</span>
                   </span>
                 </div>
-                <div className="p-3 flex flex-col gap-2 flex-1">
-                  <h3 className="font-headline-sm text-[13px] sm:text-sm font-bold leading-snug text-on-surface line-clamp-2 group-hover:text-primary transition-colors">
+                <div className="p-3.5 flex flex-col gap-1 flex-1">
+                  <h3 className="font-headline-sm text-[13px] sm:text-sm font-extrabold leading-snug text-on-surface line-clamp-2 group-hover:text-primary transition-colors">
                     {e.titulo}
                   </h3>
-                  <div className="mt-auto flex flex-col gap-1.5">
-                    <span className="rounded-xl bg-[#f4f3ee] px-2.5 py-1.5 text-[11px] text-secondary flex items-center gap-1 min-w-0">
-                      <span className="material-symbols-outlined text-[13px] text-emerald-700 shrink-0">location_on</span>
-                      <span className="truncate">{e.lugar || 'Pucallpa'}</span>
-                    </span>
-                    <span className="rounded-xl bg-emerald-50 border border-emerald-100/80 px-2.5 py-1 text-[11px] font-bold text-emerald-800 truncate flex items-center gap-1">
-                      <span className="material-symbols-outlined text-[13px] text-emerald-700 shrink-0">sell</span>
-                      <span className="truncate">{e.precio || 'Por confirmar'}</span>
-                    </span>
-                  </div>
+                  <span className="text-[11px] sm:text-xs text-secondary truncate">
+                    {e.lugar || 'Pucallpa'}
+                  </span>
+                  <span className="text-[11px] sm:text-xs font-extrabold text-emerald-700 mt-auto pt-1 truncate">
+                    {e.precio || 'Precio por confirmar'}
+                  </span>
                 </div>
               </Link>
             ))}
