@@ -3,6 +3,7 @@ import { fechaISO } from '@/lib/revista';
 import { getNotasPublicadas } from '@/lib/revista.data';
 import { supabase } from '@/lib/supabase';
 import { getEmpleosActivos, slugEmpleo } from '@/lib/chamba.data';
+import { getEventosActivos, slugEvento } from '@/lib/eventos.data';
 import { PRODUCTOS_MOSTRADOR } from '@/lib/productos';
 import { RUTAS_PLANTILLA, slugCategoria } from '@/lib/rutasTienda';
 
@@ -124,6 +125,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.5,
   }));
 
+  // Cada evento activo en su propia URL (/eventos/<slug>).
+  const eventosActivos = await getEventosActivos();
+  const eventos: MetadataRoute.Sitemap = eventosActivos.map((ev) => ({
+    url: `${SITE_URL}/eventos/${slugEvento(ev)}`,
+    changeFrequency: 'daily',
+    priority: 0.7,
+  }));
+
   // Cada ficha de /productos (terrenos, carta digital, tienda…) en su propia URL.
   const fichasProductos: MetadataRoute.Sitemap = PRODUCTOS_MOSTRADOR.map((p) => ({
     url: `${SITE_URL}/productos/${p.slug}`,
@@ -131,5 +140,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.4,
   }));
 
-  return [...rutasFijas, ...tiendas, ...secciones, ...categoriasDelva, ...fichasTienda, ...notas, ...empleos, ...fichasProductos];
+  return [...rutasFijas, ...tiendas, ...secciones, ...categoriasDelva, ...fichasTienda, ...notas, ...empleos, ...eventos, ...fichasProductos];
 }

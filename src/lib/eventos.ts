@@ -2,6 +2,8 @@
 // (no de Supabase directo). Si la tabla `events` todavía está vacía, la
 // página cae al seed hardcodeado (EVENTOS_SEED en la propia página).
 
+import { slugify } from '@/lib/revista';
+
 export type CategoriaEvento =
   | 'Conciertos' | 'Arte & Cultura' | 'Ferias' | 'Deporte'
   | 'Cine' | 'Cursos y talleres' | 'Comidas & Bebidas' | 'Familia' | 'Fiestas';
@@ -47,7 +49,7 @@ export function extraerLinkPostOriginal(rawDesc?: string, directLink?: string): 
 }
 
 // Mapea una fila de la tabla `events` (snake_case) al shape que usa la UI.
-function fromRow(r: Record<string, unknown>): Evento {
+export function parseEventoRow(r: Record<string, unknown>): Evento {
   const directLink = (r.link_post_original as string) ?? (r.link_orig as string) ?? '';
   const { desc, link } = extraerLinkPostOriginal(r.descripcion as string, directLink);
 
@@ -71,12 +73,18 @@ function fromRow(r: Record<string, unknown>): Evento {
   };
 }
 
+/** URL amigable y estable para la ficha de un evento: /eventos/<slug>. */
+export function slugEvento(e: Pick<Evento, 'id' | 'titulo'>): string {
+  const base = slugify(e.titulo || 'evento');
+  return `${base}-${e.id.slice(0, 8)}`;
+}
+
 const MESES = ['ENE', 'FEB', 'MAR', 'ABR', 'MAY', 'JUN', 'JUL', 'AGO', 'SEP', 'OCT', 'NOV', 'DIC'];
 
 // Clave "AAAA-MM-DD" para ordenar. Si el evento no tiene `fecha` completa pero sí
 // día y mes (los escritos a mano), se arma con el año en curso, o el siguiente si
 // esa fecha ya pasó. Sin nada de eso va al final.
-function claveFecha(e: Evento): string {
+export function claveFechaEvento(e: Evento): string {
   if (e.fecha) return e.fecha;
   const dia = parseInt(e.dia, 10);
   const mes = MESES.indexOf((e.mes || '').toUpperCase().slice(0, 3));
@@ -93,7 +101,7 @@ export function parseEventos(json: unknown): Evento[] {
   if (!Array.isArray(events)) return [];
   // Del más próximo al más lejano. Array.sort es estable: a igual fecha se
   // respeta el orden manual que ya trae el endpoint.
-  return events.map(fromRow).sort((a, b) => claveFecha(a).localeCompare(claveFecha(b)));
+  return events.map(parseEventoRow).sort((a, b) => claveFechaEvento(a).localeCompare(claveFechaEvento(b)));
 }
 
 export async function fetchEventos(): Promise<Evento[]> {

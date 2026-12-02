@@ -1,10 +1,12 @@
-// Acceso a datos de Eventos por el LADO DEL SERVIDOR — para el layout de /eventos
-// y generación de metadata y Schema.org (JSON-LD) para Google.
-// La interacción y estado de cliente siguen en /eventos/page.tsx.
+// Acceso a datos de Eventos por el LADO DEL SERVIDOR — para el layout de /eventos,
+// las fichas individuales /eventos/[slug] y el sitemap.
+// La interacción y estado de cliente siguen en /eventos/page.tsx y /eventos/agenda/page.tsx.
 
 import { supabase } from '@/lib/supabase';
 import { hoyLima } from '@/lib/fechaLima';
-import { extraerLinkPostOriginal, type Evento, type CategoriaEvento } from '@/lib/eventos';
+import { parseEventoRow, claveFechaEvento, slugEvento, type Evento } from '@/lib/eventos';
+
+export { slugEvento };
 
 const MESES_MAP: Record<string, string> = {
   ENE: '01', FEB: '02', MAR: '03', ABR: '04', MAY: '05', JUN: '06',
@@ -39,49 +41,28 @@ export function resolverFechaISO(e: Evento): string | null {
 export async function getEventosActivos(): Promise<Evento[]> {
   const hoy = hoyLima();
   const cols = 'id,titulo,categoria,descripcion,lugar,dia,mes,fecha,precio,organiza,img,destacado,orden,reservable,aforo';
-
-  let { data, error } = await supabase
-    .from('events')
-    .select(cols + ',link_entradas,link_post_original')
-    .eq('status', 'activo')
-    .or(`fecha.is.null,fecha.gte.${hoy}`)
-    .order('fecha', { ascending: true, nullsFirst: false })
-    .order('orden', { ascending: true })
-    .order('created_at', { ascending: true });
-
-  if (error) {
-    const resFallback = await supabase
+  const consulta = (extra: string) =>
+    supabase
       .from('events')
-      .select(cols + ',link_entradas')
+      .select(cols + extra)
       .eq('status', 'activo')
       .or(`fecha.is.null,fecha.gte.${hoy}`)
       .order('fecha', { ascending: true, nullsFirst: false })
       .order('orden', { ascending: true })
       .order('created_at', { ascending: true });
-    data = resFallback.data;
-  }
 
-  const filas = (data as any[] | null) ?? [];
-  return filas.map((r: any) => {
-    const directLink = (r.link_post_original as string) ?? '';
-    const { desc, link } = extraerLinkPostOriginal(r.descripcion as string, directLink);
-    return {
-      id: String(r.id),
-      titulo: (r.titulo as string) ?? '',
-      cat: ((r.categoria as string) ?? 'Fiestas') as CategoriaEvento,
-      descripcion: desc,
-      lugar: (r.lugar as string) ?? '',
-      dia: (r.dia as string) ?? '',
-      mes: (r.mes as string) ?? '',
-      fecha: (r.fecha as string) ?? '',
-      precio: (r.precio as string) ?? '',
-      organiza: (r.organiza as string) ?? '',
-      img: (r.img as string) ?? '',
-      destacado: Boolean(r.destacado),
-      reservable: Boolean(r.reservable),
-      aforo: r.aforo == null ? null : Number(r.aforo),
-      linkEntradas: (r.link_entradas as string) ?? '',
-      linkPostOriginal: link,
-    };
-  });
+  let { data, error } = await consulta(',link_entradas,link_post_original');
+  if (error) ({ data, error } = await consulta(',link_entradas'));
+  if (error) ({ data, error } = await consulta(''));
+  if (error || !data) return [];
+
+  return (data as unknown as Record<string, unknown>[])
+    .map(parseEventoRow)
+    .sort((a, b) => claveFechaEvento(a).localeCompare(claveFechaEvento(b)));
+}
+
+/** El evento cuyo slug generado coincide con `slug`, o null. */
+export async function getEventoPorSlug(slug: string): Promise<Evento | null> {
+  const activos = await getEventosActivos();
+  return activos.find((e) => slugEvento(e) === slug) ?? null;
 }

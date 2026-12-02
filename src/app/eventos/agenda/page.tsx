@@ -5,8 +5,7 @@ import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import AppHeader from '@/components/AppHeader';
 import { useCart } from '@/context/CartContext';
-import { fetchEventos, type Evento, type CategoriaEvento } from '@/lib/eventos';
-import ReservaEntrada from '@/components/ReservaEntrada';
+import { fetchEventos, slugEvento, type Evento, type CategoriaEvento } from '@/lib/eventos';
 
 const CATEGORIAS: { cat: CategoriaEvento; icon: string }[] = [
   { cat: 'Conciertos',        icon: 'mic_external_on' },
@@ -40,7 +39,6 @@ function AgendaContent() {
   const [cat, setCat] = useState<CategoriaEvento | null>(catInicial);
   const [busqueda, setBusqueda] = useState('');
   const [eventos, setEventos] = useState<Evento[]>([]);
-  const [eventoAbierto, setEventoAbierto] = useState<Evento | null>(null);
 
   useEffect(() => {
     fetchEventos().then(setEventos);
@@ -174,22 +172,21 @@ function AgendaContent() {
               {lista.map((e) => (
                 <article
                   key={e.id}
-                  onClick={() => setEventoAbierto(e)}
-                  className="bg-white rounded-2xl overflow-hidden shadow-[0_15px_15px_rgba(0,0,0,0.04)] border border-surface-container-highest flex flex-col cursor-pointer active:scale-[0.98] transition-transform group"
+                  className="bg-white rounded-2xl overflow-hidden shadow-[0_15px_15px_rgba(0,0,0,0.04)] border border-surface-container-highest flex flex-col active:scale-[0.98] transition-transform"
                 >
-                  <div className="relative h-44 overflow-hidden bg-surface-container-low">
-                    <Foto src={e.img} alt={`Foto de ${e.titulo}`} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
-                    <div className="absolute top-2 left-2 bg-white rounded-lg px-2.5 py-1 text-center shadow-md">
-                      <span className="block font-black text-primary text-sm leading-none">{e.dia}</span>
-                      <span className="block font-bold text-[9px] text-slate-700 uppercase">{e.mes}</span>
+                  <Link href={`/eventos/${slugEvento(e)}`} className="flex flex-col flex-1 group">
+                    <div className="relative h-44 overflow-hidden bg-surface-container-low">
+                      <Foto src={e.img} alt={`Foto de ${e.titulo}`} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                      <div className="absolute top-2 left-2 bg-white rounded-lg px-2.5 py-1 text-center shadow-md">
+                        <span className="block font-black text-primary text-sm leading-none">{e.dia}</span>
+                        <span className="block font-bold text-[9px] text-slate-700 uppercase">{e.mes}</span>
+                      </div>
+                      <span className="absolute top-2 right-2 bg-black/75 backdrop-blur-sm text-white text-[10px] font-label-md px-2.5 py-0.5 rounded-full uppercase tracking-wider">
+                        {e.cat}
+                      </span>
                     </div>
-                    <span className="absolute top-2 right-2 bg-black/75 backdrop-blur-sm text-white text-[10px] font-label-md px-2.5 py-0.5 rounded-full uppercase tracking-wider">
-                      {e.cat}
-                    </span>
-                  </div>
 
-                  <div className="p-4 flex flex-col gap-1.5 flex-1 justify-between">
-                    <div>
+                    <div className="p-4 pb-3 flex flex-col gap-1.5 flex-1">
                       <h3 className="font-headline-sm font-extrabold text-base text-on-surface line-clamp-1 group-hover:text-primary transition-colors">
                         {e.titulo}
                       </h3>
@@ -203,34 +200,33 @@ function AgendaContent() {
                         </span>
                       )}
                     </div>
+                  </Link>
 
-                    <div className="flex items-center justify-between border-t border-surface-container pt-3 mt-3">
-                      <span className="font-price-lg text-primary text-sm font-extrabold">{e.precio}</span>
-                      <div className="flex items-center gap-2">
-                        {e.linkEntradas && (
-                          <span className="bg-primary-fixed text-primary text-[10px] font-bold px-2 py-0.5 rounded-full flex items-center gap-1">
-                            <span className="material-symbols-outlined text-[12px]">confirmation_number</span>
-                            <span>Entradas online</span>
-                          </span>
-                        )}
-                        {e.linkPostOriginal && (
-                          <a
-                            href={e.linkPostOriginal}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            onClick={(ev) => ev.stopPropagation()}
-                            className="bg-[#f2f3fd] hover:bg-[#e6e7f2] text-[#0058be] text-[10px] font-bold px-2.5 py-1 rounded-full flex items-center gap-1 transition-colors border border-blue-200"
-                            title="Ver publicación original"
-                          >
-                            <span className="material-symbols-outlined text-[12px]">open_in_new</span>
-                            <span>Post original</span>
-                          </a>
-                        )}
-                        <span className="text-primary font-bold text-xs flex items-center gap-0.5">
-                          <span>Más info</span>
-                          <span className="material-symbols-outlined text-[14px]">arrow_forward</span>
+                  <div className="flex items-center justify-between border-t border-surface-container px-4 py-3 mt-auto gap-2">
+                    <span className="font-price-lg text-primary text-sm font-extrabold truncate">{e.precio}</span>
+                    <div className="flex items-center gap-2 shrink-0">
+                      {e.linkEntradas && (
+                        <span className="bg-primary-fixed text-primary text-[10px] font-bold px-2 py-0.5 rounded-full flex items-center gap-1">
+                          <span className="material-symbols-outlined text-[12px]">confirmation_number</span>
+                          <span>Entradas</span>
                         </span>
-                      </div>
+                      )}
+                      {e.linkPostOriginal && (
+                        <a
+                          href={e.linkPostOriginal}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="bg-[#f2f3fd] hover:bg-[#e6e7f2] text-[#0058be] text-[10px] font-bold px-2.5 py-1 rounded-full flex items-center gap-1 transition-colors border border-blue-200"
+                          title="Ver publicación original"
+                        >
+                          <span className="material-symbols-outlined text-[12px]">open_in_new</span>
+                          <span>Post original</span>
+                        </a>
+                      )}
+                      <Link href={`/eventos/${slugEvento(e)}`} className="text-primary font-bold text-xs flex items-center gap-0.5 hover:underline">
+                        <span>Ver evento</span>
+                        <span className="material-symbols-outlined text-[14px]">arrow_forward</span>
+                      </Link>
                     </div>
                   </div>
                 </article>
@@ -257,87 +253,6 @@ function AgendaContent() {
           </a>
         </div>
       </main>
-
-      {/* Ficha ampliada del evento (Modal) */}
-      {eventoAbierto && (
-        <div
-          className="fixed inset-0 z-[80] bg-black/60 flex items-end sm:items-center justify-center p-0 sm:p-4"
-          onClick={() => setEventoAbierto(null)}
-        >
-          <div
-            className="bg-white w-full sm:max-w-[480px] sm:rounded-2xl rounded-t-2xl min-h-[92dvh] sm:min-h-0 max-h-[98dvh] pb-[env(safe-area-inset-bottom)] overflow-y-auto"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="relative aspect-[16/10] sm:aspect-[4/3] bg-surface-container-low">
-              <Foto src={eventoAbierto.img} alt={eventoAbierto.titulo} className="w-full h-full object-cover" />
-              <button
-                onClick={() => setEventoAbierto(null)}
-                className="absolute top-3 right-3 w-8 h-8 rounded-full bg-black/50 text-white flex items-center justify-center"
-                aria-label="Cerrar"
-              >
-                <span className="material-symbols-outlined text-[18px]">close</span>
-              </button>
-              <span className="absolute top-3 left-3 bg-white rounded-lg px-2.5 py-1.5 text-center shadow-sm">
-                <span className="block font-price-lg text-primary text-base leading-none">{eventoAbierto.dia}</span>
-                <span className="block font-label-md text-[10px] text-secondary uppercase">{eventoAbierto.mes}</span>
-              </span>
-            </div>
-            <div className="p-5 flex flex-col gap-3">
-              <span className="w-fit bg-primary-fixed text-primary text-[10px] font-label-md px-2 py-0.5 rounded-full uppercase tracking-wider">{eventoAbierto.cat}</span>
-              <h3 className="font-headline-lg text-xl text-on-surface leading-tight">{eventoAbierto.titulo}</h3>
-              <a
-                href={`https://www.google.com/maps/search/${encodeURIComponent(eventoAbierto.lugar)}`}
-                target="_blank"
-                rel="noreferrer"
-                className="text-secondary font-label-md text-[13px] flex items-center gap-1.5 hover:text-primary"
-              >
-                <span className="material-symbols-outlined text-[16px] text-rose-500">location_on</span>
-                {eventoAbierto.lugar}
-                <span className="material-symbols-outlined text-[14px]">open_in_new</span>
-              </a>
-              {eventoAbierto.organiza && (
-                <span className="text-secondary/70 font-label-md text-[11px] uppercase tracking-wider">
-                  Organiza · {eventoAbierto.organiza}
-                </span>
-              )}
-              {eventoAbierto.descripcion && (
-                <p className="font-body-md text-xs sm:text-sm text-secondary leading-relaxed whitespace-pre-line border-t border-surface-container-highest pt-3">
-                  {eventoAbierto.descripcion}
-                </p>
-              )}
-
-              {/* Reserva o enlaces */}
-              {eventoAbierto.reservable && (
-                <ReservaEntrada eventoId={eventoAbierto.id} />
-              )}
-
-              <div className="flex items-center gap-2 pt-2">
-                {eventoAbierto.linkEntradas && (
-                  <a
-                    href={eventoAbierto.linkEntradas}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex-1 bg-primary hover:bg-primary-container text-white font-label-md text-xs py-2.5 rounded-full text-center active:scale-95 transition-transform"
-                  >
-                    Comprar entradas
-                  </a>
-                )}
-                {eventoAbierto.linkPostOriginal && (
-                  <a
-                    href={eventoAbierto.linkPostOriginal}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex-1 bg-[#f2f3fd] hover:bg-[#e6e7f2] text-[#0058be] font-bold text-xs py-2.5 rounded-full text-center border border-blue-200 transition-colors flex items-center justify-center gap-1"
-                  >
-                    <span className="material-symbols-outlined text-[14px]">open_in_new</span>
-                    <span>Ver post original</span>
-                  </a>
-                )}
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
     </>
   );
 }

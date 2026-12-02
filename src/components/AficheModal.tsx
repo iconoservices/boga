@@ -5,9 +5,11 @@ import React, { useState, useEffect } from 'react';
 interface AficheModalProps {
   imgSrc: string;
   altText: string;
+  /** Sin tarjeta ni márgenes laterales: ideal para banners libres a ancho completo en Eventos. */
+  sinMarco?: boolean;
 }
 
-export default function AficheModal({ imgSrc, altText }: AficheModalProps) {
+export default function AficheModal({ imgSrc, altText, sinMarco = false }: AficheModalProps) {
   const [abierto, setAbierto] = useState(false);
 
   // Cerrar con Escape y bloquear scroll del fondo cuando el modal esté abierto
@@ -30,42 +32,76 @@ export default function AficheModal({ imgSrc, altText }: AficheModalProps) {
 
   return (
     <>
-      {/* Contenedor de la foto en la tarjeta: al tocarla se abre el visor */}
-      <div
-        onClick={() => setAbierto(true)}
-        className="relative rounded-xl overflow-hidden bg-surface-container-low border border-surface-container-highest group cursor-pointer select-none active:scale-[0.99] transition-transform"
-        role="button"
-        tabIndex={0}
-        aria-label="Tocar para ver afiche completo"
-        onKeyDown={(e) => {
-          if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault();
-            setAbierto(true);
-          }
-        }}
-      >
-        <div className="w-full flex items-center justify-center bg-zinc-950/5 min-h-[220px] sm:min-h-[360px] max-h-[460px]">
+      {/* Contenedor de la foto: con marco (Trabajos) o libre a ancho completo (Eventos) */}
+      {sinMarco ? (
+        <div
+          onClick={() => setAbierto(true)}
+          className="relative w-full overflow-hidden group cursor-pointer select-none"
+          role="button"
+          tabIndex={0}
+          aria-label="Tocar para ver afiche completo"
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              setAbierto(true);
+            }
+          }}
+        >
           <img
             src={imgSrc}
             alt={altText}
             referrerPolicy="no-referrer"
-            className="w-full h-full object-contain max-h-[460px] group-hover:scale-[1.01] transition-transform duration-200"
+            className="w-full h-auto max-h-[560px] object-contain block mx-auto"
           />
+          <button
+            type="button"
+            aria-label="Ver afiche completo"
+            onClick={(e) => {
+              e.stopPropagation();
+              setAbierto(true);
+            }}
+            className="absolute bottom-2.5 right-2.5 w-8 h-8 rounded-full bg-black/55 hover:bg-black/80 text-white flex items-center justify-center backdrop-blur-sm transition-all shadow-md active:scale-90"
+          >
+            <span className="material-symbols-outlined text-[18px]">fullscreen</span>
+          </button>
         </div>
-
-        {/* Botón flotante para ver afiche completo */}
-        <button
-          type="button"
-          onClick={(e) => {
-            e.stopPropagation();
-            setAbierto(true);
+      ) : (
+        <div
+          onClick={() => setAbierto(true)}
+          className="relative rounded-xl overflow-hidden bg-surface-container-low border border-surface-container-highest group cursor-pointer select-none active:scale-[0.99] transition-transform"
+          role="button"
+          tabIndex={0}
+          aria-label="Tocar para ver afiche completo"
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              setAbierto(true);
+            }
           }}
-          className="absolute bottom-2.5 right-2.5 bg-black/75 hover:bg-black/90 text-white text-xs font-label-md px-3 py-1.5 rounded-lg flex items-center gap-1.5 backdrop-blur-sm transition-all shadow-md active:scale-95"
         >
-          <span className="material-symbols-outlined text-[16px]">fullscreen</span>
-          Ver afiche completo
-        </button>
-      </div>
+          <div className="w-full flex items-center justify-center bg-zinc-950/5 min-h-[220px] sm:min-h-[360px] max-h-[460px]">
+            <img
+              src={imgSrc}
+              alt={altText}
+              referrerPolicy="no-referrer"
+              className="w-full h-full object-contain max-h-[460px] group-hover:scale-[1.01] transition-transform duration-200"
+            />
+          </div>
+
+          {/* Botón flotante para ver afiche completo */}
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              setAbierto(true);
+            }}
+            className="absolute bottom-2.5 right-2.5 bg-black/75 hover:bg-black/90 text-white text-xs font-label-md px-3 py-1.5 rounded-lg flex items-center gap-1.5 backdrop-blur-sm transition-all shadow-md active:scale-95"
+          >
+            <span className="material-symbols-outlined text-[16px]">fullscreen</span>
+            Ver afiche completo
+          </button>
+        </div>
+      )}
 
       {/* Modal / Lightbox estilo Marketplace in-app */}
       {abierto && (

@@ -48,9 +48,15 @@ export default function BottomNav() {
     };
   }, [sheetOpen]);
 
-  // En detalle de nota (/revista/<slug>) o aviso de empleo (/trabajos/<slug>) ocultamos la barra
-  // inferior para dejar pantalla completa sin tapar botones; en las portadas (/revista, /trabajos) sí se ve.
-  const enDetalle = pathname.startsWith('/revista/') || pathname.startsWith('/trabajos/');
+  // En detalle de nota (/revista/<slug>), empleo (/trabajos/<slug>) o evento (/eventos/<slug>) ocultamos
+  // la barra inferior para dejar pantalla completa sin tapar botones; en las portadas sí se ve.
+  const enDetalleEvento =
+    pathname.startsWith('/eventos/') &&
+    !/^\/eventos\/(agenda|promotores|validar)(\/|$)/.test(pathname);
+  const enDetalle =
+    pathname.startsWith('/revista/') ||
+    pathname.startsWith('/trabajos/') ||
+    enDetalleEvento;
 
   // El pedido de taxi, la app del chofer y repartidor son pantallas de uso: sin la barra inferior.
   const enPantallaDeTaxi = /^\/transporte\/(chofer|pedir|pedido)/.test(pathname) || pathname.startsWith('/repartidor');
