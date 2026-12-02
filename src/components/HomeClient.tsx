@@ -88,21 +88,33 @@ const GUIA_PUCALLPA = [
   { href: '/explore',      icon: 'storefront',   titulo: 'Qué comprar',    sub: 'Pescado y carne fresca, abarrotes y artesanía',     color: '#D97742', img: 'https://upload.wikimedia.org/wikipedia/commons/thumb/7/73/Feria_Artesanal_por_el_Mes_Patrio%2C%2C_estudiantes_observando_las_l%C3%ADneas_shipibas.jpg/500px-Feria_Artesanal_por_el_Mes_Patrio%2C%2C_estudiantes_observando_las_l%C3%ADneas_shipibas.jpg' },
 ];
 
-// Atajo a la pestaña Negocios (/negocios), que explica qué gana el negocio y desde ahí llega al formulario de alta.
+// Atajo a la pestaña Negocios (/negocios), con diseño destacado para invitar a comercios a digitalizarse.
 function RegistraNegocio() {
   return (
     <Link
       href="/negocios"
-      className="group flex items-center gap-2.5 bg-white border border-primary/20 rounded-xl px-3 py-2 lg:px-4 lg:py-3 shadow-sm hover:border-primary/40 hover:shadow-md active:scale-[0.99] transition-all"
+      className="group relative overflow-hidden flex items-center gap-3 rounded-2xl px-3.5 py-2.5 lg:px-4 lg:py-3 lg:pr-12 text-white shadow-sm hover:shadow-md active:scale-[0.99] transition-all"
+      style={{
+        background: 'linear-gradient(120deg, #161822 0%, #3a1116 58%, #B8130E 100%)',
+      }}
     >
-      <span className="w-8 h-8 lg:w-11 lg:h-11 rounded-full bg-primary-fixed flex items-center justify-center shrink-0">
-        <span className="material-symbols-outlined text-primary text-[18px] lg:text-[24px]" style={{ fontVariationSettings: "'FILL' 1" }}>storefront</span>
+      <div className="absolute -right-6 -top-8 w-28 h-28 rounded-full bg-white/10 blur-xl pointer-events-none" aria-hidden="true" />
+      <span className="relative w-9 h-9 lg:w-10 lg:h-10 rounded-xl bg-white/15 border border-white/20 flex items-center justify-center shrink-0">
+        <span className="material-symbols-outlined text-white text-[20px] lg:text-[22px]" style={{ fontVariationSettings: "'FILL' 1" }}>storefront</span>
       </span>
-      <span className="min-w-0 flex-1 leading-tight">
-        <span className="block font-headline-sm text-sm lg:text-base font-bold text-on-surface">Registra tu negocio</span>
-        <span className="block font-body-md text-[11px] lg:text-xs text-secondary mt-0.5 truncate">Crea tu tienda y vende por WhatsApp</span>
+      <span className="relative min-w-0 flex-1 leading-tight">
+        <span className="block font-headline-sm text-sm lg:text-[15px] font-extrabold text-white truncate">
+          Digitaliza tu negocio
+        </span>
+        <span className="block font-body-md text-[11px] lg:text-xs text-white/80 mt-0.5 truncate">
+          Tu tienda propia y ventas por WhatsApp
+        </span>
       </span>
-      <span className="material-symbols-outlined text-secondary/50 text-[20px] shrink-0 group-hover:translate-x-0.5 transition-transform">chevron_right</span>
+      <span className="relative hidden sm:inline-flex items-center gap-1 bg-white text-[#161822] text-[11px] font-extrabold px-3 py-1.5 rounded-full shrink-0 shadow-xs group-hover:scale-105 transition-transform">
+        <span>Empezar</span>
+        <span className="material-symbols-outlined text-[14px]">arrow_forward</span>
+      </span>
+      <span className="relative sm:hidden material-symbols-outlined text-white/85 text-[20px] shrink-0 group-hover:translate-x-0.5 transition-transform">chevron_right</span>
     </Link>
   );
 }
@@ -594,24 +606,98 @@ export default function HomeClient({ inicial }: { inicial: HomeData }) {
           </section>
         )}
 
-        {/* Vuelos: puerta al buscador de /viajes/vuelos (siempre visible: no depende de tener rutas cargadas) */}
+        {/* Vuelos: banner ilustrado puerta al buscador de /viajes */}
         <Link
-          href="/viajes/vuelos"
-          className="group relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#B8130E] to-[#cf211b] text-white p-4 sm:p-5 flex items-center gap-4 active:scale-[0.99] transition-transform"
+          href="/viajes?medio=aereo"
+          className="group relative overflow-hidden rounded-2xl text-white p-5 sm:p-7 lg:px-9 lg:py-8 lg:pr-16 flex items-center justify-between gap-4 active:scale-[0.99] transition-transform shadow-sm"
+          style={{
+            background: 'linear-gradient(135deg, #121036 0%, #3c1c57 46%, #8e3560 78%, #d47a57 100%)',
+          }}
         >
-          <div className="absolute -right-8 -top-10 w-40 h-40 bg-white/10 rounded-full blur-2xl pointer-events-none" aria-hidden="true" />
-          <span className="relative w-12 h-12 rounded-xl bg-white/15 border border-white/20 flex items-center justify-center shrink-0">
-            <span className="material-symbols-outlined text-[26px]">flight_takeoff</span>
-          </span>
-          <span className="relative min-w-0 flex-1 leading-tight">
-            <span className="block font-headline-sm text-base sm:text-lg font-bold">Compra tu pasaje o cotiza tu vuelo con Boga</span>
-            <span className="block font-body-md text-xs sm:text-sm text-white/80 mt-0.5">Compara tarifas desde Pucallpa, en soles</span>
-          </span>
-          <span className="relative hidden sm:inline-flex items-center gap-1 bg-white text-[#B8130E] text-sm font-label-md font-bold px-4 py-2 rounded-full group-hover:opacity-90">
-            Buscar vuelos
-            <span className="material-symbols-outlined text-[18px]">arrow_forward</span>
-          </span>
-          <span className="relative sm:hidden material-symbols-outlined text-[22px] text-white/80">chevron_right</span>
+          {/* Arte vectorial del atardecer amazónico, sol, río, trayectoria y avión */}
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 960 280"
+            preserveAspectRatio="xMidYMid slice"
+            className="absolute inset-0 w-full h-full pointer-events-none select-none"
+          >
+            <defs>
+              <radialGradient id="boga-sun-glow" cx="72%" cy="68%" r="42%">
+                <stop offset="0%" stopColor="#ffe799" stopOpacity="0.95" />
+                <stop offset="32%" stopColor="#ffae63" stopOpacity="0.45" />
+                <stop offset="100%" stopColor="#ffae63" stopOpacity="0" />
+              </radialGradient>
+              <linearGradient id="boga-sun-disc" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor="#fff4be" />
+                <stop offset="100%" stopColor="#f5c16c" />
+              </linearGradient>
+            </defs>
+
+            {/* Resplandor y sol */}
+            <rect width="960" height="280" fill="url(#boga-sun-glow)" />
+            <circle cx="695" cy="182" r="56" fill="url(#boga-sun-disc)" opacity="0.9" />
+
+            {/* Estrellas sutiles en la parte alta */}
+            <circle cx="290" cy="48" r="1.5" fill="#fff" opacity="0.5" />
+            <circle cx="420" cy="34" r="1.2" fill="#fff" opacity="0.4" />
+            <circle cx="565" cy="56" r="1.8" fill="#fff" opacity="0.55" />
+            <circle cx="840" cy="42" r="1.3" fill="#fff" opacity="0.45" />
+
+            {/* Colinas en capas */}
+            <path d="M0 220 Q160 190 340 212 T670 198 T960 192 L960 280 L0 280 Z" fill="#2c1d3e" opacity="0.72" />
+            <path d="M0 236 Q220 205 450 228 T820 204 L960 216 L960 280 L0 280 Z" fill="#1d1832" opacity="0.88" />
+
+            {/* Agua del río */}
+            <rect x="0" y="232" width="960" height="48" fill="#1b1a34" opacity="0.92" />
+            <path d="M120 245 Q460 240 880 246" stroke="#c89e7c" strokeOpacity="0.28" strokeWidth="1.5" fill="none" />
+            <path d="M220 258 Q560 254 920 259" stroke="#c89e7c" strokeOpacity="0.2" strokeWidth="1.2" fill="none" />
+
+            {/* Ruta punteada hacia el avión */}
+            <path
+              d="M340 202 Q520 75 768 86"
+              stroke="#ffffff"
+              strokeOpacity="0.38"
+              strokeWidth="3"
+              strokeDasharray="7 10"
+              strokeLinecap="round"
+              fill="none"
+            />
+
+            {/* Silueta nítida del avión al final de la ruta */}
+            <g transform="translate(805, 84) rotate(12) scale(1.75)" fill="#ffffff" opacity="0.95">
+              <path d="M16 -2 C18 -2 20 -1 20 0 C20 1 18 2 16 2 L5 2 L-4 15 L-8 15 L-2 2 L-11 2 L-15 7 L-18 7 L-15 0 L-18 -7 L-15 -7 L-11 -2 L-2 -2 L-8 -15 L-4 -15 L5 -2 Z" />
+            </g>
+          </svg>
+
+          {/* Contenido izquierdo */}
+          <div className="relative z-10 min-w-0 max-w-2xl flex flex-col gap-2.5 sm:gap-3">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/12 border border-white/20 backdrop-blur-xs text-[11px] font-semibold text-white/95 w-fit">
+              <span className="material-symbols-outlined text-[14px] rotate-45">flight</span>
+              <span>Vuelos desde Pucallpa (PCL)</span>
+            </span>
+
+            <h3 className="font-headline-lg text-lg sm:text-2xl lg:text-[26px] font-extrabold leading-tight tracking-tight text-white">
+              Compra tu pasaje o cotiza tu vuelo con Boga
+            </h3>
+
+            <p className="font-body-md text-xs sm:text-sm text-white/80 font-medium">
+              Compara tarifas desde Pucallpa, en soles · LATAM, Sky, Star Perú y más
+            </p>
+
+            <div className="flex flex-wrap items-center gap-3 pt-1">
+              <span className="inline-flex items-center gap-1 bg-white text-slate-900 text-xs sm:text-sm font-extrabold px-4 py-2 rounded-full shadow-md group-hover:scale-105 transition-transform">
+                <span>Buscar vuelos</span>
+                <span className="material-symbols-outlined text-[17px]">arrow_forward</span>
+              </span>
+
+              <span className="inline-flex items-center gap-1.5 text-[11px] sm:text-xs font-semibold text-white/95">
+                <span className="w-5 h-5 rounded-full bg-emerald-500/90 text-white flex items-center justify-center shrink-0">
+                  <span className="material-symbols-outlined text-[13px]">verified</span>
+                </span>
+                <span>Tarifas actualizadas en vivo</span>
+              </span>
+            </div>
+          </div>
         </Link>
 
         {/* Qué hacer en Pucallpa hoy — justo después de Market */}

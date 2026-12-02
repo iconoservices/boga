@@ -80,16 +80,16 @@ export default function Eventos() {
     <>
       <AppHeader cartCount={cartCount} onCartClick={() => setIsCartOpen(true)} />
 
-      <main className="max-w-[1440px] mx-auto px-container-margin lg:px-6 w-full pt-0 lg:pt-4 flex flex-col gap-5 lg:gap-8 pb-14">
+      <main className="max-w-[1440px] mx-auto px-container-margin lg:px-6 w-full pt-3 lg:pt-5 flex flex-col gap-5 lg:gap-8 pb-14">
 
-        {/* Destacado a la izquierda + título y categorías a la derecha en escritorio (abajo del banner en móvil, como Inicio) */}
+        {/* Destacado a la izquierda + título y categorías a la derecha en escritorio */}
         <div className={carrusel.length > 0 ? 'flex flex-col gap-5 lg:grid lg:grid-cols-[1.25fr_1fr] lg:gap-8 lg:items-center' : 'contents'}>
 
-        {/* Carrusel destacado (full-bleed horizontal en móvil como Inicio/Market) */}
+        {/* Carrusel destacado estilo Market (tarjeta redondeada + puntos debajo) */}
         {carrusel.length > 0 && (
-        <section className="-mx-container-margin lg:mx-0 lg:w-full">
+        <section className="w-full">
           <div
-            className="relative overflow-hidden rounded-none lg:rounded-2xl shadow-sm h-[230px] sm:h-[260px] lg:h-[380px] w-full"
+            className="relative overflow-hidden rounded-2xl shadow-sm aspect-[16/9.5] sm:aspect-[16/8.5] lg:h-[360px] lg:aspect-auto w-full"
             onTouchStart={(e) => { swipeX.current = e.touches[0].clientX; }}
             onTouchEnd={(e) => {
               if (swipeX.current === null) return;
@@ -108,69 +108,51 @@ export default function Eventos() {
                   href={`/eventos/${slugEvento(c)}`}
                   className="relative w-full h-full shrink-0 bg-slate-950 flex items-center overflow-hidden cursor-pointer group"
                 >
-                  {/* Fondo difuminado vivo y colorido del mismo flyer */}
                   <img
                     src={c.img}
                     alt=""
                     aria-hidden
                     className="absolute inset-0 w-full h-full object-cover blur-2xl scale-125 brightness-95 saturate-150 pointer-events-none"
                   />
-                  {/* Degradado suave para asegurar lectura perfecta del texto en el lado izquierdo */}
-                  <div className="absolute inset-0 bg-gradient-to-r from-black/85 via-black/50 to-black/20 pointer-events-none" />
+                  <div className="absolute inset-0 bg-gradient-to-r from-black/85 via-black/45 to-black/15 pointer-events-none" />
 
-                  {/* 2 Columnas internas: Izquierda textos del evento, Derecha flyer completo */}
-                  <div className="relative z-10 w-full h-full flex items-center justify-between p-3.5 sm:p-5 lg:p-6 gap-3 sm:gap-4">
-                    <div className="flex-1 min-w-0 flex flex-col justify-center gap-2 sm:gap-2.5">
-                      {/* Fecha destacada + pill */}
-                      <div className="flex items-center gap-2">
-                        <div className="bg-white rounded-lg px-2 sm:px-2.5 py-0.5 sm:py-1 text-center shadow-md shrink-0">
-                          <span className="block font-black text-primary text-xs sm:text-sm lg:text-base leading-none">{c.dia}</span>
-                          <span className="block font-bold text-[8px] sm:text-[9px] text-slate-700 uppercase leading-none mt-0.5">{c.mes}</span>
-                        </div>
-                        <div className="inline-flex items-center gap-1 px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-full bg-emerald-500/25 border border-emerald-400/50 text-emerald-200 font-extrabold text-[9px] sm:text-xs tracking-wider uppercase backdrop-blur-xs shadow-xs">
+                  <div className="relative z-10 w-full h-full flex items-center justify-between p-4 sm:p-6 gap-3 sm:gap-5">
+                    <div className="flex-1 min-w-0 flex flex-col justify-center gap-2">
+                      <div className="flex items-center gap-1.5">
+                        <span className="bg-white text-on-surface rounded-lg px-2 py-0.5 font-extrabold text-[10px] sm:text-xs shadow-sm shrink-0">
+                          {c.dia} {c.mes}
+                        </span>
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/25 border border-emerald-400/50 text-emerald-200 font-extrabold text-[9px] sm:text-[11px] tracking-wider uppercase backdrop-blur-xs">
                           <span className="material-symbols-outlined text-[11px] sm:text-[13px]">celebration</span>
-                          <span>PRÓXIMO EVENTO</span>
-                        </div>
+                          Destacado
+                        </span>
                       </div>
 
-                      {/* Título */}
-                      <h2 className="font-extrabold text-white text-base sm:text-lg lg:text-xl leading-tight line-clamp-2 drop-shadow-[0_2px_10px_rgba(0,0,0,0.8)]">
+                      <h2 className="font-extrabold text-white text-base sm:text-xl lg:text-2xl leading-tight line-clamp-2 drop-shadow-[0_2px_10px_rgba(0,0,0,0.8)]">
                         {c.titulo}
                       </h2>
 
-                      {/* Organizador (si existe y no es redundante) */}
-                      {c.organiza && !c.lugar.toLowerCase().startsWith(c.organiza.toLowerCase()) && (
-                        <p className="text-white/80 font-medium text-[11px] sm:text-xs line-clamp-1 drop-shadow-[0_1px_4px_rgba(0,0,0,0.8)]">
-                          {c.organiza}
-                        </p>
-                      )}
-
-                      {/* Lugar con ícono y precio */}
-                      <div className="flex flex-wrap items-center gap-1.5 text-white/95 text-[11px] sm:text-xs drop-shadow-[0_1px_4px_rgba(0,0,0,0.8)]">
-                        <span className="inline-flex items-center gap-1 font-medium">
-                          <span className="material-symbols-outlined text-[14px] sm:text-[16px] text-rose-400 shrink-0">location_on</span>
-                          <span className="line-clamp-1">{c.lugar}</span>
-                        </span>
+                      <div className="flex items-center gap-1.5 text-white/90 text-[11px] sm:text-xs">
+                        <span className="material-symbols-outlined text-[14px] text-rose-400 shrink-0">location_on</span>
+                        <span className="truncate">{c.lugar}</span>
                         {c.precio && (
                           <span className="text-emerald-300 font-bold shrink-0">· {c.precio}</span>
                         )}
                       </div>
 
-                      {/* Botón CTA */}
-                      <div className="pt-0.5 sm:pt-1">
-                        <span className="inline-flex items-center gap-1.5 px-4 py-1.5 sm:py-2 rounded-full bg-white group-hover:bg-white/95 text-on-surface font-extrabold text-[11px] sm:text-xs group-hover:scale-105 transition-all shadow-lg">
+                      <div className="pt-0.5">
+                        <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white text-on-surface font-extrabold text-[11px] sm:text-xs group-hover:scale-105 transition-transform shadow-md">
                           <span>Ver evento</span>
                           <span className="material-symbols-outlined text-[14px]">arrow_forward</span>
                         </span>
                       </div>
                     </div>
 
-                    {/* Flyer completo a la derecha, abrazado al tamaño real sin marco vacío */}
-                    <div className="h-full max-h-full w-[42%] sm:w-[44%] flex items-center justify-center shrink-0">
+                    <div className="h-full max-h-full w-[40%] sm:w-[42%] flex items-center justify-center shrink-0">
                       <img
                         src={c.img}
                         alt={c.titulo}
-                        className="max-h-full max-w-full w-auto h-auto object-contain rounded-xl sm:rounded-2xl shadow-2xl border border-white/20 group-hover:scale-105 transition-transform duration-500"
+                        className="max-h-full max-w-full w-auto h-auto object-contain rounded-xl shadow-2xl border border-white/20 group-hover:scale-105 transition-transform duration-500"
                       />
                     </div>
                   </div>
@@ -179,61 +161,61 @@ export default function Eventos() {
             </div>
 
             {carrusel.length > 1 && (
-              <>
-                <div className="absolute bottom-2.5 left-0 right-0 flex justify-center gap-1.5 z-10 pointer-events-auto">
-                  {carrusel.map((_, i) => (
-                    <button
-                      key={i}
-                      onClick={(ev) => { ev.stopPropagation(); setSlide(i); }}
-                      aria-label={`Ir al destacado ${i + 1}`}
-                      className={`h-1.5 rounded-full transition-all duration-300 ${i === slide ? 'w-5 bg-white' : 'w-1.5 bg-white/50'}`}
-                    />
-                  ))}
-                </div>
-                <div className="absolute bottom-2.5 right-3 flex gap-1.5 z-20">
-                  <button
-                    type="button"
-                    onClick={(ev) => { ev.stopPropagation(); prev(); }}
-                    aria-label="Anterior"
-                    className="flex w-8 h-8 rounded-full bg-white/90 hover:bg-white items-center justify-center shadow-md active:scale-90 transition-transform"
-                  >
-                    <span className="material-symbols-outlined text-[18px] text-on-surface">chevron_left</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={(ev) => { ev.stopPropagation(); next(); }}
-                    aria-label="Siguiente"
-                    className="flex w-8 h-8 rounded-full bg-white/90 hover:bg-white items-center justify-center shadow-md active:scale-90 transition-transform"
-                  >
-                    <span className="material-symbols-outlined text-[18px] text-on-surface">chevron_right</span>
-                  </button>
-                </div>
-              </>
+              <div className="absolute bottom-2.5 right-2.5 flex gap-1.5 z-20">
+                <button
+                  type="button"
+                  onClick={(ev) => { ev.preventDefault(); ev.stopPropagation(); prev(); }}
+                  aria-label="Anterior"
+                  className="flex w-8 h-8 rounded-full bg-white/90 hover:bg-white items-center justify-center shadow-md active:scale-90 transition-transform"
+                >
+                  <span className="material-symbols-outlined text-[18px] text-on-surface">chevron_left</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={(ev) => { ev.preventDefault(); ev.stopPropagation(); next(); }}
+                  aria-label="Siguiente"
+                  className="flex w-8 h-8 rounded-full bg-white/90 hover:bg-white items-center justify-center shadow-md active:scale-90 transition-transform"
+                >
+                  <span className="material-symbols-outlined text-[18px] text-on-surface">chevron_right</span>
+                </button>
+              </div>
             )}
           </div>
+
+          {/* Puntos indicadores afuera abajo, igual que Market */}
+          {carrusel.length > 1 && (
+            <div className="flex justify-center gap-1.5 mt-2">
+              {carrusel.map((_, i) => (
+                <button
+                  key={i}
+                  type="button"
+                  onClick={() => setSlide(i)}
+                  aria-label={`Ir al destacado ${i + 1}`}
+                  className={`rounded-full transition-all duration-300 ${
+                    i === slide ? 'w-4 h-1.5 bg-primary' : 'w-1.5 h-1.5 bg-surface-container-highest'
+                  }`}
+                />
+              ))}
+            </div>
+          )}
         </section>
         )}
 
-        {/* Abajo del banner en móvil / Lado derecho en escritorio: Título + Categorías */}
-        <div className={`flex flex-col gap-3.5 justify-center ${carrusel.length === 0 ? 'pt-4' : ''}`}>
-          <header className="flex flex-col gap-1">
-            <h1 className="font-headline-lg font-extrabold tracking-tight text-on-surface text-lg sm:text-xl lg:text-2xl leading-tight">
-              Agenda y Eventos en Pucallpa
-            </h1>
-            <p className="font-body-md text-secondary text-xs leading-relaxed">
-              Conciertos, festivales, ferias y cultura en Pucallpa y Yarinacocha.
-            </p>
-          </header>
+        {/* Categorías */}
+        <div className={`flex flex-col gap-3 justify-center ${carrusel.length === 0 ? 'pt-2' : ''}`}>
+          <h1 className="font-headline-lg font-extrabold tracking-tight text-on-surface text-base sm:text-lg lg:text-2xl leading-tight">
+            Agenda en Pucallpa
+          </h1>
 
           {/* Categorías */}
-          <section className="flex flex-col gap-2">
-            <div className="flex gap-4 overflow-x-auto hide-scrollbar -mx-container-margin px-container-margin lg:mx-0 lg:px-0 pb-1 lg:grid lg:grid-cols-5 lg:gap-x-2 lg:gap-y-3.5 lg:overflow-visible" style={{ scrollbarWidth: 'none' }}>
+          <section>
+            <div className="flex gap-3.5 overflow-x-auto hide-scrollbar -mx-container-margin px-container-margin lg:mx-0 lg:px-0 pb-1 lg:grid lg:grid-cols-5 lg:gap-x-2 lg:gap-y-3.5 lg:overflow-visible" style={{ scrollbarWidth: 'none' }}>
               <Link
                 href="/eventos/agenda"
-                className="flex flex-col items-center gap-1.5 shrink-0 w-[68px] lg:w-auto group"
+                className="flex flex-col items-center gap-1.5 shrink-0 w-[64px] lg:w-auto group"
               >
-                <span className="w-14 h-14 rounded-full flex items-center justify-center transition-all bg-surface-container-low text-primary group-hover:bg-primary-fixed group-hover:scale-105 shadow-xs">
-                  <span className="material-symbols-outlined text-[24px]">apps</span>
+                <span className="w-13 h-13 lg:w-14 lg:h-14 rounded-full flex items-center justify-center transition-all bg-[#f4f3ee] text-primary group-hover:bg-primary-fixed group-hover:scale-105">
+                  <span className="material-symbols-outlined text-[22px]">apps</span>
                 </span>
                 <span className="font-label-md text-[10px] text-center leading-tight text-secondary group-hover:text-primary">Todos</span>
               </Link>
@@ -241,10 +223,10 @@ export default function Eventos() {
                 <Link
                   key={c.cat}
                   href={`/eventos/agenda?cat=${encodeURIComponent(c.cat)}`}
-                  className="flex flex-col items-center gap-1.5 shrink-0 w-[68px] lg:w-auto group"
+                  className="flex flex-col items-center gap-1.5 shrink-0 w-[64px] lg:w-auto group"
                 >
-                  <span className="w-14 h-14 rounded-full flex items-center justify-center transition-all bg-surface-container-low text-primary group-hover:bg-primary-fixed group-hover:scale-105 shadow-xs">
-                    <span className="material-symbols-outlined text-[24px]">{c.icon}</span>
+                  <span className="w-13 h-13 lg:w-14 lg:h-14 rounded-full flex items-center justify-center transition-all bg-[#f4f3ee] text-primary group-hover:bg-primary-fixed group-hover:scale-105">
+                    <span className="material-symbols-outlined text-[22px]">{c.icon}</span>
                   </span>
                   <span className="font-label-md text-[10px] text-center leading-tight text-secondary group-hover:text-primary">{c.cat}</span>
                 </Link>
@@ -255,28 +237,25 @@ export default function Eventos() {
 
         </div>
 
-        {/* Lugares para ir cualquier día (Gratis) */}
+        {/* Lugares para visitar */}
         <section className="flex flex-col gap-3">
-          <div className="flex items-end justify-between">
-            <div>
-              <h2 className="font-headline-lg text-on-surface">Lugares para ir cualquier día (Gratis) 🌴</h2>
-              <p className="text-secondary font-body-md text-xs mt-0.5">Sitios turísticos y paseos de acceso libre para conocer cualquier día del año</p>
-            </div>
+          <div className="flex items-center justify-between">
+            <h2 className="font-headline-lg text-base sm:text-lg font-extrabold text-on-surface">Lugares para visitar</h2>
           </div>
           <div className="flex gap-3 overflow-x-auto hide-scrollbar -mx-container-margin px-container-margin lg:mx-0 lg:px-0 pb-2 snap-x scroll-pl-container-margin lg:scroll-pl-0" style={{ scrollbarWidth: 'none' }}>
             {lugares.map((l) => (
               <div
                 key={l.id}
                 onClick={() => setLugarAbierto(l)}
-                className="relative min-w-[180px] w-[180px] h-[200px] lg:min-w-[210px] lg:w-[210px] lg:h-[230px] shrink-0 rounded-2xl overflow-hidden snap-start shadow-[0_15px_15px_rgba(0,0,0,0.04)] group cursor-pointer active:scale-[0.98] transition-transform"
+                className="relative min-w-[168px] w-[168px] h-[190px] lg:min-w-[205px] lg:w-[205px] lg:h-[225px] shrink-0 rounded-2xl overflow-hidden snap-start shadow-[0_6px_16px_rgba(0,0,0,0.05)] group cursor-pointer active:scale-[0.98] transition-transform"
               >
                 <Foto src={l.img} alt={l.nombre} className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-transparent" />
                 {l.tag?.toLowerCase().includes('gratis') && (
-                  <span className="absolute top-2.5 right-2.5 bg-primary text-white text-[10px] font-label-md px-2 py-0.5 rounded-full uppercase tracking-wider shadow-sm">Gratis</span>
+                  <span className="absolute top-2.5 right-2.5 bg-emerald-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full shadow-xs">Gratis</span>
                 )}
                 <div className="absolute inset-x-0 bottom-0 p-3">
-                  <span className="font-label-md text-[9px] uppercase tracking-wider text-white/70">{l.tag}</span>
+                  <span className="font-label-md text-[9px] uppercase tracking-wider text-white/75">{l.tag}</span>
                   <h3 className="font-headline-sm text-white text-sm leading-tight mt-0.5">{l.nombre}</h3>
                 </div>
               </div>
@@ -284,80 +263,73 @@ export default function Eventos() {
           </div>
         </section>
 
-        {/* Planes imperdibles — carrusel de eventos */}
+        {/* Próximos eventos — estilo limpio igual que el detalle */}
         <section className="flex flex-col gap-3">
-          <div className="flex items-end justify-between">
-            <div>
-              <h2 className="font-headline-lg text-on-surface">Planes imperdibles 🔥</h2>
-              <p className="text-secondary font-body-md text-xs mt-0.5">Los eventos destacados y recomendados de la ciudad</p>
-            </div>
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="font-headline-lg text-base sm:text-lg font-extrabold text-on-surface">Próximos eventos</h2>
             <Link
               href="/eventos/agenda"
-              className="text-primary font-bold text-xs hover:underline flex items-center gap-0.5 shrink-0"
+              className="text-primary font-bold text-xs bg-primary-fixed px-3 py-1 rounded-full flex items-center gap-0.5 shrink-0 active:scale-95 transition-transform"
             >
-              <span>Ver toda la agenda</span>
-              <span className="material-symbols-outlined text-[15px]">arrow_forward</span>
+              <span>Ver todo</span>
+              <span className="material-symbols-outlined text-[14px]">arrow_forward</span>
             </Link>
           </div>
           <div className="flex gap-3 overflow-x-auto hide-scrollbar -mx-container-margin px-container-margin lg:mx-0 lg:px-0 pb-2 snap-x scroll-pl-container-margin lg:scroll-pl-0" style={{ scrollbarWidth: 'none' }}>
             {eventos.map((e) => (
-              <div key={e.id} className="min-w-[180px] w-[180px] lg:min-w-[210px] lg:w-[210px] bg-white rounded-2xl overflow-hidden shadow-[0_15px_15px_rgba(0,0,0,0.04)] border border-surface-container-highest snap-start flex flex-col active:scale-[0.98] transition-transform">
-                <Link href={`/eventos/${slugEvento(e)}`} className="flex flex-col flex-1 group">
-                  <div className="relative aspect-square overflow-hidden bg-surface-container-low">
-                    <Foto src={e.img} alt={e.titulo} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
-                  </div>
-                  <div className="p-3 pb-2 flex flex-col gap-1.5 flex-1">
-                    <span className="w-fit bg-primary-fixed text-primary text-[10px] font-label-md px-2 py-0.5 rounded-full">{e.dia} {e.mes}</span>
-                    <h3 className="font-headline-sm text-sm leading-tight text-on-surface line-clamp-2 min-h-[2.1rem] group-hover:text-primary transition-colors">{e.titulo}</h3>
-                    <span className="text-secondary font-label-md text-[11px] flex items-start gap-1">
-                      <span className="material-symbols-outlined text-[13px] shrink-0 mt-px">location_on</span>
-                      <span className="line-clamp-2 leading-tight">{e.lugar}</span>
+              <Link
+                key={e.id}
+                href={`/eventos/${slugEvento(e)}`}
+                className="min-w-[176px] w-[176px] lg:min-w-[215px] lg:w-[215px] bg-white rounded-2xl overflow-hidden shadow-[0_6px_18px_rgba(0,0,0,0.04)] border border-black/[0.04] snap-start flex flex-col active:scale-[0.98] transition-all group"
+              >
+                <div className="relative aspect-[4/3] overflow-hidden bg-[#f4f3ee]">
+                  <Foto src={e.img} alt={e.titulo} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
+                  <span className="absolute top-2 left-2 bg-white/95 backdrop-blur-xs text-on-surface text-[10px] font-extrabold px-2 py-0.5 rounded-full shadow-xs">
+                    {e.dia} {e.mes}
+                  </span>
+                </div>
+                <div className="p-3 flex flex-col gap-2 flex-1">
+                  <h3 className="font-headline-sm text-[13px] sm:text-sm font-bold leading-snug text-on-surface line-clamp-2 group-hover:text-primary transition-colors">
+                    {e.titulo}
+                  </h3>
+                  <div className="mt-auto flex flex-col gap-1.5">
+                    <span className="rounded-xl bg-[#f4f3ee] px-2.5 py-1.5 text-[11px] text-secondary flex items-center gap-1 min-w-0">
+                      <span className="material-symbols-outlined text-[13px] text-emerald-700 shrink-0">location_on</span>
+                      <span className="truncate">{e.lugar || 'Pucallpa'}</span>
+                    </span>
+                    <span className="rounded-xl bg-emerald-50 border border-emerald-100/80 px-2.5 py-1 text-[11px] font-bold text-emerald-800 truncate flex items-center gap-1">
+                      <span className="material-symbols-outlined text-[13px] text-emerald-700 shrink-0">sell</span>
+                      <span className="truncate">{e.precio || 'Por confirmar'}</span>
                     </span>
                   </div>
-                </Link>
-                <div className="px-3 pb-3 flex flex-col gap-1.5 pt-1.5 border-t border-surface-container-highest">
-                  <Link href={`/eventos/${slugEvento(e)}`} className="font-price-lg text-primary text-[12px] leading-snug line-clamp-3">
-                    {e.precio}
-                  </Link>
-                  {e.linkPostOriginal && (
-                    <a
-                      href={e.linkPostOriginal}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="self-start bg-[#f2f3fd] hover:bg-[#e6e7f2] text-[#0058be] text-[10px] font-bold px-2.5 py-1 rounded-full flex items-center gap-1 transition-colors border border-blue-200"
-                      title="Ver post original"
-                    >
-                      <span className="material-symbols-outlined text-[12px]">open_in_new</span>Post
-                    </a>
-                  )}
                 </div>
-              </div>
+              </Link>
             ))}
           </div>
         </section>
 
         {/* Sección temática */}
-        <section className="relative overflow-hidden rounded-2xl bg-[#0b4d2c] text-white p-5 lg:p-8">
+        <section className="relative overflow-hidden rounded-2xl bg-[#0b4d2c] text-white p-5 lg:p-7">
           <div className="absolute -right-10 -top-12 w-56 h-56 bg-white/5 rounded-full blur-2xl" aria-hidden="true" />
-          <div className="grid lg:grid-cols-[260px_1fr] gap-6 items-center relative">
+          <div className="grid lg:grid-cols-[240px_1fr] gap-5 items-center relative">
             <div>
-              <h2 className="font-headline-lg font-extrabold text-2xl lg:text-3xl leading-tight">Fiestas de la Selva</h2>
-              <p className="text-white/75 font-body-md text-sm mt-2">Cumbia, aniversarios y ferias. La agenda que llena el malecón.</p>
+              <h2 className="font-headline-lg font-extrabold text-xl lg:text-2xl leading-tight">Fiestas de la Selva</h2>
+              <p className="text-white/75 font-body-md text-xs sm:text-sm mt-1">Cumbia, ferias y música en vivo.</p>
               <Link
                 href="/eventos/agenda?cat=Fiestas"
-                className="mt-4 bg-white text-on-surface font-label-md text-[12px] px-4 py-2 rounded-full active:scale-95 transition-transform inline-block w-fit"
+                className="mt-3.5 bg-white text-on-surface font-label-md text-[12px] font-bold px-4 py-2 rounded-full active:scale-95 transition-transform inline-block w-fit"
               >
-                Ver todas las fiestas
+                Ver fiestas
               </Link>
             </div>
             <div className="flex gap-3 overflow-x-auto hide-scrollbar pb-1 snap-x" style={{ scrollbarWidth: 'none' }}>
               {eventos.filter((e) => ['Conciertos', 'Fiestas', 'Ferias'].includes(e.cat)).map((e) => (
-                <Link key={e.id} href={`/eventos/${slugEvento(e)}`} className="min-w-[150px] w-[150px] shrink-0 snap-start active:scale-[0.98] transition-transform block">
+                <Link key={e.id} href={`/eventos/${slugEvento(e)}`} className="min-w-[148px] w-[148px] shrink-0 snap-start active:scale-[0.98] transition-transform block">
                   <div className="relative aspect-[3/4] rounded-xl overflow-hidden bg-white/10">
                     <Foto src={e.img} alt={e.titulo} className="w-full h-full object-cover" />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent" />
-                    <div className="absolute inset-x-0 bottom-0 p-2">
-                      <span className="font-label-md text-[9px] uppercase tracking-wider text-white/70">{e.dia} {e.mes}</span>
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/75 to-transparent" />
+                    <div className="absolute inset-x-0 bottom-0 p-2.5">
+                      <span className="font-label-md text-[9px] uppercase tracking-wider text-white/75">{e.dia} {e.mes}</span>
                       <h3 className="font-headline-sm text-white text-[12px] leading-tight line-clamp-2">{e.titulo}</h3>
                     </div>
                   </div>
@@ -367,27 +339,24 @@ export default function Eventos() {
           </div>
         </section>
 
-        {/* Banner CTA a Toda la agenda */}
-        <section className="bg-gradient-to-r from-red-600 via-rose-600 to-amber-600 rounded-2xl p-6 sm:p-8 text-white flex flex-col sm:flex-row items-center justify-between gap-5 shadow-lg">
-          <div className="flex flex-col gap-1 text-center sm:text-left">
-            <span className="text-[11px] uppercase font-extrabold tracking-wider text-white/80">Cartelera completa</span>
-            <h3 className="font-headline-lg font-extrabold text-xl sm:text-2xl leading-tight">¿Buscas más eventos y actividades?</h3>
-            <p className="text-white/90 text-xs sm:text-sm max-w-xl">
-              Descubre conciertos, festivales, ferias, deportes y cultura en Pucallpa y Yarinacocha en un solo lugar.
+        {/* Cartelera completa — tarjeta limpia */}
+        <section className="rounded-2xl bg-[#f4f3ee] border border-black/[0.04] p-5 sm:p-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div className="text-center sm:text-left">
+            <h3 className="font-headline-lg font-extrabold text-base sm:text-lg text-on-surface leading-tight">
+              Toda la agenda en Pucallpa
+            </h3>
+            <p className="text-secondary text-xs mt-0.5">
+              Filtra por fecha o categoría en un solo lugar.
             </p>
           </div>
           <Link
             href="/eventos/agenda"
-            className="bg-white text-primary hover:bg-white/95 font-black text-xs sm:text-sm px-6 py-3 rounded-full shadow-lg active:scale-95 transition-transform shrink-0 flex items-center gap-1.5"
+            className="bg-primary text-white hover:opacity-95 font-bold text-xs sm:text-sm px-5 py-2.5 rounded-full shadow-sm active:scale-95 transition-all shrink-0 flex items-center gap-1.5"
           >
-            <span>Ver toda la agenda</span>
+            <span>Ver agenda completa</span>
             <span className="material-symbols-outlined text-base">arrow_forward</span>
           </Link>
         </section>
-
-        <p className="text-secondary/70 font-body-md text-[11px] text-center pt-1">
-          ¿Organizas un evento en Pucallpa? Publícalo en BogaHub y llega a miles de personas. Escríbenos por WhatsApp.
-        </p>
       </main>
 
       {/* Ficha ampliada del lugar */}
