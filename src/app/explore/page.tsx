@@ -11,6 +11,7 @@ import { hrefTienda, esFuera } from '@/lib/tiendaUrl';
 import MarketSecciones from '@/components/MarketSecciones';
 import MarketBannerSlider from '@/components/MarketBannerSlider';
 import ServiciosContenido, { RUBROS_SERVICIOS } from '@/components/ServiciosContenido';
+import DigitalizaNegocioBanner from '@/components/DigitalizaNegocioBanner';
 import { useFavoritos } from '@/lib/useFavoritos';
 import PedirCuentaModal from '@/components/PedirCuentaModal';
 
@@ -912,8 +913,14 @@ function ExploreContenido() {
               </div>
             </section>
 
-            {/* 3 y 4. Primeras filas de productos / promociones */}
-            {restoSections.slice(0, 2).map((section) => renderCarruselSeccion(section))}
+            {/* 3. Primera fila de productos / promociones */}
+            {restoSections.slice(0, 1).map((section) => renderCarruselSeccion(section))}
+
+            {/* Banner Digitaliza tu negocio entre los carruseles */}
+            <DigitalizaNegocioBanner />
+
+            {/* 4. Siguiente fila de productos */}
+            {restoSections.slice(1, 2).map((section) => renderCarruselSeccion(section))}
 
             {/* 5. Servicios */}
             {serviciosBloque}

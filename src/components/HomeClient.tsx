@@ -15,6 +15,7 @@ import { fetchSorteos } from '@/lib/sorteos';
 import { CarruselSorteos } from '@/components/SorteosCarrusel';
 import { fetchLugares } from '@/lib/lugares';
 import { BannerOverlay, type BannerStyle } from '@/components/BannerOverlay';
+import DigitalizaNegocioBanner from '@/components/DigitalizaNegocioBanner';
 import { hrefTienda, hrefProducto, esFuera } from '@/lib/tiendaUrl';
 import { MARCA, REDES } from '@/lib/marca';
 import {
@@ -61,19 +62,16 @@ function armarSlides(notas: NotaHome[], promos: Slide[]): Slide[] {
   return [rev[0], SLIDE_GUIA_2025, rev[1]].filter(Boolean) as Slide[];
 }
 
-// Los 8 Portales de BogaHub — el lanzador de la ciudad. Un ícono por hub, cada
-// uno con su color. El "sub" está escrito como lo que BogaHub te resuelve, no
-// como una categoría: "cómo te ayudamos", en lenguaje cercano.
+// Los 6 Portales de BogaHub — el lanzador de la ciudad (Negocios va abajo en su propia tarjeta destacada).
 const PORTALES = [
-  { href: '/explore',     label: 'Market',      icon: 'storefront',          sub: 'Te traemos pescado, carne y tienda', color: '#E8894A' },
-  { href: '/eventos',     label: 'Eventos',     icon: 'celebration',         sub: 'Te armamos el finde en la ciudad',   color: '#EBB05C' },
+  { href: '/explore',   label: 'Market',    icon: 'storefront',        sub: 'Tiendas, comida y productos',  color: '#E8894A' },
+  { href: '/eventos',   label: 'Eventos',   icon: 'celebration',       sub: 'Agenda, conciertos y planes',  color: '#EBB05C' },
   // { href: '/transporte',  label: 'Taxi Seguro', icon: 'local_taxi',          sub: 'Te llevamos con chofer verificado',  color: '#E4655A' },
-  { href: '/trabajos',    label: 'Trabajos',    icon: 'construction',        sub: 'Te conseguimos técnico o trabajo',   color: '#3E9B5F' },
-  { href: '/viajes',      label: 'Pasajes',     icon: 'directions_boat',     sub: 'Te conectamos con rápidos y buses',  color: '#1B8EBF' },
-  { href: '/inmuebles',   label: 'Inmuebles',   icon: 'real_estate_agent',   sub: 'Te encontramos dónde vivir o invertir', color: '#8B7FD4' },
-  // { href: '/sorteos',     label: 'Sorteos',     icon: 'confirmation_number', sub: 'Te hacemos ganar con tus compras',   color: '#2E9B76' },
-  { href: '/revista',     label: 'Revista',     icon: 'menu_book',           sub: 'Te contamos la selva y sus historias', color: '#D97742' },
-  { href: '/negocios',    label: 'Negocios',    icon: 'work',                sub: 'Te ponemos a vender por WhatsApp',   color: '#2F3B4C' },
+  { href: '/trabajos',  label: 'Trabajos',  icon: 'construction',      sub: 'Empleos y oficios locales',    color: '#3E9B5F' },
+  { href: '/viajes',    label: 'Pasajes',   icon: 'flight',            sub: 'Vuelos desde Pucallpa',        color: '#1B8EBF' },
+  { href: '/inmuebles', label: 'Inmuebles', icon: 'real_estate_agent', sub: 'Alquiler y venta en la zona',  color: '#8B7FD4' },
+  // { href: '/sorteos',     label: 'Sorteos',     icon: 'confirmation_number', sub: 'Te hacemos ganar con tus compras',  color: '#2E9B76' },
+  { href: '/revista',   label: 'Revista',   icon: 'menu_book',         sub: 'Crónicas y cultura amazónica', color: '#D97742' },
 ];
 
 // Guía rápida — "¿Primera vez en Pucallpa?". 6 necesidades, cada tarjeta
@@ -88,36 +86,7 @@ const GUIA_PUCALLPA = [
   { href: '/explore',      icon: 'storefront',   titulo: 'Qué comprar',    sub: 'Pescado y carne fresca, abarrotes y artesanía',     color: '#D97742', img: 'https://upload.wikimedia.org/wikipedia/commons/thumb/7/73/Feria_Artesanal_por_el_Mes_Patrio%2C%2C_estudiantes_observando_las_l%C3%ADneas_shipibas.jpg/500px-Feria_Artesanal_por_el_Mes_Patrio%2C%2C_estudiantes_observando_las_l%C3%ADneas_shipibas.jpg' },
 ];
 
-// Atajo a la pestaña Negocios (/negocios), con diseño destacado para invitar a comercios a digitalizarse.
-function RegistraNegocio() {
-  return (
-    <Link
-      href="/negocios"
-      className="group relative overflow-hidden flex items-center gap-3 rounded-2xl px-3.5 py-2.5 lg:px-4 lg:py-3 lg:pr-12 text-white shadow-sm hover:shadow-md active:scale-[0.99] transition-all"
-      style={{
-        background: 'linear-gradient(120deg, #161822 0%, #3a1116 58%, #B8130E 100%)',
-      }}
-    >
-      <div className="absolute -right-6 -top-8 w-28 h-28 rounded-full bg-white/10 blur-xl pointer-events-none" aria-hidden="true" />
-      <span className="relative w-9 h-9 lg:w-10 lg:h-10 rounded-xl bg-white/15 border border-white/20 flex items-center justify-center shrink-0">
-        <span className="material-symbols-outlined text-white text-[20px] lg:text-[22px]" style={{ fontVariationSettings: "'FILL' 1" }}>storefront</span>
-      </span>
-      <span className="relative min-w-0 flex-1 leading-tight">
-        <span className="block font-headline-sm text-sm lg:text-[15px] font-extrabold text-white truncate">
-          Digitaliza tu negocio
-        </span>
-        <span className="block font-body-md text-[11px] lg:text-xs text-white/80 mt-0.5 truncate">
-          Tu tienda propia y ventas por WhatsApp
-        </span>
-      </span>
-      <span className="relative hidden sm:inline-flex items-center gap-1 bg-white text-[#161822] text-[11px] font-extrabold px-3 py-1.5 rounded-full shrink-0 shadow-xs group-hover:scale-105 transition-transform">
-        <span>Empezar</span>
-        <span className="material-symbols-outlined text-[14px]">arrow_forward</span>
-      </span>
-      <span className="relative sm:hidden material-symbols-outlined text-white/85 text-[20px] shrink-0 group-hover:translate-x-0.5 transition-transform">chevron_right</span>
-    </Link>
-  );
-}
+// Atajo a /negocios compartido vía DigitalizaNegocioBanner.
 
 function SectionHead({ title, href, cta = 'Ver todo' }: { title: string; href: string; cta?: string }) {
   return (
@@ -375,40 +344,19 @@ function PortadaCarrusel({ notas, promos, style, cargando }: { notas: NotaHome[]
   );
 }
 
-// Panel "Los 8 Portales de BogaHub" — el lanzador de la ciudad, al lado de la
-// portada en escritorio y apilado en móvil. Antes era una grilla 3x3 con
-// descripción (~400px de alto); ahora es una tira horizontal compacta
-// (ícono + nombre, sin descripción) para no competir tanto con el banner.
+// Panel "Todo Pucallpa en una sola app": 6 secciones en 2 por fila con su descripción.
 function PortalesPanel() {
-  // En móvil la tira se desliza sola de a un portal cada 3 s (vuelve al inicio
-  // al llegar al final). Se pausa mientras el usuario la toca y unos segundos
-  // después. En escritorio (flex-wrap, sin overflow) no hace nada.
-  const tira = React.useRef<HTMLDivElement>(null);
-  const pausaHasta = React.useRef(0);
-  useEffect(() => {
-    const id = setInterval(() => {
-      const el = tira.current;
-      if (!el || el.scrollWidth <= el.clientWidth + 4) return;
-      if (Date.now() < pausaHasta.current) return;
-      const paso = (el.firstElementChild as HTMLElement | null)?.offsetWidth ?? 64;
-      const fin = el.scrollLeft + el.clientWidth >= el.scrollWidth - 4;
-      el.scrollTo({ left: fin ? 0 : el.scrollLeft + paso + 12, behavior: 'smooth' });
-    }, 3000);
-    return () => clearInterval(id);
-  }, []);
-  const pausar = () => { pausaHasta.current = Date.now() + 6000; };
-
   return (
-    <div className="px-container-margin lg:px-0 pt-6 lg:pt-0 lg:relative lg:min-h-0">
-      <div className="panel-portales flex flex-col gap-4 lg:absolute lg:inset-0 lg:gap-3 lg:justify-between">
+    <div className="px-container-margin lg:px-0 pt-5 lg:pt-0 lg:relative lg:min-h-0">
+      <div className="panel-portales flex flex-col gap-3.5 lg:absolute lg:inset-0 lg:gap-2.5 lg:justify-between">
         <div className="flex items-end justify-between gap-4">
           <div className="min-w-0">
             <h2 className="font-headline-lg font-extrabold tracking-tight text-on-surface text-lg sm:text-xl lg:text-xl lg:whitespace-nowrap leading-tight">
               Todo Pucallpa en una sola app
             </h2>
             <p className="panel-portales-sub font-body-md text-secondary text-xs mt-1 max-w-[52ch]">
-              <span className="lg:hidden">Transporte, servicios y agenda de la ciudad.</span>
-              <span className="hidden lg:inline">Transporte verificado, servicios de confianza y la agenda de la ciudad, en tiempo real.</span>
+              <span className="lg:hidden">Todo lo que necesitas en la ciudad, en un solo lugar.</span>
+              <span className="hidden lg:inline">Comercio, eventos, empleo, viajes, inmuebles y cultura en tiempo real.</span>
             </p>
           </div>
           <span className="panel-portales-sinc hidden sm:flex lg:hidden 2xl:flex items-center gap-1.5 font-label-md text-[10px] text-secondary shrink-0">
@@ -417,26 +365,29 @@ function PortalesPanel() {
           </span>
         </div>
 
-        <div ref={tira} onTouchStart={pausar} onPointerDown={pausar} onWheel={pausar} className="flex gap-3 overflow-x-auto hide-scrollbar pb-1 snap-x lg:grid lg:grid-cols-3 lg:grid-rows-3 lg:gap-2.5 lg:overflow-visible lg:flex-1 lg:min-h-0 lg:pb-0" style={{ scrollbarWidth: 'none' }}>
+        <div className="grid grid-cols-2 lg:grid-rows-3 gap-2.5 lg:flex-1 lg:min-h-0">
           {PORTALES.map((p) => (
             <Link
               key={p.href}
               href={p.href}
-              className="group flex flex-col items-center gap-1.5 shrink-0 w-16 snap-start lg:w-auto lg:h-full lg:min-h-0 lg:justify-center lg:gap-[clamp(2px,1.2cqh,8px)] lg:py-0 lg:bg-white lg:border lg:border-surface-container-highest lg:rounded-2xl lg:shadow-sm lg:hover:shadow-md lg:hover:border-primary/30 lg:transition-all"
+              className="group flex items-center gap-2.5 lg:gap-3 px-3 py-2.5 lg:px-3.5 lg:py-0 lg:h-full lg:min-h-0 bg-white border border-surface-container-highest rounded-2xl shadow-[0_2px_8px_rgba(0,0,0,0.03)] hover:shadow-md hover:border-primary/30 active:scale-[0.98] transition-all min-w-0"
             >
               <span
-                className="w-12 h-12 lg:w-[clamp(26px,8.5cqh,54px)] lg:h-[clamp(26px,8.5cqh,54px)] rounded-xl flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform"
+                className="w-10 h-10 lg:w-[clamp(32px,8cqh,44px)] lg:h-[clamp(32px,8cqh,44px)] rounded-xl flex items-center justify-center shadow-xs shrink-0 group-hover:scale-105 transition-transform"
                 style={{ backgroundColor: p.color }}
               >
-                <span className="material-symbols-outlined text-white text-[22px] lg:text-[length:clamp(15px,4.8cqh,30px)]" style={{ fontVariationSettings: "'FILL' 1" }}>{p.icon}</span>
+                <span className="material-symbols-outlined text-white text-[20px] lg:text-[length:clamp(17px,4.2cqh,24px)]" style={{ fontVariationSettings: "'FILL' 1" }}>{p.icon}</span>
               </span>
-              <span className="font-label-md text-[10px] lg:text-xs lg:font-semibold text-on-surface text-center leading-tight line-clamp-1 w-full">{p.label}</span>
+              <span className="min-w-0 flex-1 leading-tight">
+                <span className="block font-headline-sm text-[13px] sm:text-sm font-extrabold text-on-surface truncate group-hover:text-primary transition-colors">
+                  {p.label}
+                </span>
+                <span className="block font-body-md text-[10px] sm:text-[11px] text-secondary line-clamp-1 mt-0.5">
+                  {p.sub}
+                </span>
+              </span>
             </Link>
           ))}
-        </div>
-
-        <div className="hidden lg:block">
-          <RegistraNegocio />
         </div>
       </div>
     </div>
@@ -561,11 +512,6 @@ export default function HomeClient({ inicial }: { inicial: HomeData }) {
 
 
       <main className="max-w-[1440px] mx-auto w-full flex flex-col gap-9 lg:gap-12 pt-3 pb-9 lg:pt-8 lg:pb-12 px-container-margin lg:px-8">
-
-        {/* Registra tu negocio — en celular, bajo los portales; en escritorio va en el panel, al costado del banner */}
-        <div className="lg:hidden mt-1">
-          <RegistraNegocio />
-        </div>
 
         {/* Lo que se pide en Market — productos reales de todas las categorías, justo
             debajo de la tira de portales */}
@@ -748,6 +694,9 @@ export default function HomeClient({ inicial }: { inicial: HomeData }) {
           </div>
         </section>
         )}
+
+        {/* Digitaliza tu negocio — 4ta fila del Inicio */}
+        <DigitalizaNegocioBanner />
 
         {/* Guía rápida — ¿Primera vez en Pucallpa? */}
         <section className="flex flex-col gap-4">
