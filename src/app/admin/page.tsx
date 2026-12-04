@@ -2309,10 +2309,12 @@ function AdminDashboard({ user }: { user: User }) {
             2: { cellWidth: 'auto' },
             3: { cellWidth: 24, halign: 'right', fontStyle: 'bold' },
           },
+          rowPageBreak: 'avoid',
           margin: { top: 14, left: 14, right: 14, bottom: 16 },
           didDrawCell: (data) => {
-            if (data.section === 'body' && data.column.index === 0) {
-              const img = imagesMap[catProducts[data.row.index].id];
+            if (data.section === 'body' && data.column.index === 0 && data.row.index >= 0) {
+              const prod = catProducts[data.row.index];
+              const img = prod ? imagesMap[prod.id] : undefined;
               if (img) {
                 const t = ajustarImagen(img, 16, 16);
                 try { doc.addImage(img.data, 'JPEG', data.cell.x + 3 + (16 - t.w) / 2, data.cell.y + 2 + (16 - t.h) / 2, t.w, t.h); } catch { }
@@ -2321,7 +2323,7 @@ function AdminDashboard({ user }: { user: User }) {
           },
         });
 
-        yOffset = (doc as any).lastAutoTable.finalY + 10;
+        yOffset = ((doc as any).lastAutoTable?.finalY ?? yOffset) + 10;
         if (yOffset > 265) {
           doc.addPage();
           yOffset = 20;

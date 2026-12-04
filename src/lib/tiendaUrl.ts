@@ -1,40 +1,30 @@
-// Dirección a la que se manda a una tienda desde BogaHub.
+// Dirección a la que se manda a una tienda desde dentro de BogaHub.
 //
-// Las tiendas viven en la misma dirección que BogaHub (bogahub.app/<tienda>), así que
-// cuando BogaHub está instalada como app, tocar una tienda la abre DENTRO de la app y ahí
-// no se puede instalar la app propia de la tienda. Igual que las fotos (fotos.bogahub.app),
-// una dirección DISTINTA sale de la app y se abre en el navegador.
-//
-// Un enlace externo propio de la tienda (p. ej. Delva) manda siempre. Si no lo hay y está
-// configurada NEXT_PUBLIC_TIENDAS_URL (p. ej. https://tiendas.bogahub.app), todas las
-// tiendas se abren ahí. Sin esa variable, todo queda como antes (dentro de BogaHub).
+// Todas las tiendas de BogaHub (tengan o no subdominio propio <tienda>.bogahub.app)
+// navegan en rutas internas (/<tienda> y /<tienda>/producto/<id>) para que tanto en
+// la app instalada (PWA) como en navegador se sienta como una app nativa sin saltar a
+// otra pestaña. Sus subdominios propios siguen funcionando en src/proxy.ts cuando se
+// comparten por fuera. Solo un dominio externo ajeno a bogahub.app abre afuera.
 
-const BASE = (process.env.NEXT_PUBLIC_TIENDAS_URL || '').replace(/\/$/, '');
-
-export function hrefTienda(slug: string, externalUrl?: string | null): string {
-  // En desarrollo (npm run dev) las tiendas con subdominio propio (<tienda>.bogahub.app) se abren en el mismo localhost:
-  // antes los enlaces te sacaban a producción y no se podía probar nada. En producción no cambia.
-  if (externalUrl && process.env.NODE_ENV === 'development' && /^https?:\/\/[a-z0-9-]+\.bogahub\.app/i.test(externalUrl)) return `/${slug}`;
-  if (externalUrl) return externalUrl;
-  return BASE ? `${BASE}/${slug}` : `/${slug}`;
+function esSubdominioBoga(url: string): boolean {
+  return /^https?:\/\/([a-z0-9-]+\.)?bogahub\.app(\/|$)/i.test(url.trim());
 }
 
-/** true si el enlace sale de BogaHub (se abre en otra pestaña / en el navegador). */
+export function hrefTienda(slug: string, externalUrl?: string | null): string {
+  if (externalUrl && !esSubdominioBoga(externalUrl)) return externalUrl;
+  return `/${slug}`;
+}
+
+/** true solo si el enlace sale a un dominio externo fuera de BogaHub. */
 export function esFuera(href: string): boolean {
-  return /^https?:\/\//i.test(href);
+  return /^https?:\/\//i.test(href) && !esSubdominioBoga(href);
 }
 
 /**
- * Dirección del PRODUCTO de una tienda (no solo de su portada): al tocar un producto en el Inicio se abre su ficha.
- * Con subdominio propio (<tienda>.bogahub.app) va a <tienda>.bogahub.app/producto/<id>; sin él, a /<tienda>/producto/<id>.
- * Un enlace externo que no es de BogaHub (p. ej. Delva) no entiende esa ruta: ahí se abre su portada, como antes.
- * En desarrollo (localhost) no existe el subdominio, así que se usa la ruta.
+ * Dirección del PRODUCTO de una tienda: dentro de BogaHub va siempre a /<tienda>/producto/<id>.
+ * Si la tienda apunta a un dominio externo ajeno a BogaHub, manda a su portada externa.
  */
 export function hrefProducto(slug: string, externalUrl: string | null | undefined, productoId: string): string {
-  const porRuta = `/${slug}/producto/${productoId}`;
-  if (!externalUrl) return BASE ? `${BASE}/${slug}/producto/${productoId}` : porRuta;
-  if (/^https?:\/\/[a-z0-9-]+\.bogahub\.app/i.test(externalUrl)) {
-    return process.env.NODE_ENV === 'development' ? porRuta : `${externalUrl.replace(/\/$/, '')}/producto/${productoId}`;
-  }
-  return hrefTienda(slug, externalUrl);
+  if (externalUrl && !esSubdominioBoga(externalUrl)) return externalUrl;
+  return `/${slug}/producto/${productoId}`;
 }

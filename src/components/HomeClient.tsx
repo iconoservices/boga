@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import AppHeader from '@/components/AppHeader';
 import { useCart } from '@/context/CartContext';
 import { fetchNotasRevista } from '@/lib/revista';
@@ -344,17 +345,60 @@ function PortadaCarrusel({ notas, promos, style, cargando }: { notas: NotaHome[]
   );
 }
 
-// Panel "Todo Pucallpa en una sola app": 6 secciones en 2 por fila con su descripción.
+// Panel "Todo Pucallpa en una sola app": buscador "¿Qué buscas hoy?" arriba + 6 secciones en 2 por fila.
 function PortalesPanel() {
+  const router = useRouter();
+  const [busqueda, setBusqueda] = useState('');
+
+  const buscar = (e: React.FormEvent) => {
+    e.preventDefault();
+    const q = busqueda.trim();
+    router.push(q ? `/explore?q=${encodeURIComponent(q)}` : '/explore');
+  };
+
   return (
     <div className="px-container-margin lg:px-0 pt-5 lg:pt-0 lg:relative lg:min-h-0">
       <div className="panel-portales flex flex-col gap-3.5 lg:absolute lg:inset-0 lg:gap-2.5 lg:justify-between">
+        {/* ¿Qué buscas hoy? */}
+        <form onSubmit={buscar} className="flex flex-col gap-1.5">
+          <div>
+            <h2 className="font-headline-lg font-extrabold tracking-tight text-on-surface text-lg sm:text-xl leading-tight">
+              ¿Qué buscas hoy?
+            </h2>
+            <p className="font-body-md text-secondary text-xs mt-0.5">
+              Descubre todo lo que ofrece tu ciudad.
+            </p>
+          </div>
+          <div className="relative flex items-center w-full mt-0.5">
+            <span className="material-symbols-outlined absolute left-3.5 text-secondary/70 text-[19px] pointer-events-none">
+              search
+            </span>
+            <input
+              type="search"
+              value={busqueda}
+              onChange={(e) => setBusqueda(e.target.value)}
+              placeholder="Buscar negocios, productos y lugares..."
+              className="w-full h-11 pl-10 pr-10 rounded-2xl bg-white lg:bg-surface-container-low/90 border border-surface-container-highest text-sm text-on-surface placeholder:text-secondary/75 focus:outline-none focus:border-primary/60 focus:ring-2 focus:ring-primary/15 transition-all"
+            />
+            {busqueda && (
+              <button
+                type="button"
+                onClick={() => setBusqueda('')}
+                aria-label="Limpiar búsqueda"
+                className="absolute right-3 w-6 h-6 rounded-full bg-surface-container text-secondary flex items-center justify-center hover:text-on-surface active:scale-90 transition"
+              >
+                <span className="material-symbols-outlined text-[15px]">close</span>
+              </button>
+            )}
+          </div>
+        </form>
+
         <div className="flex items-end justify-between gap-4">
           <div className="min-w-0">
-            <h2 className="font-headline-lg font-extrabold tracking-tight text-on-surface text-lg sm:text-xl lg:text-xl lg:whitespace-nowrap leading-tight">
+            <h2 className="font-headline-lg font-extrabold tracking-tight text-on-surface text-base sm:text-lg lg:text-[18px] lg:whitespace-nowrap leading-tight">
               Todo Pucallpa en una sola app
             </h2>
-            <p className="panel-portales-sub font-body-md text-secondary text-xs mt-1 max-w-[52ch]">
+            <p className="panel-portales-sub font-body-md text-secondary text-xs mt-0.5 max-w-[52ch]">
               <span className="lg:hidden">Todo lo que necesitas en la ciudad, en un solo lugar.</span>
               <span className="hidden lg:inline">Comercio, eventos, empleo, viajes, inmuebles y cultura en tiempo real.</span>
             </p>
@@ -373,10 +417,10 @@ function PortalesPanel() {
               className="group flex items-center gap-2.5 lg:gap-3 px-3 py-2.5 lg:px-3.5 lg:py-0 lg:h-full lg:min-h-0 bg-white border border-surface-container-highest rounded-2xl shadow-[0_2px_8px_rgba(0,0,0,0.03)] hover:shadow-md hover:border-primary/30 active:scale-[0.98] transition-all min-w-0"
             >
               <span
-                className="w-10 h-10 lg:w-[clamp(32px,8cqh,44px)] lg:h-[clamp(32px,8cqh,44px)] rounded-xl flex items-center justify-center shadow-xs shrink-0 group-hover:scale-105 transition-transform"
+                className="w-10 h-10 lg:w-[clamp(30px,7cqh,42px)] lg:h-[clamp(30px,7cqh,42px)] rounded-xl flex items-center justify-center shadow-xs shrink-0 group-hover:scale-105 transition-transform"
                 style={{ backgroundColor: p.color }}
               >
-                <span className="material-symbols-outlined text-white text-[20px] lg:text-[length:clamp(17px,4.2cqh,24px)]" style={{ fontVariationSettings: "'FILL' 1" }}>{p.icon}</span>
+                <span className="material-symbols-outlined text-white text-[20px] lg:text-[length:clamp(16px,3.8cqh,22px)]" style={{ fontVariationSettings: "'FILL' 1" }}>{p.icon}</span>
               </span>
               <span className="min-w-0 flex-1 leading-tight">
                 <span className="block font-headline-sm text-[13px] sm:text-sm font-extrabold text-on-surface truncate group-hover:text-primary transition-colors">
