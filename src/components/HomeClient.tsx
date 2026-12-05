@@ -357,7 +357,7 @@ function PortalesPanel() {
   };
 
   return (
-    <div className="px-container-margin lg:px-0 pt-5 lg:pt-0 lg:relative lg:min-h-0">
+    <div className="hidden lg:block px-container-margin lg:px-0 pt-5 lg:pt-0 lg:relative lg:min-h-0">
       <div className="panel-portales flex flex-col gap-3.5 lg:absolute lg:inset-0 lg:gap-2.5 lg:justify-between">
         {/* ¿Qué buscas hoy? (solo desktop aquí; en móvil va encima del banner) */}
         <form onSubmit={buscar} className="hidden lg:flex flex-col gap-1.5">
@@ -601,6 +601,49 @@ export default function HomeClient({ inicial }: { inicial: HomeData }) {
           </section>
         )}
 
+        {/* En móvil: banner "Todo Pucallpa en un solo lugar" debajo de Lo que se pide en Market */}
+        <section
+          className="lg:hidden rounded-2xl p-4 text-white shadow-sm flex flex-col gap-3"
+          style={{
+            background: 'linear-gradient(135deg, #16141a 0%, #3a141d 55%, #7a1c24 100%)',
+          }}
+        >
+          <div>
+            <h2 className="font-headline-lg font-extrabold tracking-tight text-base leading-tight text-white">
+              Todo Pucallpa en un solo lugar
+            </h2>
+            <p className="font-body-md text-white/75 text-[11px] mt-0.5">
+              Todo lo que necesitas en la ciudad, en una sola app.
+            </p>
+          </div>
+          <div className="grid grid-cols-3 gap-2">
+            {PORTALES.map((p) => (
+              <Link
+                key={p.href}
+                href={p.href}
+                className="group flex flex-col items-center text-center gap-1.5 px-2 py-2.5 bg-white/10 hover:bg-white/15 border border-white/15 rounded-xl active:scale-[0.97] transition-all min-w-0"
+              >
+                <span
+                  className="w-9 h-9 rounded-xl flex items-center justify-center shadow-xs shrink-0"
+                  style={{ backgroundColor: p.color }}
+                >
+                  <span className="material-symbols-outlined text-white text-[18px]" style={{ fontVariationSettings: "'FILL' 1" }}>
+                    {p.icon}
+                  </span>
+                </span>
+                <span className="min-w-0 w-full leading-tight">
+                  <span className="block font-headline-sm text-[12px] font-extrabold text-white truncate">
+                    {p.label}
+                  </span>
+                  <span className="block font-body-md text-[10px] text-white/70 line-clamp-1 mt-0.5">
+                    {p.sub}
+                  </span>
+                </span>
+              </Link>
+            ))}
+          </div>
+        </section>
+
         {/* Vuelos: banner ilustrado puerta al buscador de /viajes */}
         <Link
           href="/viajes?medio=aereo"
@@ -744,6 +787,49 @@ export default function HomeClient({ inicial }: { inicial: HomeData }) {
           </section>
         )}
 
+        {/* En móvil: banner "Todo Pucallpa en un solo lugar" debajo de Lo que se pide en Market */}
+        <section
+          className="lg:hidden rounded-2xl p-4 text-white shadow-sm flex flex-col gap-3"
+          style={{
+            background: 'linear-gradient(135deg, #16141a 0%, #3a141d 55%, #7a1c24 100%)',
+          }}
+        >
+          <div>
+            <h2 className="font-headline-lg font-extrabold tracking-tight text-base leading-tight text-white">
+              Todo Pucallpa en un solo lugar
+            </h2>
+            <p className="font-body-md text-white/75 text-[11px] mt-0.5">
+              Todo lo que necesitas en la ciudad, en una sola app.
+            </p>
+          </div>
+          <div className="grid grid-cols-3 gap-2">
+            {PORTALES.map((p) => (
+              <Link
+                key={p.href}
+                href={p.href}
+                className="group flex flex-col items-center text-center gap-1.5 px-2 py-2.5 bg-white/10 hover:bg-white/15 border border-white/15 rounded-xl active:scale-[0.97] transition-all min-w-0"
+              >
+                <span
+                  className="w-9 h-9 rounded-xl flex items-center justify-center shadow-xs shrink-0"
+                  style={{ backgroundColor: p.color }}
+                >
+                  <span className="material-symbols-outlined text-white text-[18px]" style={{ fontVariationSettings: "'FILL' 1" }}>
+                    {p.icon}
+                  </span>
+                </span>
+                <span className="min-w-0 w-full leading-tight">
+                  <span className="block font-headline-sm text-[12px] font-extrabold text-white truncate">
+                    {p.label}
+                  </span>
+                  <span className="block font-body-md text-[10px] text-white/70 line-clamp-1 mt-0.5">
+                    {p.sub}
+                  </span>
+                </span>
+              </Link>
+            ))}
+          </div>
+        </section>
+
         {/* Digitaliza tu negocio — 4ta fila del Inicio (mismo estilo que banner de vuelos) */}
         <Link
           href="/negocios"
@@ -877,6 +963,49 @@ export default function HomeClient({ inicial }: { inicial: HomeData }) {
           </section>
         )}
 
+        {/* En móvil: banner "Todo Pucallpa en un solo lugar" debajo de Lo que se pide en Market */}
+        <section
+          className="lg:hidden rounded-2xl p-4 text-white shadow-sm flex flex-col gap-3"
+          style={{
+            background: 'linear-gradient(135deg, #16141a 0%, #3a141d 55%, #7a1c24 100%)',
+          }}
+        >
+          <div>
+            <h2 className="font-headline-lg font-extrabold tracking-tight text-base leading-tight text-white">
+              Todo Pucallpa en un solo lugar
+            </h2>
+            <p className="font-body-md text-white/75 text-[11px] mt-0.5">
+              Todo lo que necesitas en la ciudad, en una sola app.
+            </p>
+          </div>
+          <div className="grid grid-cols-3 gap-2">
+            {PORTALES.map((p) => (
+              <Link
+                key={p.href}
+                href={p.href}
+                className="group flex flex-col items-center text-center gap-1.5 px-2 py-2.5 bg-white/10 hover:bg-white/15 border border-white/15 rounded-xl active:scale-[0.97] transition-all min-w-0"
+              >
+                <span
+                  className="w-9 h-9 rounded-xl flex items-center justify-center shadow-xs shrink-0"
+                  style={{ backgroundColor: p.color }}
+                >
+                  <span className="material-symbols-outlined text-white text-[18px]" style={{ fontVariationSettings: "'FILL' 1" }}>
+                    {p.icon}
+                  </span>
+                </span>
+                <span className="min-w-0 w-full leading-tight">
+                  <span className="block font-headline-sm text-[12px] font-extrabold text-white truncate">
+                    {p.label}
+                  </span>
+                  <span className="block font-body-md text-[10px] text-white/70 line-clamp-1 mt-0.5">
+                    {p.sub}
+                  </span>
+                </span>
+              </Link>
+            ))}
+          </div>
+        </section>
+
         {/* Más de la Revista — SEO */}
         {masRevista.length > 0 && (
           <section className="flex flex-col gap-4">
@@ -895,6 +1024,49 @@ export default function HomeClient({ inicial }: { inicial: HomeData }) {
             </div>
           </section>
         )}
+
+        {/* En móvil: banner "Todo Pucallpa en un solo lugar" debajo de Lo que se pide en Market */}
+        <section
+          className="lg:hidden rounded-2xl p-4 text-white shadow-sm flex flex-col gap-3"
+          style={{
+            background: 'linear-gradient(135deg, #16141a 0%, #3a141d 55%, #7a1c24 100%)',
+          }}
+        >
+          <div>
+            <h2 className="font-headline-lg font-extrabold tracking-tight text-base leading-tight text-white">
+              Todo Pucallpa en un solo lugar
+            </h2>
+            <p className="font-body-md text-white/75 text-[11px] mt-0.5">
+              Todo lo que necesitas en la ciudad, en una sola app.
+            </p>
+          </div>
+          <div className="grid grid-cols-3 gap-2">
+            {PORTALES.map((p) => (
+              <Link
+                key={p.href}
+                href={p.href}
+                className="group flex flex-col items-center text-center gap-1.5 px-2 py-2.5 bg-white/10 hover:bg-white/15 border border-white/15 rounded-xl active:scale-[0.97] transition-all min-w-0"
+              >
+                <span
+                  className="w-9 h-9 rounded-xl flex items-center justify-center shadow-xs shrink-0"
+                  style={{ backgroundColor: p.color }}
+                >
+                  <span className="material-symbols-outlined text-white text-[18px]" style={{ fontVariationSettings: "'FILL' 1" }}>
+                    {p.icon}
+                  </span>
+                </span>
+                <span className="min-w-0 w-full leading-tight">
+                  <span className="block font-headline-sm text-[12px] font-extrabold text-white truncate">
+                    {p.label}
+                  </span>
+                  <span className="block font-body-md text-[10px] text-white/70 line-clamp-1 mt-0.5">
+                    {p.sub}
+                  </span>
+                </span>
+              </Link>
+            ))}
+          </div>
+        </section>
 
         {/* Trabajos y oficios — solo datos reales; sin ninguno, no se muestra */}
         {(empleosHome.length > 0 || oficiosHome.length > 0) && (
@@ -980,6 +1152,49 @@ export default function HomeClient({ inicial }: { inicial: HomeData }) {
             </div>
           </section>
         )}
+
+        {/* En móvil: banner "Todo Pucallpa en un solo lugar" debajo de Lo que se pide en Market */}
+        <section
+          className="lg:hidden rounded-2xl p-4 text-white shadow-sm flex flex-col gap-3"
+          style={{
+            background: 'linear-gradient(135deg, #16141a 0%, #3a141d 55%, #7a1c24 100%)',
+          }}
+        >
+          <div>
+            <h2 className="font-headline-lg font-extrabold tracking-tight text-base leading-tight text-white">
+              Todo Pucallpa en un solo lugar
+            </h2>
+            <p className="font-body-md text-white/75 text-[11px] mt-0.5">
+              Todo lo que necesitas en la ciudad, en una sola app.
+            </p>
+          </div>
+          <div className="grid grid-cols-3 gap-2">
+            {PORTALES.map((p) => (
+              <Link
+                key={p.href}
+                href={p.href}
+                className="group flex flex-col items-center text-center gap-1.5 px-2 py-2.5 bg-white/10 hover:bg-white/15 border border-white/15 rounded-xl active:scale-[0.97] transition-all min-w-0"
+              >
+                <span
+                  className="w-9 h-9 rounded-xl flex items-center justify-center shadow-xs shrink-0"
+                  style={{ backgroundColor: p.color }}
+                >
+                  <span className="material-symbols-outlined text-white text-[18px]" style={{ fontVariationSettings: "'FILL' 1" }}>
+                    {p.icon}
+                  </span>
+                </span>
+                <span className="min-w-0 w-full leading-tight">
+                  <span className="block font-headline-sm text-[12px] font-extrabold text-white truncate">
+                    {p.label}
+                  </span>
+                  <span className="block font-body-md text-[10px] text-white/70 line-clamp-1 mt-0.5">
+                    {p.sub}
+                  </span>
+                </span>
+              </Link>
+            ))}
+          </div>
+        </section>
 
         {/* Sorteos — oculto temporalmente para clientes */}
         {false && sorteosHome.length > 0 && (
