@@ -76,6 +76,7 @@ export default function AppHeader({
             : null;
 
   return (
+    <>
     <header
       data-app-header
       className={`bg-surface sticky top-0 z-50 w-full shadow-[0px_15px_15px_rgba(0,0,0,0.04)] border-b border-surface-container-high transition-transform duration-300 ease-out ${
