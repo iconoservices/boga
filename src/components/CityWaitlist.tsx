@@ -155,16 +155,11 @@ export function CitySwitcher({ variant }: { variant: 'mobile' | 'desktop' | 'pil
           location_on
         </span>
         {variant === 'mobile' ? (
-          <span className="flex flex-col min-w-0">
-            <span className="font-label-md text-label-md text-secondary leading-none mb-0.5">
-              Tu ciudad
+          <span className="flex items-center gap-0.5 min-w-0">
+            <span className="font-label-md text-xs text-on-surface font-bold truncate">
+              {etiqueta}
             </span>
-            <span className="flex items-center gap-1">
-              <span className="font-label-md text-label-md text-on-surface font-bold truncate">
-                {etiqueta}
-              </span>
-              <span className="material-symbols-outlined text-sm text-secondary">expand_more</span>
-            </span>
+            <span className="material-symbols-outlined text-[16px] text-secondary shrink-0">expand_more</span>
           </span>
         ) : variant === 'pill' ? (
           <>
