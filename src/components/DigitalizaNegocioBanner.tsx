@@ -2,37 +2,43 @@
 
 import Link from 'next/link';
 
-/** Banner promocional compacto hacia /negocios (usado en Inicio y entre carruseles de Market Explorar). */
 export default function DigitalizaNegocioBanner() {
   return (
     <Link
       href="/negocios"
-      className="group relative overflow-hidden flex items-center gap-3.5 sm:gap-4 rounded-2xl px-4 py-3.5 sm:px-6 sm:py-4 lg:pr-14 text-white shadow-sm hover:shadow-md active:scale-[0.99] transition-all"
+      className="group relative overflow-hidden rounded-2xl text-white p-5 sm:p-7 lg:px-9 lg:py-8 lg:pr-16 flex items-center justify-between gap-4 active:scale-[0.99] transition-transform shadow-sm"
       style={{
-        background: 'linear-gradient(120deg, #161822 0%, #3a1116 58%, #B8130E 100%)',
+        background: 'linear-gradient(135deg, #16141a 0%, #4b1218 52%, #991b22 85%, #c9342d 100%)',
       }}
     >
-      <div className="absolute -right-8 -top-10 w-36 h-36 rounded-full bg-white/10 blur-2xl pointer-events-none" aria-hidden="true" />
-      <span className="relative w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-white/15 border border-white/20 flex items-center justify-center shrink-0">
-        <span className="material-symbols-outlined text-white text-[22px] sm:text-[26px]" style={{ fontVariationSettings: "'FILL' 1" }}>
-          storefront
+      <div className="relative z-10 min-w-0 max-w-2xl flex flex-col gap-2.5 sm:gap-3">
+        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/12 border border-white/20 backdrop-blur-xs text-[11px] font-semibold text-white/95 w-fit">
+          <span className="material-symbols-outlined text-[14px]">storefront</span>
+          <span>Para negocios en Pucallpa</span>
         </span>
-      </span>
-      <span className="relative min-w-0 flex-1 leading-tight">
-        <span className="block font-headline-sm text-sm sm:text-base lg:text-lg font-extrabold text-white truncate">
-          Digitaliza tu negocio
-        </span>
-        <span className="block font-body-md text-[11px] sm:text-xs text-white/80 mt-0.5 truncate">
-          Tu tienda propia, catálogo QR y ventas por WhatsApp
-        </span>
-      </span>
-      <span className="relative hidden sm:inline-flex items-center gap-1 bg-white text-[#161822] text-xs sm:text-sm font-extrabold px-4 py-2 rounded-full shrink-0 shadow-xs group-hover:scale-105 transition-transform">
-        <span>Empezar</span>
-        <span className="material-symbols-outlined text-[16px]">arrow_forward</span>
-      </span>
-      <span className="relative sm:hidden material-symbols-outlined text-white/85 text-[22px] shrink-0 group-hover:translate-x-0.5 transition-transform">
-        chevron_right
-      </span>
+
+        <h3 className="font-headline-lg text-lg sm:text-2xl lg:text-[26px] font-extrabold leading-tight tracking-tight text-white">
+          Digitaliza tu negocio con BogaHub
+        </h3>
+
+        <p className="font-body-md text-xs sm:text-sm text-white/80 font-medium">
+          Tu tienda propia, catálogo QR, inventario y pedidos directo a tu WhatsApp
+        </p>
+
+        <div className="flex flex-wrap items-center gap-3 pt-1">
+          <span className="inline-flex items-center gap-1 bg-white text-slate-900 text-xs sm:text-sm font-extrabold px-4 py-2 rounded-full shadow-md group-hover:scale-105 transition-transform">
+            <span>Crear mi tienda</span>
+            <span className="material-symbols-outlined text-[17px]">arrow_forward</span>
+          </span>
+
+          <span className="inline-flex items-center gap-1.5 text-[11px] sm:text-xs font-semibold text-white/95">
+            <span className="w-5 h-5 rounded-full bg-emerald-500/90 text-white flex items-center justify-center shrink-0">
+              <span className="material-symbols-outlined text-[13px]">verified</span>
+            </span>
+            <span>Sin comisiones por venta</span>
+          </span>
+        </div>
+      </div>
     </Link>
   );
 }
