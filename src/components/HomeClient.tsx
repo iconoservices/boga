@@ -66,7 +66,7 @@ function armarSlides(notas: NotaHome[], promos: Slide[]): Slide[] {
 // Los 6 Portales de BogaHub — el lanzador de la ciudad (Negocios va abajo en su propia tarjeta destacada).
 const PORTALES = [
   { href: '/explore', label: 'Market', icon: 'storefront', sub: 'Tiendas, comida y productos', color: '#E8894A' },
-  { href: '/eventos', label: 'Eventos', icon: 'celebration', sub: 'Agenda, conciertos y planes', color: '#EBB05C' },
+  { href: '/eventos', label: 'Agenda', icon: 'celebration', sub: 'Agenda, conciertos y planes', color: '#EBB05C' },
   // { href: '/transporte',  label: 'Taxi Seguro', icon: 'local_taxi',          sub: 'Te llevamos con chofer verificado',  color: '#E4655A' },
   { href: '/trabajos', label: 'Trabajos', icon: 'construction', sub: 'Empleos y oficios locales', color: '#3E9B5F' },
   { href: '/viajes', label: 'Pasajes', icon: 'flight', sub: 'Vuelos desde Pucallpa', color: '#1B8EBF' },
