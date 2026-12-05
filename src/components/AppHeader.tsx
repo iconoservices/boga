@@ -101,6 +101,11 @@ export default function AppHeader({
               />
               <span className="font-headline-sm text-headline-sm text-on-surface truncate">{marcaSeccion.label}</span>
             </Link>
+          ) : enPerfil ? (
+            <span className="font-headline-sm font-extrabold text-base text-on-surface flex items-center gap-2">
+              <span className="material-symbols-outlined text-primary text-[20px]" style={{ fontVariationSettings: "'FILL' 1" }}>person</span>
+              Mi Perfil
+            </span>
           ) : showLocation ? (
             <CitySwitcher variant="mobile" />
           ) : (
