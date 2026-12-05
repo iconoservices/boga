@@ -784,6 +784,61 @@ export default function HomeClient({ inicial }: { inicial: HomeData }) {
           </div>
         </Link>
 
+        {/* Tiendas de comida — solo rubro comida/bebida, con su logo y sus productos */}
+        {tiendasComida.length > 0 && (
+          <section className="flex flex-col gap-4">
+            <div className="flex items-end justify-between gap-4">
+              <h2 className="font-headline-lg font-extrabold tracking-tight text-on-surface text-lg sm:text-xl lg:text-2xl leading-tight">Tiendas de comida</h2>
+              <Link href="/explore" className="group shrink-0 font-label-md text-[12px] text-primary flex items-center gap-0.5 whitespace-nowrap">
+                Ver todas
+                <span className="material-symbols-outlined text-[14px] transition-transform group-hover:translate-x-0.5">arrow_forward</span>
+              </Link>
+            </div>
+            <div className={CAROUSEL} style={{ scrollbarWidth: 'none' }}>
+              {tiendasComida.map((t) => (
+                <Link
+                  key={t.slug}
+                  href={hrefTienda(t.slug, t.externalUrl)}
+                  target={esFuera(hrefTienda(t.slug, t.externalUrl)) ? '_blank' : undefined}
+                  rel={esFuera(hrefTienda(t.slug, t.externalUrl)) ? 'noopener' : undefined}
+                  className="group snap-start shrink-0 w-[290px] bg-white border border-surface-container-highest rounded-2xl overflow-hidden shadow-sm hover:border-primary/30 hover:shadow-md transition-all"
+                >
+                  <div className="flex items-center gap-3 p-3 border-b border-surface-container-high">
+                    <div className="w-11 h-11 rounded-xl overflow-hidden bg-surface-container-low border border-surface-container-highest flex items-center justify-center shrink-0">
+                      {t.logo ? (
+                        <img src={t.logo} alt={t.name} loading="lazy" className="w-full h-full object-cover" />
+                      ) : (
+                        <span className="font-headline-sm text-primary">{t.name.charAt(0).toUpperCase()}</span>
+                      )}
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <h3 className="font-headline-sm text-sm text-on-surface leading-tight line-clamp-1">{t.name}</h3>
+                      <p className="font-body-md text-[11px] text-secondary leading-tight line-clamp-1 mt-0.5">{t.tagline}</p>
+                    </div>
+                    <span className="material-symbols-outlined text-secondary/40 text-[18px] shrink-0 group-hover:translate-x-0.5 transition-transform">chevron_right</span>
+                  </div>
+                  <div className="grid grid-cols-3 gap-2 p-3">
+                    {t.productos.map((p) => (
+                      <div key={p.id} className="min-w-0">
+                        <div className="aspect-square rounded-lg overflow-hidden bg-surface-container-low">
+                          <img src={p.image} alt={p.name} loading="lazy" className="w-full h-full object-cover" />
+                        </div>
+                        <p className="font-label-md text-[10px] text-on-surface leading-tight line-clamp-1 mt-1">{p.name}</p>
+                        <p className={`font-price-lg ${p.priceAnterior && p.priceAnterior > p.price ? 'text-red-600 font-bold' : 'text-slate-900 font-bold'} text-[11px]`}>
+                          S/ {p.price.toFixed(2)}
+                          {p.priceAnterior && p.priceAnterior > p.price && (
+                            <span className="ml-1 text-[9px] font-normal text-secondary line-through">S/ {p.priceAnterior.toFixed(2)}</span>
+                          )}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                </Link>
+              ))}
+            </div>
+          </section>
+        )}
+
         {/* Digitaliza tu negocio — 4ta fila del Inicio (mismo estilo que banner de vuelos) */}
         <Link
           href="/negocios"
@@ -862,75 +917,27 @@ export default function HomeClient({ inicial }: { inicial: HomeData }) {
           </div>
         </section>
 
-        {/* Tiendas de comida — solo rubro comida/bebida, con su logo y sus productos */}
-        {tiendasComida.length > 0 && (
-          <section className="flex flex-col gap-4">
-            <div className="flex items-end justify-between gap-4">
-              <h2 className="font-headline-lg font-extrabold tracking-tight text-on-surface text-lg sm:text-xl lg:text-2xl leading-tight">Tiendas de comida</h2>
-              <Link href="/explore" className="group shrink-0 font-label-md text-[12px] text-primary flex items-center gap-0.5 whitespace-nowrap">
-                Ver todas
-                <span className="material-symbols-outlined text-[14px] transition-transform group-hover:translate-x-0.5">arrow_forward</span>
-              </Link>
-            </div>
-            <div className={CAROUSEL} style={{ scrollbarWidth: 'none' }}>
-              {tiendasComida.map((t) => (
-                <Link
-                  key={t.slug}
-                  href={hrefTienda(t.slug, t.externalUrl)}
-                  target={esFuera(hrefTienda(t.slug, t.externalUrl)) ? '_blank' : undefined}
-                  rel={esFuera(hrefTienda(t.slug, t.externalUrl)) ? 'noopener' : undefined}
-                  className="group snap-start shrink-0 w-[290px] bg-white border border-surface-container-highest rounded-2xl overflow-hidden shadow-sm hover:border-primary/30 hover:shadow-md transition-all"
-                >
-                  <div className="flex items-center gap-3 p-3 border-b border-surface-container-high">
-                    <div className="w-11 h-11 rounded-xl overflow-hidden bg-surface-container-low border border-surface-container-highest flex items-center justify-center shrink-0">
-                      {t.logo ? (
-                        <img src={t.logo} alt={t.name} loading="lazy" className="w-full h-full object-cover" />
-                      ) : (
-                        <span className="font-headline-sm text-primary">{t.name.charAt(0).toUpperCase()}</span>
-                      )}
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <h3 className="font-headline-sm text-sm text-on-surface leading-tight line-clamp-1">{t.name}</h3>
-                      <p className="font-body-md text-[11px] text-secondary leading-tight line-clamp-1 mt-0.5">{t.tagline}</p>
-                    </div>
-                    <span className="material-symbols-outlined text-secondary/40 text-[18px] shrink-0 group-hover:translate-x-0.5 transition-transform">chevron_right</span>
-                  </div>
-                  <div className="grid grid-cols-3 gap-2 p-3">
-                    {t.productos.map((p) => (
-                      <div key={p.id} className="min-w-0">
-                        <div className="aspect-square rounded-lg overflow-hidden bg-surface-container-low">
-                          <img src={p.image} alt={p.name} loading="lazy" className="w-full h-full object-cover" />
-                        </div>
-                        <p className="font-label-md text-[10px] text-on-surface leading-tight line-clamp-1 mt-1">{p.name}</p>
-                        <p className={`font-price-lg ${p.priceAnterior && p.priceAnterior > p.price ? 'text-red-600 font-bold' : 'text-slate-900 font-bold'} text-[11px]`}>
-                          S/ {p.price.toFixed(2)}
-                          {p.priceAnterior && p.priceAnterior > p.price && (
-                            <span className="ml-1 text-[9px] font-normal text-secondary line-through">S/ {p.priceAnterior.toFixed(2)}</span>
-                          )}
-                        </p>
-                      </div>
-                    ))}
-                  </div>
-                </Link>
-              ))}
-            </div>
-          </section>
-        )}
-
-
-
         {/* Más de la Revista — SEO */}
         {masRevista.length > 0 && (
           <section className="flex flex-col gap-4">
             <SectionHead title="Más de la Revista" href="/revista" cta="Ver revista" />
             <div className={CAROUSEL} style={{ scrollbarWidth: 'none' }}>
               {masRevista.map((n) => (
-                <Link href={n.href} key={n.key} className="min-w-[260px] w-[260px] lg:min-w-[300px] lg:w-[300px] snap-start group flex flex-col">
-                  <div className="relative aspect-[16/10] overflow-hidden rounded-2xl bg-surface-container-low">
-                    <img loading="lazy" src={n.img} alt={n.title} className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/75 to-transparent" />
-                    <span className="absolute top-2 left-2 bg-white text-on-surface text-[9px] font-label-md px-2 py-0.5 uppercase tracking-wider">{n.cat}</span>
-                    <h3 className="absolute inset-x-0 bottom-0 p-3 font-headline-sm text-white text-sm leading-tight line-clamp-2">{n.title}</h3>
+                <Link
+                  href={n.href}
+                  key={n.key}
+                  className="min-w-[260px] w-[260px] lg:min-w-[300px] lg:w-[300px] snap-start group flex flex-col bg-white border border-surface-container-highest rounded-2xl overflow-hidden shadow-sm hover:border-primary/30 hover:shadow-md transition-all"
+                >
+                  <div className="relative aspect-[16/10] overflow-hidden bg-surface-container-low">
+                    <img loading="lazy" src={n.img} alt={n.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                  </div>
+                  <div className="p-3.5 flex flex-col gap-2 flex-1">
+                    <span className="inline-flex items-center w-fit rounded-full bg-primary/10 text-primary text-[10px] font-bold px-2.5 py-0.5 uppercase tracking-wider">
+                      {n.cat}
+                    </span>
+                    <h3 className="font-headline-sm text-sm font-extrabold text-on-surface leading-snug line-clamp-2 group-hover:text-primary transition-colors">
+                      {n.title}
+                    </h3>
                   </div>
                 </Link>
               ))}
