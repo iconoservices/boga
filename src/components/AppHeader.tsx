@@ -152,18 +152,23 @@ export default function AppHeader({
             {/* Perfil / iniciar sesión — dentro del perfil se vuelve "Inicio" */}
             {(() => {
               const enPerfil = pathname.startsWith('/profile');
+              const avatarUrl = !enPerfil ? (user?.user_metadata?.avatar_url || user?.user_metadata?.picture) : null;
               return (
                 <Link
                   href={enPerfil ? '/' : user ? '/profile' : '/login'}
                   aria-label={enPerfil ? 'Ir al inicio' : firstName ? `Perfil de ${firstName}` : 'Iniciar sesión'}
-                  className="p-2 bg-white rounded-full shadow-sm hover:shadow-md transition-all active:scale-90 flex items-center justify-center"
+                  className={`${avatarUrl ? 'w-9 h-9 p-0.5' : 'p-2'} bg-white rounded-full shadow-sm hover:shadow-md transition-all active:scale-90 flex items-center justify-center overflow-hidden`}
                 >
-                  <span
-                    className="material-symbols-outlined text-[20px] text-on-surface"
-                    style={user ? { fontVariationSettings: "'FILL' 1" } : {}}
-                  >
-                    {enPerfil ? 'home' : 'person'}
-                  </span>
+                  {avatarUrl ? (
+                    <img src={avatarUrl} alt={firstName || 'Perfil'} className="w-full h-full rounded-full object-cover" referrerPolicy="no-referrer" />
+                  ) : (
+                    <span
+                      className="material-symbols-outlined text-[20px] text-on-surface"
+                      style={user ? { fontVariationSettings: "'FILL' 1" } : {}}
+                    >
+                      {enPerfil ? 'home' : 'person'}
+                    </span>
+                  )}
                 </Link>
               );
             })()}

@@ -359,8 +359,8 @@ function PortalesPanel() {
   return (
     <div className="px-container-margin lg:px-0 pt-5 lg:pt-0 lg:relative lg:min-h-0">
       <div className="panel-portales flex flex-col gap-3.5 lg:absolute lg:inset-0 lg:gap-2.5 lg:justify-between">
-        {/* ¿Qué buscas hoy? */}
-        <form onSubmit={buscar} className="flex flex-col gap-1.5">
+        {/* ¿Qué buscas hoy? (solo desktop aquí; en móvil va encima del banner) */}
+        <form onSubmit={buscar} className="hidden lg:flex flex-col gap-1.5">
           <div>
             <h2 className="font-headline-lg font-extrabold tracking-tight text-on-surface text-lg sm:text-xl leading-tight">
               ¿Qué buscas hoy?
@@ -546,10 +546,15 @@ export default function HomeClient({ inicial }: { inicial: HomeData }) {
       </div>
 
 
+      {/* En móvil: "¿Qué buscas hoy?" + buscador encima del banner */}
+      <BuscadorMovilInicio />
+
       {/* Portada rotativa + panel "Los 8 Portales de BogaHub" (lado a lado en escritorio) */}
-      <div className="max-w-[1440px] mx-auto w-full lg:px-8 pt-0 lg:pt-6">
+      <div className="max-w-[1440px] mx-auto w-full px-container-margin lg:px-8 pt-0 lg:pt-6">
         <div className="lg:grid lg:grid-cols-[1.7fr_1fr] lg:gap-5 lg:items-stretch">
-          <PortadaCarrusel notas={notasRevista} promos={promoBanners} style={bannerStyle} cargando={pendientes.includes('revista') || pendientes.includes('promos')} />
+          <div className="rounded-2xl overflow-hidden shadow-sm">
+            <PortadaCarrusel notas={notasRevista} promos={promoBanners} style={bannerStyle} cargando={pendientes.includes('revista') || pendientes.includes('promos')} />
+          </div>
           <PortalesPanel />
         </div>
       </div>
@@ -986,5 +991,51 @@ export default function HomeClient({ inicial }: { inicial: HomeData }) {
 
       </main>
     </>
+  );
+}
+
+function BuscadorMovilInicio() {
+  const router = useRouter();
+  const [busqueda, setBusqueda] = useState('');
+
+  const buscar = (e: React.FormEvent) => {
+    e.preventDefault();
+    const q = busqueda.trim();
+    router.push(q ? `/explore?q=${encodeURIComponent(q)}` : '/explore');
+  };
+
+  return (
+    <form onSubmit={buscar} className="lg:hidden px-container-margin pt-4 pb-3 flex flex-col gap-1.5">
+      <div>
+        <h2 className="font-headline-lg font-extrabold tracking-tight text-on-surface text-lg leading-tight">
+          ¿Qué buscas hoy?
+        </h2>
+        <p className="font-body-md text-secondary text-xs mt-0.5">
+          Descubre todo lo que ofrece tu ciudad.
+        </p>
+      </div>
+      <div className="relative flex items-center w-full mt-0.5">
+        <span className="material-symbols-outlined absolute left-3.5 text-secondary/70 text-[19px] pointer-events-none">
+          search
+        </span>
+        <input
+          type="search"
+          value={busqueda}
+          onChange={(e) => setBusqueda(e.target.value)}
+          placeholder="Buscar negocios, productos y lugares..."
+          className="w-full h-11 pl-10 pr-10 rounded-2xl bg-white border border-surface-container-highest text-sm text-on-surface placeholder:text-secondary/75 focus:outline-none focus:border-primary/60 focus:ring-2 focus:ring-primary/15 transition-all"
+        />
+        {busqueda && (
+          <button
+            type="button"
+            onClick={() => setBusqueda('')}
+            aria-label="Limpiar búsqueda"
+            className="absolute right-3 w-6 h-6 rounded-full bg-surface-container text-secondary flex items-center justify-center hover:text-on-surface active:scale-90 transition"
+          >
+            <span className="material-symbols-outlined text-[15px]">close</span>
+          </button>
+        )}
+      </div>
+    </form>
   );
 }
