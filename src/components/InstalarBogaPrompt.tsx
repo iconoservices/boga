@@ -9,9 +9,8 @@ import { RUTAS_HUB } from '@/lib/rutasHub';
  * Barra flotante «Instala BogaHub» encima del menú inferior (BottomNav).
  */
 
-const LLAVE = 'boga_instalar_aviso';
-const ESPERA_DIAS = 3;
-const ESPERA_INICIAL_MS = 3_000;
+const LLAVE = 'boga_instalar_aviso_cerrado';
+const ESPERA_INICIAL_MS = 1_500;
 const RUTAS = new Set(['', 'explore', 'promotions', ...RUTAS_HUB.map((r) => r.slice(1))]);
 
 const enModoApp = () =>
@@ -28,9 +27,8 @@ export default function InstalarBogaPrompt() {
 
   useEffect(() => {
     if (!elegible || enModoApp()) { setVisible(false); return; }
-    try { if (Date.now() < Number(localStorage.getItem(LLAVE) || 0)) return; } catch { /* sin almacenamiento */ }
+    try { if (sessionStorage.getItem(LLAVE) === '1') return; } catch { /* sin almacenamiento */ }
     const timer = setTimeout(() => {
-      try { localStorage.setItem(LLAVE, String(Date.now() + ESPERA_DIAS * 86_400_000)); } catch { /* sin almacenamiento */ }
       setVisible(true);
     }, ESPERA_INICIAL_MS);
     return () => clearTimeout(timer);
@@ -47,7 +45,10 @@ export default function InstalarBogaPrompt() {
 
   const navIPhone = navegadorIPhone();
   const enIPhone = navIPhone !== null;
-  const cerrar = () => setVisible(false);
+  const cerrar = () => {
+    try { sessionStorage.setItem(LLAVE, '1'); } catch { /* sin almacenamiento */ }
+    setVisible(false);
+  };
   const agregar = () => { instalar(); cerrar(); };
 
   return (
