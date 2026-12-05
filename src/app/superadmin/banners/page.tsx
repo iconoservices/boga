@@ -303,15 +303,28 @@ export default function BannersAdmin() {
   const [autoEventoActivo, setAutoEventoActivo] = useState(false);
   const [guardandoAutoEvento, setGuardandoAutoEvento] = useState(false);
   const [proximoEventoPreview, setProximoEventoPreview] = useState<any | null>(null);
+  const [facebookPageUrl, setFacebookPageUrl] = useState('https://www.facebook.com/Delaselvaa/');
+  const [guardandoFb, setGuardandoFb] = useState(false);
+  const [fbGuardado, setFbGuardado] = useState(false);
 
   const fetchAutoEventoSetting = async () => {
     try {
-      const { data } = await supabase
-        .from('site_settings')
-        .select('valor')
-        .eq('clave', 'banner_inicio_proximo_evento')
-        .maybeSingle();
+      const [{ data }, { data: fbData }] = await Promise.all([
+        supabase
+          .from('site_settings')
+          .select('valor')
+          .eq('clave', 'banner_inicio_proximo_evento')
+          .maybeSingle(),
+        supabase
+          .from('site_settings')
+          .select('valor')
+          .eq('clave', 'facebook_post_urls')
+          .maybeSingle(),
+      ]);
       setAutoEventoActivo(data?.valor === 'true');
+      if (typeof fbData?.valor === 'string' && fbData.valor.trim()) {
+        setFacebookPageUrl(fbData.valor.trim());
+      }
 
       const hoy = new Date().toISOString().slice(0, 10);
       const { data: ev } = await supabase
@@ -325,6 +338,26 @@ export default function BannersAdmin() {
         .maybeSingle();
       setProximoEventoPreview(ev || null);
     } catch {}
+  };
+
+  const handleGuardarFacebookUrl = async () => {
+    setGuardandoFb(true);
+    setFbGuardado(false);
+    try {
+      const { error } = await supabase.from('site_settings').upsert({
+        clave: 'facebook_post_urls',
+        valor: facebookPageUrl.trim(),
+        updated_at: new Date().toISOString(),
+      });
+      if (error) throw error;
+      await revalidarCatalogo();
+      setFbGuardado(true);
+      setTimeout(() => setFbGuardado(false), 3000);
+    } catch (err: any) {
+      alert('Error guardando URL de Facebook: ' + err.message);
+    } finally {
+      setGuardandoFb(false);
+    }
   };
 
   const handleToggleAutoEvento = async () => {
@@ -609,6 +642,38 @@ export default function BannersAdmin() {
         <SuperadminSubheader title="Banners de portada" icon="view_carousel" />
         <main className="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8 w-full flex-1 flex flex-col gap-6">
           <div className="space-y-6 animate-fade-in">
+            {/* Configuración de últimas publicaciones de Facebook (Inicio y Revista) */}
+            <div className="bg-white rounded-md border border-[#c2c6d6] p-5 shadow-sm flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+              <div className="flex-1 min-w-0">
+                <h2 className="text-sm font-bold text-[#191b23]">Publicaciones de Facebook (Inicio y Revista)</h2>
+                <p className="text-[11px] text-[#424754] mt-0.5 mb-2">
+                  Pega los enlaces de las publicaciones de Facebook que quieres mostrar (uno por línea). Déjalo vacío para ocultarlo.
+                </p>
+                <textarea
+                  rows={3}
+                  value={facebookPageUrl}
+                  onChange={(e) => setFacebookPageUrl(e.target.value)}
+                  placeholder={"https://www.facebook.com/Delaselvaa/posts/...\nhttps://www.facebook.com/Delaselvaa/posts/..."}
+                  className="w-full px-3 py-2 text-xs rounded-md border border-[#c2c6d6] bg-[#f9f9ff] text-[#191b23] focus:outline-none focus:ring-2 focus:ring-blue-500"
+                />
+              </div>
+              <div className="flex items-center gap-2 shrink-0">
+                {fbGuardado && (
+                  <span className="text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1.5 rounded-md">
+                    ¡Guardado!
+                  </span>
+                )}
+                <button
+                  type="button"
+                  onClick={handleGuardarFacebookUrl}
+                  disabled={guardandoFb}
+                  className="px-4 py-2 rounded-md bg-[#1877F2] hover:bg-[#166fe5] text-white text-xs font-bold transition-colors disabled:opacity-60 cursor-pointer"
+                >
+                  {guardandoFb ? 'Guardando...' : 'Guardar URL'}
+                </button>
+              </div>
+            </div>
+
             {/* Banners de los carruseles de portada — no son de una tienda puntual, son del sitio entero */}
             <div className="bg-white rounded-md border border-[#c2c6d6] overflow-hidden shadow-sm">
               <div className="p-5 border-b border-[#c2c6d6] flex items-center justify-between">

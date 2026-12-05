@@ -3,6 +3,8 @@ import { permanentRedirect } from 'next/navigation';
 import { notaHref } from '@/lib/revista';
 import { getNotasPublicadas, getNotaPublicadaById } from '@/lib/revista.data';
 import RevistaIndex from './RevistaIndex';
+import FacebookFeedEmbed from '@/components/FacebookFeedEmbed';
+import { supabase } from '@/lib/supabase';
 
 // Portada de la Revista. Server Component: expone su propia metadata y
 // canónica, y redirige los links viejos /revista?nota=<id> a la URL nueva
@@ -35,6 +37,20 @@ export default async function RevistaPage({ searchParams }: Props) {
     const n = await getNotaPublicadaById(nota);
     if (n) permanentRedirect(notaHref(n));
   }
-  const notas = await getNotasPublicadas();
-  return <RevistaIndex notas={notas} />;
+  const [notas, fbRes] = await Promise.all([
+    getNotasPublicadas(),
+    supabase.from('site_settings').select('valor').eq('clave', 'facebook_post_urls').maybeSingle(),
+  ]);
+  const fbUrls = fbRes.data ? String(fbRes.data.valor ?? '').trim() : '';
+
+  return (
+    <>
+      <RevistaIndex notas={notas} />
+      {fbUrls && (
+        <div className="max-w-[1440px] mx-auto px-4 lg:px-6 pb-12">
+          <FacebookFeedEmbed postUrls={fbUrls} />
+        </div>
+      )}
+    </>
+  );
 }
