@@ -2,7 +2,7 @@
 
 import { StoreConfig, BOGA_DEFAULT_ICON } from '@/lib/stores.config';
 import dynamic from 'next/dynamic';
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useLayoutEffect } from 'react';
 import PixelEvent from '@/components/PixelEvent';
 import AvisoTiendaMovida from '@/components/AvisoTiendaMovida';
 import PedidoEnviadoSheet from '@/components/PedidoEnviadoSheet';
@@ -79,7 +79,7 @@ export default function StoreRenderer({ store: initialStore, initialProductId, i
   }, []);
 
   // Asegurar que dentro de una tienda o preview no se muestre el marco/chat de BogaHub
-  useEffect(() => {
+  useLayoutEffect(() => {
     document.documentElement.dataset.tienda = '1';
     return () => {
       delete document.documentElement.dataset.tienda;

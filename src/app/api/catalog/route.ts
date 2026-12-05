@@ -146,7 +146,7 @@ export async function GET(request: Request) {
 
   // Las tiendas que el superadmin sacó del marketplace (modulos.marketplace = false) no salen acá ni
   // con sus productos; siguen abiertas en su propio link.
-  const visibles = (stores.data ?? []).filter((s) => enMarketplace(s.modulos));
+  const visibles = (stores.data ?? []).filter((s) => s.status !== 'inactive' && enMarketplace(s.modulos));
   const slugsVisibles = new Set(visibles.map((s) => s.slug));
 
   return NextResponse.json(
