@@ -212,7 +212,7 @@ function PortadaCarrusel({ notas, promos, style, cargando }: { notas: NotaHome[]
                     <div className="absolute inset-0 bg-gradient-to-r from-black/75 via-black/40 to-transparent pointer-events-none" />
 
                     {/* 2 Columnas: Izquierda texto y detalles, Derecha flyer completo */}
-                    <div className="relative z-10 w-full h-full flex items-center justify-between p-3.5 sm:p-7 lg:p-10 gap-3 sm:gap-6">
+                    <div className="relative z-10 w-full h-full flex items-center justify-between px-5 py-4 sm:p-7 lg:p-10 gap-3 sm:gap-6">
                       <div className="flex-1 min-w-0 max-w-[62%] sm:max-w-[58%] flex flex-col justify-center gap-1 sm:gap-2.5">
                         {s.kicker && (
                           <div className="inline-flex items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-full bg-emerald-500/25 border border-emerald-400/50 text-emerald-200 font-extrabold text-[9px] sm:text-xs tracking-wider uppercase w-fit truncate backdrop-blur-xs shadow-xs">
