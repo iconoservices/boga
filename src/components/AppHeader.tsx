@@ -272,7 +272,7 @@ export default function AppHeader({
           <nav
             aria-label="Menú principal"
             onClick={(e) => e.stopPropagation()}
-            className="w-72 max-w-[82vw] h-full bg-surface-container-lowest shadow-2xl p-5 flex flex-col gap-3 overflow-y-auto"
+            className="w-[85vw] max-w-[340px] h-full bg-surface-container-lowest shadow-2xl p-5 flex flex-col gap-3 overflow-y-auto"
           >
             <div className="flex items-center justify-between pb-2 border-b border-surface-container-high">
               <span className="font-headline-sm font-extrabold text-base text-on-surface">Todo BogaHub</span>
