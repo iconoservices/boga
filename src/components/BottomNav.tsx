@@ -11,7 +11,7 @@ import { useOcultarAlScroll } from '@/lib/useOcultarAlScroll';
 // desliza en horizontal y el botón "Más" (fijo a la derecha) abre una hoja con
 // la grilla completa.
 const ALL = [...HUBS, ...ACCOUNT_LINKS];
-const EXTRA_ROUTES = ['/explore', '/promotions', '/login', '/guia'];
+const EXTRA_ROUTES = ['/explore', '/promotions', '/login', '/guia', '/profile'];
 
 export default function BottomNav() {
   const pathname = usePathname();
@@ -70,11 +70,11 @@ export default function BottomNav() {
 
       <nav
         aria-label="Navegación principal"
-        className={`fixed inset-x-3 bottom-[max(20px,calc(env(safe-area-inset-bottom)+12px))] z-50 flex justify-center pointer-events-none lg:hidden transition-all duration-300 ease-out ${
+        className={`fixed inset-x-3 bottom-[max(20px,calc(env(safe-area-inset-bottom)+12px))] z-50 flex items-center justify-center gap-2 pointer-events-none lg:hidden transition-all duration-300 ease-out ${
           esconder ? 'translate-y-[calc(100%+36px)] opacity-0' : 'translate-y-0 opacity-100'
         }`}
       >
-        <div className={`flex items-stretch w-full max-w-[440px] rounded-full overflow-hidden bg-surface-container-lowest/95 dark:bg-inverse-surface/95 backdrop-blur-md border border-surface-container-highest shadow-[0_8px_28px_rgba(0,0,0,0.14)] p-1.5 ${esconder ? 'pointer-events-none' : 'pointer-events-auto'}`}>
+        <div className={`flex items-stretch flex-1 min-w-0 max-w-[380px] rounded-full overflow-hidden bg-surface-container-lowest/95 dark:bg-inverse-surface/95 backdrop-blur-md border border-surface-container-highest shadow-[0_8px_28px_rgba(0,0,0,0.14)] p-1.5 ${esconder ? 'pointer-events-none' : 'pointer-events-auto'}`}>
           <div
             className="flex-1 flex items-center gap-1 overflow-x-auto hide-scrollbar pl-2 pr-1 snap-x scroll-pl-2"
             style={{ scrollbarWidth: 'none' }}
@@ -114,6 +114,27 @@ export default function BottomNav() {
             <span className="font-label-md text-[10px] leading-none">Más</span>
           </button>
         </div>
+
+        {/* Pastilla separada de Perfil al lado derecho */}
+        <Link
+          href="/profile"
+          aria-label="Mi perfil"
+          className={`shrink-0 w-[54px] h-[54px] rounded-full flex flex-col items-center justify-center backdrop-blur-md border shadow-[0_8px_28px_rgba(0,0,0,0.14)] transition-transform duration-150 active:scale-90 ${
+            esconder ? 'pointer-events-none' : 'pointer-events-auto'
+          } ${
+            pathname.startsWith('/profile')
+              ? 'bg-primary-fixed text-primary border-primary/30'
+              : 'bg-surface-container-lowest/95 text-secondary border-surface-container-highest'
+          }`}
+        >
+          <span
+            className="material-symbols-outlined text-[22px] leading-none"
+            style={pathname.startsWith('/profile') ? { fontVariationSettings: "'FILL' 1" } : {}}
+          >
+            person
+          </span>
+          <span className="font-label-md text-[9px] mt-0.5 leading-none">Perfil</span>
+        </Link>
       </nav>
 
       {/* Hoja "Todo BogaHub" */}
