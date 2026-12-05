@@ -259,7 +259,11 @@ export function armarCatalogoHome(
     }
   }
 
-  const esComida = (cat: string) => /restaur|comida|pizz|pollo|caf[eé]|helad|bebida|panader|pasteler|jugo|hamburg|chifa|parrilla|snack/.test(cat.toLowerCase());
+  const esComida = (cat: string) => {
+    const c = cat.toLowerCase();
+    if (/rack|soporte|tecnolog|electr|mueble|ropa|moda|calzado|ferreter|construc|inmueble|alquiler|hogar/.test(c)) return false;
+    return /restaurante|gastronom|comida|pizz|poller|pollo|caf[eé]|helad|bebida|panader|pasteler|jugo|hamburg|chifa|parrilla|cevicher|marisquer|snack|bodega|minimarket/.test(c);
+  };
   const tiendasComida: TiendaComida[] = (dbStores || [])
     .filter((st) => esComida(st.marketplace_category || ''))
     .map((st) => ({
