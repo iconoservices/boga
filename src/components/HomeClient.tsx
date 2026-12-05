@@ -1005,16 +1005,8 @@ function BuscadorMovilInicio() {
   };
 
   return (
-    <form onSubmit={buscar} className="lg:hidden px-container-margin pt-4 pb-3 flex flex-col gap-1.5">
-      <div>
-        <h2 className="font-headline-lg font-extrabold tracking-tight text-on-surface text-lg leading-tight">
-          ¿Qué buscas hoy?
-        </h2>
-        <p className="font-body-md text-secondary text-xs mt-0.5">
-          Descubre todo lo que ofrece tu ciudad.
-        </p>
-      </div>
-      <div className="relative flex items-center w-full mt-0.5">
+    <form onSubmit={buscar} className="lg:hidden px-container-margin pt-3 pb-3">
+      <div className="relative flex items-center w-full">
         <span className="material-symbols-outlined absolute left-3.5 text-secondary/70 text-[19px] pointer-events-none">
           search
         </span>
@@ -1022,7 +1014,7 @@ function BuscadorMovilInicio() {
           type="search"
           value={busqueda}
           onChange={(e) => setBusqueda(e.target.value)}
-          placeholder="Buscar negocios, productos y lugares..."
+          placeholder="¿Qué buscas hoy? Negocios, productos..."
           className="w-full h-11 pl-10 pr-10 rounded-2xl bg-white border border-surface-container-highest text-sm text-on-surface placeholder:text-secondary/75 focus:outline-none focus:border-primary/60 focus:ring-2 focus:ring-primary/15 transition-all"
         />
         {busqueda && (
