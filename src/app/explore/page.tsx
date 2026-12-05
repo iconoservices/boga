@@ -7,7 +7,7 @@ import AppHeader from '@/components/AppHeader';
 import { useCart } from '@/context/CartContext';
 
 import { fetchCatalogo } from '@/lib/catalogo';
-import { hrefTienda, esFuera } from '@/lib/tiendaUrl';
+import { hrefTienda, hrefProducto, esFuera } from '@/lib/tiendaUrl';
 import MarketSecciones from '@/components/MarketSecciones';
 import MarketBannerSlider from '@/components/MarketBannerSlider';
 import ServiciosContenido, { RUBROS_SERVICIOS } from '@/components/ServiciosContenido';
@@ -487,12 +487,14 @@ function ExploreContenido() {
                 Productos
               </h2>
               <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3 lg:gap-4">
-                {productosFiltrados.map((p, idx) => (
+                {productosFiltrados.map((p, idx) => {
+                  const href = p.id ? hrefProducto(p.slug, p.externalUrl, String(p.id)) : hrefTienda(p.slug, p.externalUrl);
+                  return (
                   <Link
                     key={`${p.name}-${idx}`}
-                    href={hrefTienda(p.slug, p.externalUrl)}
-                    target={esFuera(hrefTienda(p.slug, p.externalUrl)) ? '_blank' : undefined}
-                    rel={esFuera(hrefTienda(p.slug, p.externalUrl)) ? 'noopener' : undefined}
+                    href={href}
+                    target={esFuera(href) ? '_blank' : undefined}
+                    rel={esFuera(href) ? 'noopener' : undefined}
                     className="bg-white rounded-2xl shadow-[0_15px_15px_rgba(0,0,0,0.04)] overflow-hidden flex flex-col border border-surface-container-highest hover:border-primary hover:shadow-md transition-all group"
                   >
                     <div className="relative aspect-square overflow-hidden bg-surface-container-low">
@@ -532,7 +534,8 @@ function ExploreContenido() {
                       </div>
                     </div>
                   </Link>
-                ))}
+                  );
+                })}
               </div>
             </section>
           )}
@@ -781,12 +784,14 @@ function ExploreContenido() {
                 )}
               </div>
               <div className="flex gap-3 overflow-x-auto hide-scrollbar -mx-container-margin px-container-margin pb-3 snap-x scroll-pl-container-margin lg:scroll-pl-0" style={{ scrollbarWidth: 'none' }}>
-                {section.products.slice(0, 12).map((p: any, idx) => (
+                {section.products.slice(0, 12).map((p: any, idx) => {
+                  const href = p.id ? hrefProducto(p.slug, p.externalUrl, String(p.id)) : hrefTienda(p.slug, p.externalUrl);
+                  return (
                   <Link
                     key={idx}
-                    href={hrefTienda(p.slug, p.externalUrl)}
-                    target={esFuera(hrefTienda(p.slug, p.externalUrl)) ? '_blank' : undefined}
-                    rel={esFuera(hrefTienda(p.slug, p.externalUrl)) ? 'noopener' : undefined}
+                    href={href}
+                    target={esFuera(href) ? '_blank' : undefined}
+                    rel={esFuera(href) ? 'noopener' : undefined}
                     className="min-w-[160px] w-[160px] bg-white rounded-2xl shadow-[0_15px_15px_rgba(0,0,0,0.04)] overflow-hidden flex flex-col border border-surface-container-highest snap-start"
                   >
                     <div className="relative aspect-square overflow-hidden bg-surface-container-low">
@@ -825,7 +830,8 @@ function ExploreContenido() {
                       </div>
                     </div>
                   </Link>
-                ))}
+                  );
+                })}
               </div>
             </section>
           );
@@ -1000,12 +1006,14 @@ function ExploreContenido() {
             </div>
             
             <div className="grid grid-cols-2 lg:grid-cols-4 xl:grid-cols-5 gap-4 lg:gap-stack-lg">
-              {(sections.find(s => s.id === activeCategory)?.products || []).map((p: any, idx) => (
+              {(sections.find(s => s.id === activeCategory)?.products || []).map((p: any, idx) => {
+                const href = p.id ? hrefProducto(p.slug, p.externalUrl, String(p.id)) : hrefTienda(p.slug, p.externalUrl);
+                return (
                 <Link
                   key={idx}
-                  href={hrefTienda(p.slug, p.externalUrl)}
-                  target={esFuera(hrefTienda(p.slug, p.externalUrl)) ? '_blank' : undefined}
-                  rel={esFuera(hrefTienda(p.slug, p.externalUrl)) ? 'noopener' : undefined}
+                  href={href}
+                  target={esFuera(href) ? '_blank' : undefined}
+                  rel={esFuera(href) ? 'noopener' : undefined}
                   className="bg-white rounded-2xl overflow-hidden shadow-[0_15px_15px_rgba(0,0,0,0.04)] border border-surface-container-highest flex flex-col"
                 >
                   <div className="relative aspect-square overflow-hidden bg-surface-container-low p-4">
@@ -1045,7 +1053,8 @@ function ExploreContenido() {
                     </div>
                   </div>
                 </Link>
-              ))}
+                );
+              })}
             </div>
           </section>
         )}

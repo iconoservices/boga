@@ -237,7 +237,7 @@ export default function RevistaIndex({ notas }: { notas: Nota[] }) {
       if (Array.isArray(parsed)) {
         setGuardadasSlugs(parsed.map((x: { slug?: string }) => String(x?.slug || "")).filter(Boolean));
       }
-    } catch {}
+    } catch { }
   }, []);
 
   const irASeccion = (s: string) => {
@@ -331,11 +331,10 @@ export default function RevistaIndex({ notas }: { notas: Nota[] }) {
                   <button
                     type="button"
                     onClick={() => irASeccion(seccion === "Guardadas" ? "Portada" : "Guardadas")}
-                    className={`inline-flex items-center gap-1.5 font-label-md text-[11px] font-bold px-3 py-1 rounded-full border transition-all active:scale-95 ${
-                      seccion === "Guardadas"
+                    className={`inline-flex items-center gap-1.5 font-label-md text-[11px] font-bold px-3 py-1 rounded-full border transition-all active:scale-95 ${seccion === "Guardadas"
                         ? "bg-white text-[#0b4d2c] border-white"
                         : "bg-black/25 text-white border-white/20 hover:bg-black/40"
-                    }`}
+                      }`}
                   >
                     <span className="material-symbols-outlined text-[14px]" style={{ fontVariationSettings: "'FILL' 1" }}>
                       bookmark
@@ -362,11 +361,10 @@ export default function RevistaIndex({ notas }: { notas: Nota[] }) {
                 <button
                   key={s}
                   onClick={() => irASeccion(s)}
-                  className={`shrink-0 px-3 py-1.5 rounded-full font-label-md text-[12px] whitespace-nowrap transition-all active:scale-95 ${
-                    active
+                  className={`shrink-0 px-3 py-1.5 rounded-full font-label-md text-[12px] whitespace-nowrap transition-all active:scale-95 ${active
                       ? "text-white font-bold shadow-xs"
                       : "text-secondary hover:text-on-surface hover:bg-surface-container-high"
-                  }`}
+                    }`}
                   style={active ? { backgroundColor: VERDE } : undefined}
                 >
                   {s}

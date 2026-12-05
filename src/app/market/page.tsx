@@ -12,7 +12,7 @@ import PedirCuentaModal from '@/components/PedirCuentaModal';
 import { fetchCatalogo } from '@/lib/catalogo';
 import { MarketCityBanner } from '@/components/CityWaitlist';
 import MarketSecciones from '@/components/MarketSecciones';
-import { hrefTienda, esFuera } from '@/lib/tiendaUrl';
+import { hrefTienda, hrefProducto, esFuera } from '@/lib/tiendaUrl';
 
 export default function Home() {
   const router = useRouter();
@@ -527,12 +527,13 @@ export default function Home() {
 
                   if (isFeaturedProduct) {
                     const isFav = esFav(prod);
+                    const href = prod.id ? hrefProducto(prod.slug, prod.externalUrl, String(prod.id)) : hrefTienda(prod.slug, prod.externalUrl);
                     return (
                       <Link
                         key={prod.id}
-                        href={hrefTienda(prod.slug, prod.externalUrl)}
-                        target={esFuera(hrefTienda(prod.slug, prod.externalUrl)) ? '_blank' : undefined}
-                        rel={esFuera(hrefTienda(prod.slug, prod.externalUrl)) ? 'noopener' : undefined}
+                        href={href}
+                        target={esFuera(href) ? '_blank' : undefined}
+                        rel={esFuera(href) ? 'noopener' : undefined}
                         className="col-span-2 relative bg-white rounded-2xl shadow-[0_15px_15px_rgba(0,0,0,0.04)] overflow-hidden flex group min-h-[150px] border border-surface-container-highest"
                       >
                         <div className="w-[42%] relative overflow-hidden shrink-0 bg-surface-container-low">
@@ -574,12 +575,13 @@ export default function Home() {
                   }
 
                   const isFav = esFav(prod);
+                  const href = prod.id ? hrefProducto(prod.slug, prod.externalUrl, String(prod.id)) : hrefTienda(prod.slug, prod.externalUrl);
                   return (
                     <Link
                       key={prod.id}
-                      href={hrefTienda(prod.slug, prod.externalUrl)}
-                      target={esFuera(hrefTienda(prod.slug, prod.externalUrl)) ? '_blank' : undefined}
-                      rel={esFuera(hrefTienda(prod.slug, prod.externalUrl)) ? 'noopener' : undefined}
+                      href={href}
+                      target={esFuera(href) ? '_blank' : undefined}
+                      rel={esFuera(href) ? 'noopener' : undefined}
                       className="col-span-1 bg-white rounded-2xl shadow-[0_15px_15px_rgba(0,0,0,0.04)] border border-surface-container-highest overflow-hidden group flex flex-col"
                     >
                       <div className="relative aspect-square overflow-hidden bg-surface-container-low p-4">
@@ -648,7 +650,7 @@ export default function Home() {
               {productosVista(sections.find(s => s.id === activeCategory)?.products || []).map((p: any, idx) => {
                 const isFav = esFav(p);
                 const storeSlug = p.slug || p.store;
-                const targetHref = p.id ? `/${storeSlug}/producto/${p.id}` : hrefTienda(storeSlug, p.externalUrl);
+                const targetHref = p.id ? hrefProducto(storeSlug, p.externalUrl, String(p.id)) : hrefTienda(storeSlug, p.externalUrl);
                 const isExternal = esFuera(targetHref);
                 return (
                   <Link

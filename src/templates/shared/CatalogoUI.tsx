@@ -574,9 +574,8 @@ export function ProductModal({
 
   return (
     <div
-      ref={contenedor}
-      className="fixed inset-0 z-[100] overflow-y-auto"
-      style={{ background: t.surface }}
+      onClick={onClose}
+      className="fixed inset-0 z-[100] flex items-end md:items-center justify-center md:p-6 bg-black/55 backdrop-blur-[2px]"
       role="dialog"
       aria-modal="true"
       aria-label={producto.name}
@@ -584,6 +583,7 @@ export function ProductModal({
       {visor && (
         <div
           className="fixed inset-0 z-[120] bg-black flex flex-col"
+          onClick={(e) => e.stopPropagation()}
           role="dialog"
           aria-modal="true"
           aria-label={`Foto de ${producto.name}`}
@@ -625,20 +625,37 @@ export function ProductModal({
           </p>
         </div>
       )}
-      <button
-        onClick={onClose}
-        className="fixed top-4 right-4 z-20 w-9 h-9 rounded-full flex items-center justify-center shadow-lg"
-        style={{ background: 'rgba(0,0,0,0.45)', color: '#fff' }}
-        aria-label="Cerrar"
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="relative w-full h-[92dvh] md:h-auto md:max-h-[90vh] md:max-w-5xl rounded-t-3xl md:rounded-3xl shadow-2xl flex flex-col overflow-hidden"
+        style={{ background: t.surface }}
       >
-        <span className={`material-symbols-outlined ${ICON.md}`}>close</span>
-      </button>
+        <button
+          type="button"
+          onClick={onClose}
+          className="md:hidden absolute top-3.5 left-3.5 z-20 h-9 px-3 rounded-full flex items-center gap-1 shadow-lg text-xs font-bold"
+          style={{ background: 'rgba(0,0,0,0.52)', color: '#fff', backdropFilter: 'blur(4px)' }}
+        >
+          <span className="material-symbols-outlined text-[16px]">storefront</span>
+          Ver tienda
+        </button>
+        <button
+          type="button"
+          onClick={onClose}
+          className="absolute top-3.5 right-3.5 z-20 w-9 h-9 rounded-full flex items-center justify-center shadow-lg"
+          style={{ background: 'rgba(0,0,0,0.52)', color: '#fff', backdropFilter: 'blur(4px)' }}
+          aria-label="Cerrar"
+        >
+          <span className={`material-symbols-outlined ${ICON.md}`}>close</span>
+        </button>
 
-      {/* Escritorio: dos columnas, como en una tienda en línea (miniaturas a la izquierda, foto grande, y a la derecha nombre,
-          precio, medidas y botón de agregar). Celular: galería arriba, datos debajo y barra de compra fija abajo. */}
-      <div className="md:max-w-6xl md:mx-auto md:px-8 md:pt-10">
-        <nav className="hidden md:flex items-center gap-2 mb-5 text-sm font-semibold" style={{ color: t.onSurfaceVariant }} aria-label="Ruta">
-          <button type="button" onClick={onClose} className="hover:underline" style={{ color: t.primary }}>Tienda</button>
+        <div ref={contenedor} className="flex-1 min-h-0 overflow-y-auto">
+          <div className="md:max-w-6xl md:mx-auto md:px-8 md:pt-8">
+        <nav className="hidden md:flex items-center gap-2 mb-5 pr-12 text-sm font-semibold" style={{ color: t.onSurfaceVariant }} aria-label="Ruta">
+          <button type="button" onClick={onClose} className="inline-flex items-center gap-1 hover:underline" style={{ color: t.primary }}>
+            <span className="material-symbols-outlined text-[16px]">storefront</span>
+            Ver tienda completa
+          </button>
           {producto.category && (<><span aria-hidden="true">›</span><span className="capitalize">{producto.category}</span></>)}
           <span aria-hidden="true">›</span>
           <span className="truncate max-w-[40ch]" style={{ color: t.onSurface }}>{producto.name}</span>
@@ -772,19 +789,20 @@ export function ProductModal({
         </div>
 
         {sugeridos.length > 0 && (
-          <div className="max-w-2xl mx-auto px-5 mt-8 pb-28 md:max-w-none md:px-0 md:mt-14 md:pb-16">
+          <div className="max-w-2xl mx-auto px-5 mt-8 pb-6 md:max-w-none md:px-0 md:mt-14 md:pb-12">
             <h3 className={`font-black uppercase italic tracking-tight mb-4 ${TXT.title}`} style={{ color: t.onBackground }}>
               También te puede interesar
             </h3>
             <ProductGrid t={t} productos={sugeridos} onSelect={(p) => onSelect?.(p)} onAdd={onAdd} />
           </div>
         )}
-        {sugeridos.length === 0 && <div className="pb-28 md:pb-12" />}
-      </div>
+        {sugeridos.length === 0 && <div className="pb-6 md:pb-10" />}
+          </div>
+        </div>
 
       {/* Barra de compra fija: solo celular. */}
       <div
-        className="md:hidden fixed bottom-0 left-0 right-0 z-30 p-4 flex justify-center"
+        className="md:hidden shrink-0 px-4 py-3.5 flex justify-center"
         style={{ background: `${t.surface}F5`, backdropFilter: 'blur(12px)', borderTop: `1px solid ${t.outlineVariant}40` }}
       >
         {/* flex-wrap: si el precio (con otras monedas) + cantidad + botón no caben en una línea, la cantidad y el botón pasan
@@ -805,6 +823,7 @@ export function ProductModal({
             {botonCompra}
           </div>
         </div>
+      </div>
       </div>
     </div>
   );

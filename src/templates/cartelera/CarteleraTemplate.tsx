@@ -217,6 +217,13 @@ export default function CarteleraTemplate({ store, initialProductId }: Cartelera
   const primaryColor = theme?.primary || '#8b5cf6'; // Violeta eléctrico
   const secondaryColor = theme?.secondary || '#06b6d4'; // Cyan neon
 
+  const cerrarProducto = () => {
+    setSelectedProduct(null);
+    if (typeof window !== 'undefined' && window.location.pathname.includes('/producto/')) {
+      window.history.pushState(null, '', `/${store.slug}`);
+    }
+  };
+
   // Cargar productos y eventos
   useEffect(() => {
     let isMounted = true;
@@ -240,6 +247,16 @@ export default function CarteleraTemplate({ store, initialProductId }: Cartelera
             preciosMoneda: p.preciosMoneda,
           }));
           setSupabaseProducts(formatted);
+          if (initialProductId) {
+            const initP = formatted.find((x) => String(x.id) === String(initialProductId));
+            if (initP) {
+              setSelectedProduct(initP);
+              setDetailQty(1);
+              if (initP.presentaciones && initP.presentaciones.length > 0) {
+                setSelectedSize(initP.presentaciones[0].label);
+              }
+            }
+          }
         }
 
         // 2. Cargar eventos
@@ -1310,8 +1327,8 @@ export default function CarteleraTemplate({ store, initialProductId }: Cartelera
 
       {/* ── MODAL DETALLE DE PRODUCTO DE CARTA ──────────────────────── */}
       {selectedProduct && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
-          <div className="bg-[#10101b] border border-white/15 rounded-3xl w-full max-w-md overflow-hidden shadow-2xl flex flex-col max-h-[90vh] animate-in fade-in zoom-in-95 duration-200">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md" onClick={cerrarProducto}>
+          <div className="bg-[#10101b] border border-white/15 rounded-3xl w-full max-w-md overflow-hidden shadow-2xl flex flex-col max-h-[90vh] animate-in fade-in zoom-in-95 duration-200" onClick={(e) => e.stopPropagation()}>
             <div className="relative aspect-square w-full bg-black">
               <img
                 src={selectedProduct.image}
@@ -1319,7 +1336,7 @@ export default function CarteleraTemplate({ store, initialProductId }: Cartelera
                 className="w-full h-full object-cover"
               />
               <button
-                onClick={() => setSelectedProduct(null)}
+                onClick={cerrarProducto}
                 className="absolute top-3 right-3 w-9 h-9 rounded-full bg-black/70 text-white flex items-center justify-center hover:bg-black transition-all cursor-pointer"
               >
                 <span className="material-symbols-outlined text-lg">close</span>

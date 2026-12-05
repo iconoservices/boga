@@ -164,6 +164,13 @@ export default function NetworkTemplate({ store, initialProductId }: Props) {
     return final.toFixed(2);
   };
 
+  const cerrarProductoModal = () => {
+    setProductoModal(null);
+    if (typeof window !== 'undefined' && window.location.pathname.includes('/producto/')) {
+      window.history.pushState(null, '', `/${store.slug}`);
+    }
+  };
+
   // Funciones del Carrito
   const agregarAlCarrito = (prod: ProductoRed, e?: React.MouseEvent) => {
     if (e) e.stopPropagation();
@@ -614,7 +621,7 @@ export default function NetworkTemplate({ store, initialProductId }: Props) {
       {productoModal && (
         <div
           className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4 animate-in fade-in"
-          onClick={() => setProductoModal(null)}
+          onClick={cerrarProductoModal}
         >
           <div
             className="bg-white rounded-3xl max-w-lg w-full overflow-hidden shadow-2xl border border-slate-100 flex flex-col max-h-[90vh] animate-in zoom-in-95"
@@ -627,7 +634,7 @@ export default function NetworkTemplate({ store, initialProductId }: Props) {
               </span>
               <button
                 type="button"
-                onClick={() => setProductoModal(null)}
+                onClick={cerrarProductoModal}
                 className="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center transition cursor-pointer"
               >
                 <span className="material-symbols-outlined text-lg">close</span>

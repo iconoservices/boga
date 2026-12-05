@@ -5,7 +5,7 @@ import Link from 'next/link';
 import AppHeader from '@/components/AppHeader';
 import { useCart } from '@/context/CartContext';
 import { fetchCatalogo } from '@/lib/catalogo';
-import { hrefTienda, esFuera } from '@/lib/tiendaUrl';
+import { hrefTienda, hrefProducto, esFuera } from '@/lib/tiendaUrl';
 import { porcentajeOferta } from '@/lib/ofertas';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -111,7 +111,7 @@ export default function Promotions() {
 
             <div className="grid grid-cols-2 lg:grid-cols-4 xl:grid-cols-5 gap-4 lg:gap-6">
               {visibles.map((p) => {
-                const href = hrefTienda(p.storeSlug, p.storeExternalUrl);
+                const href = p.id ? hrefProducto(p.storeSlug, p.storeExternalUrl, String(p.id)) : hrefTienda(p.storeSlug, p.storeExternalUrl);
                 return (
                   <Link
                     key={p.id}
