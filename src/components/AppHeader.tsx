@@ -261,7 +261,8 @@ export default function AppHeader({
         </div>
       </div>
 
-      {/* Menú móvil desplegable desde las 3 rayitas */}
+      {/* Menú móvil desplegable desde las 3 rayitas (fuera de <header> para no quedar recortado) */}
+    </header>
       {mobileMenuOpen && (
         <div
           className="lg:hidden fixed inset-0 z-[80] bg-black/40 flex justify-end"
@@ -299,6 +300,6 @@ export default function AppHeader({
           </nav>
         </div>
       )}
-    </header>
+    </>
   );
 }
