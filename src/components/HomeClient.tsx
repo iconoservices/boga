@@ -65,26 +65,26 @@ function armarSlides(notas: NotaHome[], promos: Slide[]): Slide[] {
 
 // Los 6 Portales de BogaHub — el lanzador de la ciudad (Negocios va abajo en su propia tarjeta destacada).
 const PORTALES = [
-  { href: '/explore',   label: 'Market',    icon: 'storefront',        sub: 'Tiendas, comida y productos',  color: '#E8894A' },
-  { href: '/eventos',   label: 'Eventos',   icon: 'celebration',       sub: 'Agenda, conciertos y planes',  color: '#EBB05C' },
+  { href: '/explore', label: 'Market', icon: 'storefront', sub: 'Tiendas, comida y productos', color: '#E8894A' },
+  { href: '/eventos', label: 'Eventos', icon: 'celebration', sub: 'Agenda, conciertos y planes', color: '#EBB05C' },
   // { href: '/transporte',  label: 'Taxi Seguro', icon: 'local_taxi',          sub: 'Te llevamos con chofer verificado',  color: '#E4655A' },
-  { href: '/trabajos',  label: 'Trabajos',  icon: 'construction',      sub: 'Empleos y oficios locales',    color: '#3E9B5F' },
-  { href: '/viajes',    label: 'Pasajes',   icon: 'flight',            sub: 'Vuelos desde Pucallpa',        color: '#1B8EBF' },
-  { href: '/inmuebles', label: 'Inmuebles', icon: 'real_estate_agent', sub: 'Alquiler y venta en la zona',  color: '#8B7FD4' },
+  { href: '/trabajos', label: 'Trabajos', icon: 'construction', sub: 'Empleos y oficios locales', color: '#3E9B5F' },
+  { href: '/viajes', label: 'Pasajes', icon: 'flight', sub: 'Vuelos desde Pucallpa', color: '#1B8EBF' },
+  { href: '/inmuebles', label: 'Inmuebles', icon: 'real_estate_agent', sub: 'Alquiler y venta en la zona', color: '#8B7FD4' },
   // { href: '/sorteos',     label: 'Sorteos',     icon: 'confirmation_number', sub: 'Te hacemos ganar con tus compras',  color: '#2E9B76' },
-  { href: '/revista',   label: 'Revista',   icon: 'menu_book',         sub: 'Crónicas y cultura amazónica', color: '#D97742' },
+  { href: '/revista', label: 'Revista', icon: 'menu_book', sub: 'Crónicas y cultura amazónica', color: '#D97742' },
 ];
 
 // Guía rápida — "¿Primera vez en Pucallpa?". 6 necesidades, cada tarjeta
 // manda al portal que la resuelve; la guía completa (clima, plata, etc.)
 // vive en /guia. Tarjetas compactas (ícono + texto), sin foto.
 const GUIA_PUCALLPA = [
-  { href: '/inmuebles',   icon: 'real_estate_agent', titulo: 'Dónde quedarte', sub: 'Alquiler y venta de cuartos, casas y terrenos', color: '#8B7FD4', img: 'https://upload.wikimedia.org/wikipedia/commons/thumb/3/32/La_catedral_de_Pucallpa_2022.jpg/500px-La_catedral_de_Pucallpa_2022.jpg' },
+  { href: '/inmuebles', icon: 'real_estate_agent', titulo: 'Dónde quedarte', sub: 'Alquiler y venta de cuartos, casas y terrenos', color: '#8B7FD4', img: 'https://upload.wikimedia.org/wikipedia/commons/thumb/3/32/La_catedral_de_Pucallpa_2022.jpg/500px-La_catedral_de_Pucallpa_2022.jpg' },
   // { href: '/transporte', icon: 'local_taxi',   titulo: 'Cómo moverte',   sub: 'Mototaxi, auto o moto con chofer verificado',       color: '#E4655A', img: 'https://upload.wikimedia.org/wikipedia/commons/thumb/8/8d/Jir%C3%B3n_Sucre_Pucallpa.jpg/500px-Jir%C3%B3n_Sucre_Pucallpa.jpg' },
-  { href: '/eventos',     icon: 'map',          titulo: 'Qué hacer',      sub: 'Yarinacocha, Boquerón, ferias y agenda cultural',   color: '#EBB05C', img: 'https://upload.wikimedia.org/wikipedia/commons/thumb/2/2c/Laguna_de_Yarinacocha_desde_un_bote_01.jpg/500px-Laguna_de_Yarinacocha_desde_un_bote_01.jpg' },
-  { href: '/explore',      icon: 'ramen_dining', titulo: 'Dónde comer',    sub: 'Huariques, menús del día y cocina de la selva',     color: '#E8894A', img: 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/11/Tacacho_con_cecina.jpg/500px-Tacacho_con_cecina.jpg' },
-  { href: '/trabajos',   icon: 'construction', titulo: 'Buscar trabajo',  sub: 'Técnicos de confianza y bolsa de empleo local',     color: '#3E9B5F', img: 'https://upload.wikimedia.org/wikipedia/commons/thumb/d/d4/Textiler%C3%ADa_shipiba_en_pucalla.jpg/500px-Textiler%C3%ADa_shipiba_en_pucalla.jpg' },
-  { href: '/explore',      icon: 'storefront',   titulo: 'Qué comprar',    sub: 'Pescado y carne fresca, abarrotes y artesanía',     color: '#D97742', img: 'https://upload.wikimedia.org/wikipedia/commons/thumb/7/73/Feria_Artesanal_por_el_Mes_Patrio%2C%2C_estudiantes_observando_las_l%C3%ADneas_shipibas.jpg/500px-Feria_Artesanal_por_el_Mes_Patrio%2C%2C_estudiantes_observando_las_l%C3%ADneas_shipibas.jpg' },
+  { href: '/eventos', icon: 'map', titulo: 'Qué hacer', sub: 'Yarinacocha, Boquerón, ferias y agenda cultural', color: '#EBB05C', img: 'https://upload.wikimedia.org/wikipedia/commons/thumb/2/2c/Laguna_de_Yarinacocha_desde_un_bote_01.jpg/500px-Laguna_de_Yarinacocha_desde_un_bote_01.jpg' },
+  { href: '/explore', icon: 'ramen_dining', titulo: 'Dónde comer', sub: 'Huariques, menús del día y cocina de la selva', color: '#E8894A', img: 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/11/Tacacho_con_cecina.jpg/500px-Tacacho_con_cecina.jpg' },
+  { href: '/trabajos', icon: 'construction', titulo: 'Buscar trabajo', sub: 'Técnicos de confianza y bolsa de empleo local', color: '#3E9B5F', img: 'https://upload.wikimedia.org/wikipedia/commons/thumb/d/d4/Textiler%C3%ADa_shipiba_en_pucalla.jpg/500px-Textiler%C3%ADa_shipiba_en_pucalla.jpg' },
+  { href: '/explore', icon: 'storefront', titulo: 'Qué comprar', sub: 'Pescado y carne fresca, abarrotes y artesanía', color: '#D97742', img: 'https://upload.wikimedia.org/wikipedia/commons/thumb/7/73/Feria_Artesanal_por_el_Mes_Patrio%2C%2C_estudiantes_observando_las_l%C3%ADneas_shipibas.jpg/500px-Feria_Artesanal_por_el_Mes_Patrio%2C%2C_estudiantes_observando_las_l%C3%ADneas_shipibas.jpg' },
 ];
 
 // Atajo a /negocios compartido vía DigitalizaNegocioBanner.
@@ -552,7 +552,9 @@ export default function HomeClient({ inicial }: { inicial: HomeData }) {
       {/* Portada rotativa + panel "Los 8 Portales de BogaHub" (lado a lado en escritorio) */}
       <div className="max-w-[1440px] mx-auto w-full lg:px-8 pt-0 lg:pt-6">
         <div className="lg:grid lg:grid-cols-[1.7fr_1fr] lg:gap-5 lg:items-stretch">
-          <PortadaCarrusel notas={notasRevista} promos={promoBanners} style={bannerStyle} cargando={pendientes.includes('revista') || pendientes.includes('promos')} />
+          <div className="rounded-2xl overflow-hidden">
+            <PortadaCarrusel notas={notasRevista} promos={promoBanners} style={bannerStyle} cargando={pendientes.includes('revista') || pendientes.includes('promos')} />
+          </div>
           <PortalesPanel />
         </div>
       </div>
@@ -695,51 +697,51 @@ export default function HomeClient({ inicial }: { inicial: HomeData }) {
 
         {/* Qué hacer en Pucallpa hoy — estilo tarjeta legible con fecha en calendario */}
         {queHacer.length > 0 && (
-        <section className="flex flex-col gap-4">
-          <SectionHead title="Qué hacer en Pucallpa hoy" href="/eventos" cta="Ver eventos" />
-          <div className={CAROUSEL} style={{ scrollbarWidth: 'none' }}>
-            {queHacer.map((e) => (
-              <Link
-                href={e.href || '/eventos'}
-                key={e.id}
-                className="min-w-[205px] w-[205px] lg:min-w-[238px] lg:w-[238px] bg-white border border-black/[0.06] overflow-hidden shadow-[0_6px_18px_rgba(0,0,0,0.04)] hover:shadow-md rounded-2xl snap-start group flex flex-col active:scale-[0.98] transition-all"
-              >
-                <div className="relative h-44 sm:h-48 overflow-hidden bg-[#f4f3ee] flex items-center justify-center">
-                  {e.img ? (
-                    <>
-                      <img aria-hidden loading="lazy" src={e.img} alt="" onError={(ev) => { ev.currentTarget.style.display = 'none'; }} className="absolute inset-0 w-full h-full object-cover blur-xl scale-125 opacity-60" />
-                      <img loading="lazy" src={e.img} alt={e.title} onError={(ev) => { ev.currentTarget.style.display = 'none'; }} className="relative z-[1] w-full h-full object-contain group-hover:scale-[1.03] transition-transform duration-500" />
-                    </>
-                  ) : (
-                    <span className="material-symbols-outlined text-[40px] text-secondary/35" aria-hidden>event</span>
-                  )}
+          <section className="flex flex-col gap-4">
+            <SectionHead title="Qué hacer en Pucallpa hoy" href="/eventos" cta="Ver eventos" />
+            <div className={CAROUSEL} style={{ scrollbarWidth: 'none' }}>
+              {queHacer.map((e) => (
+                <Link
+                  href={e.href || '/eventos'}
+                  key={e.id}
+                  className="min-w-[205px] w-[205px] lg:min-w-[238px] lg:w-[238px] bg-white border border-black/[0.06] overflow-hidden shadow-[0_6px_18px_rgba(0,0,0,0.04)] hover:shadow-md rounded-2xl snap-start group flex flex-col active:scale-[0.98] transition-all"
+                >
+                  <div className="relative h-44 sm:h-48 overflow-hidden bg-[#f4f3ee] flex items-center justify-center">
+                    {e.img ? (
+                      <>
+                        <img aria-hidden loading="lazy" src={e.img} alt="" onError={(ev) => { ev.currentTarget.style.display = 'none'; }} className="absolute inset-0 w-full h-full object-cover blur-xl scale-125 opacity-60" />
+                        <img loading="lazy" src={e.img} alt={e.title} onError={(ev) => { ev.currentTarget.style.display = 'none'; }} className="relative z-[1] w-full h-full object-contain group-hover:scale-[1.03] transition-transform duration-500" />
+                      </>
+                    ) : (
+                      <span className="material-symbols-outlined text-[40px] text-secondary/35" aria-hidden>event</span>
+                    )}
 
-                  {e.dia && e.mes ? (
-                    <span className="absolute z-[2] top-2.5 left-2.5 bg-white rounded-xl px-2.5 py-1.5 shadow-md text-center min-w-[40px] leading-none">
-                      <span className="block text-[15px] font-black text-[#102e24] leading-none">{e.dia}</span>
-                      <span className="block text-[9px] font-extrabold text-emerald-800 uppercase tracking-wider mt-0.5">{e.mes}</span>
+                    {e.dia && e.mes ? (
+                      <span className="absolute z-[2] top-2.5 left-2.5 bg-white rounded-xl px-2.5 py-1.5 shadow-md text-center min-w-[40px] leading-none">
+                        <span className="block text-[15px] font-black text-[#102e24] leading-none">{e.dia}</span>
+                        <span className="block text-[9px] font-extrabold text-emerald-800 uppercase tracking-wider mt-0.5">{e.mes}</span>
+                      </span>
+                    ) : (
+                      <span className="absolute z-[2] top-2.5 left-2.5 bg-white/95 backdrop-blur-sm text-on-surface text-[10px] font-bold px-2.5 py-1 rounded-full shadow-sm">
+                        {e.tag}
+                      </span>
+                    )}
+                  </div>
+                  <div className="p-3.5 flex flex-col gap-1 flex-1">
+                    <h4 className="font-headline-sm text-[13px] sm:text-sm font-extrabold text-on-surface line-clamp-2 leading-snug group-hover:text-primary transition-colors">
+                      {e.title}
+                    </h4>
+                    {e.lugar && (
+                      <span className="text-[11px] sm:text-xs text-secondary truncate">{e.lugar}</span>
+                    )}
+                    <span className="text-[11px] sm:text-xs font-extrabold text-emerald-700 mt-auto pt-1 truncate">
+                      {e.meta}
                     </span>
-                  ) : (
-                    <span className="absolute z-[2] top-2.5 left-2.5 bg-white/95 backdrop-blur-sm text-on-surface text-[10px] font-bold px-2.5 py-1 rounded-full shadow-sm">
-                      {e.tag}
-                    </span>
-                  )}
-                </div>
-                <div className="p-3.5 flex flex-col gap-1 flex-1">
-                  <h4 className="font-headline-sm text-[13px] sm:text-sm font-extrabold text-on-surface line-clamp-2 leading-snug group-hover:text-primary transition-colors">
-                    {e.title}
-                  </h4>
-                  {e.lugar && (
-                    <span className="text-[11px] sm:text-xs text-secondary truncate">{e.lugar}</span>
-                  )}
-                  <span className="text-[11px] sm:text-xs font-extrabold text-emerald-700 mt-auto pt-1 truncate">
-                    {e.meta}
-                  </span>
-                </div>
-              </Link>
-            ))}
-          </div>
-        </section>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          </section>
         )}
 
         {/* Digitaliza tu negocio — 4ta fila del Inicio */}
@@ -842,118 +844,118 @@ export default function HomeClient({ inicial }: { inicial: HomeData }) {
 
         {/* Más de la Revista — SEO */}
         {masRevista.length > 0 && (
-        <section className="flex flex-col gap-4">
-          <SectionHead title="Más de la Revista" href="/revista" cta="Ver revista" />
-          <div className={CAROUSEL} style={{ scrollbarWidth: 'none' }}>
-            {masRevista.map((n) => (
-              <Link href={n.href} key={n.key} className="min-w-[260px] w-[260px] lg:min-w-[300px] lg:w-[300px] snap-start group flex flex-col">
-                <div className="relative aspect-[16/10] overflow-hidden rounded-2xl bg-surface-container-low">
-                  <img loading="lazy" src={n.img} alt={n.title} className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/75 to-transparent" />
-                  <span className="absolute top-2 left-2 bg-white text-on-surface text-[9px] font-label-md px-2 py-0.5 uppercase tracking-wider">{n.cat}</span>
-                  <h3 className="absolute inset-x-0 bottom-0 p-3 font-headline-sm text-white text-sm leading-tight line-clamp-2">{n.title}</h3>
-                </div>
-              </Link>
-            ))}
-          </div>
-        </section>
-        )}
-
-        {/* Trabajos y oficios — solo datos reales; sin ninguno, no se muestra */}
-        {(empleosHome.length > 0 || oficiosHome.length > 0) && (
-        <section className="flex flex-col gap-4">
-          <SectionHead title="Trabajos" href="/trabajos" cta="Ver todo" />
-
-          {empleosHome.length > 0 && (
+          <section className="flex flex-col gap-4">
+            <SectionHead title="Más de la Revista" href="/revista" cta="Ver revista" />
             <div className={CAROUSEL} style={{ scrollbarWidth: 'none' }}>
-              {empleosHome.map((e) => (
-                <Link
-                  href="/trabajos"
-                  key={e.id}
-                  className="group min-w-[260px] w-[260px] lg:min-w-[290px] lg:w-[290px] snap-start shrink-0 self-start bg-white border border-surface-container-highest rounded-2xl p-3 flex flex-col gap-2.5 shadow-sm hover:border-primary/30 hover:shadow-md transition-all"
-                >
-                  <div className="flex items-start gap-3">
-                    <div className="w-14 h-14 rounded-xl overflow-hidden shrink-0 bg-primary-fixed flex items-center justify-center">
-                      {e.img ? (
-                        <img src={e.img} alt={e.puesto} loading="lazy" referrerPolicy="no-referrer" className="w-full h-full object-cover" />
-                      ) : (
-                        <span className="material-symbols-outlined text-primary text-[24px]">work</span>
-                      )}
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <h3 className="font-headline-sm text-sm text-on-surface leading-tight line-clamp-2">{e.puesto}</h3>
-                      <span className="block font-label-md text-[11px] text-secondary line-clamp-1 mt-0.5">{[e.negocio, e.zona].filter(Boolean).join(' · ')}</span>
-                    </div>
-                  </div>
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    {e.tipo && <span className="bg-surface-container-low text-secondary text-[10px] font-label-md px-2 py-0.5 rounded-full border border-surface-container-highest">{e.tipo}</span>}
-                    {e.pago && <span className="bg-primary-fixed text-primary text-[10px] font-label-md px-2 py-0.5 rounded-full">{e.pago}</span>}
-                    {haceCuanto(e.subido) && <span className="text-secondary/70 font-label-md text-[10px] ml-auto">{haceCuanto(e.subido)}</span>}
+              {masRevista.map((n) => (
+                <Link href={n.href} key={n.key} className="min-w-[260px] w-[260px] lg:min-w-[300px] lg:w-[300px] snap-start group flex flex-col">
+                  <div className="relative aspect-[16/10] overflow-hidden rounded-2xl bg-surface-container-low">
+                    <img loading="lazy" src={n.img} alt={n.title} className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/75 to-transparent" />
+                    <span className="absolute top-2 left-2 bg-white text-on-surface text-[9px] font-label-md px-2 py-0.5 uppercase tracking-wider">{n.cat}</span>
+                    <h3 className="absolute inset-x-0 bottom-0 p-3 font-headline-sm text-white text-sm leading-tight line-clamp-2">{n.title}</h3>
                   </div>
                 </Link>
               ))}
             </div>
-          )}
+          </section>
+        )}
 
-          {oficiosHome.length > 0 && (
+        {/* Trabajos y oficios — solo datos reales; sin ninguno, no se muestra */}
+        {(empleosHome.length > 0 || oficiosHome.length > 0) && (
+          <section className="flex flex-col gap-4">
+            <SectionHead title="Trabajos" href="/trabajos" cta="Ver todo" />
+
+            {empleosHome.length > 0 && (
+              <div className={CAROUSEL} style={{ scrollbarWidth: 'none' }}>
+                {empleosHome.map((e) => (
+                  <Link
+                    href="/trabajos"
+                    key={e.id}
+                    className="group min-w-[260px] w-[260px] lg:min-w-[290px] lg:w-[290px] snap-start shrink-0 self-start bg-white border border-surface-container-highest rounded-2xl p-3 flex flex-col gap-2.5 shadow-sm hover:border-primary/30 hover:shadow-md transition-all"
+                  >
+                    <div className="flex items-start gap-3">
+                      <div className="w-14 h-14 rounded-xl overflow-hidden shrink-0 bg-primary-fixed flex items-center justify-center">
+                        {e.img ? (
+                          <img src={e.img} alt={e.puesto} loading="lazy" referrerPolicy="no-referrer" className="w-full h-full object-cover" />
+                        ) : (
+                          <span className="material-symbols-outlined text-primary text-[24px]">work</span>
+                        )}
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <h3 className="font-headline-sm text-sm text-on-surface leading-tight line-clamp-2">{e.puesto}</h3>
+                        <span className="block font-label-md text-[11px] text-secondary line-clamp-1 mt-0.5">{[e.negocio, e.zona].filter(Boolean).join(' · ')}</span>
+                      </div>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      {e.tipo && <span className="bg-surface-container-low text-secondary text-[10px] font-label-md px-2 py-0.5 rounded-full border border-surface-container-highest">{e.tipo}</span>}
+                      {e.pago && <span className="bg-primary-fixed text-primary text-[10px] font-label-md px-2 py-0.5 rounded-full">{e.pago}</span>}
+                      {haceCuanto(e.subido) && <span className="text-secondary/70 font-label-md text-[10px] ml-auto">{haceCuanto(e.subido)}</span>}
+                    </div>
+                  </Link>
+                ))}
+              </div>
+            )}
+
+            {oficiosHome.length > 0 && (
+              <div className={CAROUSEL} style={{ scrollbarWidth: 'none' }}>
+                {oficiosHome.map((s) => (
+                  <Link href="/trabajos" key={s.id} className="min-w-[240px] w-[240px] lg:min-w-[280px] lg:w-[280px] snap-start shrink-0 bg-white border border-surface-container-highest rounded-2xl p-3 flex items-center gap-3 shadow-sm hover:border-primary/30 hover:shadow-md transition-all">
+                    <div className="w-14 h-14 rounded-xl overflow-hidden shrink-0 bg-surface-container-low">
+                      {s.img ? (
+                        <img loading="lazy" src={s.img} alt={s.nombre} className="w-full h-full object-cover" />
+                      ) : (
+                        <div className="w-full h-full flex items-center justify-center text-secondary/40"><span className="material-symbols-outlined text-[24px]">construction</span></div>
+                      )}
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <span className="font-headline-sm text-sm text-on-surface leading-tight line-clamp-1">{s.nombre}</span>
+                      <span className="block font-label-md text-[11px] text-secondary line-clamp-1">{s.oficio}</span>
+                      <span className="font-label-md text-[10px] text-secondary/70 flex items-center gap-0.5 mt-0.5">
+                        <span className="material-symbols-outlined text-[12px]">location_on</span>{s.zona}
+                      </span>
+                    </div>
+                  </Link>
+                ))}
+              </div>
+            )}
+          </section>
+        )}
+
+        {/* Dónde quedarte — solo avisos reales; sin ninguno, no se muestra */}
+        {inmueblesHome.length > 0 && (
+          <section className="flex flex-col gap-4">
+            <SectionHead title="Dónde quedarte" href="/inmuebles" cta="Ver inmuebles" />
             <div className={CAROUSEL} style={{ scrollbarWidth: 'none' }}>
-              {oficiosHome.map((s) => (
-                <Link href="/trabajos" key={s.id} className="min-w-[240px] w-[240px] lg:min-w-[280px] lg:w-[280px] snap-start shrink-0 bg-white border border-surface-container-highest rounded-2xl p-3 flex items-center gap-3 shadow-sm hover:border-primary/30 hover:shadow-md transition-all">
-                  <div className="w-14 h-14 rounded-xl overflow-hidden shrink-0 bg-surface-container-low">
-                    {s.img ? (
-                      <img loading="lazy" src={s.img} alt={s.nombre} className="w-full h-full object-cover" />
-                    ) : (
-                      <div className="w-full h-full flex items-center justify-center text-secondary/40"><span className="material-symbols-outlined text-[24px]">construction</span></div>
-                    )}
+              {inmueblesHome.map((a) => (
+                <Link href="/inmuebles" key={a.id} className="min-w-[220px] w-[220px] lg:min-w-[260px] lg:w-[260px] bg-white border border-surface-container-highest overflow-hidden shadow-sm rounded-2xl snap-start group flex flex-col">
+                  <div className="relative h-32 overflow-hidden bg-surface-container-low">
+                    {a.img ? <img src={a.img} alt={a.titulo} loading="lazy" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" /> : <div className="w-full h-full flex items-center justify-center text-secondary/30"><span className="material-symbols-outlined text-[36px]">real_estate_agent</span></div>}
+                    <span className="absolute top-2 left-2 bg-black/70 backdrop-blur-sm text-white text-[10px] font-label-md px-2 py-0.5 rounded-full uppercase tracking-wider">{a.tag}</span>
+                    <span className="absolute bottom-2 right-2 bg-white text-primary font-price-lg text-sm px-2 py-0.5 shadow-sm">{a.precio}</span>
                   </div>
-                  <div className="min-w-0 flex-1">
-                    <span className="font-headline-sm text-sm text-on-surface leading-tight line-clamp-1">{s.nombre}</span>
-                    <span className="block font-label-md text-[11px] text-secondary line-clamp-1">{s.oficio}</span>
-                    <span className="font-label-md text-[10px] text-secondary/70 flex items-center gap-0.5 mt-0.5">
-                      <span className="material-symbols-outlined text-[12px]">location_on</span>{s.zona}
+                  <div className="p-3">
+                    <h4 className="font-headline-sm text-sm text-on-surface line-clamp-2 leading-tight">{a.titulo}</h4>
+                    <span className="font-label-md text-[11px] text-secondary flex items-center gap-0.5 mt-1">
+                      <span className="material-symbols-outlined text-[12px] shrink-0">location_on</span><span className="truncate">{a.zona}</span>
                     </span>
                   </div>
                 </Link>
               ))}
             </div>
-          )}
-        </section>
-        )}
-
-        {/* Dónde quedarte — solo avisos reales; sin ninguno, no se muestra */}
-        {inmueblesHome.length > 0 && (
-        <section className="flex flex-col gap-4">
-          <SectionHead title="Dónde quedarte" href="/inmuebles" cta="Ver inmuebles" />
-          <div className={CAROUSEL} style={{ scrollbarWidth: 'none' }}>
-            {inmueblesHome.map((a) => (
-              <Link href="/inmuebles" key={a.id} className="min-w-[220px] w-[220px] lg:min-w-[260px] lg:w-[260px] bg-white border border-surface-container-highest overflow-hidden shadow-sm rounded-2xl snap-start group flex flex-col">
-                <div className="relative h-32 overflow-hidden bg-surface-container-low">
-                  {a.img ? <img src={a.img} alt={a.titulo} loading="lazy" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" /> : <div className="w-full h-full flex items-center justify-center text-secondary/30"><span className="material-symbols-outlined text-[36px]">real_estate_agent</span></div>}
-                  <span className="absolute top-2 left-2 bg-black/70 backdrop-blur-sm text-white text-[10px] font-label-md px-2 py-0.5 rounded-full uppercase tracking-wider">{a.tag}</span>
-                  <span className="absolute bottom-2 right-2 bg-white text-primary font-price-lg text-sm px-2 py-0.5 shadow-sm">{a.precio}</span>
-                </div>
-                <div className="p-3">
-                  <h4 className="font-headline-sm text-sm text-on-surface line-clamp-2 leading-tight">{a.titulo}</h4>
-                  <span className="font-label-md text-[11px] text-secondary flex items-center gap-0.5 mt-1">
-                    <span className="material-symbols-outlined text-[12px] shrink-0">location_on</span><span className="truncate">{a.zona}</span>
-                  </span>
-                </div>
-              </Link>
-            ))}
-          </div>
-        </section>
+          </section>
         )}
 
         {/* Sorteos — oculto temporalmente para clientes */}
         {false && sorteosHome.length > 0 && (
-        <section className="flex flex-col gap-4">
-          <SectionHead title="Sorteos" href="/sorteos" cta="Ver sorteos" />
-          <CarruselSorteos items={sorteosHome} />
-        </section>
+          <section className="flex flex-col gap-4">
+            <SectionHead title="Sorteos" href="/sorteos" cta="Ver sorteos" />
+            <CarruselSorteos items={sorteosHome} />
+          </section>
         )}
 
         {/* Viajes & Transporte — solo con rutas reales cargadas */}
-        {viajesHome.length > 0 && (        <section className="flex flex-col gap-4">
+        {viajesHome.length > 0 && (<section className="flex flex-col gap-4">
           <SectionHead title="Pasajes desde Pucallpa" href="/viajes" cta="Ver rutas" />
           <div className={CAROUSEL} style={{ scrollbarWidth: 'none' }}>
             {viajesHome.map((v) => (
