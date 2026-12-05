@@ -8,6 +8,7 @@ export type Hub = { href: string; label: string; long?: string; icon: string; ap
 export const HUBS: Hub[] = [
   { href: '/',            label: 'Inicio',      icon: 'home' },
   { href: '/explore',     label: 'Market',      icon: 'storefront' },
+  { href: '/revista',     label: 'Revista',     icon: 'menu_book' },
   { href: '/eventos',     label: 'Eventos',     icon: 'celebration' },
   // Taxi Seguro y Sorteos pausados temporalmente para clientes (los ve solo el superadmin):
   // { href: '/transporte',  label: 'Taxi Seguro', icon: 'local_taxi' },
@@ -16,7 +17,6 @@ export const HUBS: Hub[] = [
   { href: '/productos',   label: 'Productos',   icon: 'inventory_2' },
   { href: '/inmuebles',   label: 'Inmuebles',   icon: 'real_estate_agent' },
   // { href: '/sorteos',     label: 'Sorteos',     icon: 'confirmation_number' },
-  { href: '/revista',     label: 'Revista',     icon: 'menu_book' },
   { href: '/negocios',    label: 'Negocios',    long: 'Para Negocios', icon: 'work', apart: true },
 ];
 
