@@ -4,8 +4,6 @@ import React, { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import AppHeader from '@/components/AppHeader';
-import FacebookFeedEmbed from '@/components/FacebookFeedEmbed';
-import { supabase } from '@/lib/supabase';
 import { useCart } from '@/context/CartContext';
 import { fetchNotasRevista } from '@/lib/revista';
 import { fetchBanners, fetchCatalogo } from '@/lib/catalogo';
@@ -598,15 +596,14 @@ export default function HomeClient({ inicial }: { inicial: HomeData }) {
           </section>
         )}
 
-        {/* Vuelos + Publicaciones de Facebook al costado */}
-        <VuelosYFacebook>
-          <Link
-            href="/viajes?medio=aereo"
-            className="group relative overflow-hidden rounded-2xl text-white p-5 sm:p-7 lg:px-9 lg:py-8 lg:pr-16 flex items-center justify-between gap-4 active:scale-[0.99] transition-transform shadow-sm h-full"
-            style={{
-              background: 'linear-gradient(135deg, #121036 0%, #3c1c57 46%, #8e3560 78%, #d47a57 100%)',
-            }}
-          >
+        {/* Vuelos: banner ilustrado puerta al buscador de /viajes */}
+        <Link
+          href="/viajes?medio=aereo"
+          className="group relative overflow-hidden rounded-2xl text-white p-5 sm:p-7 lg:px-9 lg:py-8 lg:pr-16 flex items-center justify-between gap-4 active:scale-[0.99] transition-transform shadow-sm"
+          style={{
+            background: 'linear-gradient(135deg, #121036 0%, #3c1c57 46%, #8e3560 78%, #d47a57 100%)',
+          }}
+        >
           {/* Arte vectorial del atardecer amazónico, sol, río, trayectoria y avión */}
           <svg
             aria-hidden="true"
@@ -692,7 +689,8 @@ export default function HomeClient({ inicial }: { inicial: HomeData }) {
             </div>
           </div>
         </Link>
-        </VuelosYFacebook>
+
+        {/* Qué hacer en Pucallpa hoy — estilo tarjeta legible con fecha en calendario */}
         {queHacer.length > 0 && (
         <section className="flex flex-col gap-4">
           <SectionHead title="Qué hacer en Pucallpa hoy" href="/eventos" cta="Ver eventos" />
@@ -988,30 +986,5 @@ export default function HomeClient({ inicial }: { inicial: HomeData }) {
 
       </main>
     </>
-  );
-}
-
-function VuelosYFacebook({ children }: { children: React.ReactNode }) {
-  const [fbUrls, setFbUrls] = React.useState<string>('');
-  React.useEffect(() => {
-    supabase
-      .from('site_settings')
-      .select('valor')
-      .eq('clave', 'facebook_post_urls')
-      .maybeSingle()
-      .then(({ data }) => {
-        if (data) setFbUrls(String(data.valor ?? '').trim());
-      });
-  }, []);
-
-  if (!fbUrls) return <>{children}</>;
-
-  return (
-    <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
-      <div className="lg:col-span-7 flex flex-col">{children}</div>
-      <div className="lg:col-span-5">
-        <FacebookFeedEmbed postUrls={fbUrls} compact />
-      </div>
-    </div>
   );
 }
