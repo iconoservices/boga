@@ -115,26 +115,24 @@ export default function BottomNav() {
           </button>
         </div>
 
-        {/* Pastilla separada de Perfil al lado derecho */}
-        <Link
-          href="/profile"
-          aria-label="Mi perfil"
-          className={`shrink-0 w-[54px] h-[54px] rounded-full flex flex-col items-center justify-center backdrop-blur-md border shadow-[0_8px_28px_rgba(0,0,0,0.14)] transition-transform duration-150 active:scale-90 ${
-            esconder ? 'pointer-events-none' : 'pointer-events-auto'
-          } ${
-            pathname.startsWith('/profile')
-              ? 'bg-primary-fixed text-primary border-primary/30'
-              : 'bg-surface-container-lowest/95 text-secondary border-surface-container-highest'
-          }`}
-        >
-          <span
-            className="material-symbols-outlined text-[22px] leading-none"
-            style={pathname.startsWith('/profile') ? { fontVariationSettings: "'FILL' 1" } : {}}
+        {/* Pastilla separada de Perfil al lado derecho (solo visible en /profile) */}
+        {pathname.startsWith('/profile') && (
+          <Link
+            href="/profile"
+            aria-label="Mi perfil"
+            className={`shrink-0 w-[54px] h-[54px] rounded-full flex flex-col items-center justify-center backdrop-blur-md border shadow-[0_8px_28px_rgba(0,0,0,0.14)] transition-transform duration-150 active:scale-90 bg-primary-fixed text-primary border-primary/30 ${
+              esconder ? 'pointer-events-none' : 'pointer-events-auto'
+            }`}
           >
-            person
-          </span>
-          <span className="font-label-md text-[9px] mt-0.5 leading-none">Perfil</span>
-        </Link>
+            <span
+              className="material-symbols-outlined text-[22px] leading-none"
+              style={{ fontVariationSettings: "'FILL' 1" }}
+            >
+              person
+            </span>
+            <span className="font-label-md text-[9px] mt-0.5 leading-none">Perfil</span>
+          </Link>
+        )}
       </nav>
 
       {/* Hoja "Todo BogaHub" */}
