@@ -1,8 +1,9 @@
 "use client";
 
 import Link from 'next/link';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { usePathname } from 'next/navigation';
+import { HUBS } from '@/lib/hubs';
 import { useCart } from '@/context/CartContext';
 import { useAuth } from '@/context/AuthContext';
 import SectionNav from '@/components/SectionNav';
@@ -32,6 +33,7 @@ export default function AppHeader({
 }: AppHeaderProps) {
   const { cartCount: contextCartCount, setIsCartOpen } = useCart();
   const { user } = useAuth();
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const instalarApp = useInstalarBoga();
   const pathname = usePathname();
   const ocultoScroll = useOcultarAlScroll();
@@ -259,6 +261,44 @@ export default function AppHeader({
         </div>
       </div>
 
+      {/* Menú móvil desplegable desde las 3 rayitas */}
+      {mobileMenuOpen && (
+        <div
+          className="lg:hidden fixed inset-0 z-[80] bg-black/40 flex justify-end"
+          onClick={() => setMobileMenuOpen(false)}
+        >
+          <nav
+            aria-label="Menú principal"
+            onClick={(e) => e.stopPropagation()}
+            className="w-72 max-w-[82vw] h-full bg-surface-container-lowest shadow-2xl p-5 flex flex-col gap-3 overflow-y-auto"
+          >
+            <div className="flex items-center justify-between pb-2 border-b border-surface-container-high">
+              <span className="font-headline-sm font-extrabold text-base text-on-surface">Todo BogaHub</span>
+              <button
+                type="button"
+                onClick={() => setMobileMenuOpen(false)}
+                aria-label="Cerrar menú"
+                className="w-8 h-8 rounded-full hover:bg-surface-container-high flex items-center justify-center text-secondary"
+              >
+                <span className="material-symbols-outlined text-[20px]">close</span>
+              </button>
+            </div>
+            <div className="flex flex-col gap-1">
+              {HUBS.map((h) => (
+                <Link
+                  key={h.href}
+                  href={h.href}
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-surface-container-low text-on-surface font-label-md text-sm font-semibold"
+                >
+                  <span className="material-symbols-outlined text-[20px] text-primary">{h.icon}</span>
+                  <span>{h.long || h.label}</span>
+                </Link>
+              ))}
+            </div>
+          </nav>
+        </div>
+      )}
     </header>
   );
 }
