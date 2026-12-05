@@ -20,11 +20,11 @@ const enModoApp = () =>
 
 export default function InstalarBogaPrompt() {
   const pathname = usePathname();
-  const { mostrar, puede, instalar } = useInstalarBoga();
+  const { mostrar, instalar } = useInstalarBoga();
   const [visible, setVisible] = useState(false);
 
   const permitida = RUTAS.has((pathname || '').split('/')[1] || '');
-  const elegible = permitida && mostrar && puede;
+  const elegible = permitida && mostrar;
 
   useEffect(() => {
     if (!elegible || enModoApp()) { setVisible(false); return; }
