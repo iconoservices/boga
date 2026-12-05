@@ -550,11 +550,9 @@ export default function HomeClient({ inicial }: { inicial: HomeData }) {
       <BuscadorMovilInicio />
 
       {/* Portada rotativa + panel "Los 8 Portales de BogaHub" (lado a lado en escritorio) */}
-      <div className="max-w-[1440px] mx-auto w-full px-container-margin lg:px-8 pt-0 lg:pt-6">
+      <div className="max-w-[1440px] mx-auto w-full lg:px-8 pt-0 lg:pt-6">
         <div className="lg:grid lg:grid-cols-[1.7fr_1fr] lg:gap-5 lg:items-stretch">
-          <div className="rounded-2xl overflow-hidden shadow-sm">
-            <PortadaCarrusel notas={notasRevista} promos={promoBanners} style={bannerStyle} cargando={pendientes.includes('revista') || pendientes.includes('promos')} />
-          </div>
+          <PortadaCarrusel notas={notasRevista} promos={promoBanners} style={bannerStyle} cargando={pendientes.includes('revista') || pendientes.includes('promos')} />
           <PortalesPanel />
         </div>
       </div>
