@@ -86,7 +86,7 @@ export default function ProfilePage() {
       email: authUser.email || '',
       phone: '',
       address: '',
-      avatar: '',
+      avatar: authUser.user_metadata?.avatar_url || authUser.user_metadata?.picture || '',
       joinedDate: authUser.created_at
         ? new Date(authUser.created_at).toLocaleDateString('es-PE', { month: 'long', year: 'numeric' })
         : '',
@@ -206,8 +206,17 @@ export default function ProfilePage() {
           <div className="w-full lg:col-span-4 flex flex-col gap-4 lg:sticky lg:top-24">
             {/* Hero / Avatar Card */}
             <div className="bg-gradient-to-r from-on-surface to-inverse-surface rounded-2xl p-4 sm:p-5 flex items-center gap-3.5 shadow-md text-white">
-              <div className="w-12 h-12 rounded-full bg-gradient-to-r from-primary to-primary-container flex items-center justify-center shrink-0 shadow-md">
-                <span className="font-bold text-lg text-white">{initials}</span>
+              <div className="w-12 h-12 rounded-full bg-gradient-to-r from-primary to-primary-container flex items-center justify-center shrink-0 shadow-md overflow-hidden">
+                {user.avatar ? (
+                  <img
+                    src={user.avatar}
+                    alt={user.name}
+                    className="w-full h-full object-cover"
+                    referrerPolicy="no-referrer"
+                  />
+                ) : (
+                  <span className="font-bold text-lg text-white">{initials}</span>
+                )}
               </div>
               <div className="flex-1 min-w-0">
                 <p className="text-white/50 text-[10px] uppercase tracking-wider mb-0.5 font-bold">Bienvenido 👋</p>

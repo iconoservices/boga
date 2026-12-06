@@ -22,7 +22,7 @@ const LLAVE = 'boga_push_aviso';
 const ESPERA_DIAS = 1;   // como mucho una vez al día
 // Solo lo usa el rechazo del permiso del navegador ('denegado'): ahí ya no se puede volver a pedir.
 const MAX_RECHAZOS = 5;
-const ESPERA_INICIAL_MS = 2_000;
+const ESPERA_INICIAL_MS = 12_000;
 
 // Solo pantallas de BogaHub donde tiene sentido (nunca dentro de una tienda ni del panel)
 // Las pantallas de BogaHub (lib/rutasHub.ts, sin la barra) + Explorar y Promociones.

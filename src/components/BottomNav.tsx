@@ -74,9 +74,8 @@ export default function BottomNav() {
 
       <nav
         aria-label="Navegación principal"
-        className={`fixed inset-x-3 bottom-[max(20px,calc(env(safe-area-inset-bottom)+12px))] z-50 flex items-center justify-center gap-2 pointer-events-none lg:hidden transition-all duration-300 ease-out ${
-          esconder ? 'translate-y-[calc(100%+36px)] opacity-0' : 'translate-y-0 opacity-100'
-        }`}
+        className={`fixed inset-x-3 bottom-[max(20px,calc(env(safe-area-inset-bottom)+12px))] z-50 flex items-center justify-center gap-2 pointer-events-none lg:hidden transition-all duration-300 ease-out ${esconder ? 'translate-y-[calc(100%+36px)] opacity-0' : 'translate-y-0 opacity-100'
+          }`}
       >
         <div className={`flex items-stretch flex-1 min-w-0 max-w-[380px] rounded-full overflow-hidden bg-surface-container-lowest/95 dark:bg-inverse-surface/95 backdrop-blur-md border border-surface-container-highest shadow-[0_8px_28px_rgba(0,0,0,0.14)] p-1.5 ${esconder ? 'pointer-events-none' : 'pointer-events-auto'}`}>
           <div
@@ -90,11 +89,10 @@ export default function BottomNav() {
                   key={item.href}
                   href={item.href}
                   ref={isActive ? activeRef : undefined}
-                  className={`snap-start shrink-0 min-w-[58px] flex flex-col items-center justify-center rounded-full px-2.5 py-1.5 transition-transform duration-150 active:scale-90 ${
-                    isActive
-                      ? 'bg-primary-fixed text-primary dark:bg-primary-container dark:text-on-primary-container'
-                      : 'text-secondary dark:text-secondary-fixed-dim hover:bg-surface-container-high'
-                  }`}
+                  className={`snap-start shrink-0 min-w-[58px] flex flex-col items-center justify-center rounded-full px-2.5 py-1.5 transition-transform duration-150 active:scale-90 ${isActive
+                    ? 'bg-primary-fixed text-primary dark:bg-primary-container dark:text-on-primary-container'
+                    : 'text-secondary dark:text-secondary-fixed-dim hover:bg-surface-container-high'
+                    }`}
                 >
                   <span
                     className="material-symbols-outlined text-[22px] leading-none"
@@ -151,15 +149,13 @@ export default function BottomNav() {
 
       {/* Hoja "Todo BogaHub" */}
       <div
-        className={`lg:hidden fixed inset-0 z-[70] transition-opacity duration-200 ${
-          sheetOpen ? 'opacity-100' : 'opacity-0 pointer-events-none'
-        }`}
+        className={`lg:hidden fixed inset-0 z-[70] transition-opacity duration-200 ${sheetOpen ? 'opacity-100' : 'opacity-0 pointer-events-none'
+          }`}
       >
         <div className="absolute inset-0 bg-black/45" onClick={() => setSheetOpen(false)} aria-hidden="true" />
         <div
-          className={`absolute bottom-0 left-0 right-0 bg-surface rounded-t-2xl pb-[max(16px,env(safe-area-inset-bottom))] shadow-[0_-8px_28px_rgba(0,0,0,0.22)] transition-transform duration-300 ease-out ${
-            sheetOpen ? 'translate-y-0' : 'translate-y-full'
-          }`}
+          className={`absolute bottom-0 left-0 right-0 bg-surface rounded-t-2xl pb-[max(16px,env(safe-area-inset-bottom))] shadow-[0_-8px_28px_rgba(0,0,0,0.22)] transition-transform duration-300 ease-out ${sheetOpen ? 'translate-y-0' : 'translate-y-full'
+            }`}
         >
           <div className="pt-3 pb-1 flex justify-center">
             <span className="w-10 h-1 rounded-full bg-surface-container-high" />
@@ -182,11 +178,10 @@ export default function BottomNav() {
                   key={item.href}
                   href={item.href}
                   onClick={() => setSheetOpen(false)}
-                  className={`flex flex-col items-center gap-1.5 p-3 rounded-xl text-center transition-colors ${
-                    isActive
-                      ? 'bg-primary-fixed text-primary'
-                      : 'text-on-surface hover:bg-surface-container-low'
-                  }`}
+                  className={`flex flex-col items-center gap-1.5 p-3 rounded-xl text-center transition-colors ${isActive
+                    ? 'bg-primary-fixed text-primary'
+                    : 'text-on-surface hover:bg-surface-container-low'
+                    }`}
                 >
                   <span
                     className="material-symbols-outlined text-[24px]"

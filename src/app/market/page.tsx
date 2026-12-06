@@ -646,7 +646,7 @@ export default function Home() {
                 <p className="text-secondary font-body-md text-sm">Todavía no hay productos de tiendas dinámicas en esta categoría.</p>
               </div>
             )}
-            <div className="columns-2 md:columns-3 lg:columns-4 xl:columns-5 gap-3 space-y-3">
+            <div className="grid grid-cols-2 lg:grid-cols-4 xl:grid-cols-5 gap-4 lg:gap-stack-lg">
               {productosVista(sections.find(s => s.id === activeCategory)?.products || []).map((p: any, idx) => {
                 const isFav = esFav(p);
                 const storeSlug = p.slug || p.store;
@@ -658,10 +658,10 @@ export default function Home() {
                     href={targetHref}
                     target={isExternal ? '_blank' : undefined}
                     rel={isExternal ? 'noopener' : undefined}
-                    className="break-inside-avoid block group cursor-pointer"
+                    className="col-span-1 bg-white rounded-2xl shadow-[0_15px_15px_rgba(0,0,0,0.04)] border border-surface-container-highest overflow-hidden group flex flex-col"
                   >
-                    <div className="relative rounded-xl overflow-hidden bg-surface-container-low">
-                      <img loading="lazy" decoding="async" className="w-full h-auto object-cover group-hover:scale-105 transition-transform duration-500" src={p.img} alt={p.name} />
+                    <div className="relative aspect-square overflow-hidden bg-surface-container-low p-4">
+                      <img loading="lazy" decoding="async" className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-500" src={p.img} alt={p.name} />
                       <button
                         onClick={(e) => {
                           e.preventDefault();
@@ -672,17 +672,31 @@ export default function Home() {
                       >
                         <span className="material-symbols-outlined text-[18px] text-secondary" style={isFav ? { fontVariationSettings: "'FILL' 1" } : {}}>favorite</span>
                       </button>
-                      <div className={`absolute top-2 left-2 text-white text-[10px] font-black px-2 py-0.5 rounded-lg ${p.esCombo ? 'bg-gradient-to-r from-amber-500 to-orange-500' :
-                        p.badge === 'Oferta' ? 'bg-red-500' : 'bg-primary'
-                        }`}>{p.esCombo ? '🔥 Combo' : p.badge}</div>
+                      {(p.esCombo || p.badge) && (
+                        <div className={`absolute top-2 left-2 text-white text-[10px] font-black px-2 py-0.5 rounded-lg ${p.esCombo ? 'bg-gradient-to-r from-amber-500 to-orange-500' :
+                          p.badge === 'Oferta' ? 'bg-red-500' : 'bg-primary'
+                          }`}>{p.esCombo ? '🔥 Combo' : p.badge}</div>
+                      )}
+                      {p.store && (
+                        <div className="absolute bottom-2 left-2 bg-white/95 backdrop-blur-sm shadow-sm rounded-lg px-2 py-1 flex items-center gap-1 border border-surface-container-highest">
+                          {p.logo ? (
+                            <img loading="lazy" decoding="async" alt={p.store} className="w-3.5 h-3.5 rounded-full object-cover" src={p.logo} />
+                          ) : (
+                            <span className="w-3.5 h-3.5 rounded-full bg-surface-container-highest flex items-center justify-center text-[7px] font-bold text-secondary shrink-0">{p.store?.charAt(0)}</span>
+                          )}
+                          <span className="text-[9px] font-label-md text-on-surface uppercase truncate max-w-[65px]">{p.store}</span>
+                        </div>
+                      )}
                     </div>
                     <div className="p-3 flex flex-col flex-1 justify-between">
                       <div>
-                        <h4 className="font-headline-sm text-sm text-on-surface line-clamp-1 group-hover:text-primary transition-colors">{p.name}</h4>
-                        {(p as any).original && <span className="text-secondary text-[11px] line-through">{(p as any).original}</span>}
+                        <h4 className="font-headline-sm text-sm text-on-surface line-clamp-1">{p.name}</h4>
                       </div>
                       <div className="flex justify-between items-center pt-2 mt-auto">
-                        <span className={`font-price-lg ${(p as any).original ? 'text-red-600' : 'text-slate-900'} font-bold text-base`}>{p.price}</span>
+                        <span className={`font-price-lg ${(p as any).original ? 'text-red-600' : 'text-slate-900'} font-bold text-base`}>
+                          {p.price}
+                          {(p as any).original && <span className="ml-1.5 text-[11px] font-normal text-secondary line-through">{(p as any).original}</span>}
+                        </span>
                       </div>
                     </div>
                   </Link>
