@@ -36,7 +36,7 @@ function ExploreContenido() {
   const seccion: 'productos' | 'servicios' = vista === 'servicios' ? 'servicios' : 'productos';
   const [allProducts, setAllProducts] = useState<any[]>([]);
   const [showAllSubCategories, setShowAllSubCategories] = useState(false);
-  
+
   const { addToCart, cartCount, setIsCartOpen } = useCart();
   const [addedItems, setAddedItems] = useState<Record<string, boolean>>({});
   const [activeSort, setActiveSort] = useState('Populares');
@@ -51,7 +51,7 @@ function ExploreContenido() {
     const fetchRealData = async () => {
       // 1. Fetch dynamic stores
       const { stores: dbStoresData, products: dbProductsData } = await fetchCatalogo();
-      
+
       const allStores: Record<string, any> = {};
       if (dbStoresData) {
         dbStoresData.forEach((s: any) => {
@@ -80,7 +80,7 @@ function ExploreContenido() {
           else if (storeCategory.includes('salud') || storeCategory.includes('belleza')) macroCat = 'Salud';
           else if (storeCategory.includes('restaurante') || storeCategory.includes('comida')) macroCat = 'Comida';
           else if (storeCategory.includes('servicio')) macroCat = 'Servicios';
-          
+
           return {
             name: s.name,
             slug: s.slug,
@@ -116,8 +116,8 @@ function ExploreContenido() {
           const sProducts = formattedProducts.filter(p => p.slug === s.slug).slice(0, 5);
           return {
             ...s,
-            products: sProducts.length > 0 
-              ? sProducts.map(p => ({ name: p.title, price: p.price, original: p.original, img: p.image, status: p.status })) 
+            products: sProducts.length > 0
+              ? sProducts.map(p => ({ name: p.title, price: p.price, original: p.original, img: p.image, status: p.status }))
               : s.products
           };
         }));
@@ -247,7 +247,7 @@ function ExploreContenido() {
                 if (catId === 'Para ti') title = 'Productos para ti 🎁';
                 if (catId === 'Descubre más') title = 'Descubre más ✨';
                 if (catId === 'Variedad del día') title = 'Variedad del día 🛍️';
-                
+
                 updated.push({
                   id: catId,
                   title: title,
@@ -290,7 +290,7 @@ function ExploreContenido() {
 
   const handleAddToCartWithAnim = (product: any) => {
     addToCart(product);
-    
+
     // Trigger micro-animation
     setAddedItems(prev => ({ ...prev, [product.name]: true }));
     setTimeout(() => {
@@ -299,77 +299,77 @@ function ExploreContenido() {
   };
 
   const macroCategories = [
-    { id: 'Todas',           name: 'Descubrir',       icon: 'explore'          },
-    { id: 'Combos & Promos', name: 'Promos y Combos', icon: 'loyalty'          },
-    { id: 'Comida',          name: 'Comida',          icon: 'restaurant'       },
-    { id: 'Bebidas',         name: 'Bebidas',         icon: 'local_bar'        },
-    { id: 'Mercado',         name: 'Mercado',         icon: 'storefront'       },
-    { id: 'Salud',           name: 'Salud',           icon: 'medical_services' },
-    { id: 'Moda',            name: 'Moda',            icon: 'apparel'          },
-    { id: 'Tecnología',      name: 'Tecnología',      icon: 'headphones'       },
-    { id: 'Hogar',           name: 'Hogar',           icon: 'chair'            },
-    { id: 'Servicios',       name: 'Servicios',       icon: 'handyman'         },
+    { id: 'Todas', name: 'Descubrir', icon: 'explore' },
+    { id: 'Combos & Promos', name: 'Promos y Combos', icon: 'loyalty' },
+    { id: 'Comida', name: 'Comida', icon: 'restaurant' },
+    { id: 'Bebidas', name: 'Bebidas', icon: 'local_bar' },
+    { id: 'Mercado', name: 'Mercado', icon: 'storefront' },
+    { id: 'Salud', name: 'Salud', icon: 'medical_services' },
+    { id: 'Moda', name: 'Moda', icon: 'apparel' },
+    { id: 'Tecnología', name: 'Tecnología', icon: 'headphones' },
+    { id: 'Hogar', name: 'Hogar', icon: 'chair' },
+    { id: 'Servicios', name: 'Servicios', icon: 'handyman' },
   ];
 
-  const subCategories: Record<string, {name: string, icon: string}[]> = {
+  const subCategories: Record<string, { name: string, icon: string }[]> = {
     'Combos & Promos': [
-      { name: 'Combos Comida',  icon: 'lunch_dining'    },
-      { name: 'Packs Bebidas',  icon: 'celebration'     },
-      { name: 'Menú Semanal',   icon: 'calendar_month'  },
-      { name: 'Promociones flash', icon: 'bolt'            },
+      { name: 'Combos Comida', icon: 'lunch_dining' },
+      { name: 'Packs Bebidas', icon: 'celebration' },
+      { name: 'Menú Semanal', icon: 'calendar_month' },
+      { name: 'Promociones flash', icon: 'bolt' },
     ],
     'Comida': [
-      { name: 'Menú del Día',   icon: 'set_meal'        },
-      { name: 'Criollo',        icon: 'soup_kitchen'    },
-      { name: 'Hamburguesas',   icon: 'lunch_dining'    },
-      { name: 'Pizzas',         icon: 'local_pizza'     },
-      { name: 'Sándwiches',     icon: 'bakery_dining'   },
-      { name: 'Desayunos',      icon: 'breakfast_dining'},
-      { name: 'Ensaladas',      icon: 'eco'             },
-      { name: 'Postres',        icon: 'cake'            },
+      { name: 'Menú del Día', icon: 'set_meal' },
+      { name: 'Criollo', icon: 'soup_kitchen' },
+      { name: 'Hamburguesas', icon: 'lunch_dining' },
+      { name: 'Pizzas', icon: 'local_pizza' },
+      { name: 'Sándwiches', icon: 'bakery_dining' },
+      { name: 'Desayunos', icon: 'breakfast_dining' },
+      { name: 'Ensaladas', icon: 'eco' },
+      { name: 'Postres', icon: 'cake' },
     ],
     'Bebidas': [
-      { name: 'Piqueos & Snacks', icon: 'tapas'            },
-      { name: 'Cervezas',          icon: 'sports_bar'      },
-      { name: 'Licores',           icon: 'liquor'          },
-      { name: 'Jugos & Smoothies', icon: 'blender'         },
-      { name: 'Café & Té',         icon: 'coffee'          },
-      { name: 'Gaseosas',          icon: 'water_full'      },
-      { name: 'Cócteles',          icon: 'local_bar'       },
+      { name: 'Piqueos & Snacks', icon: 'tapas' },
+      { name: 'Cervezas', icon: 'sports_bar' },
+      { name: 'Licores', icon: 'liquor' },
+      { name: 'Jugos & Smoothies', icon: 'blender' },
+      { name: 'Café & Té', icon: 'coffee' },
+      { name: 'Gaseosas', icon: 'water_full' },
+      { name: 'Cócteles', icon: 'local_bar' },
     ],
     'Mercado': [
-      { name: 'Carnes',         icon: 'kebab_dining'    },
-      { name: 'Frutas',         icon: 'nutrition'       },
-      { name: 'Verduras',       icon: 'eco'             },
-      { name: 'Lácteos',        icon: 'egg'             },
-      { name: 'Panadería',      icon: 'bakery_dining'   },
+      { name: 'Carnes', icon: 'kebab_dining' },
+      { name: 'Frutas', icon: 'nutrition' },
+      { name: 'Verduras', icon: 'eco' },
+      { name: 'Lácteos', icon: 'egg' },
+      { name: 'Panadería', icon: 'bakery_dining' },
     ],
     'Salud': [
-      { name: 'Medicamentos',       icon: 'medication'      },
-      { name: 'Cuidado Personal',   icon: 'face_6'          },
-      { name: 'Suplementos',        icon: 'pill'            },
+      { name: 'Medicamentos', icon: 'medication' },
+      { name: 'Cuidado Personal', icon: 'face_6' },
+      { name: 'Suplementos', icon: 'pill' },
     ],
     'Moda': [
-      { name: 'Relojes',        icon: 'watch'           },
-      { name: 'Lentes',         icon: 'eyeglasses'      },
-      { name: 'Calzado',        icon: 'steps'           },
-      { name: 'Camisas',        icon: 'checkroom'       },
-      { name: 'Accesorios',     icon: 'shopping_bag'    },
+      { name: 'Relojes', icon: 'watch' },
+      { name: 'Lentes', icon: 'eyeglasses' },
+      { name: 'Calzado', icon: 'steps' },
+      { name: 'Camisas', icon: 'checkroom' },
+      { name: 'Accesorios', icon: 'shopping_bag' },
     ],
     'Tecnología': [
-      { name: 'Audífonos',      icon: 'headphones'      },
-      { name: 'Cargadores',     icon: 'battery_charging_full' },
-      { name: 'Celulares',      icon: 'smartphone'      },
+      { name: 'Audífonos', icon: 'headphones' },
+      { name: 'Cargadores', icon: 'battery_charging_full' },
+      { name: 'Celulares', icon: 'smartphone' },
     ],
     'Hogar': [
-      { name: 'Decoración',     icon: 'chair'           },
-      { name: 'Cocina',         icon: 'kitchen'         },
-      { name: 'Limpieza',       icon: 'cleaning_services'},
+      { name: 'Decoración', icon: 'chair' },
+      { name: 'Cocina', icon: 'kitchen' },
+      { name: 'Limpieza', icon: 'cleaning_services' },
     ],
     'Servicios': [
-      { name: 'Limpieza',       icon: 'cleaning_services'},
-      { name: 'Reparación',     icon: 'build'           },
-      { name: 'Delivery',       icon: 'delivery_dining' },
+      { name: 'Limpieza', icon: 'cleaning_services' },
+      { name: 'Reparación', icon: 'build' },
+      { name: 'Delivery', icon: 'delivery_dining' },
     ],
   };
 
@@ -388,19 +388,19 @@ function ExploreContenido() {
 
   const productosFiltrados = q
     ? allProducts.filter((p) =>
-        (p.name && p.name.toLowerCase().includes(q)) ||
-        (p.store && p.store.toLowerCase().includes(q)) ||
-        (p.category && p.category.toLowerCase().includes(q)) ||
-        (p.badge && p.badge.toLowerCase().includes(q))
-      )
+      (p.name && p.name.toLowerCase().includes(q)) ||
+      (p.store && p.store.toLowerCase().includes(q)) ||
+      (p.category && p.category.toLowerCase().includes(q)) ||
+      (p.badge && p.badge.toLowerCase().includes(q))
+    )
     : [];
 
   const tiendasFiltradas = q
     ? storeData.filter((s) =>
-        (s.name && s.name.toLowerCase().includes(q)) ||
-        (s.category && s.category.toLowerCase().includes(q)) ||
-        (s.macroCat && s.macroCat.toLowerCase().includes(q))
-      )
+      (s.name && s.name.toLowerCase().includes(q)) ||
+      (s.category && s.category.toLowerCase().includes(q)) ||
+      (s.macroCat && s.macroCat.toLowerCase().includes(q))
+    )
     : [];
 
   const heroConPanelDerecho = !q && seccion !== 'servicios' && activeCategory === 'Todas';
@@ -408,7 +408,7 @@ function ExploreContenido() {
   return (
     <>
       <PedirCuentaModal abierto={pedirCuenta} onCerrar={() => setPedirCuenta(false)} motivo="guardar tus favoritos" volverA="/explore" />
-      <AppHeader 
+      <AppHeader
         cartCount={cartCount}
         onCartClick={() => setIsCartOpen(true)}
       />
@@ -490,50 +490,50 @@ function ExploreContenido() {
                 {productosFiltrados.map((p, idx) => {
                   const href = p.id ? hrefProducto(p.slug, p.externalUrl, String(p.id)) : hrefTienda(p.slug, p.externalUrl);
                   return (
-                  <Link
-                    key={`${p.name}-${idx}`}
-                    href={href}
-                    target={esFuera(href) ? '_blank' : undefined}
-                    rel={esFuera(href) ? 'noopener' : undefined}
-                    className="bg-white rounded-2xl shadow-[0_15px_15px_rgba(0,0,0,0.04)] overflow-hidden flex flex-col border border-surface-container-highest hover:border-primary hover:shadow-md transition-all group"
-                  >
-                    <div className="relative aspect-square overflow-hidden bg-surface-container-low">
-                      <img className={`w-full h-full object-cover ${p.status === 'Agotado' ? 'grayscale opacity-60' : ''}`} src={p.img} alt={p.name} />
-                      <div className="absolute top-2 left-2 bg-[#dc3225] text-white text-[10px] font-black px-2 py-0.5 rounded-lg">{p.badge}</div>
-                      <button
-                        type="button"
-                        onClick={(e) => toggleFavorito(e, p)}
-                        aria-label={esFavorito(p.slug, p.id) ? 'Quitar de favoritos' : 'Guardar en favoritos'}
-                        className="absolute top-2 right-2 w-8 h-8 bg-white/85 backdrop-blur rounded-full flex items-center justify-center shadow-sm active:scale-90 transition-transform z-10"
-                      >
-                        <span className="material-symbols-outlined text-[18px]" style={{ color: esFavorito(p.slug, p.id) ? '#dc2626' : undefined, fontVariationSettings: esFavorito(p.slug, p.id) ? "'FILL' 1" : "'FILL' 0" }}>favorite</span>
-                      </button>
-                      {p.store && (
-                        <div className="absolute bottom-2 left-2 bg-white/95 backdrop-blur-sm shadow-sm rounded-lg px-2 py-1 flex items-center gap-1 border border-surface-container-highest">
-                          {p.logo ? (
-                            <img loading="lazy" decoding="async" alt={p.store} className="w-3.5 h-3.5 rounded-full object-cover" src={p.logo} />
-                          ) : (
-                            <span className="w-3.5 h-3.5 rounded-full bg-surface-container-highest flex items-center justify-center text-[7px] font-bold text-secondary shrink-0">{p.store.charAt(0)}</span>
-                          )}
-                          <span className="text-[9px] font-label-md text-on-surface uppercase truncate max-w-[65px]">{p.store}</span>
-                        </div>
-                      )}
-                      {p.status === 'Agotado' && (
-                        <div className="absolute inset-0 bg-white/40 flex items-center justify-center backdrop-blur-[1px]">
-                          <span className="bg-black/85 text-white text-[10px] font-black px-2 py-0.5 rounded-full tracking-wider uppercase shadow-md">Agotado</span>
-                        </div>
-                      )}
-                    </div>
-                    <div className="p-3 flex flex-col flex-1 justify-between">
-                      <div>
-                        <h4 className={`font-headline-sm text-sm line-clamp-2 ${p.status === 'Agotado' ? 'text-secondary/50' : 'text-on-surface'}`}>{p.name}</h4>
-                        {p.original && <span className="text-secondary text-[11px] line-through">{p.original}</span>}
+                    <Link
+                      key={`${p.name}-${idx}`}
+                      href={href}
+                      target={esFuera(href) ? '_blank' : undefined}
+                      rel={esFuera(href) ? 'noopener' : undefined}
+                      className="bg-white rounded-2xl shadow-[0_15px_15px_rgba(0,0,0,0.04)] overflow-hidden flex flex-col border border-surface-container-highest hover:border-primary hover:shadow-md transition-all group"
+                    >
+                      <div className="relative aspect-square overflow-hidden bg-surface-container-low">
+                        <img className={`w-full h-full object-cover ${p.status === 'Agotado' ? 'grayscale opacity-60' : ''}`} src={p.img} alt={p.name} />
+                        <div className="absolute top-2 left-2 bg-[#dc3225] text-white text-[10px] font-black px-2 py-0.5 rounded-lg">{p.badge}</div>
+                        <button
+                          type="button"
+                          onClick={(e) => toggleFavorito(e, p)}
+                          aria-label={esFavorito(p.slug, p.id) ? 'Quitar de favoritos' : 'Guardar en favoritos'}
+                          className="absolute top-2 right-2 w-8 h-8 bg-white/85 backdrop-blur rounded-full flex items-center justify-center shadow-sm active:scale-90 transition-transform z-10"
+                        >
+                          <span className="material-symbols-outlined text-[18px]" style={{ color: esFavorito(p.slug, p.id) ? '#dc2626' : undefined, fontVariationSettings: esFavorito(p.slug, p.id) ? "'FILL' 1" : "'FILL' 0" }}>favorite</span>
+                        </button>
+                        {p.store && (
+                          <div className="absolute bottom-2 left-2 bg-white/95 backdrop-blur-sm shadow-sm rounded-lg px-2 py-1 flex items-center gap-1 border border-surface-container-highest">
+                            {p.logo ? (
+                              <img loading="lazy" decoding="async" alt={p.store} className="w-3.5 h-3.5 rounded-full object-cover" src={p.logo} />
+                            ) : (
+                              <span className="w-3.5 h-3.5 rounded-full bg-surface-container-highest flex items-center justify-center text-[7px] font-bold text-secondary shrink-0">{p.store.charAt(0)}</span>
+                            )}
+                            <span className="text-[9px] font-label-md text-on-surface uppercase truncate max-w-[65px]">{p.store}</span>
+                          </div>
+                        )}
+                        {p.status === 'Agotado' && (
+                          <div className="absolute inset-0 bg-white/40 flex items-center justify-center backdrop-blur-[1px]">
+                            <span className="bg-black/85 text-white text-[10px] font-black px-2 py-0.5 rounded-full tracking-wider uppercase shadow-md">Agotado</span>
+                          </div>
+                        )}
                       </div>
-                      <div className="flex items-center justify-between pt-2 mt-auto">
-                        <span className={`font-price-lg ${p.original ? 'text-red-600' : 'text-slate-900'} text-base font-bold ${p.status === 'Agotado' ? 'text-secondary/50' : ''}`}>{p.price}</span>
+                      <div className="p-3 flex flex-col flex-1 justify-between">
+                        <div>
+                          <h4 className={`font-headline-sm text-sm line-clamp-2 ${p.status === 'Agotado' ? 'text-secondary/50' : 'text-on-surface'}`}>{p.name}</h4>
+                          {p.original && <span className="text-secondary text-[11px] line-through">{p.original}</span>}
+                        </div>
+                        <div className="flex items-center justify-between pt-2 mt-auto">
+                          <span className={`font-price-lg ${p.original ? 'text-red-600' : 'text-slate-900'} text-base font-bold ${p.status === 'Agotado' ? 'text-secondary/50' : ''}`}>{p.price}</span>
+                        </div>
                       </div>
-                    </div>
-                  </Link>
+                    </Link>
                   );
                 })}
               </div>
@@ -566,499 +566,496 @@ function ExploreContenido() {
           <ServiciosContenido />
         </main>
       ) : (
-      <main className={`max-w-[1440px] mx-auto px-container-margin lg:px-6 w-full pt-4 lg:pt-5 flex flex-col gap-6 lg:gap-12 pb-12 ${activeCategory === 'Todas' ? 'lg:grid lg:grid-cols-2 lg:gap-x-6 lg:gap-y-12 lg:*:col-span-2' : ''}`}>
+        <main className={`max-w-[1440px] mx-auto px-container-margin lg:px-6 w-full pt-4 lg:pt-5 flex flex-col gap-6 lg:gap-12 pb-12 ${activeCategory === 'Todas' ? 'lg:grid lg:grid-cols-2 lg:gap-x-6 lg:gap-y-12 lg:*:col-span-2' : ''}`}>
 
-        {/* Escritorio: el banner ocupa la mitad izquierda y las pestañas + buscador + botones la derecha. En celular va arriba, a todo el ancho. */}
-        {activeCategory === 'Todas' && <MarketBannerSlider embebido />}
+          {/* Escritorio: el banner ocupa la mitad izquierda y las pestañas + buscador + botones la derecha. En celular va arriba, a todo el ancho. */}
+          {activeCategory === 'Todas' && <MarketBannerSlider embebido />}
 
-        {/* Adaptive Macro-Categories Selector */}
-        <section className="flex flex-col gap-3 transition-all duration-500 lg:min-w-0 lg:[[data-banner]+&]:col-span-1 lg:justify-start lg:gap-4">
-          {activeCategory === 'Todas' && (
-            <div className="hidden lg:block">
-              <MarketSecciones embebido />
-            </div>
-          )}
-          <div className="flex flex-col gap-2">
-          <div className="flex justify-between items-center px-1">
-            <h2 className="font-headline-sm text-sm text-on-surface">{activeCategory === 'Todas' ? 'Secciones' : 'Categorías'}</h2>
-            <div className="flex items-center gap-3 shrink-0">
-                {activeCategory !== 'Todas' && (
-                <Link
-                  href="/pension"
-                  className="flex items-center gap-1.5 rounded-full pl-1.5 pr-3 py-1 shadow-sm active:scale-95 transition-transform"
-                  style={{ background: '#0f3d24' }}
-                >
-                  <span className="w-6 h-6 rounded-full flex items-center justify-center" style={{ background: '#e7b84b' }}>
-                    <span className="material-symbols-outlined text-[15px]" style={{ color: '#0f3d24', fontVariationSettings: "'FILL' 1" }}>lunch_dining</span>
-                  </span>
-                  <span className="font-label-md text-[12px] font-bold" style={{ color: '#f4e7d3' }}>Pensión</span>
-                </Link>
-                )}
-            {viewMode === 'stores' ? (
-              <button 
-                onClick={() => { setViewMode('products'); setActiveCategory('Todas'); }}
-                className="text-primary text-[11px] font-label-md font-bold active:scale-90"
-              >
-                Volver a Productos
-              </button>
-            ) : activeCategory !== 'Todas' ? (
-              <button 
-                onClick={() => setActiveCategory('Todas')}
-                className="text-primary text-[11px] font-label-md font-bold active:scale-90"
-              >
-                Restablecer
-              </button>
-            ) : null}
-            </div>
-          </div>
-          
-          {activeCategory === 'Todas' ? (
-            /* Fila de atajos: Comprar lleva a Market, Promociones a /promotions, Servicios a su pestaña y Pensión a /pension. */
-            <div className="grid grid-cols-4 gap-2 transition-all duration-500 lg:grid-cols-3 lg:gap-2.5">
-              {([
-                { href: '/market', nombre: 'Comprar', sub: 'Catálogos y rubros', icon: 'shopping_bag', pill: 'lg:bg-red-50 lg:text-primary' },
-                { href: '/promotions', nombre: 'Promociones', sub: 'Combos y ofertas', icon: 'loyalty', pill: 'lg:bg-amber-50 lg:text-amber-600' },
-                { href: '/explore?vista=servicios', nombre: 'Servicios', sub: 'Salud, técnicos y más', icon: 'handyman', pill: 'lg:bg-slate-100 lg:text-slate-700' },
-              ] as const).map((g) => (
-                <Link
-                  key={g.nombre}
-                  href={g.href}
-                  className="group flex flex-col items-center lg:items-start justify-center lg:justify-between gap-1 lg:gap-2 py-2.5 px-1.5 lg:p-3.5 rounded-xl lg:rounded-2xl shadow-xs hover:shadow-md active:scale-95 lg:hover:-translate-y-0.5 transition-all bg-white border border-surface-container-highest hover:border-primary/40 text-secondary"
-                >
-                  <div className="lg:w-full lg:flex lg:items-center lg:justify-between">
-                    <span className={`lg:w-9 lg:h-9 lg:rounded-xl lg:flex lg:items-center lg:justify-center transition-colors ${g.pill}`}>
-                      <span className="material-symbols-outlined text-xl lg:text-[20px] text-primary lg:text-current">{g.icon}</span>
-                    </span>
-                    <span className="hidden lg:inline-flex material-symbols-outlined text-[15px] text-secondary/40 group-hover:text-primary group-hover:translate-x-0.5 transition-all">
-                      arrow_forward
-                    </span>
-                  </div>
-                  <div className="text-center lg:text-left">
-                    <span className="block font-label-md font-bold text-[10px] lg:text-[13px] leading-tight text-secondary lg:text-on-surface group-hover:text-primary transition-colors">{g.nombre}</span>
-                    <span className="hidden lg:block text-[11px] text-secondary/80 leading-snug mt-0.5">{g.sub}</span>
-                  </div>
-                </Link>
-              ))}
-              {/* Pensión de almuerzos: destacada, ocupa toda la fila inferior en escritorio. */}
-              <Link
-                href="/pension"
-                className="group relative overflow-hidden flex flex-col lg:flex-row items-center justify-center lg:justify-between gap-1 lg:gap-3 py-2.5 px-1.5 lg:px-4 lg:py-3.5 rounded-xl lg:rounded-2xl shadow-sm hover:shadow-md active:scale-95 lg:hover:-translate-y-0.5 transition-all lg:col-span-3 bg-gradient-to-br from-[#0f3d24] to-[#165734]"
-              >
-                <div className="hidden lg:block absolute -right-8 -bottom-8 w-24 h-24 rounded-full bg-white/5 pointer-events-none" aria-hidden />
-                <div className="flex flex-col lg:flex-row items-center gap-1 lg:gap-3 relative z-10">
-                  <span className="lg:w-10 lg:h-10 lg:rounded-xl lg:bg-[#e7b84b]/15 lg:border lg:border-[#e7b84b]/30 lg:flex lg:items-center lg:justify-center shrink-0">
-                    <span className="material-symbols-outlined text-xl lg:text-[22px]" style={{ color: '#e7b84b', fontVariationSettings: "'FILL' 1" }}>lunch_dining</span>
-                  </span>
-                  <div className="text-center lg:text-left">
-                    <span className="block font-label-md text-[10px] lg:text-sm leading-tight font-bold" style={{ color: '#f4e7d3' }}>Pensión</span>
-                    <span className="hidden lg:block text-[11px] leading-snug mt-0.5" style={{ color: 'rgba(244, 231, 211, 0.78)' }}>
-                      Menús diarios y almuerzos semanales
-                    </span>
-                  </div>
+          {/* Adaptive Macro-Categories Selector */}
+          <section className="flex flex-col gap-3 transition-all duration-500 lg:min-w-0 lg:[[data-banner]+&]:col-span-1 lg:justify-start lg:gap-4">
+            {activeCategory === 'Todas' && (
+              <div className="hidden lg:block">
+                <MarketSecciones embebido />
+              </div>
+            )}
+            <div className="flex flex-col gap-2">
+              <div className="flex justify-between items-center px-1">
+                <h2 className="font-headline-sm text-sm text-on-surface">{activeCategory === 'Todas' ? 'Secciones' : 'Categorías'}</h2>
+                <div className="flex items-center gap-3 shrink-0">
+                  {activeCategory !== 'Todas' && (
+                    <Link
+                      href="/pension"
+                      className="flex items-center gap-1.5 rounded-full pl-1.5 pr-3 py-1 shadow-sm active:scale-95 transition-transform"
+                      style={{ background: '#0f3d24' }}
+                    >
+                      <span className="w-6 h-6 rounded-full flex items-center justify-center" style={{ background: '#e7b84b' }}>
+                        <span className="material-symbols-outlined text-[15px]" style={{ color: '#0f3d24', fontVariationSettings: "'FILL' 1" }}>lunch_dining</span>
+                      </span>
+                      <span className="font-label-md text-[12px] font-bold" style={{ color: '#f4e7d3' }}>Pensión</span>
+                    </Link>
+                  )}
+                  {viewMode === 'stores' ? (
+                    <button
+                      onClick={() => { setViewMode('products'); setActiveCategory('Todas'); }}
+                      className="text-primary text-[11px] font-label-md font-bold active:scale-90"
+                    >
+                      Volver a Productos
+                    </button>
+                  ) : activeCategory !== 'Todas' ? (
+                    <button
+                      onClick={() => setActiveCategory('Todas')}
+                      className="text-primary text-[11px] font-label-md font-bold active:scale-90"
+                    >
+                      Restablecer
+                    </button>
+                  ) : null}
                 </div>
-                <span className="hidden lg:inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-[11px] font-bold shrink-0 relative z-10 transition-transform group-hover:scale-105" style={{ background: '#e7b84b', color: '#0f3d24' }}>
-                  <span>Ver menús</span>
-                  <span className="material-symbols-outlined text-[14px]">arrow_forward</span>
-                </span>
-              </Link>
-            </div>
-          ) : (
-          <div className={`
-            transition-all duration-500 ease-in-out
-            ${activeCategory === 'Todas' 
-              ? 'grid grid-cols-4 gap-2' 
-              : 'flex gap-3 overflow-x-auto hide-scrollbar pb-1.5'
-            }`}
-            style={{ scrollbarWidth: 'none' }}
-          >
-            {macroCategories.map((cat) => {
-              const isActive = activeCategory === cat.id;
-              return (
-                <button 
-                  key={cat.id}
-                  onClick={() => {
-                    // Promos no es un filtro: entra a su propia página (/promotions)
-                    if (cat.id === 'Combos & Promos') { router.push('/promotions'); return; }
-                    setActiveCategory(cat.id);
-                    setShowAllSubCategories(false);
-                  }}
-                  className={`
-                    flex transition-all duration-300 active:scale-95 shrink-0
-                    ${activeCategory === 'Todas' 
-                      ? 'flex-col items-center justify-center gap-1 py-2 px-1.5 rounded-xl shadow-sm hover:shadow-md' 
-                      : 'flex-row items-center gap-1.5 px-4 py-1.5 rounded-full shadow-sm'
-                    }
-                    ${isActive 
-                      ? 'bg-primary text-white border-primary shadow-md' 
-                      : cat.id === 'Combos & Promos'
-                        ? 'bg-primary-fixed border border-primary/25 text-primary'
-                        : 'bg-white border border-surface-container-highest text-secondary'
-                    }
-                  `}
-                >
-                  <div className={isActive ? 'text-white' : 'text-primary'}>
-                    <span className={`material-symbols-outlined shrink-0 transition-all ${
-                      activeCategory === 'Todas' ? 'text-xl' : 'text-[18px]'
-                    }`}>
-                      {cat.icon}
-                    </span>
-                  </div>
-                  <span className={`font-label-md transition-all ${
-                    activeCategory === 'Todas' ? 'text-[10px] text-center leading-tight' : 'text-[11px] whitespace-nowrap'
-                  } ${isActive ? 'text-white' : 'text-secondary'}`}>
-                    {cat.name}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-          )}
-          </div>
-        </section>
-
-        {/* Specific Sub-Categories (Filtered) */}
-        {/* Los círculos de subcategorías solo salen cuando hay una categoría elegida; con «Todo» estorban (viven en Tiendas). */}
-        {viewMode === 'products' && activeCategory !== 'Todas' && (
-          <section className="hide-scrollbar overflow-x-auto flex gap-4 items-start">
-            <div 
-              className={`py-1 ${showAllSubCategories ? 'flex flex-wrap gap-x-3 gap-y-2.5 justify-start w-full' : 'flex gap-3.5 items-center'}`} 
-              style={{ scrollbarWidth: 'none' }}
-            >
-              <div 
-                onClick={() => setShowAllSubCategories(!showAllSubCategories)}
-                className="flex flex-col items-center gap-1 shrink-0 group cursor-pointer active:scale-90 transition-transform"
-              >
-                <div className="w-14 h-14 rounded-full bg-primary-fixed flex items-center justify-center text-primary shadow-sm">
-                  <span className="material-symbols-outlined" style={{ fontVariationSettings: "'FILL' 1" }}>
-                    {showAllSubCategories ? 'unfold_less' : 'unfold_more'}
-                  </span>
-                </div>
-                <span className="text-primary font-label-md text-[10px] text-center leading-tight mt-0.5">
-                  {showAllSubCategories ? 'Ver menos' : 'Ver todo'}
-                </span>
               </div>
 
-              {currentSubCategories.map((sub, index) => {
-                const Item: any = sub.href ? Link : 'div';
-                return (
-                <Item key={index} {...(sub.href ? { href: sub.href } : {})} className="flex flex-col items-center gap-1 shrink-0 group cursor-pointer active:scale-90 transition-transform">
-                  <div className="w-14 h-14 rounded-full bg-white border border-surface-container-highest flex items-center justify-center text-on-surface shadow-sm group-hover:border-primary group-hover:shadow-md transition-all">
-                    <span className="material-symbols-outlined text-[22px]">
-                      {sub.icon}
+              {activeCategory === 'Todas' ? (
+                /* Fila de atajos: Comprar lleva a Market, Promociones a /promotions, Servicios a su pestaña y Pensión a /pension. */
+                <div className="grid grid-cols-4 gap-2 transition-all duration-500 lg:grid-cols-3 lg:gap-2.5">
+                  {([
+                    { href: '/market', nombre: 'Comprar', sub: 'Catálogos y rubros', icon: 'shopping_bag', pill: 'lg:bg-red-50 lg:text-primary' },
+                    { href: '/promotions', nombre: 'Promociones', sub: 'Combos y ofertas', icon: 'loyalty', pill: 'lg:bg-amber-50 lg:text-amber-600' },
+                    { href: '/explore?vista=servicios', nombre: 'Servicios', sub: 'Salud, técnicos y más', icon: 'handyman', pill: 'lg:bg-slate-100 lg:text-slate-700' },
+                  ] as const).map((g) => (
+                    <Link
+                      key={g.nombre}
+                      href={g.href}
+                      className="group flex flex-col items-center lg:items-start justify-center lg:justify-between gap-1 lg:gap-2 py-2.5 px-1.5 lg:p-3.5 rounded-xl lg:rounded-2xl shadow-xs hover:shadow-md active:scale-95 lg:hover:-translate-y-0.5 transition-all bg-white border border-surface-container-highest hover:border-primary/40 text-secondary"
+                    >
+                      <div className="lg:w-full lg:flex lg:items-center lg:justify-between">
+                        <span className={`lg:w-9 lg:h-9 lg:rounded-xl lg:flex lg:items-center lg:justify-center transition-colors ${g.pill}`}>
+                          <span className="material-symbols-outlined text-xl lg:text-[20px] text-primary lg:text-current">{g.icon}</span>
+                        </span>
+                        <span className="hidden lg:inline-flex material-symbols-outlined text-[15px] text-secondary/40 group-hover:text-primary group-hover:translate-x-0.5 transition-all">
+                          arrow_forward
+                        </span>
+                      </div>
+                      <div className="text-center lg:text-left">
+                        <span className="block font-label-md font-bold text-[10px] lg:text-[13px] leading-tight text-secondary lg:text-on-surface group-hover:text-primary transition-colors">{g.nombre}</span>
+                        <span className="hidden lg:block text-[11px] text-secondary/80 leading-snug mt-0.5">{g.sub}</span>
+                      </div>
+                    </Link>
+                  ))}
+                  {/* Pensión de almuerzos: destacada, ocupa toda la fila inferior en escritorio. */}
+                  <Link
+                    href="/pension"
+                    className="group relative overflow-hidden flex flex-col lg:flex-row items-center justify-center lg:justify-between gap-1 lg:gap-3 py-2.5 px-1.5 lg:px-4 lg:py-3.5 rounded-xl lg:rounded-2xl shadow-sm hover:shadow-md active:scale-95 lg:hover:-translate-y-0.5 transition-all lg:col-span-3 bg-gradient-to-br from-[#0f3d24] to-[#165734]"
+                  >
+                    <div className="hidden lg:block absolute -right-8 -bottom-8 w-24 h-24 rounded-full bg-white/5 pointer-events-none" aria-hidden />
+                    <div className="flex flex-col lg:flex-row items-center gap-1 lg:gap-3 relative z-10">
+                      <span className="lg:w-10 lg:h-10 lg:rounded-xl lg:bg-[#e7b84b]/15 lg:border lg:border-[#e7b84b]/30 lg:flex lg:items-center lg:justify-center shrink-0">
+                        <span className="material-symbols-outlined text-xl lg:text-[22px]" style={{ color: '#e7b84b', fontVariationSettings: "'FILL' 1" }}>lunch_dining</span>
+                      </span>
+                      <div className="text-center lg:text-left">
+                        <span className="block font-label-md text-[10px] lg:text-sm leading-tight font-bold" style={{ color: '#f4e7d3' }}>Pensión</span>
+                        <span className="hidden lg:block text-[11px] leading-snug mt-0.5" style={{ color: 'rgba(244, 231, 211, 0.78)' }}>
+                          Menús diarios y almuerzos semanales
+                        </span>
+                      </div>
+                    </div>
+                    <span className="hidden lg:inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-[11px] font-bold shrink-0 relative z-10 transition-transform group-hover:scale-105" style={{ background: '#e7b84b', color: '#0f3d24' }}>
+                      <span>Ver menús</span>
+                      <span className="material-symbols-outlined text-[14px]">arrow_forward</span>
                     </span>
-                  </div>
-                  <span className="text-secondary font-label-md text-[10px] text-center leading-tight mt-0.5">{sub.name}</span>
-                </Item>
-                );
-              })}
+                  </Link>
+                </div>
+              ) : (
+                <div className={`
+            transition-all duration-500 ease-in-out
+            ${activeCategory === 'Todas'
+                    ? 'grid grid-cols-4 gap-2'
+                    : 'flex gap-3 overflow-x-auto hide-scrollbar pb-1.5'
+                  }`}
+                  style={{ scrollbarWidth: 'none' }}
+                >
+                  {macroCategories.map((cat) => {
+                    const isActive = activeCategory === cat.id;
+                    return (
+                      <button
+                        key={cat.id}
+                        onClick={() => {
+                          // Promos no es un filtro: entra a su propia página (/promotions)
+                          if (cat.id === 'Combos & Promos') { router.push('/promotions'); return; }
+                          setActiveCategory(cat.id);
+                          setShowAllSubCategories(false);
+                        }}
+                        className={`
+                    flex transition-all duration-300 active:scale-95 shrink-0
+                    ${activeCategory === 'Todas'
+                            ? 'flex-col items-center justify-center gap-1 py-2 px-1.5 rounded-xl shadow-sm hover:shadow-md'
+                            : 'flex-row items-center gap-1.5 px-4 py-1.5 rounded-full shadow-sm'
+                          }
+                    ${isActive
+                            ? 'bg-primary text-white border-primary shadow-md'
+                            : cat.id === 'Combos & Promos'
+                              ? 'bg-primary-fixed border border-primary/25 text-primary'
+                              : 'bg-white border border-surface-container-highest text-secondary'
+                          }
+                  `}
+                      >
+                        <div className={isActive ? 'text-white' : 'text-primary'}>
+                          <span className={`material-symbols-outlined shrink-0 transition-all ${activeCategory === 'Todas' ? 'text-xl' : 'text-[18px]'
+                            }`}>
+                            {cat.icon}
+                          </span>
+                        </div>
+                        <span className={`font-label-md transition-all ${activeCategory === 'Todas' ? 'text-[10px] text-center leading-tight' : 'text-[11px] whitespace-nowrap'
+                          } ${isActive ? 'text-white' : 'text-secondary'}`}>
+                          {cat.name}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
             </div>
           </section>
-        )}
 
-        {/* Discovery Mode (Todas) or Listing Mode (Specific Category) */}
-        {activeCategory === 'Todas' && viewMode === 'products' ? (() => {
-          const paraTiSection = sections.find((s) => s.id === 'Para ti' && s.products.length > 0);
-          const serviciosSection = sections.find((s) => s.id === 'Servicios' && s.products.length > 0);
-          const restoSections = sections.filter(
-            (s) => s.id !== 'Para ti' && s.id !== 'Servicios' && s.products.length > 0,
-          );
+          {/* Specific Sub-Categories (Filtered) */}
+          {/* Los círculos de subcategorías solo salen cuando hay una categoría elegida; con «Todo» estorban (viven en Tiendas). */}
+          {viewMode === 'products' && activeCategory !== 'Todas' && (
+            <section className="hide-scrollbar overflow-x-auto flex gap-4 items-start">
+              <div
+                className={`py-1 ${showAllSubCategories ? 'flex flex-wrap gap-x-3 gap-y-2.5 justify-start w-full' : 'flex gap-3.5 items-center'}`}
+                style={{ scrollbarWidth: 'none' }}
+              >
+                <div
+                  onClick={() => setShowAllSubCategories(!showAllSubCategories)}
+                  className="flex flex-col items-center gap-1 shrink-0 group cursor-pointer active:scale-90 transition-transform"
+                >
+                  <div className="w-14 h-14 rounded-full bg-primary-fixed flex items-center justify-center text-primary shadow-sm">
+                    <span className="material-symbols-outlined" style={{ fontVariationSettings: "'FILL' 1" }}>
+                      {showAllSubCategories ? 'unfold_less' : 'unfold_more'}
+                    </span>
+                  </div>
+                  <span className="text-primary font-label-md text-[10px] text-center leading-tight mt-0.5">
+                    {showAllSubCategories ? 'Ver menos' : 'Ver todo'}
+                  </span>
+                </div>
 
-          const renderCarruselSeccion = (section: SectionType, hrefTodo?: string) => (
-            <section key={section.id} className="flex flex-col gap-3">
-              <div className="flex justify-between items-end mb-1">
-                <h3 className="font-headline-md text-on-surface">{section.title}</h3>
-                {hrefTodo ? (
-                  <Link
-                    href={hrefTodo}
-                    className="text-primary font-label-md text-sm bg-primary-fixed px-3 py-1 rounded-full active:scale-95 transition-all"
-                  >
-                    Ver todo
-                  </Link>
-                ) : (
-                  <button
-                    onClick={() => setActiveCategory(section.id)}
-                    className="text-primary font-label-md text-sm bg-primary-fixed px-3 py-1 rounded-full active:scale-95 transition-all"
-                  >
-                    Ver todo
-                  </button>
-                )}
-              </div>
-              <div className="flex gap-3 overflow-x-auto hide-scrollbar -mx-container-margin px-container-margin pb-3 snap-x scroll-pl-container-margin lg:scroll-pl-0" style={{ scrollbarWidth: 'none' }}>
-                {section.products.slice(0, 12).map((p: any, idx) => {
-                  const href = p.id ? hrefProducto(p.slug, p.externalUrl, String(p.id)) : hrefTienda(p.slug, p.externalUrl);
+                {currentSubCategories.map((sub, index) => {
+                  const Item: any = sub.href ? Link : 'div';
                   return (
-                  <Link
-                    key={idx}
-                    href={href}
-                    target={esFuera(href) ? '_blank' : undefined}
-                    rel={esFuera(href) ? 'noopener' : undefined}
-                    className="min-w-[160px] w-[160px] bg-white rounded-2xl shadow-[0_15px_15px_rgba(0,0,0,0.04)] overflow-hidden flex flex-col border border-surface-container-highest snap-start"
-                  >
-                    <div className="relative aspect-square overflow-hidden bg-surface-container-low">
-                      <img className={`w-full h-full object-cover ${p.status === 'Agotado' ? 'grayscale opacity-60' : ''}`} src={p.img} alt={p.name} />
-                      <div className="absolute top-2 left-2 bg-[#dc3225] text-white text-[10px] font-black px-2 py-0.5 rounded-lg">{p.badge}</div>
-                      <button
-                        type="button"
-                        onClick={(e) => toggleFavorito(e, p)}
-                        aria-label={esFavorito(p.slug, p.id) ? 'Quitar de favoritos' : 'Guardar en favoritos'}
-                        className="absolute top-2 right-2 w-8 h-8 bg-white/85 backdrop-blur rounded-full flex items-center justify-center shadow-sm active:scale-90 transition-transform z-10"
-                      >
-                        <span className="material-symbols-outlined text-[18px]" style={{ color: esFavorito(p.slug, p.id) ? '#dc2626' : undefined, fontVariationSettings: esFavorito(p.slug, p.id) ? "'FILL' 1" : "'FILL' 0" }}>favorite</span>
-                      </button>
-                      {p.store && (
-                        <div className="absolute bottom-2 left-2 bg-white/95 backdrop-blur-sm shadow-sm rounded-lg px-2 py-1 flex items-center gap-1 border border-surface-container-highest">
-                          {p.logo ? (
-                            <img loading="lazy" decoding="async" alt={p.store} className="w-3.5 h-3.5 rounded-full object-cover" src={p.logo} />
-                          ) : (
-                            <span className="w-3.5 h-3.5 rounded-full bg-surface-container-highest flex items-center justify-center text-[7px] font-bold text-secondary shrink-0">{p.store.charAt(0)}</span>
-                          )}
-                          <span className="text-[9px] font-label-md text-on-surface uppercase truncate max-w-[65px]">{p.store}</span>
-                        </div>
-                      )}
-                      {p.status === 'Agotado' && (
-                        <div className="absolute inset-0 bg-white/40 flex items-center justify-center backdrop-blur-[1px]">
-                          <span className="bg-black/85 text-white text-[10px] font-black px-2 py-0.5 rounded-full tracking-wider uppercase shadow-md">Agotado</span>
-                        </div>
-                      )}
-                    </div>
-                    <div className="p-3 flex flex-col flex-1 justify-between">
-                      <div>
-                        <h4 className={`font-headline-sm text-sm line-clamp-1 ${p.status === 'Agotado' ? 'text-secondary/50' : 'text-on-surface'}`}>{p.name}</h4>
+                    <Item key={index} {...(sub.href ? { href: sub.href } : {})} className="flex flex-col items-center gap-1 shrink-0 group cursor-pointer active:scale-90 transition-transform">
+                      <div className="w-14 h-14 rounded-full bg-white border border-surface-container-highest flex items-center justify-center text-on-surface shadow-sm group-hover:border-primary group-hover:shadow-md transition-all">
+                        <span className="material-symbols-outlined text-[22px]">
+                          {sub.icon}
+                        </span>
                       </div>
-                      <div className="flex items-center mt-2">
-                        <span className={`font-price-lg ${p.original ? 'text-red-600' : 'text-slate-900'} font-bold text-sm ${p.status === 'Agotado' ? 'text-secondary/50' : ''}`}>{p.price}{p.original && <span className="ml-1.5 text-[11px] font-normal text-secondary line-through">{p.original}</span>}</span>
-                      </div>
-                    </div>
-                  </Link>
+                      <span className="text-secondary font-label-md text-[10px] text-center leading-tight mt-0.5">{sub.name}</span>
+                    </Item>
                   );
                 })}
               </div>
             </section>
-          );
+          )}
 
-          const serviciosBloque = serviciosSection ? (
-            renderCarruselSeccion(serviciosSection, '/explore?vista=servicios')
-          ) : (
-            <section className="flex flex-col gap-3">
-              <div className="flex justify-between items-end mb-1">
-                <h3 className="font-headline-md text-on-surface">Servicios 🛠️</h3>
-                <Link
-                  href="/explore?vista=servicios"
-                  className="text-primary font-label-md text-sm bg-primary-fixed px-3 py-1 rounded-full active:scale-95 transition-all"
-                >
-                  Ver todo
-                </Link>
-              </div>
-              <div className="flex gap-3 overflow-x-auto hide-scrollbar -mx-container-margin px-container-margin pb-3 snap-x scroll-pl-container-margin lg:scroll-pl-0" style={{ scrollbarWidth: 'none' }}>
-                {RUBROS_SERVICIOS.map((r) => (
+          {/* Discovery Mode (Todas) or Listing Mode (Specific Category) */}
+          {activeCategory === 'Todas' && viewMode === 'products' ? (() => {
+            const paraTiSection = sections.find((s) => s.id === 'Para ti' && s.products.length > 0);
+            const serviciosSection = sections.find((s) => s.id === 'Servicios' && s.products.length > 0);
+            const restoSections = sections.filter(
+              (s) => s.id !== 'Para ti' && s.id !== 'Servicios' && s.products.length > 0,
+            );
+
+            const renderCarruselSeccion = (section: SectionType, hrefTodo?: string) => (
+              <section key={section.id} className="flex flex-col gap-3">
+                <div className="flex justify-between items-end mb-1">
+                  <h3 className="font-headline-md text-on-surface">{section.title}</h3>
+                  {hrefTodo ? (
+                    <Link
+                      href={hrefTodo}
+                      className="text-primary font-label-md text-sm bg-primary-fixed px-3 py-1 rounded-full active:scale-95 transition-all"
+                    >
+                      Ver todo
+                    </Link>
+                  ) : (
+                    <button
+                      onClick={() => setActiveCategory(section.id)}
+                      className="text-primary font-label-md text-sm bg-primary-fixed px-3 py-1 rounded-full active:scale-95 transition-all"
+                    >
+                      Ver todo
+                    </button>
+                  )}
+                </div>
+                <div className="flex gap-3 overflow-x-auto hide-scrollbar -mx-container-margin px-container-margin pb-3 snap-x scroll-pl-container-margin lg:scroll-pl-0" style={{ scrollbarWidth: 'none' }}>
+                  {section.products.slice(0, 12).map((p: any, idx) => {
+                    const href = p.id ? hrefProducto(p.slug, p.externalUrl, String(p.id)) : hrefTienda(p.slug, p.externalUrl);
+                    return (
+                      <Link
+                        key={idx}
+                        href={href}
+                        target={esFuera(href) ? '_blank' : undefined}
+                        rel={esFuera(href) ? 'noopener' : undefined}
+                        className="min-w-[160px] w-[160px] bg-white rounded-2xl shadow-[0_15px_15px_rgba(0,0,0,0.04)] overflow-hidden flex flex-col border border-surface-container-highest snap-start"
+                      >
+                        <div className="relative aspect-square overflow-hidden bg-surface-container-low">
+                          <img className={`w-full h-full object-cover ${p.status === 'Agotado' ? 'grayscale opacity-60' : ''}`} src={p.img} alt={p.name} />
+                          <div className="absolute top-2 left-2 bg-[#dc3225] text-white text-[10px] font-black px-2 py-0.5 rounded-lg">{p.badge}</div>
+                          <button
+                            type="button"
+                            onClick={(e) => toggleFavorito(e, p)}
+                            aria-label={esFavorito(p.slug, p.id) ? 'Quitar de favoritos' : 'Guardar en favoritos'}
+                            className="absolute top-2 right-2 w-8 h-8 bg-white/85 backdrop-blur rounded-full flex items-center justify-center shadow-sm active:scale-90 transition-transform z-10"
+                          >
+                            <span className="material-symbols-outlined text-[18px]" style={{ color: esFavorito(p.slug, p.id) ? '#dc2626' : undefined, fontVariationSettings: esFavorito(p.slug, p.id) ? "'FILL' 1" : "'FILL' 0" }}>favorite</span>
+                          </button>
+                          {p.store && (
+                            <div className="absolute bottom-2 left-2 bg-white/95 backdrop-blur-sm shadow-sm rounded-lg px-2 py-1 flex items-center gap-1 border border-surface-container-highest">
+                              {p.logo ? (
+                                <img loading="lazy" decoding="async" alt={p.store} className="w-3.5 h-3.5 rounded-full object-cover" src={p.logo} />
+                              ) : (
+                                <span className="w-3.5 h-3.5 rounded-full bg-surface-container-highest flex items-center justify-center text-[7px] font-bold text-secondary shrink-0">{p.store.charAt(0)}</span>
+                              )}
+                              <span className="text-[9px] font-label-md text-on-surface uppercase truncate max-w-[65px]">{p.store}</span>
+                            </div>
+                          )}
+                          {p.status === 'Agotado' && (
+                            <div className="absolute inset-0 bg-white/40 flex items-center justify-center backdrop-blur-[1px]">
+                              <span className="bg-black/85 text-white text-[10px] font-black px-2 py-0.5 rounded-full tracking-wider uppercase shadow-md">Agotado</span>
+                            </div>
+                          )}
+                        </div>
+                        <div className="p-3 flex flex-col flex-1 justify-between">
+                          <div>
+                            <h4 className={`font-headline-sm text-sm line-clamp-1 ${p.status === 'Agotado' ? 'text-secondary/50' : 'text-on-surface'}`}>{p.name}</h4>
+                          </div>
+                          <div className="flex items-center mt-2">
+                            <span className={`font-price-lg ${p.original ? 'text-red-600' : 'text-slate-900'} font-bold text-sm ${p.status === 'Agotado' ? 'text-secondary/50' : ''}`}>{p.price}{p.original && <span className="ml-1.5 text-[11px] font-normal text-secondary line-through">{p.original}</span>}</span>
+                          </div>
+                        </div>
+                      </Link>
+                    );
+                  })}
+                </div>
+              </section>
+            );
+
+            const serviciosBloque = serviciosSection ? (
+              renderCarruselSeccion(serviciosSection, '/explore?vista=servicios')
+            ) : (
+              <section className="flex flex-col gap-3">
+                <div className="flex justify-between items-end mb-1">
+                  <h3 className="font-headline-md text-on-surface">Servicios 🛠️</h3>
                   <Link
-                    key={r.nombre}
                     href="/explore?vista=servicios"
-                    className="min-w-[175px] w-[175px] bg-white rounded-2xl p-3.5 shadow-[0_15px_15px_rgba(0,0,0,0.04)] border border-surface-container-highest snap-start flex flex-col gap-2.5 hover:border-primary/30 active:scale-[0.98] transition-all"
+                    className="text-primary font-label-md text-sm bg-primary-fixed px-3 py-1 rounded-full active:scale-95 transition-all"
                   >
-                    <div className="w-10 h-10 rounded-xl bg-primary-fixed flex items-center justify-center shrink-0">
-                      <span className="material-symbols-outlined text-primary text-[20px]">{r.icon}</span>
-                    </div>
-                    <div className="min-w-0">
-                      <h4 className="font-headline-sm text-sm text-on-surface leading-snug line-clamp-2">{r.nombre}</h4>
-                      <p className="font-body-md text-[11px] text-secondary line-clamp-2 mt-1 leading-snug">{r.desc}</p>
-                    </div>
+                    Ver todo
                   </Link>
-                ))}
-              </div>
-            </section>
-          );
+                </div>
+                <div className="flex gap-3 overflow-x-auto hide-scrollbar -mx-container-margin px-container-margin pb-3 snap-x scroll-pl-container-margin lg:scroll-pl-0" style={{ scrollbarWidth: 'none' }}>
+                  {RUBROS_SERVICIOS.map((r) => (
+                    <Link
+                      key={r.nombre}
+                      href="/explore?vista=servicios"
+                      className="min-w-[175px] w-[175px] bg-white rounded-2xl p-3.5 shadow-[0_15px_15px_rgba(0,0,0,0.04)] border border-surface-container-highest snap-start flex flex-col gap-2.5 hover:border-primary/30 active:scale-[0.98] transition-all"
+                    >
+                      <div className="w-10 h-10 rounded-xl bg-primary-fixed flex items-center justify-center shrink-0">
+                        <span className="material-symbols-outlined text-primary text-[20px]">{r.icon}</span>
+                      </div>
+                      <div className="min-w-0">
+                        <h4 className="font-headline-sm text-sm text-on-surface leading-snug line-clamp-2">{r.nombre}</h4>
+                        <p className="font-body-md text-[11px] text-secondary line-clamp-2 mt-1 leading-snug">{r.desc}</p>
+                      </div>
+                    </Link>
+                  ))}
+                </div>
+              </section>
+            );
 
-          return (
-          <div className="flex flex-col gap-6">
-            {/* 1. Productos para ti */}
-            {paraTiSection && renderCarruselSeccion(paraTiSection, '/market')}
+            return (
+              <div className="flex flex-col gap-6">
+                {/* 1. Productos para ti */}
+                {paraTiSection && renderCarruselSeccion(paraTiSection, '/market')}
 
-            {/* 2. Tiendas Destacadas */}
-            <section className="flex flex-col gap-3">
-              <div className="flex justify-between items-end mb-1">
-                <h3 className="font-headline-md text-on-surface">Tiendas Destacadas</h3>
-                <button onClick={() => { setViewMode('stores'); setActiveCategory('Todas'); }} className="text-primary font-label-md text-sm">Ver todo</button>
+                {/* 2. Tiendas Destacadas */}
+                <section className="flex flex-col gap-3">
+                  <div className="flex justify-between items-end mb-1">
+                    <h3 className="font-headline-md text-on-surface">Tiendas Destacadas</h3>
+                    <Link href="/tiendas" className="text-primary font-label-md text-sm bg-primary-fixed px-3 py-1 rounded-full active:scale-95 transition-all">Ver todo</Link>
+                  </div>
+                  <div className="flex gap-3 overflow-x-auto hide-scrollbar -mx-container-margin px-container-margin pb-3 snap-x scroll-pl-container-margin lg:scroll-pl-0" style={{ scrollbarWidth: 'none' }}>
+                    {storeData.filter((store) => store.products.length > 0).map((store) => (
+                      <Link
+                        href={hrefTienda(store.slug, store.externalUrl)}
+                        key={store.slug}
+                        target={esFuera(hrefTienda(store.slug, store.externalUrl)) ? '_blank' : undefined}
+                        rel={esFuera(hrefTienda(store.slug, store.externalUrl)) ? 'noopener' : undefined}
+                        className="min-w-[280px] w-[80vw] max-w-[310px] bg-white rounded-2xl p-4 shadow-[0_15px_15px_rgba(0,0,0,0.04)] border border-surface-container-highest snap-start flex flex-col gap-3 group"
+                      >
+                        <div className="flex gap-2 overflow-x-auto hide-scrollbar snap-x" style={{ scrollbarWidth: 'none' }}>
+                          {store.products.map((p, i) => (
+                            <div key={`${p.name}-${i}`} className="min-w-[85px] w-[85px] snap-start flex flex-col gap-1">
+                              <div className="aspect-square rounded-xl overflow-hidden bg-surface-container-low">
+                                <img src={p.img} className="w-full h-full object-cover" alt={p.name} />
+                              </div>
+                              <span className="font-label-md text-[9px] text-secondary uppercase leading-tight line-clamp-1 mt-0.5">{p.name}</span>
+                              <span className={`font-price-lg ${p.original ? 'text-red-600' : 'text-slate-900'} font-bold text-xs`}>{p.price}{p.original && <span className="ml-1 text-[9px] font-normal text-secondary line-through">{p.original}</span>}</span>
+                            </div>
+                          ))}
+                        </div>
+                        <div className="flex gap-3 items-center border-t border-surface-container pt-3">
+                          <div className="w-10 h-10 rounded-xl overflow-hidden shrink-0 border border-surface-container-highest bg-surface-container-low flex items-center justify-center">
+                            {store.logo ? (
+                              <img src={store.logo} className="w-full h-full object-cover" alt={store.name} />
+                            ) : (
+                              <span className="text-secondary font-headline-sm text-sm">{store.name?.charAt(0)}</span>
+                            )}
+                          </div>
+                          <div className="flex flex-col flex-1 min-w-0">
+                            <span className="font-headline-sm text-sm text-on-surface leading-tight">{store.name}</span>
+                            <span className="text-[9px] text-secondary font-label-md uppercase tracking-wider truncate mt-0.5">{store.category}</span>
+                            {/* Sin tiempo ni costo de delivery: BogaHub todavía no ofrece delivery propio (cada tienda coordina el suyo). */}
+                          </div>
+                        </div>
+                      </Link>
+                    ))}
+                  </div>
+                </section>
+
+                {/* 3. Primera fila de productos / promociones */}
+                {restoSections.slice(0, 1).map((section) => renderCarruselSeccion(section))}
+
+                {/* Banner Digitaliza tu negocio entre los carruseles */}
+                <DigitalizaNegocioBanner />
+
+                {/* 4. Siguiente fila de productos */}
+                {restoSections.slice(1, 2).map((section) => renderCarruselSeccion(section))}
+
+                {/* 5. Servicios */}
+                {serviciosBloque}
+
+                {/* 6+. Resto de productos y categorías */}
+                {restoSections.slice(2).map((section) => renderCarruselSeccion(section))}
               </div>
-              <div className="flex gap-3 overflow-x-auto hide-scrollbar -mx-container-margin px-container-margin pb-3 snap-x scroll-pl-container-margin lg:scroll-pl-0" style={{ scrollbarWidth: 'none' }}>
-                {storeData.filter((store) => store.products.length > 0).map((store) => (
+            );
+          })() : viewMode === 'stores' ? (
+            <section className="flex flex-col gap-5">
+              <div className="flex flex-col gap-1">
+                <h2 className="font-headline-md text-on-surface">Nuestras Tiendas</h2>
+                <p className="text-secondary font-body-md text-xs">Descubre los mejores locales</p>
+              </div>
+
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                {storeData.filter(s => activeCategory === 'Todas' || s.macroCat === activeCategory).map((store) => (
                   <Link
                     href={hrefTienda(store.slug, store.externalUrl)}
                     key={store.slug}
                     target={esFuera(hrefTienda(store.slug, store.externalUrl)) ? '_blank' : undefined}
                     rel={esFuera(hrefTienda(store.slug, store.externalUrl)) ? 'noopener' : undefined}
-                    className="min-w-[280px] w-[80vw] max-w-[310px] bg-white rounded-2xl p-4 shadow-[0_15px_15px_rgba(0,0,0,0.04)] border border-surface-container-highest snap-start flex flex-col gap-3 group"
+                    className="bg-white rounded-2xl p-3 shadow-[0_15px_15px_rgba(0,0,0,0.04)] border border-surface-container-highest flex flex-col gap-3 group hover:border-primary/20 transition-all"
                   >
-                    <div className="flex gap-2 overflow-x-auto hide-scrollbar snap-x" style={{ scrollbarWidth: 'none' }}>
-                      {store.products.map((p, i) => (
-                        <div key={`${p.name}-${i}`} className="min-w-[85px] w-[85px] snap-start flex flex-col gap-1">
-                          <div className="aspect-square rounded-xl overflow-hidden bg-surface-container-low">
-                            <img src={p.img} className="w-full h-full object-cover" alt={p.name} />
-                          </div>
-                          <span className="font-label-md text-[9px] text-secondary uppercase leading-tight line-clamp-1 mt-0.5">{p.name}</span>
-                          <span className={`font-price-lg ${p.original ? 'text-red-600' : 'text-slate-900'} font-bold text-xs`}>{p.price}{p.original && <span className="ml-1 text-[9px] font-normal text-secondary line-through">{p.original}</span>}</span>
+                    <div className="flex gap-2">
+                      {store.products.slice(0, 2).map((p, i) => (
+                        <div key={i} className="flex-1 aspect-square rounded-xl overflow-hidden bg-surface-container-low">
+                          <img src={p.img} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" alt={p.name} />
                         </div>
                       ))}
                     </div>
-                    <div className="flex gap-3 items-center border-t border-surface-container pt-3">
-                      <div className="w-10 h-10 rounded-xl overflow-hidden shrink-0 border border-surface-container-highest bg-surface-container-low flex items-center justify-center">
+                    <div className="flex gap-2 items-center border-t border-surface-container pt-2.5 mt-0.5">
+                      <div className="w-8 h-8 rounded-lg overflow-hidden shrink-0 border border-surface-container-highest bg-surface-container-low flex items-center justify-center">
                         {store.logo ? (
                           <img src={store.logo} className="w-full h-full object-cover" alt={store.name} />
                         ) : (
-                          <span className="text-secondary font-headline-sm text-sm">{store.name?.charAt(0)}</span>
+                          <span className="text-secondary font-headline-sm text-[10px]">{store.name?.charAt(0)}</span>
                         )}
                       </div>
                       <div className="flex flex-col flex-1 min-w-0">
-                        <span className="font-headline-sm text-sm text-on-surface leading-tight">{store.name}</span>
-                        <span className="text-[9px] text-secondary font-label-md uppercase tracking-wider truncate mt-0.5">{store.category}</span>
-                        {/* Sin tiempo ni costo de delivery: BogaHub todavía no ofrece delivery propio (cada tienda coordina el suyo). */}
+                        <span className="font-headline-sm text-xs text-on-surface leading-tight truncate">{store.name}</span>
+                        <span className="text-[8px] text-secondary font-label-md uppercase tracking-wider truncate mt-0.5">{store.category}</span>
                       </div>
                     </div>
                   </Link>
                 ))}
               </div>
             </section>
+          ) : (
+            <section className="flex flex-col gap-4">
+              <div className="flex flex-col gap-3">
+                <div>
+                  <h2 className="font-headline-md text-on-surface">
+                    {sections.find(s => s.id === activeCategory)?.title || activeCategory}
+                  </h2>
+                  <p className="text-secondary font-body-md text-xs">Mostrando todos los productos disponibles</p>
+                </div>
 
-            {/* 3. Primera fila de productos / promociones */}
-            {restoSections.slice(0, 1).map((section) => renderCarruselSeccion(section))}
-
-            {/* Banner Digitaliza tu negocio entre los carruseles */}
-            <DigitalizaNegocioBanner />
-
-            {/* 4. Siguiente fila de productos */}
-            {restoSections.slice(1, 2).map((section) => renderCarruselSeccion(section))}
-
-            {/* 5. Servicios */}
-            {serviciosBloque}
-
-            {/* 6+. Resto de productos y categorías */}
-            {restoSections.slice(2).map((section) => renderCarruselSeccion(section))}
-          </div>
-          );
-        })() : viewMode === 'stores' ? (
-          <section className="flex flex-col gap-5">
-            <div className="flex flex-col gap-1">
-              <h2 className="font-headline-md text-on-surface">Nuestras Tiendas</h2>
-              <p className="text-secondary font-body-md text-xs">Descubre los mejores locales</p>
-            </div>
-            
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-              {storeData.filter(s => activeCategory === 'Todas' || s.macroCat === activeCategory).map((store) => (
-                <Link
-                  href={hrefTienda(store.slug, store.externalUrl)}
-                  key={store.slug}
-                  target={esFuera(hrefTienda(store.slug, store.externalUrl)) ? '_blank' : undefined}
-                  rel={esFuera(hrefTienda(store.slug, store.externalUrl)) ? 'noopener' : undefined}
-                  className="bg-white rounded-2xl p-3 shadow-[0_15px_15px_rgba(0,0,0,0.04)] border border-surface-container-highest flex flex-col gap-3 group hover:border-primary/20 transition-all"
-                >
-                  <div className="flex gap-2">
-                    {store.products.slice(0, 2).map((p, i) => (
-                      <div key={i} className="flex-1 aspect-square rounded-xl overflow-hidden bg-surface-container-low">
-                        <img src={p.img} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" alt={p.name} />
-                      </div>
-                    ))}
-                  </div>
-                  <div className="flex gap-2 items-center border-t border-surface-container pt-2.5 mt-0.5">
-                    <div className="w-8 h-8 rounded-lg overflow-hidden shrink-0 border border-surface-container-highest bg-surface-container-low flex items-center justify-center">
-                      {store.logo ? (
-                        <img src={store.logo} className="w-full h-full object-cover" alt={store.name} />
-                      ) : (
-                        <span className="text-secondary font-headline-sm text-[10px]">{store.name?.charAt(0)}</span>
-                      )}
-                    </div>
-                    <div className="flex flex-col flex-1 min-w-0">
-                      <span className="font-headline-sm text-xs text-on-surface leading-tight truncate">{store.name}</span>
-                      <span className="text-[8px] text-secondary font-label-md uppercase tracking-wider truncate mt-0.5">{store.category}</span>
-                    </div>
-                  </div>
-                </Link>
-              ))}
-            </div>
-          </section>
-        ) : (
-          <section className="flex flex-col gap-4">
-            <div className="flex flex-col gap-3">
-              <div>
-                <h2 className="font-headline-md text-on-surface">
-                  {sections.find(s => s.id === activeCategory)?.title || activeCategory}
-                </h2>
-                <p className="text-secondary font-body-md text-xs">Mostrando todos los productos disponibles</p>
-              </div>
-
-              <div className="flex gap-2 overflow-x-auto hide-scrollbar pb-1" style={{ scrollbarWidth: 'none' }}>
-                <button className="flex items-center justify-center w-8 h-8 rounded-full border border-surface-container-highest bg-white shrink-0 text-on-surface shadow-sm hover:shadow-md transition-all active:scale-95">
-                  <span className="material-symbols-outlined text-[18px]">tune</span>
-                </button>
-                {['Populares', 'Menor Precio', 'Nuevos', 'A-Z'].map(sort => (
-                  <button 
-                    key={sort}
-                    onClick={() => setActiveSort(sort)}
-                    className={`px-4 py-1.5 rounded-full text-[12px] font-label-md shrink-0 transition-all shadow-sm ${
-                      activeSort === sort 
-                        ? 'bg-primary text-white border border-primary shadow-md' 
-                        : 'bg-white border border-surface-container-highest text-secondary hover:shadow-md'
-                    }`}
-                  >
-                    {sort}
+                <div className="flex gap-2 overflow-x-auto hide-scrollbar pb-1" style={{ scrollbarWidth: 'none' }}>
+                  <button className="flex items-center justify-center w-8 h-8 rounded-full border border-surface-container-highest bg-white shrink-0 text-on-surface shadow-sm hover:shadow-md transition-all active:scale-95">
+                    <span className="material-symbols-outlined text-[18px]">tune</span>
                   </button>
-                ))}
-              </div>
-            </div>
-            
-            <div className="grid grid-cols-2 lg:grid-cols-4 xl:grid-cols-5 gap-4 lg:gap-stack-lg">
-              {(sections.find(s => s.id === activeCategory)?.products || []).map((p: any, idx) => {
-                const href = p.id ? hrefProducto(p.slug, p.externalUrl, String(p.id)) : hrefTienda(p.slug, p.externalUrl);
-                return (
-                <Link
-                  key={idx}
-                  href={href}
-                  target={esFuera(href) ? '_blank' : undefined}
-                  rel={esFuera(href) ? 'noopener' : undefined}
-                  className="bg-white rounded-2xl overflow-hidden shadow-[0_15px_15px_rgba(0,0,0,0.04)] border border-surface-container-highest flex flex-col"
-                >
-                  <div className="relative aspect-square overflow-hidden bg-surface-container-low p-4">
-                    <img className={`w-full h-full object-contain ${p.status === 'Agotado' ? 'grayscale opacity-60' : ''}`} src={p.img} alt={p.name} />
-                    <div className="absolute top-2 left-2 bg-[#dc3225] text-white text-[10px] font-black px-2 py-0.5 rounded-lg">{p.badge}</div>
+                  {['Populares', 'Menor Precio', 'Nuevos', 'A-Z'].map(sort => (
                     <button
-                      type="button"
-                      onClick={(e) => toggleFavorito(e, p)}
-                      aria-label={esFavorito(p.slug, p.id) ? 'Quitar de favoritos' : 'Guardar en favoritos'}
-                      className="absolute top-2 right-2 w-8 h-8 bg-white/85 backdrop-blur rounded-full flex items-center justify-center shadow-sm active:scale-90 transition-transform z-10"
+                      key={sort}
+                      onClick={() => setActiveSort(sort)}
+                      className={`px-4 py-1.5 rounded-full text-[12px] font-label-md shrink-0 transition-all shadow-sm ${activeSort === sort
+                          ? 'bg-primary text-white border border-primary shadow-md'
+                          : 'bg-white border border-surface-container-highest text-secondary hover:shadow-md'
+                        }`}
                     >
-                      <span className="material-symbols-outlined text-[18px]" style={{ color: esFavorito(p.slug, p.id) ? '#dc2626' : undefined, fontVariationSettings: esFavorito(p.slug, p.id) ? "'FILL' 1" : "'FILL' 0" }}>favorite</span>
+                      {sort}
                     </button>
-                    {p.store && (
-                      <div className="absolute bottom-2 left-2 bg-white/95 backdrop-blur-sm shadow-sm rounded-lg px-2 py-1 flex items-center gap-1 border border-surface-container-highest">
-                        {p.logo ? (
-                          <img loading="lazy" decoding="async" alt={p.store} className="w-3.5 h-3.5 rounded-full object-cover" src={p.logo} />
-                        ) : (
-                          <span className="w-3.5 h-3.5 rounded-full bg-surface-container-highest flex items-center justify-center text-[7px] font-bold text-secondary shrink-0">{p.store.charAt(0)}</span>
+                  ))}
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 lg:grid-cols-4 xl:grid-cols-5 gap-4 lg:gap-stack-lg">
+                {(sections.find(s => s.id === activeCategory)?.products || []).map((p: any, idx) => {
+                  const href = p.id ? hrefProducto(p.slug, p.externalUrl, String(p.id)) : hrefTienda(p.slug, p.externalUrl);
+                  return (
+                    <Link
+                      key={idx}
+                      href={href}
+                      target={esFuera(href) ? '_blank' : undefined}
+                      rel={esFuera(href) ? 'noopener' : undefined}
+                      className="bg-white rounded-2xl overflow-hidden shadow-[0_15px_15px_rgba(0,0,0,0.04)] border border-surface-container-highest flex flex-col"
+                    >
+                      <div className="relative aspect-square overflow-hidden bg-surface-container-low p-4">
+                        <img className={`w-full h-full object-contain ${p.status === 'Agotado' ? 'grayscale opacity-60' : ''}`} src={p.img} alt={p.name} />
+                        <div className="absolute top-2 left-2 bg-[#dc3225] text-white text-[10px] font-black px-2 py-0.5 rounded-lg">{p.badge}</div>
+                        <button
+                          type="button"
+                          onClick={(e) => toggleFavorito(e, p)}
+                          aria-label={esFavorito(p.slug, p.id) ? 'Quitar de favoritos' : 'Guardar en favoritos'}
+                          className="absolute top-2 right-2 w-8 h-8 bg-white/85 backdrop-blur rounded-full flex items-center justify-center shadow-sm active:scale-90 transition-transform z-10"
+                        >
+                          <span className="material-symbols-outlined text-[18px]" style={{ color: esFavorito(p.slug, p.id) ? '#dc2626' : undefined, fontVariationSettings: esFavorito(p.slug, p.id) ? "'FILL' 1" : "'FILL' 0" }}>favorite</span>
+                        </button>
+                        {p.store && (
+                          <div className="absolute bottom-2 left-2 bg-white/95 backdrop-blur-sm shadow-sm rounded-lg px-2 py-1 flex items-center gap-1 border border-surface-container-highest">
+                            {p.logo ? (
+                              <img loading="lazy" decoding="async" alt={p.store} className="w-3.5 h-3.5 rounded-full object-cover" src={p.logo} />
+                            ) : (
+                              <span className="w-3.5 h-3.5 rounded-full bg-surface-container-highest flex items-center justify-center text-[7px] font-bold text-secondary shrink-0">{p.store.charAt(0)}</span>
+                            )}
+                            <span className="text-[9px] font-label-md text-on-surface uppercase truncate max-w-[65px]">{p.store}</span>
+                          </div>
                         )}
-                        <span className="text-[9px] font-label-md text-on-surface uppercase truncate max-w-[65px]">{p.store}</span>
+                        {p.status === 'Agotado' && (
+                          <div className="absolute inset-0 bg-white/40 flex items-center justify-center backdrop-blur-[1px]">
+                            <span className="bg-black/85 text-white text-[10px] font-black px-2 py-0.5 rounded-full tracking-wider uppercase shadow-md">Agotado</span>
+                          </div>
+                        )}
                       </div>
-                    )}
-                    {p.status === 'Agotado' && (
-                      <div className="absolute inset-0 bg-white/40 flex items-center justify-center backdrop-blur-[1px]">
-                        <span className="bg-black/85 text-white text-[10px] font-black px-2 py-0.5 rounded-full tracking-wider uppercase shadow-md">Agotado</span>
+                      <div className="p-3 flex flex-col flex-1 justify-between">
+                        <div>
+                          <h4 className={`font-headline-sm text-sm line-clamp-1 ${p.status === 'Agotado' ? 'text-secondary/50' : 'text-on-surface'}`}>{p.name}</h4>
+                          {(p as any).original && <span className="text-secondary text-[11px] line-through">{(p as any).original}</span>}
+                        </div>
+                        <div className="flex items-center pt-2 mt-auto">
+                          <span className={`font-price-lg ${(p as any).original ? 'text-red-600' : 'text-slate-900'} font-bold text-base ${p.status === 'Agotado' ? 'text-secondary/50' : ''}`}>{p.price}</span>
+                        </div>
                       </div>
-                    )}
-                  </div>
-                  <div className="p-3 flex flex-col flex-1 justify-between">
-                    <div>
-                      <h4 className={`font-headline-sm text-sm line-clamp-1 ${p.status === 'Agotado' ? 'text-secondary/50' : 'text-on-surface'}`}>{p.name}</h4>
-                      {(p as any).original && <span className="text-secondary text-[11px] line-through">{(p as any).original}</span>}
-                    </div>
-                    <div className="flex items-center pt-2 mt-auto">
-                      <span className={`font-price-lg ${(p as any).original ? 'text-red-600' : 'text-slate-900'} font-bold text-base ${p.status === 'Agotado' ? 'text-secondary/50' : ''}`}>{p.price}</span>
-                    </div>
-                  </div>
-                </Link>
-                );
-              })}
-            </div>
-          </section>
-        )}
-      </main>
+                    </Link>
+                  );
+                })}
+              </div>
+            </section>
+          )}
+        </main>
       )}
     </>
   );
