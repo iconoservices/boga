@@ -3255,6 +3255,38 @@ function RevendedorPanelContent() {
               </div>
             ) : (
               <>
+                {/* Tarjeta de Perfil del Usuario */}
+                <div className="bg-gradient-to-r from-slate-900 to-slate-800 rounded-3xl p-5 sm:p-6 shadow-md text-white flex items-center gap-4">
+                  <div className="w-14 h-14 rounded-full bg-emerald-600 flex items-center justify-center shrink-0 overflow-hidden border-2 border-white/20 shadow-sm">
+                    {user?.user_metadata?.avatar_url || user?.user_metadata?.picture ? (
+                      <img
+                        src={user.user_metadata.avatar_url || user.user_metadata.picture}
+                        alt={user.user_metadata?.name || 'Perfil'}
+                        className="w-full h-full object-cover"
+                        referrerPolicy="no-referrer"
+                      />
+                    ) : (
+                      <span className="font-bold text-lg text-white">
+                        {(user?.user_metadata?.name || user?.email || 'U').slice(0, 2).toUpperCase()}
+                      </span>
+                    )}
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <p className="text-emerald-300 text-[10px] uppercase tracking-wider font-bold">Perfil de Revendedor</p>
+                    <h3 className="font-bold text-base text-white truncate">
+                      {user?.user_metadata?.name || nombreResponsable || user?.email?.split('@')[0] || 'Usuario'}
+                    </h3>
+                    <p className="text-white/60 text-xs truncate">{user?.email}</p>
+                  </div>
+                  <Link
+                    href="/profile"
+                    className="shrink-0 px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/20 text-white text-xs font-bold transition flex items-center gap-1"
+                  >
+                    <span>Mi Perfil</span>
+                    <span className="material-symbols-outlined text-[15px]">chevron_right</span>
+                  </Link>
+                </div>
+
                 <div className="bg-white rounded-3xl border border-slate-200 p-6 sm:p-7 shadow-xs flex flex-col gap-4">
               <div className="flex items-center justify-between border-b border-slate-100 pb-3">
                 <h3 className="text-base font-extrabold text-slate-900">Estado de tu Tienda</h3>
