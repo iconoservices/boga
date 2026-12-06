@@ -3274,7 +3274,7 @@ function RevendedorPanelContent() {
                   <div className="flex-1 min-w-0">
                     <p className="text-emerald-300 text-[10px] uppercase tracking-wider font-bold">Perfil de Revendedor</p>
                     <h3 className="font-bold text-base text-white truncate">
-                      {user?.user_metadata?.name || nombreResponsable || user?.email?.split('@')[0] || 'Usuario'}
+                      {user?.user_metadata?.name || user?.email?.split('@')[0] || 'Usuario'}
                     </h3>
                     <p className="text-white/60 text-xs truncate">{user?.email}</p>
                   </div>
