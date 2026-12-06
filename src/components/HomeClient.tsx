@@ -561,7 +561,7 @@ export default function HomeClient({ inicial }: { inicial: HomeData }) {
       </div>
 
 
-      <main className="max-w-[1440px] mx-auto w-full flex flex-col gap-9 lg:gap-12 pt-3 pb-9 lg:pt-8 lg:pb-12 px-container-margin lg:px-8">
+      <main className="max-w-[1440px] mx-auto w-full flex flex-col gap-3 lg:gap-10 pt-3 pb-9 lg:pt-8 lg:pb-12 px-container-margin lg:px-8">
 
         {/* Lo que se pide en Market — productos reales de todas las categorías, justo
             debajo de la tira de portales */}
