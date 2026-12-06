@@ -1287,45 +1287,38 @@ function RevendedorPanelContent() {
         </div>
       </header>
 
-      {/* ── Barra de Pestañas a Pantalla Completa (Solo si ha iniciado sesión) ── */}
+      {/* ── Barra de Pestañas estilo botones BogaHub (Solo si ha iniciado sesión) ── */}
       {user && (
         <div className="bg-white border-b border-slate-200 sticky top-14 z-20 shadow-2xs w-full">
-          <div className="w-full max-w-7xl mx-auto px-3 sm:px-6 flex items-center gap-2 sm:gap-4 overflow-x-auto no-scrollbar [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
+          <div className="w-full max-w-7xl mx-auto px-3 sm:px-6 py-2 flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
             {/* PESTAÑA 1: INICIO */}
             <button
               type="button"
               onClick={() => setPestañaActiva('inicio')}
-              className={`py-3 text-xs sm:text-sm font-bold flex items-center gap-1.5 border-b-2 transition cursor-pointer whitespace-nowrap ${
+              className={`px-3.5 py-2 rounded-full text-xs font-bold flex items-center gap-1.5 transition-all active:scale-95 cursor-pointer whitespace-nowrap shrink-0 ${
                 pestañaActiva === 'inicio'
-                  ? 'border-emerald-600 text-emerald-700'
-                  : 'border-transparent text-slate-500 hover:text-slate-800'
+                  ? 'bg-emerald-600 text-white shadow-sm'
+                  : 'bg-slate-100 text-slate-600 hover:bg-slate-200/80 hover:text-slate-900'
               }`}
             >
-              <span className="material-symbols-outlined text-[18px]">home</span>
-              <span>1. Inicio</span>
-              <span className="bg-emerald-100 text-emerald-800 text-[10px] px-1.5 py-0.5 rounded-full font-black">
-                Principal
-              </span>
+              <span className="material-symbols-outlined text-[17px]" style={pestañaActiva === 'inicio' ? { fontVariationSettings: "'FILL' 1" } : {}}>home</span>
+              <span>Inicio</span>
             </button>
 
             {/* PESTAÑA 2: PRODUCTOS DE AFILIADO */}
             <button
               type="button"
               onClick={() => setPestañaActiva('productos')}
-              className={`py-3 text-xs sm:text-sm font-bold flex items-center gap-1.5 border-b-2 transition cursor-pointer whitespace-nowrap ${
+              className={`px-3.5 py-2 rounded-full text-xs font-bold flex items-center gap-1.5 transition-all active:scale-95 cursor-pointer whitespace-nowrap shrink-0 ${
                 pestañaActiva === 'productos'
-                  ? 'border-sky-600 text-sky-700'
-                  : 'border-transparent text-slate-500 hover:text-slate-800'
+                  ? 'bg-sky-600 text-white shadow-sm'
+                  : 'bg-slate-100 text-slate-600 hover:bg-slate-200/80 hover:text-slate-900'
               }`}
             >
-              <span className="material-symbols-outlined text-[18px]">loyalty</span>
-              <span>2. Productos de Afiliado</span>
-              {cuentaActiva ? (
-                <span className="bg-sky-100 text-sky-800 text-[10px] px-1.5 py-0.5 rounded-full font-bold">
-                  Comisión por Venta
-                </span>
-              ) : (
-                <span className="bg-slate-100 text-slate-500 border border-slate-200 text-[10px] px-1.5 py-0.5 rounded-full font-bold">
+              <span className="material-symbols-outlined text-[17px]" style={pestañaActiva === 'productos' ? { fontVariationSettings: "'FILL' 1" } : {}}>loyalty</span>
+              <span>Productos</span>
+              {!cuentaActiva && (
+                <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-bold ${pestañaActiva === 'productos' ? 'bg-white/20 text-white' : 'bg-white text-slate-500'}`}>
                   Vista Previa
                 </span>
               )}
@@ -1342,35 +1335,27 @@ function RevendedorPanelContent() {
                 }
                 setPestañaActiva('preview');
               }}
-              className={`py-3 text-xs sm:text-sm font-bold flex items-center gap-1.5 border-b-2 transition cursor-pointer whitespace-nowrap ${
+              className={`px-3.5 py-2 rounded-full text-xs font-bold flex items-center gap-1.5 transition-all active:scale-95 cursor-pointer whitespace-nowrap shrink-0 ${
                 pestañaActiva === 'preview'
-                  ? 'border-emerald-600 text-emerald-700'
+                  ? 'bg-emerald-600 text-white shadow-sm'
                   : cuentaActiva
-                  ? 'border-transparent text-slate-500 hover:text-slate-800'
-                  : 'border-transparent text-slate-400 opacity-60 hover:opacity-90'
+                  ? 'bg-slate-100 text-slate-600 hover:bg-slate-200/80 hover:text-slate-900'
+                  : 'bg-slate-100/70 text-slate-400 opacity-75 hover:opacity-100'
               }`}
             >
-              <span className="material-symbols-outlined text-[18px]">store</span>
-              <span>3. Mis Tiendas</span>
-              {cuentaActiva && tieneTienda ? (
+              <span className="material-symbols-outlined text-[17px]" style={pestañaActiva === 'preview' ? { fontVariationSettings: "'FILL' 1" } : {}}>store</span>
+              <span>Mis Tiendas</span>
+              {cuentaActiva && tieneTienda && (
                 estadoTienda === 'activa' ? (
-                  <span className="bg-emerald-100 text-emerald-800 text-[10px] px-1.5 py-0.5 rounded-full font-bold flex items-center gap-1">
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                  <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-bold flex items-center gap-1 ${pestañaActiva === 'preview' ? 'bg-white/20 text-white' : 'bg-emerald-100 text-emerald-800'}`}>
+                    <span className={`w-1.5 h-1.5 rounded-full animate-pulse ${pestañaActiva === 'preview' ? 'bg-white' : 'bg-emerald-500'}`} />
                     Pública
                   </span>
                 ) : (
-                  <span className="bg-slate-100 text-slate-600 text-[10px] px-1.5 py-0.5 rounded-full font-bold">
+                  <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-bold ${pestañaActiva === 'preview' ? 'bg-white/20 text-white' : 'bg-white text-slate-600'}`}>
                     Privada
                   </span>
                 )
-              ) : cuentaActiva ? (
-                <span className="bg-slate-100 text-slate-500 border border-slate-200/80 text-[10px] px-1.5 py-0.5 rounded-full font-medium">
-                  Sin tiendas
-                </span>
-              ) : (
-                <span className="bg-slate-100 text-slate-400 border border-slate-200/80 text-[10px] px-1.5 py-0.5 rounded-full font-medium">
-                  Activar cuenta
-                </span>
               )}
             </button>
 
@@ -1385,31 +1370,27 @@ function RevendedorPanelContent() {
                 }
                 setPestañaActiva('ventas');
               }}
-              className={`py-3 text-xs sm:text-sm font-bold flex items-center gap-1.5 border-b-2 transition cursor-pointer whitespace-nowrap ${
+              className={`px-3.5 py-2 rounded-full text-xs font-bold flex items-center gap-1.5 transition-all active:scale-95 cursor-pointer whitespace-nowrap shrink-0 ${
                 pestañaActiva === 'ventas'
-                  ? 'border-emerald-600 text-emerald-700'
+                  ? 'bg-emerald-600 text-white shadow-sm'
                   : cuentaActiva
-                  ? 'border-transparent text-slate-500 hover:text-slate-800'
-                  : 'border-transparent text-slate-400 opacity-60 hover:opacity-90'
+                  ? 'bg-slate-100 text-slate-600 hover:bg-slate-200/80 hover:text-slate-900'
+                  : 'bg-slate-100/70 text-slate-400 opacity-75 hover:opacity-100'
               }`}
             >
-              <span className="material-symbols-outlined text-[18px]">account_balance_wallet</span>
-              <span>4. Mis Ventas & Ganancias</span>
-              {cuentaActiva ? (
+              <span className="material-symbols-outlined text-[17px]" style={pestañaActiva === 'ventas' ? { fontVariationSettings: "'FILL' 1" } : {}}>account_balance_wallet</span>
+              <span>Ventas</span>
+              {cuentaActiva && (
                 <>
-                  <span className="bg-emerald-100 text-emerald-800 text-[10px] px-1.5 py-0.5 rounded-full font-black">
+                  <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-black ${pestañaActiva === 'ventas' ? 'bg-white/20 text-white' : 'bg-emerald-100 text-emerald-800'}`}>
                     S/ {resumenVentas.gananciasCobradas.toFixed(2)}
                   </span>
                   {resumenVentas.pedidosPendientes > 0 && (
                     <span className="bg-amber-100 text-amber-800 text-[10px] px-1.5 py-0.5 rounded-full font-bold">
-                      {resumenVentas.pedidosPendientes} pendientes
+                      {resumenVentas.pedidosPendientes}
                     </span>
                   )}
                 </>
-              ) : (
-                <span className="bg-slate-100 text-slate-400 border border-slate-200/80 text-[10px] px-1.5 py-0.5 rounded-full font-medium">
-                  Activar cuenta
-                </span>
               )}
             </button>
 
@@ -1424,23 +1405,19 @@ function RevendedorPanelContent() {
                 }
                 setPestañaActiva('afiliados');
               }}
-              className={`py-3 text-xs sm:text-sm font-bold flex items-center gap-1.5 border-b-2 transition cursor-pointer whitespace-nowrap ${
+              className={`px-3.5 py-2 rounded-full text-xs font-bold flex items-center gap-1.5 transition-all active:scale-95 cursor-pointer whitespace-nowrap shrink-0 ${
                 pestañaActiva === 'afiliados'
-                  ? 'border-slate-500 text-slate-800'
+                  ? 'bg-slate-800 text-white shadow-sm'
                   : cuentaActiva
-                  ? 'border-transparent text-slate-400 hover:text-slate-600'
-                  : 'border-transparent text-slate-400 opacity-60 hover:opacity-90'
+                  ? 'bg-slate-100 text-slate-500 hover:bg-slate-200/80'
+                  : 'bg-slate-100/70 text-slate-400 opacity-75 hover:opacity-100'
               }`}
             >
-              <span className="material-symbols-outlined text-[18px] text-slate-400">volunteer_activism</span>
-              <span className="text-slate-500">5. Bonos por Recomendación</span>
-              {cuentaActiva ? (
-                <span className="bg-slate-100 text-slate-500 border border-slate-200 text-[10px] px-1.5 py-0.5 rounded-full font-bold">
-                  Próximamente
-                </span>
-              ) : (
-                <span className="bg-slate-100 text-slate-400 border border-slate-200/80 text-[10px] px-1.5 py-0.5 rounded-full font-medium">
-                  Activar cuenta
+              <span className="material-symbols-outlined text-[17px]" style={pestañaActiva === 'afiliados' ? { fontVariationSettings: "'FILL' 1" } : {}}>volunteer_activism</span>
+              <span>Bonos</span>
+              {cuentaActiva && (
+                <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-bold ${pestañaActiva === 'afiliados' ? 'bg-white/20 text-white' : 'bg-white text-slate-500'}`}>
+                  Pronto
                 </span>
               )}
             </button>
@@ -1449,14 +1426,14 @@ function RevendedorPanelContent() {
             <button
               type="button"
               onClick={() => setPestañaActiva('ajustes')}
-              className={`py-3 text-xs sm:text-sm font-bold flex items-center gap-1.5 border-b-2 transition cursor-pointer whitespace-nowrap ${
+              className={`px-3.5 py-2 rounded-full text-xs font-bold flex items-center gap-1.5 transition-all active:scale-95 cursor-pointer whitespace-nowrap shrink-0 ${
                 pestañaActiva === 'ajustes'
-                  ? 'border-emerald-600 text-emerald-700'
-                  : 'border-transparent text-slate-500 hover:text-slate-800'
+                  ? 'bg-emerald-600 text-white shadow-sm'
+                  : 'bg-slate-100 text-slate-600 hover:bg-slate-200/80 hover:text-slate-900'
               }`}
             >
-              <span className="material-symbols-outlined text-[18px]">settings</span>
-              <span>6. Ajustes & Cuenta</span>
+              <span className="material-symbols-outlined text-[17px]" style={pestañaActiva === 'ajustes' ? { fontVariationSettings: "'FILL' 1" } : {}}>settings</span>
+              <span>Ajustes</span>
             </button>
           </div>
         </div>
