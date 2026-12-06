@@ -526,27 +526,6 @@ export default function HomeClient({ inicial }: { inicial: HomeData }) {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <AppHeader cartCount={cartCount} onCartClick={() => setIsCartOpen(true)} showLocation={false} />
 
-      {/* Banda negra compacta */}
-      <div className="bg-on-surface text-background overflow-hidden">
-        <div className="w-full px-container-margin lg:px-8 py-1 lg:py-1.5 flex items-center gap-x-6">
-          <h1 className="shrink-0 font-headline-lg font-extrabold tracking-tight text-base lg:text-lg">
-            Descubre <span className="text-primary-fixed">Pucallpa</span>
-          </h1>
-          <div className="flex-1 min-w-0 overflow-hidden">
-            <div className="marquee-track flex w-max gap-16 whitespace-nowrap">
-              {Array.from({ length: 4 }).map((_, i) => (
-                <p key={i} className="font-body-md text-background/60 text-xs" aria-hidden={i > 0 || undefined}>
-                  Comercio, movilidad, trabajo, inmuebles, viajes y estilo de vida — en un solo lugar.
-                  <span className="mx-6 text-background/30">•</span>
-                  Callería · Yarinacocha · Manantay — <span className="text-primary-fixed font-bold">100% ucayalino</span>
-                </p>
-              ))}
-            </div>
-          </div>
-        </div>
-      </div>
-
-
       {/* En móvil: "¿Qué buscas hoy?" + buscador encima del banner */}
       <BuscadorMovilInicio />
 
@@ -561,7 +540,7 @@ export default function HomeClient({ inicial }: { inicial: HomeData }) {
       </div>
 
 
-      <main className="max-w-[1440px] mx-auto w-full flex flex-col gap-3 lg:gap-10 pt-3 pb-9 lg:pt-8 lg:pb-12 px-container-margin lg:px-8">
+      <main className="max-w-[1440px] mx-auto w-full flex flex-col gap-2.5 lg:gap-10 pt-2.5 pb-9 lg:pt-8 lg:pb-12 px-container-margin lg:px-8">
 
         {/* Lo que se pide en Market — productos reales de todas las categorías, justo
             debajo de la tira de portales */}
