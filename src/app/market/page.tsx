@@ -443,9 +443,17 @@ export default function Home() {
         {/* Categorías y productos (el banner ahora vive en Explorar: components/MarketBannerSlider.tsx) */}
         <div className="lg:px-6">
           <div className="flex flex-col gap-3 lg:gap-4">
-            {/* Adaptive Macro-Categories Selector */}
-            <section className="flex flex-col gap-2 transition-all duration-500 px-container-margin lg:px-0">
-              <div className="flex gap-3 overflow-x-auto hide-scrollbar pb-1.5 transition-all duration-500 ease-in-out"
+            {/* Adaptive Macro-Categories Selector (sticky al hacer scroll, igual que Revista) */}
+            <style>{`
+              .mk-cat-sticky { position: sticky; top: 64px; z-index: 30; transition: top 0.3s ease-out; }
+              html[data-header-hidden='1'] .mk-cat-sticky { top: 0; }
+              @media (min-width: 1024px) {
+                .mk-cat-sticky { top: 56px; }
+                html[data-sidebar='open'] .mk-cat-sticky { top: 0; }
+              }
+            `}</style>
+            <section className="mk-cat-sticky bg-[#F8FAFC]/95 backdrop-blur-md border-b border-surface-container-highest/60 py-2 px-container-margin lg:px-0">
+              <div className="flex gap-2.5 overflow-x-auto hide-scrollbar transition-all duration-500 ease-in-out"
                 style={{ scrollbarWidth: 'none' }}
               >
                 {macroCategories.map((cat) => {
