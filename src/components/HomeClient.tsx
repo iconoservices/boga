@@ -4,6 +4,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import AppHeader from '@/components/AppHeader';
+import { CitySwitcher } from '@/components/CityWaitlist';
 import { useCart } from '@/context/CartContext';
 import { fetchNotasRevista } from '@/lib/revista';
 import { fetchBanners, fetchCatalogo } from '@/lib/catalogo';
@@ -523,7 +524,7 @@ export default function HomeClient({ inicial }: { inicial: HomeData }) {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      <AppHeader cartCount={cartCount} onCartClick={() => setIsCartOpen(true)} />
+      <AppHeader cartCount={cartCount} onCartClick={() => setIsCartOpen(true)} showLocation={false} />
 
       {/* Banda negra compacta */}
       <div className="bg-on-surface text-background overflow-hidden">
@@ -1093,8 +1094,8 @@ function BuscadorMovilInicio() {
   };
 
   return (
-    <form onSubmit={buscar} className="lg:hidden px-container-margin pt-3 pb-3">
-      <div className="relative flex items-center w-full">
+    <form onSubmit={buscar} className="lg:hidden px-container-margin pt-3 pb-3 flex items-center gap-2">
+      <div className="relative flex items-center flex-1 min-w-0">
         <span className="material-symbols-outlined absolute left-3.5 text-secondary/70 text-[19px] pointer-events-none">
           search
         </span>
@@ -1115,6 +1116,9 @@ function BuscadorMovilInicio() {
             <span className="material-symbols-outlined text-[15px]">close</span>
           </button>
         )}
+      </div>
+      <div className="shrink-0">
+        <CitySwitcher variant="mobile" />
       </div>
     </form>
   );
