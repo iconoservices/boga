@@ -46,6 +46,7 @@ export default function AppHeader({
   }, [ocultoScroll]);
 
   const firstName = user?.user_metadata?.name?.split(' ')[0] || user?.email?.split('@')[0] || null;
+  const enPerfil = pathname.startsWith('/profile');
 
   // Use props if provided, otherwise use context
   const handleShare = () => {
