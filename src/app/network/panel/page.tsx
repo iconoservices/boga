@@ -1287,9 +1287,9 @@ function RevendedorPanelContent() {
         </div>
       </header>
 
-      {/* ── Barra de Pestañas estilo botones BogaHub (Solo si ha iniciado sesión) ── */}
+      {/* ── Barra de Pestañas en Escritorio (arriba) ── */}
       {user && (
-        <div className="bg-white border-b border-slate-200 sticky top-14 z-20 shadow-2xs w-full">
+        <div className="hidden lg:block bg-white border-b border-slate-200 sticky top-14 z-20 shadow-2xs w-full">
           <div className="w-full max-w-7xl mx-auto px-3 sm:px-6 py-2 flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
             {/* PESTAÑA 1: INICIO */}
             <button
@@ -1439,8 +1439,64 @@ function RevendedorPanelContent() {
         </div>
       )}
 
+      {/* ── Barra Inferior Flotante en Móvil (estilo BottomNav de BogaHub) ── */}
+      {user && (
+        <nav
+          aria-label="Navegación Boga Network"
+          className="fixed inset-x-3 bottom-[max(20px,calc(env(safe-area-inset-bottom)+12px))] z-50 flex items-center justify-center pointer-events-none lg:hidden"
+        >
+          <div className="flex items-stretch flex-1 min-w-0 max-w-[400px] rounded-full overflow-hidden bg-white/95 backdrop-blur-md border border-slate-200 shadow-[0_8px_28px_rgba(0,0,0,0.14)] p-1.5 pointer-events-auto">
+            <div
+              className="flex-1 flex items-center gap-1 overflow-x-auto no-scrollbar px-1 snap-x"
+              style={{ scrollbarWidth: 'none' }}
+            >
+              {[
+                { key: 'inicio', label: 'Inicio', icon: 'home', activeClass: 'bg-emerald-100 text-emerald-700', requiresAccount: false },
+                { key: 'productos', label: 'Productos', icon: 'loyalty', activeClass: 'bg-sky-100 text-sky-700', requiresAccount: false },
+                { key: 'preview', label: 'Tiendas', icon: 'store', activeClass: 'bg-emerald-100 text-emerald-700', requiresAccount: true },
+                { key: 'ventas', label: 'Ventas', icon: 'account_balance_wallet', activeClass: 'bg-emerald-100 text-emerald-700', requiresAccount: true },
+                { key: 'afiliados', label: 'Bonos', icon: 'volunteer_activism', activeClass: 'bg-slate-200 text-slate-800', requiresAccount: true },
+                { key: 'ajustes', label: 'Ajustes', icon: 'settings', activeClass: 'bg-emerald-100 text-emerald-700', requiresAccount: false },
+              ].map((tab) => {
+                const isActive = pestañaActiva === tab.key;
+                const locked = tab.requiresAccount && !cuentaActiva;
+                return (
+                  <button
+                    key={tab.key}
+                    type="button"
+                    onClick={() => {
+                      if (locked) {
+                        setPasoRegistro('form');
+                        setModalRegistro(true);
+                        return;
+                      }
+                      setPestañaActiva(tab.key as any);
+                    }}
+                    className={`snap-start shrink-0 min-w-[58px] flex-1 flex flex-col items-center justify-center rounded-full px-2.5 py-1.5 transition-transform duration-150 active:scale-90 cursor-pointer ${
+                      isActive
+                        ? tab.activeClass
+                        : locked
+                        ? 'text-slate-400 opacity-65'
+                        : 'text-slate-500 hover:bg-slate-100'
+                    }`}
+                  >
+                    <span
+                      className="material-symbols-outlined text-[22px] leading-none"
+                      style={isActive ? { fontVariationSettings: "'FILL' 1" } : {}}
+                    >
+                      {tab.icon}
+                    </span>
+                    <span className="text-[10px] font-bold mt-0.5 leading-none whitespace-nowrap">{tab.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </nav>
+      )}
+
       {/* ── Contenido Principal a Pantalla Completa ── */}
-      <main className="flex-1 w-full px-3 sm:px-6 xl:px-8 py-6">
+      <main className="flex-1 w-full px-3 sm:px-6 xl:px-8 pt-6 pb-28 lg:pb-6">
         {/* ══ PESTAÑA 1: INICIO (HOME PRINCIPAL UNIFICADO) ══ */}
         {pestañaActiva === 'inicio' && (
           <div className="max-w-7xl mx-auto flex flex-col gap-6 animate-in fade-in">
