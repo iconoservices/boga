@@ -872,7 +872,7 @@ function ExploreContenido() {
           return (
           <div className="flex flex-col gap-6">
             {/* 1. Productos para ti */}
-            {paraTiSection && renderCarruselSeccion(paraTiSection)}
+            {paraTiSection && renderCarruselSeccion(paraTiSection, '/market')}
 
             {/* 2. Tiendas Destacadas */}
             <section className="flex flex-col gap-3">
