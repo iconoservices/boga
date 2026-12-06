@@ -494,30 +494,32 @@ export default function Home() {
                           key={`store-${idx}`}
                           target={esFuera(hrefTienda(featuredStore.slug, featuredStore.externalUrl)) ? '_blank' : undefined}
                           rel={esFuera(hrefTienda(featuredStore.slug, featuredStore.externalUrl)) ? 'noopener' : undefined}
-                          style={{ columnSpan: 'all' }}
-                          className="my-2 bg-white rounded-2xl p-3 sm:p-4 shadow-[0_10px_20px_rgba(0,0,0,0.04)] border border-surface-container-highest flex flex-col md:flex-row md:items-center gap-3 md:gap-6 group overflow-hidden"
+                          className="break-inside-avoid bg-white rounded-xl p-2.5 shadow-sm border border-surface-container-highest flex flex-col gap-2 group overflow-hidden"
                         >
-                          <div className="flex gap-2.5 items-center md:w-[240px] shrink-0 order-2 md:order-1 border-t md:border-t-0 md:border-r border-surface-container pt-2.5 md:pt-0 md:pr-5">
-                            <div className="w-10 h-10 md:w-12 md:h-12 rounded-xl overflow-hidden shrink-0 border border-surface-container-highest bg-surface-container-low flex items-center justify-center">
+                          <div className="flex gap-2 items-center pb-2 border-b border-surface-container">
+                            <div className="w-8 h-8 rounded-lg overflow-hidden shrink-0 border border-surface-container-highest bg-surface-container-low flex items-center justify-center">
                               {featuredStore.logo ? (
                                 <img loading="lazy" decoding="async" src={featuredStore.logo} className="w-full h-full object-cover" alt={featuredStore.name} />
                               ) : (
-                                <span className="text-secondary font-headline-sm text-sm">{featuredStore.name?.charAt(0)}</span>
+                                <span className="text-secondary font-headline-sm text-xs">{featuredStore.name?.charAt(0)}</span>
                               )}
                             </div>
                             <div className="flex flex-col flex-1 min-w-0">
-                              <span className="font-headline-sm text-sm text-on-surface leading-tight truncate">{featuredStore.name}</span>
+                              <span className="font-headline-sm text-xs text-on-surface leading-tight truncate">{featuredStore.name}</span>
                               <span className="text-[9px] text-secondary font-label-md uppercase tracking-wider truncate mt-0.5">{featuredStore.category}</span>
                             </div>
                           </div>
-                          <div className="grid grid-cols-3 gap-2 sm:gap-3 flex-1 order-1 md:order-2">
-                            {featuredStore.products?.slice(0, 3).map((sp, i) => (
-                              <div key={i} className="min-w-0 flex flex-col gap-1">
-                                <div className="aspect-square rounded-xl overflow-hidden relative bg-surface-container-low">
+                          <div className="grid grid-cols-2 gap-2">
+                            {featuredStore.products?.slice(0, 4).map((sp, i) => (
+                              <div key={i} className="min-w-0 flex flex-col gap-0.5">
+                                <div className="aspect-square rounded-lg overflow-hidden relative bg-surface-container-low">
                                   <img loading="lazy" decoding="async" src={sp.img} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" alt={sp.name} />
                                 </div>
-                                <h4 className="text-[10px] font-label-md text-secondary uppercase leading-tight truncate mt-0.5">{sp.name}</h4>
-                                <span className={`font-price-lg ${sp.original ? 'text-red-600' : 'text-slate-900'} font-bold text-xs truncate`}>{sp.price}{sp.original && <span className="ml-1 text-[9px] font-normal text-secondary line-through">{sp.original}</span>}</span>
+                                <h4 className="text-[10px] font-label-md text-secondary leading-tight truncate mt-0.5">{sp.name}</h4>
+                                <span className={`font-price-lg ${sp.original ? 'text-red-600' : 'text-slate-900'} font-bold text-[11px] truncate`}>
+                                  {sp.price}
+                                  {sp.original && <span className="ml-1 text-[9px] font-normal text-secondary line-through">{sp.original}</span>}
+                                </span>
                               </div>
                             ))}
                           </div>
