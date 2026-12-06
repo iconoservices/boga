@@ -673,7 +673,7 @@ export default function HomeClient({ inicial }: { inicial: HomeData }) {
         {/* Vuelos: banner ilustrado puerta al buscador de /viajes */}
         <Link
           href="/viajes?medio=aereo"
-          className="group relative overflow-hidden rounded-2xl text-white p-5 sm:p-7 lg:px-9 lg:py-8 lg:pr-16 flex items-center justify-between gap-4 active:scale-[0.99] transition-transform shadow-sm"
+          className="group relative overflow-hidden -mx-container-margin lg:mx-0 rounded-none lg:rounded-2xl text-white p-5 sm:p-7 lg:px-9 lg:py-8 lg:pr-16 flex items-center justify-between gap-4 active:scale-[0.99] transition-transform shadow-sm"
           style={{
             background: 'linear-gradient(135deg, #121036 0%, #3c1c57 46%, #8e3560 78%, #d47a57 100%)',
           }}
