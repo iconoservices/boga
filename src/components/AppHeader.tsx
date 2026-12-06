@@ -103,9 +103,9 @@ export default function AppHeader({
               <span className="font-headline-sm text-headline-sm text-on-surface truncate">{marcaSeccion.label}</span>
             </Link>
           ) : enPerfil ? (
-            <span className="font-headline-sm font-extrabold text-base text-on-surface flex items-center gap-2">
-              <span className="material-symbols-outlined text-primary text-[20px]" style={{ fontVariationSettings: "'FILL' 1" }}>person</span>
-              Mi Perfil
+            <span className="font-headline-sm font-extrabold text-base text-on-surface flex items-center gap-2 min-w-0 flex-1 pr-2 truncate">
+              <span className="material-symbols-outlined text-primary text-[20px] shrink-0" style={{ fontVariationSettings: "'FILL' 1" }}>person</span>
+              <span className="truncate">Mi Perfil</span>
             </span>
           ) : showLocation ? (
             <CitySwitcher variant="mobile" />
@@ -117,7 +117,7 @@ export default function AppHeader({
           )}
 
           {/* Action Buttons */}
-          <div className="flex items-center gap-3 shrink-0">
+          <div className="flex items-center gap-2 shrink-0">
             {/* WhatsApp Support button */}
             {showChat && (
               <button className="p-2 bg-white rounded-full shadow-sm hover:shadow-md transition-all active:scale-90 flex items-center justify-center">
@@ -158,39 +158,15 @@ export default function AppHeader({
               iconClass="text-on-surface text-[20px]"
             />
 
-            {/* Perfil / iniciar sesión — dentro del perfil se vuelve "Inicio" */}
-            {(() => {
-              const enPerfil = pathname.startsWith('/profile');
-              const avatarUrl = !enPerfil ? (user?.user_metadata?.avatar_url || user?.user_metadata?.picture) : null;
-              return (
-                <>
-                  <Link
-                    href={enPerfil ? '/' : user ? '/profile' : '/login'}
-                    aria-label={enPerfil ? 'Ir al inicio' : firstName ? `Perfil de ${firstName}` : 'Iniciar sesión'}
-                    className={`${avatarUrl ? 'w-9 h-9 p-0.5' : 'p-2'} bg-white rounded-full shadow-sm hover:shadow-md transition-all active:scale-90 flex items-center justify-center overflow-hidden`}
-                  >
-                    {avatarUrl ? (
-                      <img src={avatarUrl} alt={firstName || 'Perfil'} className="w-full h-full rounded-full object-cover" referrerPolicy="no-referrer" />
-                    ) : (
-                      <span
-                        className="material-symbols-outlined text-[20px] text-on-surface"
-                        style={user ? { fontVariationSettings: "'FILL' 1" } : {}}
-                      >
-                        {enPerfil ? 'home' : 'person'}
-                      </span>
-                    )}
-                  </Link>
-                  <button
-                    type="button"
-                    onClick={() => setMobileMenuOpen((v) => !v)}
-                    aria-label="Abrir menú"
-                    className="p-2 bg-white rounded-full shadow-sm hover:shadow-md transition-all active:scale-90 flex items-center justify-center"
-                  >
-                    <span className="material-symbols-outlined text-[20px] text-on-surface">menu</span>
-                  </button>
-                </>
-              );
-            })()}
+            {/* Menú hamburguesa */}
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen((v) => !v)}
+              aria-label="Abrir menú"
+              className="w-9 h-9 bg-white rounded-full shadow-sm hover:shadow-md transition-all active:scale-90 flex items-center justify-center"
+            >
+              <span className="material-symbols-outlined text-[20px] text-on-surface">menu</span>
+            </button>
           </div>
         </div>
       </div>
@@ -291,6 +267,34 @@ export default function AppHeader({
                 <span className="material-symbols-outlined text-[20px]">close</span>
               </button>
             </div>
+
+            {/* Tarjeta de perfil estilo Facebook en la parte superior del menú */}
+            {(() => {
+              const avatarUrl = user?.user_metadata?.avatar_url || user?.user_metadata?.picture;
+              const fullName = user?.user_metadata?.name || firstName || 'Iniciar sesión';
+              return (
+                <Link
+                  href={user ? '/profile' : '/login'}
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="flex items-center gap-3 p-3 rounded-2xl bg-surface-container-low hover:bg-surface-container transition-colors border border-surface-container-high"
+                >
+                  <div className="w-11 h-11 rounded-full overflow-hidden shrink-0 bg-primary-fixed flex items-center justify-center border border-surface-container-highest">
+                    {avatarUrl ? (
+                      <img src={avatarUrl} alt={fullName} className="w-full h-full object-cover" referrerPolicy="no-referrer" />
+                    ) : (
+                      <span className="material-symbols-outlined text-primary text-[22px]" style={user ? { fontVariationSettings: "'FILL' 1" } : {}}>
+                        person
+                      </span>
+                    )}
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <p className="font-bold text-sm text-on-surface truncate">{fullName}</p>
+                    <p className="text-xs text-secondary truncate">{user ? 'Ver mi perfil' : 'Toca para entrar'}</p>
+                  </div>
+                  <span className="material-symbols-outlined text-secondary text-[20px] shrink-0">chevron_right</span>
+                </Link>
+              );
+            })()}
             <div className="flex flex-col gap-1">
               {HUBS.map((h) => (
                 <Link

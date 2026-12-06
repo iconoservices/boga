@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation';
 import { useState, useEffect, useRef } from 'react';
 import { HUBS, ACCOUNT_LINKS, isHubActive } from '@/lib/hubs';
 import { useOcultarAlScroll } from '@/lib/useOcultarAlScroll';
+import { useAuth } from '@/context/AuthContext';
 
 // Barra inferior móvil. Lleva TODAS las secciones (hubs + cuenta), en el mismo
 // orden que el riel y el SectionNav (fuente única: lib/hubs). La fila se
@@ -15,7 +16,10 @@ const EXTRA_ROUTES = ['/explore', '/promotions', '/login', '/guia', '/profile'];
 
 export default function BottomNav() {
   const pathname = usePathname();
+  const { user } = useAuth();
   const [sheetOpen, setSheetOpen] = useState(false);
+  const avatarUrl = user?.user_metadata?.avatar_url || user?.user_metadata?.picture;
+  const isProfileActive = pathname.startsWith('/profile');
   const ocultoScroll = useOcultarAlScroll();
   const activeRef = useRef<HTMLAnchorElement>(null);
 
@@ -115,24 +119,34 @@ export default function BottomNav() {
           </button>
         </div>
 
-        {/* Pastilla separada de Perfil al lado derecho (solo visible en /profile) */}
-        {pathname.startsWith('/profile') && (
-          <Link
-            href="/profile"
-            aria-label="Mi perfil"
-            className={`shrink-0 w-[54px] h-[54px] rounded-full flex flex-col items-center justify-center backdrop-blur-md border shadow-[0_8px_28px_rgba(0,0,0,0.14)] transition-transform duration-150 active:scale-90 bg-primary-fixed text-primary border-primary/30 ${
-              esconder ? 'pointer-events-none' : 'pointer-events-auto'
-            }`}
-          >
+        {/* Botón circular compacto de Perfil */}
+        <Link
+          href={user ? '/profile' : '/login'}
+          aria-label={user ? 'Mi Perfil' : 'Iniciar sesión'}
+          className={`shrink-0 w-11 h-11 rounded-full flex items-center justify-center overflow-hidden bg-surface-container-lowest/95 dark:bg-inverse-surface/95 backdrop-blur-md shadow-[0_8px_28px_rgba(0,0,0,0.14)] transition-transform duration-150 active:scale-90 ${
+            esconder ? 'pointer-events-none' : 'pointer-events-auto'
+          } ${
+            isProfileActive
+              ? 'ring-2 ring-primary border-2 border-white'
+              : 'border border-surface-container-highest'
+          }`}
+        >
+          {avatarUrl ? (
+            <img
+              src={avatarUrl}
+              alt="Perfil"
+              className="w-full h-full object-cover"
+              referrerPolicy="no-referrer"
+            />
+          ) : (
             <span
-              className="material-symbols-outlined text-[22px] leading-none"
-              style={{ fontVariationSettings: "'FILL' 1" }}
+              className={`material-symbols-outlined text-[22px] ${isProfileActive ? 'text-primary' : 'text-secondary dark:text-secondary-fixed-dim'}`}
+              style={user ? { fontVariationSettings: "'FILL' 1" } : {}}
             >
               person
             </span>
-            <span className="font-label-md text-[9px] mt-0.5 leading-none">Perfil</span>
-          </Link>
-        )}
+          )}
+        </Link>
       </nav>
 
       {/* Hoja "Todo BogaHub" */}
