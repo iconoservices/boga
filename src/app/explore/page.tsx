@@ -618,7 +618,7 @@ function ExploreContenido() {
                   {([
                     { href: '/market', nombre: 'Comprar', sub: 'Catálogos y rubros', icon: 'shopping_bag', pill: 'lg:bg-red-50 lg:text-primary' },
                     { href: '/promotions', nombre: 'Promociones', sub: 'Combos y ofertas', icon: 'loyalty', pill: 'lg:bg-amber-50 lg:text-amber-600' },
-                    { href: '/explore?vista=servicios', nombre: 'Servicios', sub: 'Salud, técnicos y más', icon: 'handyman', pill: 'lg:bg-slate-100 lg:text-slate-700' },
+                    { href: '/market?tipo=servicios', nombre: 'Servicios', sub: 'Salud, técnicos y más', icon: 'handyman', pill: 'lg:bg-slate-100 lg:text-slate-700' },
                   ] as const).map((g) => (
                     <Link
                       key={g.nombre}
@@ -826,13 +826,13 @@ function ExploreContenido() {
             );
 
             const serviciosBloque = serviciosSection ? (
-              renderCarruselSeccion(serviciosSection, '/explore?vista=servicios')
+              renderCarruselSeccion(serviciosSection, '/market?tipo=servicios')
             ) : (
               <section className="flex flex-col gap-3">
                 <div className="flex justify-between items-end mb-1">
                   <h3 className="font-headline-md text-on-surface">Servicios 🛠️</h3>
                   <Link
-                    href="/explore?vista=servicios"
+                    href="/market?tipo=servicios"
                     className="text-primary font-label-md text-sm bg-primary-fixed px-3 py-1 rounded-full active:scale-95 transition-all"
                   >
                     Ver todo
@@ -842,7 +842,7 @@ function ExploreContenido() {
                   {RUBROS_SERVICIOS.map((r) => (
                     <Link
                       key={r.nombre}
-                      href="/explore?vista=servicios"
+                      href="/market?tipo=servicios"
                       className="min-w-[175px] w-[175px] bg-white rounded-2xl p-3.5 shadow-[0_15px_15px_rgba(0,0,0,0.04)] border border-surface-container-highest snap-start flex flex-col gap-2.5 hover:border-primary/30 active:scale-[0.98] transition-all"
                     >
                       <div className="w-10 h-10 rounded-xl bg-primary-fixed flex items-center justify-center shrink-0">

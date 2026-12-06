@@ -12,18 +12,23 @@ import PedirCuentaModal from '@/components/PedirCuentaModal';
 import { fetchCatalogo } from '@/lib/catalogo';
 import { MarketCityBanner } from '@/components/CityWaitlist';
 import MarketSecciones from '@/components/MarketSecciones';
+import ServiciosContenido from '@/components/ServiciosContenido';
 import { hrefTienda, hrefProducto, esFuera } from '@/lib/tiendaUrl';
 
 export default function Home() {
   const router = useRouter();
   const { user } = useAuth();
   const [activeCategory, setActiveCategory] = useState('Todas');
+  const [tipoFiltro, setTipoFiltro] = useState<'todos' | 'productos' | 'servicios'>('todos');
   const [showAllSubCategories, setShowAllSubCategories] = useState(false);
   const [isDesktop, setIsDesktop] = useState(false);
 
   useEffect(() => {
-    const catParam = new URLSearchParams(window.location.search).get('cat');
+    const params = new URLSearchParams(window.location.search);
+    const catParam = params.get('cat');
+    const tipoParam = params.get('tipo');
     if (catParam) setActiveCategory(catParam);
+    if (tipoParam === 'servicios' || tipoParam === 'productos') setTipoFiltro(tipoParam);
   }, []);
 
   useEffect(() => {
@@ -100,6 +105,7 @@ export default function Home() {
             image: p.image || 'https://images.unsplash.com/photo-1513104890138-7c749659a591?w=800&q=80',
             store: storeDef?.name || p.store,
             logo: storeDef?.logoImage || '',
+            esServicio: p.es_servicio === true,
             rating: (4 + Math.random()).toFixed(1),
             reviews: `(${Math.floor(Math.random() * 200) + 10}+)`
           }
@@ -159,6 +165,7 @@ export default function Home() {
             rubro: macroCat,
             badge: esCombo ? 'Combo' : enOferta ? 'Oferta' : 'Nuevo',
             esCombo,
+            esServicio: p.es_servicio === true,
             img: p.image || 'https://images.unsplash.com/photo-1513104890138-7c749659a591?w=800&q=80',
             externalUrl: allStores[p.store]?.externalUrl
           };
@@ -365,7 +372,7 @@ export default function Home() {
   const [subSel, setSubSel] = useState<{ cat: string; sub: string } | null>(null);
   const subActiva = subSel && subSel.cat === activeCategory ? subSel.sub : null;
   const productosVista = (prods: any[]) => {
-    let lista = prods;
+    let lista = tipoFiltro === 'productos' ? prods.filter((x) => !x.esServicio) : prods;
     if (subActiva) {
       if (activeCategory === 'Combos & Promos') lista = prods.filter((x) => x.rubro === subActiva);
       else {
@@ -399,6 +406,40 @@ export default function Home() {
       </div>
 
       <main className="max-w-[1440px] mx-auto w-full flex flex-col gap-4 lg:gap-6 mt-2 lg:mt-4 pb-12">
+        {/* Filtro rápido: Productos | Servicios */}
+        <div className="px-container-margin lg:px-6 flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setTipoFiltro((prev) => (prev === 'productos' ? 'todos' : 'productos'))}
+            className={`inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-label-md font-bold transition-all border active:scale-95 ${
+              tipoFiltro === 'productos'
+                ? 'bg-slate-900 text-white border-slate-900 shadow-sm'
+                : 'bg-white text-on-surface border-surface-container-highest hover:border-slate-400'
+            }`}
+          >
+            <span className="material-symbols-outlined text-[16px]">shopping_bag</span>
+            Productos
+          </button>
+          <button
+            type="button"
+            onClick={() => setTipoFiltro((prev) => (prev === 'servicios' ? 'todos' : 'servicios'))}
+            className={`inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-label-md font-bold transition-all border active:scale-95 ${
+              tipoFiltro === 'servicios'
+                ? 'bg-slate-900 text-white border-slate-900 shadow-sm'
+                : 'bg-white text-on-surface border-surface-container-highest hover:border-slate-400'
+            }`}
+          >
+            <span className="material-symbols-outlined text-[16px]">handyman</span>
+            Servicios
+          </button>
+        </div>
+
+        {tipoFiltro === 'servicios' ? (
+          <div className="px-container-margin lg:px-6">
+            <ServiciosContenido />
+          </div>
+        ) : (
+        <>
         {/* Categorías y productos (el banner ahora vive en Explorar: components/MarketBannerSlider.tsx) */}
         <div className="lg:px-6">
           <div className="flex flex-col gap-3 lg:gap-4">
@@ -487,7 +528,7 @@ export default function Home() {
                 <Link href="/explore" className="text-primary font-label-md text-sm">Ver todo</Link>
               </div>
               <div className="columns-2 md:columns-3 lg:columns-4 xl:columns-5 gap-3 space-y-3">
-                {marketplaceProducts.map((prod, idx) => {
+                {marketplaceProducts.filter((p) => tipoFiltro !== 'productos' || !p.esServicio).map((prod, idx) => {
                   const isFeaturedStore = (idx + 1) % 10 === 5;
                   const isFeaturedProduct = (idx + 1) % 10 === 0;
 
@@ -704,6 +745,8 @@ export default function Home() {
               })}
             </div>
           </section>
+        )}
+        </>
         )}
       </main>
     </>

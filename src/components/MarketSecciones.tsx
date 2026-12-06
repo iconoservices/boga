@@ -13,8 +13,7 @@ import { CitySwitcher } from '@/components/CityWaitlist';
 
 const PESTANAS = [
   { id: 'explorar', href: '/explore', label: 'Explorar', icon: 'explore' },
-  { id: 'tiendas', href: '/market', label: 'Productos', icon: 'shopping_bag' },
-  { id: 'servicios', href: '/explore?vista=servicios', label: 'Servicios', icon: 'handyman' },
+  { id: 'tiendas', href: '/market', label: 'Inicio', icon: 'home' },
 ];
 
 function Barra({ embebido = false }: { embebido?: boolean }) {
@@ -29,7 +28,7 @@ function Barra({ embebido = false }: { embebido?: boolean }) {
     setTexto(qParam);
   }, [qParam]);
 
-  const activa = pathname.startsWith('/explore') ? (vista === 'servicios' ? 'servicios' : 'explorar') : 'tiendas';
+  const activa = pathname.startsWith('/explore') ? 'explorar' : 'tiendas';
 
   const manejarBuscar = (e: React.FormEvent) => {
     e.preventDefault();
@@ -58,7 +57,7 @@ function Barra({ embebido = false }: { embebido?: boolean }) {
             : '-mx-2 sm:mx-0 bg-white sm:rounded-2xl sm:border sm:border-surface-container-highest border-b border-surface-container-high shadow-[0_2px_8px_rgba(0,0,0,0.02)] lg:shrink-0'
         }
       >
-        <div className={embebido ? 'grid grid-cols-3' : 'grid grid-cols-3 lg:flex lg:items-center lg:gap-1 lg:px-2'}>
+        <div className={embebido ? 'grid grid-cols-2' : 'grid grid-cols-2 lg:flex lg:items-center lg:gap-1 lg:px-2'}>
           {PESTANAS.map((p) => {
             const isActiva = activa === p.id;
             return (
