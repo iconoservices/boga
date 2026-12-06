@@ -765,21 +765,12 @@ function ExploreContenido() {
               <section key={section.id} className="flex flex-col gap-3">
                 <div className="flex justify-between items-end mb-1">
                   <h3 className="font-headline-md text-on-surface">{section.title}</h3>
-                  {hrefTodo ? (
-                    <Link
-                      href={hrefTodo}
-                      className="text-primary font-label-md text-sm bg-primary-fixed px-3 py-1 rounded-full active:scale-95 transition-all"
-                    >
-                      Ver todo
-                    </Link>
-                  ) : (
-                    <button
-                      onClick={() => setActiveCategory(section.id)}
-                      className="text-primary font-label-md text-sm bg-primary-fixed px-3 py-1 rounded-full active:scale-95 transition-all"
-                    >
-                      Ver todo
-                    </button>
-                  )}
+                  <Link
+                    href={hrefTodo || `/market?cat=${encodeURIComponent(section.id)}`}
+                    className="text-primary font-label-md text-sm bg-primary-fixed px-3 py-1 rounded-full active:scale-95 transition-all"
+                  >
+                    Ver todo
+                  </Link>
                 </div>
                 <div className="flex gap-3 overflow-x-auto hide-scrollbar -mx-container-margin px-container-margin pb-3 snap-x scroll-pl-container-margin lg:scroll-pl-0" style={{ scrollbarWidth: 'none' }}>
                   {section.products.slice(0, 12).map((p: any, idx) => {

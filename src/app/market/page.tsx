@@ -22,6 +22,11 @@ export default function Home() {
   const [isDesktop, setIsDesktop] = useState(false);
 
   useEffect(() => {
+    const catParam = new URLSearchParams(window.location.search).get('cat');
+    if (catParam) setActiveCategory(catParam);
+  }, []);
+
+  useEffect(() => {
     const handleResize = () => setIsDesktop(window.innerWidth >= 1024);
     handleResize();
     window.addEventListener('resize', handleResize);
