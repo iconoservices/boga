@@ -45,6 +45,7 @@ export default function Home() {
       const allStores: Record<string, any> = {};
       if (dbStoresData) {
         dbStoresData.forEach((s: any) => {
+          if (s.es_revendedor || s.template === 'network') return;
           allStores[s.slug] = {
             slug: s.slug,
             name: s.name,
@@ -211,6 +212,7 @@ export default function Home() {
       const allStores: Record<string, any> = {};
       if (dbStoresData) {
         dbStoresData.forEach((s: any) => {
+          if (s.es_revendedor || s.template === 'network') return;
           allStores[s.slug] = {
             slug: s.slug,
             name: s.name,
@@ -485,8 +487,9 @@ export default function Home() {
                   const isFeaturedProduct = (idx + 1) % 10 === 0;
 
                   if (isFeaturedStore) {
-                    const storeIdx = Math.floor(idx / 10) % storeData.length;
-                    const featuredStore = storeData[storeIdx];
+                    const storesWithProducts = storeData.filter(s => s.products && s.products.length > 0);
+                    const storeIdx = storesWithProducts.length > 0 ? Math.floor(idx / 10) % storesWithProducts.length : 0;
+                    const featuredStore = storesWithProducts[storeIdx];
                     if (featuredStore) {
                       return (
                         <Link
