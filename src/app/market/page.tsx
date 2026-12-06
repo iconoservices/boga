@@ -646,7 +646,7 @@ export default function Home() {
                 <p className="text-secondary font-body-md text-sm">Todavía no hay productos de tiendas dinámicas en esta categoría.</p>
               </div>
             )}
-            <div className="grid grid-cols-2 lg:grid-cols-4 xl:grid-cols-5 gap-4 lg:gap-stack-lg">
+            <div className="columns-2 md:columns-3 lg:columns-4 xl:columns-5 gap-3 space-y-3">
               {productosVista(sections.find(s => s.id === activeCategory)?.products || []).map((p: any, idx) => {
                 const isFav = esFav(p);
                 const storeSlug = p.slug || p.store;
@@ -658,10 +658,10 @@ export default function Home() {
                     href={targetHref}
                     target={isExternal ? '_blank' : undefined}
                     rel={isExternal ? 'noopener' : undefined}
-                    className="bg-white rounded-2xl overflow-hidden shadow-[0_15px_15px_rgba(0,0,0,0.04)] border border-surface-container-highest flex flex-col group hover:shadow-md transition-all cursor-pointer"
+                    className="break-inside-avoid block group cursor-pointer"
                   >
-                    <div className="relative aspect-square overflow-hidden bg-surface-container-low p-4">
-                      <img loading="lazy" decoding="async" className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-500" src={p.img} alt={p.name} />
+                    <div className="relative rounded-xl overflow-hidden bg-surface-container-low">
+                      <img loading="lazy" decoding="async" className="w-full h-auto object-cover group-hover:scale-105 transition-transform duration-500" src={p.img} alt={p.name} />
                       <button
                         onClick={(e) => {
                           e.preventDefault();
