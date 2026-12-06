@@ -42,7 +42,35 @@ export default function Home() {
   const [addedItems, setAddedItems] = useState<Record<string, boolean>>({});
   const [activeSort, setActiveSort] = useState('Populares');
   const { esFavorito, alternar } = useFavoritos();
+  const BATCH_SIZE = 16;
+  const [visibleCount, setVisibleCount] = useState(BATCH_SIZE);
+  const [cargandoMas, setCargandoMas] = useState(false);
+  const [cargandoInicial, setCargandoInicial] = useState(true);
+  const loadMoreRef = useRef<HTMLDivElement | null>(null);
   const [pedirCuenta, setPedirCuenta] = useState(false);
+
+  useEffect(() => {
+    setVisibleCount(BATCH_SIZE);
+  }, [activeCategory, tipoFiltro, activeSort]);
+
+  useEffect(() => {
+    const el = loadMoreRef.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting && !cargandoMas) {
+          setCargandoMas(true);
+          window.setTimeout(() => {
+            setVisibleCount((prev) => prev + BATCH_SIZE);
+            setCargandoMas(false);
+          }, 260);
+        }
+      },
+      { rootMargin: '280px' }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  });
   const [marketplaceProducts, setMarketplaceProducts] = useState<any[]>([]);
 
   const [storeData, setStoreData] = useState<{ name: string; slug: string; category: string; time: string; delivery: string; logo: string; externalUrl?: string; products: { name: string; price: string; original?: string; img: string }[] }[]>([]);
@@ -199,6 +227,7 @@ export default function Home() {
           return updated;
         });
       }
+      setCargandoInicial(false);
     };
     fetchRealData();
   }, []);
@@ -268,6 +297,7 @@ export default function Home() {
         const shuffledProducts = [...formattedProducts].sort(() => Math.random() - 0.5);
         setMarketplaceProducts(shuffledProducts);
       }
+      setCargandoInicial(false);
     };
     fetchRealData();
   }, []);
@@ -370,6 +400,7 @@ export default function Home() {
     ? rubrosConOferta.map((r) => ({ name: r, icon: macroCategories.find((c) => c.id === r)?.icon || 'sell' }))
     : subBase;
   const [subSel, setSubSel] = useState<{ cat: string; sub: string } | null>(null);
+  useEffect(() => { setVisibleCount(BATCH_SIZE); }, [subSel]);
   const subActiva = subSel && subSel.cat === activeCategory ? subSel.sub : null;
   const productosVista = (prods: any[]) => {
     let lista = tipoFiltro === 'productos' ? prods.filter((x) => !x.esServicio) : prods;
@@ -535,8 +566,26 @@ export default function Home() {
                 <h3 className="font-headline-lg text-on-surface">Recomendados para ti</h3>
                 <Link href="/explore" className="text-primary font-label-md text-sm">Ver todo</Link>
               </div>
+              {cargandoInicial ? (
+                <div className="columns-2 md:columns-3 lg:columns-4 xl:columns-5 gap-3 space-y-3" aria-hidden="true">
+                  {Array.from({ length: 8 }).map((_, i) => (
+                    <div key={i} className="break-inside-avoid rounded-xl bg-white border border-surface-container-highest overflow-hidden animate-pulse">
+                      <div className={`${i % 2 === 0 ? 'aspect-[3/4]' : 'aspect-square'} bg-surface-container-low`} />
+                      <div className="p-3 space-y-2">
+                        <div className="h-3.5 bg-surface-container-low rounded w-3/4" />
+                        <div className="h-4 bg-surface-container-low rounded w-1/2" />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : (() => {
+                const descProducts = marketplaceProducts.filter((p) => tipoFiltro !== 'productos' || !p.esServicio);
+                const visibleDesc = descProducts.slice(0, visibleCount);
+                const hasMoreDesc = visibleCount < descProducts.length;
+                return (
+                  <>
               <div className="columns-2 md:columns-3 lg:columns-4 xl:columns-5 gap-3 space-y-3">
-                {marketplaceProducts.filter((p) => tipoFiltro !== 'productos' || !p.esServicio).map((prod, idx) => {
+                {visibleDesc.map((prod, idx) => {
                   const isFeaturedStore = (idx + 1) % 10 === 5;
                   const isFeaturedProduct = (idx + 1) % 10 === 0;
 
@@ -677,6 +726,28 @@ export default function Home() {
                   );
                 })}
               </div>
+              {hasMoreDesc && (
+                <div ref={loadMoreRef} className="pt-2 flex flex-col items-center gap-3">
+                  <div className="w-full columns-2 md:columns-3 lg:columns-4 xl:columns-5 gap-3 space-y-3" aria-hidden="true">
+                    {Array.from({ length: 4 }).map((_, i) => (
+                      <div key={i} className="break-inside-avoid rounded-xl bg-white border border-surface-container-highest overflow-hidden animate-pulse">
+                        <div className="aspect-square bg-surface-container-low" />
+                        <div className="p-3 space-y-2">
+                          <div className="h-3 bg-surface-container-low rounded w-3/4" />
+                          <div className="h-3.5 bg-surface-container-low rounded w-1/2" />
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                  <div className="flex items-center gap-2 py-2 text-xs font-label-md text-secondary">
+                    <span className="w-4 h-4 border-2 border-primary border-t-transparent rounded-full animate-spin" />
+                    <span>Cargando más productos...</span>
+                  </div>
+                </div>
+              )}
+                  </>
+                );
+              })()}
             </section>
           </div>
         ) : (
@@ -701,14 +772,22 @@ export default function Home() {
               </div>
             </div>
 
-            {productosVista(sections.find(s => s.id === activeCategory)?.products || []).length === 0 && (
-              <div className="py-16 flex flex-col items-center justify-center text-center gap-2">
-                <span className="material-symbols-outlined text-4xl text-secondary/40">storefront</span>
-                <p className="text-secondary font-body-md text-sm">Todavía no hay productos de tiendas dinámicas en esta categoría.</p>
-              </div>
-            )}
+            {(() => {
+              const catProducts = productosVista(sections.find(s => s.id === activeCategory)?.products || []);
+              if (catProducts.length === 0) {
+                return (
+                  <div className="py-16 flex flex-col items-center justify-center text-center gap-2">
+                    <span className="material-symbols-outlined text-4xl text-secondary/40">storefront</span>
+                    <p className="text-secondary font-body-md text-sm">Todavía no hay productos de tiendas dinámicas en esta categoría.</p>
+                  </div>
+                );
+              }
+              const visibleCat = catProducts.slice(0, visibleCount);
+              const hasMoreCat = visibleCount < catProducts.length;
+              return (
+                <>
             <div className="columns-2 md:columns-3 lg:columns-4 xl:columns-5 gap-3 space-y-3">
-              {productosVista(sections.find(s => s.id === activeCategory)?.products || []).map((p: any, idx) => {
+              {visibleCat.map((p: any, idx) => {
                 const isFav = esFav(p);
                 const storeSlug = p.slug || p.store;
                 const targetHref = p.id ? hrefProducto(storeSlug, p.externalUrl, String(p.id)) : hrefTienda(storeSlug, p.externalUrl);
@@ -752,6 +831,28 @@ export default function Home() {
                 );
               })}
             </div>
+            {hasMoreCat && (
+              <div ref={loadMoreRef} className="pt-2 flex flex-col items-center gap-3">
+                <div className="w-full columns-2 md:columns-3 lg:columns-4 xl:columns-5 gap-3 space-y-3" aria-hidden="true">
+                  {Array.from({ length: 4 }).map((_, i) => (
+                    <div key={i} className="break-inside-avoid rounded-xl bg-white border border-surface-container-highest overflow-hidden animate-pulse">
+                      <div className="aspect-square bg-surface-container-low" />
+                      <div className="p-3 space-y-2">
+                        <div className="h-3 bg-surface-container-low rounded w-3/4" />
+                        <div className="h-3.5 bg-surface-container-low rounded w-1/2" />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+                <div className="flex items-center gap-2 py-2 text-xs font-label-md text-secondary">
+                  <span className="w-4 h-4 border-2 border-primary border-t-transparent rounded-full animate-spin" />
+                  <span>Cargando más productos...</span>
+                </div>
+              </div>
+            )}
+                </>
+              );
+            })()}
           </section>
         )}
         </>
