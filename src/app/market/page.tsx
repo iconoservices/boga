@@ -479,7 +479,7 @@ export default function Home() {
                 <h3 className="font-headline-lg text-on-surface">Recomendados para ti</h3>
                 <Link href="/explore" className="text-primary font-label-md text-sm">Ver todo</Link>
               </div>
-              <div className="grid grid-flow-row-dense grid-cols-2 lg:grid-cols-4 xl:grid-cols-5 gap-4 lg:gap-stack-lg">
+              <div className="columns-2 md:columns-3 lg:columns-4 xl:columns-5 gap-3 space-y-3">
                 {marketplaceProducts.map((prod, idx) => {
                   const isFeaturedStore = (idx + 1) % 10 === 5;
                   const isFeaturedProduct = (idx + 1) % 10 === 0;
@@ -494,29 +494,29 @@ export default function Home() {
                           key={`store-${idx}`}
                           target={esFuera(hrefTienda(featuredStore.slug, featuredStore.externalUrl)) ? '_blank' : undefined}
                           rel={esFuera(hrefTienda(featuredStore.slug, featuredStore.externalUrl)) ? 'noopener' : undefined}
-                          className="col-span-2 bg-white rounded-2xl p-4 shadow-[0_15px_15px_rgba(0,0,0,0.04)] border border-surface-container-highest flex flex-col gap-3 group"
+                          className="break-inside-avoid bg-white rounded-xl p-3 shadow-sm border border-surface-container-highest flex flex-col gap-2.5 group"
                         >
-                          <div className="flex gap-3">
+                          <div className="flex gap-2">
                             {featuredStore.products?.slice(0, 3).map((sp, i) => (
                               <div key={i} className="flex-1 flex flex-col gap-1">
-                                <div className="aspect-square rounded-xl overflow-hidden relative bg-surface-container-low">
+                                <div className="aspect-square rounded-lg overflow-hidden relative bg-surface-container-low">
                                   <img loading="lazy" decoding="async" src={sp.img} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" alt={sp.name} />
                                 </div>
-                                <h4 className="text-[10px] font-label-md text-secondary uppercase leading-tight line-clamp-1 mt-1">{sp.name}</h4>
-                                <span className={`font-price-lg ${sp.original ? 'text-red-600' : 'text-slate-900'} font-bold text-xs`}>{sp.price}{sp.original && <span className="ml-1 text-[9px] font-normal text-secondary line-through">{sp.original}</span>}</span>
+                                <h4 className="text-[10px] font-label-md text-secondary uppercase leading-tight line-clamp-1 mt-0.5">{sp.name}</h4>
+                                <span className={`font-price-lg ${sp.original ? 'text-red-600' : 'text-slate-900'} font-bold text-[11px]`}>{sp.price}{sp.original && <span className="ml-1 text-[9px] font-normal text-secondary line-through">{sp.original}</span>}</span>
                               </div>
                             ))}
                           </div>
-                          <div className="flex gap-3 items-center border-t border-surface-container pt-3">
-                            <div className="w-10 h-10 rounded-xl overflow-hidden shrink-0 border border-surface-container-highest bg-surface-container-low flex items-center justify-center">
+                          <div className="flex gap-2.5 items-center border-t border-surface-container pt-2.5">
+                            <div className="w-8 h-8 rounded-lg overflow-hidden shrink-0 border border-surface-container-highest bg-surface-container-low flex items-center justify-center">
                               {featuredStore.logo ? (
                                 <img loading="lazy" decoding="async" src={featuredStore.logo} className="w-full h-full object-cover" alt={featuredStore.name} />
                               ) : (
-                                <span className="text-secondary font-headline-sm text-sm">{featuredStore.name?.charAt(0)}</span>
+                                <span className="text-secondary font-headline-sm text-xs">{featuredStore.name?.charAt(0)}</span>
                               )}
                             </div>
                             <div className="flex flex-col flex-1 min-w-0">
-                              <span className="font-headline-sm text-sm text-on-surface leading-tight">{featuredStore.name}</span>
+                              <span className="font-headline-sm text-xs text-on-surface leading-tight truncate">{featuredStore.name}</span>
                               <span className="text-[9px] text-secondary font-label-md uppercase tracking-wider truncate mt-0.5">{featuredStore.category}</span>
                             </div>
                           </div>
@@ -534,40 +534,39 @@ export default function Home() {
                         href={href}
                         target={esFuera(href) ? '_blank' : undefined}
                         rel={esFuera(href) ? 'noopener' : undefined}
-                        className="col-span-2 relative bg-white rounded-2xl shadow-[0_15px_15px_rgba(0,0,0,0.04)] overflow-hidden flex group min-h-[150px] border border-surface-container-highest"
+                        className="break-inside-avoid block group cursor-pointer"
                       >
-                        <div className="w-[42%] relative overflow-hidden shrink-0 bg-surface-container-low">
-                          <img loading="lazy" decoding="async" alt={prod.title} className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" src={prod.image} />
-                          <div className="absolute inset-0 bg-gradient-to-r from-transparent to-white/80" />
-                        </div>
-                        <div className="w-[58%] p-4 flex flex-col justify-between relative z-10">
-                          <div className="absolute top-3 right-3 bg-[#864f00] text-white text-[9px] font-bold px-2 py-[3px] rounded-lg flex items-center gap-0.5 uppercase shadow-sm">
+                        <div className="relative rounded-xl overflow-hidden bg-surface-container-low">
+                          <img loading="lazy" decoding="async" alt={prod.title} className="w-full h-auto object-cover group-hover:scale-105 transition-transform duration-500" src={prod.image} />
+                          <button
+                            onClick={(e) => {
+                              e.preventDefault();
+                              toggleFavorite(prod);
+                            }}
+                            className="absolute top-2 right-2 w-8 h-8 bg-white/80 backdrop-blur rounded-full flex items-center justify-center text-secondary shadow-sm active:scale-90 transition-transform"
+                          >
+                            <span className="material-symbols-outlined text-[18px]" style={isFav ? { fontVariationSettings: "'FILL' 1" } : {}}>favorite</span>
+                          </button>
+                          <div className="absolute top-2 left-2 bg-[#864f00] text-white text-[9px] font-bold px-2 py-[3px] rounded-lg flex items-center gap-0.5 uppercase shadow-sm">
                             <span className="material-symbols-outlined text-[10px]" style={{ fontVariationSettings: "'FILL' 1" }}>star</span> Destacado
                           </div>
-                          <div className="flex gap-2 items-center mt-1">
-                            {prod.logo ? (
-                              <img loading="lazy" decoding="async" alt={prod.store} className="w-5 h-5 rounded-full object-cover border border-surface-container-highest" src={prod.logo} />
-                            ) : (
-                              <span className="w-5 h-5 rounded-full bg-surface-container-highest flex items-center justify-center text-[9px] font-bold text-secondary shrink-0">{prod.store?.charAt(0)}</span>
-                            )}
-                            <span className="text-[11px] font-label-md text-secondary">{prod.store}</span>
-                          </div>
-                          <div>
-                            <h4 className="font-headline-sm text-sm text-on-surface mt-2 line-clamp-1">{prod.title}</h4>
-                          </div>
-                          <div className="flex items-center justify-between mt-3">
-                            <span className={`font-price-lg ${prod.original ? 'text-red-600' : 'text-slate-900'} font-bold text-base`}>{prod.price}{prod.original && <span className="ml-1.5 text-[11px] font-normal text-secondary line-through">{prod.original}</span>}</span>
-                            <div className="flex items-center gap-2">
-                              <button
-                                onClick={(e) => {
-                                  e.preventDefault();
-                                  toggleFavorite(prod);
-                                }}
-                                className="w-8 h-8 bg-white border border-surface-container-highest rounded-full flex items-center justify-center text-secondary shadow-sm active:scale-90 transition-transform"
-                              >
-                                <span className="material-symbols-outlined text-[18px]" style={isFav ? { fontVariationSettings: "'FILL' 1" } : {}}>favorite</span>
-                              </button>
+                          {prod.store && (
+                            <div className="absolute bottom-2 left-2 bg-white/95 backdrop-blur-sm shadow-sm rounded-lg px-2 py-1 flex items-center gap-1 border border-surface-container-highest">
+                              {prod.logo ? (
+                                <img loading="lazy" decoding="async" alt={prod.store} className="w-3.5 h-3.5 rounded-full object-cover" src={prod.logo} />
+                              ) : (
+                                <span className="w-3.5 h-3.5 rounded-full bg-surface-container-highest flex items-center justify-center text-[7px] font-bold text-secondary shrink-0">{prod.store?.charAt(0)}</span>
+                              )}
+                              <span className="text-[9px] font-label-md text-on-surface uppercase truncate max-w-[65px]">{prod.store}</span>
                             </div>
+                          )}
+                        </div>
+                        <div className="p-3 flex flex-col flex-1 justify-between">
+                          <div>
+                            <h4 className="font-headline-sm text-sm text-on-surface line-clamp-1 group-hover:text-primary transition-colors">{prod.title}</h4>
+                          </div>
+                          <div className="flex justify-between items-center pt-2 mt-auto">
+                            <span className={`font-price-lg ${prod.original ? 'text-red-600' : 'text-slate-900'} font-bold text-base`}>{prod.price}{prod.original && <span className="ml-1.5 text-[11px] font-normal text-secondary line-through">{prod.original}</span>}</span>
                           </div>
                         </div>
                       </Link>
@@ -582,10 +581,10 @@ export default function Home() {
                       href={href}
                       target={esFuera(href) ? '_blank' : undefined}
                       rel={esFuera(href) ? 'noopener' : undefined}
-                      className="col-span-1 bg-white rounded-2xl shadow-[0_15px_15px_rgba(0,0,0,0.04)] border border-surface-container-highest overflow-hidden group flex flex-col"
+                      className="break-inside-avoid block group cursor-pointer"
                     >
-                      <div className="relative aspect-square overflow-hidden bg-surface-container-low p-4">
-                        <img loading="lazy" decoding="async" alt={prod.title} className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-500" src={prod.image} />
+                      <div className="relative rounded-xl overflow-hidden bg-surface-container-low">
+                        <img loading="lazy" decoding="async" alt={prod.title} className="w-full h-auto object-cover group-hover:scale-105 transition-transform duration-500" src={prod.image} />
                         <button
                           onClick={(e) => {
                             e.preventDefault();
@@ -595,18 +594,20 @@ export default function Home() {
                         >
                           <span className="material-symbols-outlined text-[18px] text-secondary" style={isFav ? { fontVariationSettings: "'FILL' 1" } : {}}>favorite</span>
                         </button>
-                        <div className="absolute bottom-2 left-2 bg-white/95 backdrop-blur-sm shadow-sm rounded-lg px-2 py-1 flex items-center gap-1 border border-surface-container-highest">
-                          {prod.logo ? (
-                            <img loading="lazy" decoding="async" alt={prod.store} className="w-3.5 h-3.5 rounded-full object-cover" src={prod.logo} />
-                          ) : (
-                            <span className="w-3.5 h-3.5 rounded-full bg-surface-container-highest flex items-center justify-center text-[7px] font-bold text-secondary shrink-0">{prod.store?.charAt(0)}</span>
-                          )}
-                          <span className="text-[9px] font-label-md text-on-surface uppercase truncate max-w-[65px]">{prod.store}</span>
-                        </div>
+                        {prod.store && (
+                          <div className="absolute bottom-2 left-2 bg-white/95 backdrop-blur-sm shadow-sm rounded-lg px-2 py-1 flex items-center gap-1 border border-surface-container-highest">
+                            {prod.logo ? (
+                              <img loading="lazy" decoding="async" alt={prod.store} className="w-3.5 h-3.5 rounded-full object-cover" src={prod.logo} />
+                            ) : (
+                              <span className="w-3.5 h-3.5 rounded-full bg-surface-container-highest flex items-center justify-center text-[7px] font-bold text-secondary shrink-0">{prod.store?.charAt(0)}</span>
+                            )}
+                            <span className="text-[9px] font-label-md text-on-surface uppercase truncate max-w-[65px]">{prod.store}</span>
+                          </div>
+                        )}
                       </div>
                       <div className="p-3 flex flex-col flex-1 justify-between">
                         <div>
-                          <h4 className="font-headline-sm text-sm text-on-surface line-clamp-1">{prod.title}</h4>
+                          <h4 className="font-headline-sm text-sm text-on-surface line-clamp-1 group-hover:text-primary transition-colors">{prod.title}</h4>
                         </div>
                         <div className="flex justify-between items-center pt-2 mt-auto">
                           <span className={`font-price-lg ${prod.original ? 'text-red-600' : 'text-slate-900'} font-bold text-base`}>{prod.price}{prod.original && <span className="ml-1.5 text-[11px] font-normal text-secondary line-through">{prod.original}</span>}</span>
