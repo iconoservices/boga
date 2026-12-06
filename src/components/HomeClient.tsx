@@ -566,7 +566,7 @@ export default function HomeClient({ inicial }: { inicial: HomeData }) {
         {/* Lo que se pide en Market — productos reales de todas las categorías, justo
             debajo de la tira de portales */}
         {comidaProducts.length > 0 && (
-          <section className="flex flex-col gap-4">
+          <section className="-mx-container-margin lg:mx-0 bg-white border-y lg:border border-surface-container-highest lg:rounded-2xl py-4 px-container-margin lg:p-5 shadow-xs flex flex-col gap-3.5">
             <div className="flex items-end justify-between gap-4">
               <h2 className="font-headline-lg font-extrabold tracking-tight text-on-surface text-lg sm:text-xl lg:text-2xl leading-tight">Lo que se pide en Market</h2>
               <Link href="/explore" className="group shrink-0 font-label-md text-[12px] text-primary flex items-center gap-0.5 whitespace-nowrap">
@@ -604,8 +604,8 @@ export default function HomeClient({ inicial }: { inicial: HomeData }) {
 
 
 
-        {/* En móvil: tarjeta limpia estilo app "Todo Pucallpa en un solo lugar" debajo de Lo que se pide en Market */}
-        <section className="lg:hidden rounded-2xl p-4 bg-surface-container-lowest border border-surface-container-high shadow-xs flex flex-col gap-3">
+        {/* En móvil: tarjeta limpia estilo app "Todo Pucallpa en un solo lugar" a ancho completo */}
+        <section className="lg:hidden -mx-container-margin px-container-margin py-4 bg-surface-container-lowest border-y border-surface-container-high shadow-xs flex flex-col gap-3">
           <div>
             <h2 className="font-headline-lg font-extrabold tracking-tight text-base leading-tight text-on-surface">
               Todo Pucallpa en un solo lugar
