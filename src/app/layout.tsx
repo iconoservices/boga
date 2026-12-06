@@ -173,7 +173,7 @@ export default function RootLayout({
           }}
         />
       </head>
-      <body className="bg-background text-on-background font-body-md min-h-screen overflow-x-hidden">
+      <body className="bg-background text-on-background font-body-md min-h-screen overflow-x-clip">
         <SplashInicial />
         <PullToRefresh />
         <noscript><style>{`.boga-splash{display:none}`}</style></noscript>
