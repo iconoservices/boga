@@ -7,7 +7,7 @@ export type Hub = { href: string; label: string; long?: string; icon: string; ap
 // Explorar y "Tiendas y servicios" son pestañas DENTRO del Market (components/MarketSecciones.tsx), no ítems del menú.
 export const HUBS: Hub[] = [
   { href: '/',            label: 'Inicio',      icon: 'home' },
-  { href: '/explore',     label: 'Market',      icon: 'storefront' },
+  { href: '/market',      label: 'Market',      icon: 'storefront' },
   { href: '/revista',     label: 'Revista',     icon: 'menu_book' },
   { href: '/eventos',     label: 'Eventos',     icon: 'celebration' },
   // Taxi Seguro y Sorteos pausados temporalmente para clientes (los ve solo el superadmin):
@@ -28,7 +28,7 @@ export const ACCOUNT_LINKS: Hub[] = [];
 // /market), así que estando en /pension el ítem "Market" sigue resaltado.
 export function isHubActive(pathname: string, href: string) {
   // Market también queda resaltado en sus pestañas internas (Tiendas, Servicios) y en la Pensión.
-  if (href === '/explore') return pathname.startsWith('/explore') || pathname.startsWith('/market') || pathname.startsWith('/pension');
+  if (href === '/market') return pathname.startsWith('/market') || pathname.startsWith('/explore') || pathname.startsWith('/pension');
   if (href === '/') return pathname === href;
   return pathname.startsWith(href);
 }

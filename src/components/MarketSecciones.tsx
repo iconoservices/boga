@@ -12,8 +12,8 @@ import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { CitySwitcher } from '@/components/CityWaitlist';
 
 const PESTANAS = [
-  { id: 'explorar', href: '/explore', label: 'Explorar', icon: 'explore' },
   { id: 'tiendas', href: '/market', label: 'Inicio', icon: 'home' },
+  { id: 'explorar', href: '/explore', label: 'Explorar', icon: 'explore' },
 ];
 
 function Barra({ embebido = false }: { embebido?: boolean }) {

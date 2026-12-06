@@ -67,7 +67,7 @@ export default function AppHeader({
   const logoRevista = useLogoRevista();
   const marcaSeccion =
     pathname.startsWith('/market') || pathname.startsWith('/explore')
-      ? { label: 'Boga Market', href: '/explore', logo: '/logo-mark.svg' }
+      ? { label: 'Boga Market', href: '/market', logo: '/logo-mark.svg' }
       : pathname.startsWith('/eventos')
         ? { label: 'Boga Eventos', href: '/eventos', logo: '/logo-mark.svg' }
         : pathname.startsWith('/trabajos')
