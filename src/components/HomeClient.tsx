@@ -644,7 +644,7 @@ export default function HomeClient({ inicial }: { inicial: HomeData }) {
 
         {/* Qué hacer en Pucallpa hoy — estilo tarjeta legible con fecha en calendario */}
         {queHacer.length > 0 && (
-          <section className="flex flex-col gap-4">
+          <section className="-mx-container-margin lg:mx-0 bg-white border-y lg:border border-surface-container-highest lg:rounded-2xl py-4 px-container-margin lg:p-5 shadow-xs flex flex-col gap-4">
             <SectionHead title="Qué hacer en Pucallpa hoy" href="/eventos" cta="Ver eventos" />
             <div className={CAROUSEL} style={{ scrollbarWidth: 'none' }}>
               {queHacer.map((e) => (
@@ -787,7 +787,7 @@ export default function HomeClient({ inicial }: { inicial: HomeData }) {
 
         {/* Tiendas de comida — solo rubro comida/bebida, con su logo y sus productos */}
         {tiendasComida.length > 0 && (
-          <section className="flex flex-col gap-4">
+          <section className="-mx-container-margin lg:mx-0 bg-white border-y lg:border border-surface-container-highest lg:rounded-2xl py-4 px-container-margin lg:p-5 shadow-xs flex flex-col gap-4">
             <div className="flex items-end justify-between gap-4">
               <h2 className="font-headline-lg font-extrabold tracking-tight text-on-surface text-lg sm:text-xl lg:text-2xl leading-tight">Tiendas de comida</h2>
               <Link href="/explore" className="group shrink-0 font-label-md text-[12px] text-primary flex items-center gap-0.5 whitespace-nowrap">
@@ -879,7 +879,7 @@ export default function HomeClient({ inicial }: { inicial: HomeData }) {
         </Link>
 
         {/* Guía rápida — ¿Primera vez en Pucallpa? */}
-        <section className="flex flex-col gap-4">
+        <section className="-mx-container-margin lg:mx-0 bg-white border-y lg:border border-surface-container-highest lg:rounded-2xl py-4 px-container-margin lg:p-5 shadow-xs flex flex-col gap-4">
           <div className="flex flex-col gap-1">
             <div className="flex items-end justify-between gap-4">
               <h2 className="font-headline-lg font-extrabold tracking-tight text-on-surface text-lg sm:text-xl lg:text-2xl leading-tight">¿Primera vez en Pucallpa?</h2>
@@ -920,7 +920,7 @@ export default function HomeClient({ inicial }: { inicial: HomeData }) {
 
         {/* Más de la Revista — SEO */}
         {masRevista.length > 0 && (
-          <section className="flex flex-col gap-4">
+          <section className="-mx-container-margin lg:mx-0 bg-white border-y lg:border border-surface-container-highest lg:rounded-2xl py-4 px-container-margin lg:p-5 shadow-xs flex flex-col gap-4">
             <SectionHead title="Más de la Revista" href="/revista" cta="Ver revista" />
             <div className={CAROUSEL} style={{ scrollbarWidth: 'none' }}>
               {masRevista.map((n) => (
@@ -950,7 +950,7 @@ export default function HomeClient({ inicial }: { inicial: HomeData }) {
 
         {/* Trabajos y oficios — solo datos reales; sin ninguno, no se muestra */}
         {(empleosHome.length > 0 || oficiosHome.length > 0) && (
-          <section className="flex flex-col gap-4">
+          <section className="-mx-container-margin lg:mx-0 bg-white border-y lg:border border-surface-container-highest lg:rounded-2xl py-4 px-container-margin lg:p-5 shadow-xs flex flex-col gap-4">
             <SectionHead title="Trabajos" href="/trabajos" cta="Ver todo" />
 
             {empleosHome.length > 0 && (
@@ -1011,7 +1011,7 @@ export default function HomeClient({ inicial }: { inicial: HomeData }) {
 
         {/* Dónde quedarte — solo avisos reales; sin ninguno, no se muestra */}
         {inmueblesHome.length > 0 && (
-          <section className="flex flex-col gap-4">
+          <section className="-mx-container-margin lg:mx-0 bg-white border-y lg:border border-surface-container-highest lg:rounded-2xl py-4 px-container-margin lg:p-5 shadow-xs flex flex-col gap-4">
             <SectionHead title="Dónde quedarte" href="/inmuebles" cta="Ver inmuebles" />
             <div className={CAROUSEL} style={{ scrollbarWidth: 'none' }}>
               {inmueblesHome.map((a) => (
@@ -1037,14 +1037,14 @@ export default function HomeClient({ inicial }: { inicial: HomeData }) {
 
         {/* Sorteos — oculto temporalmente para clientes */}
         {false && sorteosHome.length > 0 && (
-          <section className="flex flex-col gap-4">
+          <section className="-mx-container-margin lg:mx-0 bg-white border-y lg:border border-surface-container-highest lg:rounded-2xl py-4 px-container-margin lg:p-5 shadow-xs flex flex-col gap-4">
             <SectionHead title="Sorteos" href="/sorteos" cta="Ver sorteos" />
             <CarruselSorteos items={sorteosHome} />
           </section>
         )}
 
         {/* Viajes & Transporte — solo con rutas reales cargadas */}
-        {viajesHome.length > 0 && (<section className="flex flex-col gap-4">
+        {viajesHome.length > 0 && (<section className="-mx-container-margin lg:mx-0 bg-white border-y lg:border border-surface-container-highest lg:rounded-2xl py-4 px-container-margin lg:p-5 shadow-xs flex flex-col gap-4">
           <SectionHead title="Pasajes desde Pucallpa" href="/viajes" cta="Ver rutas" />
           <div className={CAROUSEL} style={{ scrollbarWidth: 'none' }}>
             {viajesHome.map((v) => (
