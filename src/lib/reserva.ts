@@ -8,7 +8,7 @@
 
 export const PLANTILLAS_CON_RESERVA = new Set([
   'delva', 'default', 'bazar', 'belleza', 'detalles', 'fichadigital', 'fichaplana', 'flores', 'gas', 'helados',
-  'iniciocatalogo', 'menudirecto', 'polleria', 'rack', 'tecnologia', 'uniformes', 'veterinaria',
+  'iniciocatalogo', 'menudirecto', 'network', 'polleria', 'rack', 'tecnologia', 'uniformes', 'veterinaria',
 ]);
 
 export const plantillaConReserva = (template: unknown) => PLANTILLAS_CON_RESERVA.has(String(template));

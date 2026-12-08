@@ -4,8 +4,10 @@ import React, { useState, useEffect, useMemo } from 'react';
 import type { StoreConfig } from '@/lib/stores.config';
 import { supabase } from '@/lib/supabase';
 import IconoWhatsApp from '@/templates/shared/IconoWhatsApp';
+import CustomerAccountButton from '@/components/CustomerAccountButton';
 import { registrarPedido, generarCodigoPedido, guardarMiPedido } from '@/lib/pedidos';
 import { stockIlimitado } from '@/lib/stock';
+import { esReservable } from '@/lib/reserva';
 
 interface Props {
   store: StoreConfig;
@@ -25,6 +27,7 @@ interface ProductoRed {
   status?: string;
   stock?: number;
   agotado?: boolean;
+  reservable?: boolean;
 }
 
 interface ItemCarrito {
@@ -99,59 +102,70 @@ export default function NetworkTemplate({ store, initialProductId }: Props) {
       .catch((err) => console.warn('Error sincronizando config de red:', err));
   }, [store.slug]);
 
-  // 2. Cargar los productos del catálogo del proveedor (Delva)
+  // 2. Cargar los productos del catálogo del proveedor (Delva) y si tiene reservas activas
   useEffect(() => {
     setCargando(true);
     const prov = tiendaProveedora || 'delva';
 
-    supabase
-      .from('products')
-      .select('id, name, price, category, image, images, description, store, status, stock')
-      .eq('store', prov)
-      .order('name')
-      .limit(150)
-      .then(({ data, error }) => {
-        if (error) {
-          console.error('Error cargando productos de red:', error);
-        }
-        const prods: ProductoRed[] = (data || []).map((p: any) => {
-          const esAgotado =
-            p.status === 'Agotado' ||
+    Promise.all([
+      supabase
+        .from('stores')
+        .select('reserva_activa')
+        .eq('slug', prov)
+        .maybeSingle(),
+      supabase
+        .from('products')
+        .select('id, name, price, category, image, images, description, store, status, stock, con_stock, reserva')
+        .eq('store', prov)
+        .order('name')
+        .limit(150),
+    ]).then(([storeRes, prodRes]) => {
+      if (prodRes.error) {
+        console.error('Error cargando productos de red:', prodRes.error);
+      }
+      const reservaProvActiva = storeRes.data?.reserva_activa === true;
+
+      const prods: ProductoRed[] = (prodRes.data || []).map((p: any) => {
+        const esReserva = reservaProvActiva && esReservable(p);
+        const esAgotado =
+          !esReserva &&
+          (p.status === 'Agotado' ||
             p.status === 'Inactivo' ||
-            (!stockIlimitado(p) && typeof p.stock === 'number' && p.stock <= 0);
+            (!stockIlimitado(p) && typeof p.stock === 'number' && p.stock <= 0));
 
-          return {
-            id: String(p.id),
-            name: p.name,
-            price: Number(p.price) || 0,
-            category: p.category || 'General',
-            image: p.image || (Array.isArray(p.images) && p.images[0]) || undefined,
-            images: Array.isArray(p.images) ? p.images : p.image ? [p.image] : [],
-            description: p.description || '',
-            store: p.store,
-            status: p.status,
-            stock: p.stock,
-            agotado: esAgotado,
-          };
-        });
-
-        // Ordenar: productos en stock primero
-        prods.sort((a, b) => {
-          if (a.agotado && !b.agotado) return 1;
-          if (!a.agotado && b.agotado) return -1;
-          return a.name.localeCompare(b.name);
-        });
-
-        setProductos(prods);
-
-        // Si llegó un id inicial para abrir modal
-        if (initialProductId) {
-          const initP = prods.find((x) => x.id === initialProductId);
-          if (initP) setProductoModal(initP);
-        }
-
-        setCargando(false);
+        return {
+          id: String(p.id),
+          name: p.name,
+          price: Number(p.price) || 0,
+          category: p.category || 'General',
+          image: p.image || (Array.isArray(p.images) && p.images[0]) || undefined,
+          images: Array.isArray(p.images) ? p.images : p.image ? [p.image] : [],
+          description: p.description || '',
+          store: p.store,
+          status: p.status,
+          stock: p.stock,
+          agotado: esAgotado,
+          reservable: esReserva,
+        };
       });
+
+      // Ordenar: disponibles primero, luego a pedido / reserva, al final agotados
+      const rango = (p: ProductoRed) => (p.agotado ? 2 : p.reservable ? 1 : 0);
+      prods.sort((a, b) => {
+        const diff = rango(a) - rango(b);
+        return diff !== 0 ? diff : a.name.localeCompare(b.name);
+      });
+
+      setProductos(prods);
+
+      // Si llegó un id inicial para abrir modal
+      if (initialProductId) {
+        const initP = prods.find((x) => x.id === initialProductId);
+        if (initP) setProductoModal(initP);
+      }
+
+      setCargando(false);
+    });
   }, [tiendaProveedora, initialProductId]);
 
   // Calcular precio final con margen o precio personalizado
@@ -329,12 +343,19 @@ export default function NetworkTemplate({ store, initialProductId }: Props) {
     );
     guardarMiPedido({ codigo, tienda: store.name, slug: store.slug });
 
-    const texto = `¡Hola ${store.name}! Quiero pedir el producto: *${prod.name}* (Precio: S/ ${precio}).\n📦 *Pedido N°:* ${codigo.toUpperCase()}\n\n¿Tienen disponibilidad para entrega en ${ciudad}?`;
+    const texto = prod.reservable
+      ? `¡Hola ${store.name}! Quiero *reservar (a pedido)* el producto: *${prod.name}* (Precio ref.: S/ ${precio}).\n📦 *Reserva N°:* ${codigo.toUpperCase()}\n\n¿En cuánto tiempo estaría disponible para entrega en ${ciudad}?`
+      : `¡Hola ${store.name}! Quiero pedir el producto: *${prod.name}* (Precio: S/ ${precio}).\n📦 *Pedido N°:* ${codigo.toUpperCase()}\n\n¿Tienen disponibilidad para entrega en ${ciudad}?`;
     enviarPorWhatsApp(texto);
   };
 
   const inicial = (store.name || 'T').trim().charAt(0).toUpperCase();
   const nombreBase = store.name.replace(/\s+bm$/i, '').trim();
+  const ciudadLabel = (ciudad || 'Pucallpa').replace(/\b\w/g, (l) => l.toUpperCase());
+  const subtituloTienda =
+    store.tagline && !/de reventa/i.test(store.tagline)
+      ? store.tagline
+      : `Catálogo Oficial · Envíos en ${ciudadLabel}`;
 
   return (
     <div className="min-h-screen bg-[#f8fafc] text-slate-800 flex flex-col font-sans pb-24 sm:pb-28">
@@ -350,52 +371,55 @@ export default function NetworkTemplate({ store, initialProductId }: Props) {
 
       {/* ══ HEADER OFICIAL DE TIENDA DE NETWORK (SIN BANNER, SIN BOTÓN WSP ARRIBA) ══ */}
       <header className="w-full bg-[#0d1527] border-b border-slate-800 text-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-5 sm:py-6">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-4 sm:py-6">
+          <div className="flex items-start sm:items-center justify-between gap-3">
             {/* Identidad de la Tienda */}
-            <div className="flex items-center gap-3.5 sm:gap-4 min-w-0">
+            <div className="flex items-center gap-3 sm:gap-4 min-w-0 flex-1">
               {store.logoImage ? (
                 <img
                   src={store.logoImage}
                   alt={store.name}
-                  className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl object-cover shrink-0 shadow-md ring-2 ring-emerald-400/30"
+                  className="w-12 h-12 sm:w-16 sm:h-16 rounded-2xl object-cover shrink-0 shadow-md ring-2 ring-emerald-400/30"
                 />
               ) : (
-                <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-emerald-600 text-white font-black text-2xl sm:text-3xl flex items-center justify-center shrink-0 shadow-md ring-2 ring-emerald-400/30 select-none">
+                <div className="w-12 h-12 sm:w-16 sm:h-16 rounded-2xl bg-emerald-600 text-white font-black text-2xl sm:text-3xl flex items-center justify-center shrink-0 shadow-md ring-2 ring-emerald-400/30 select-none">
                   {inicial}
                 </div>
               )}
 
               <div className="min-w-0">
                 <div className="flex items-center gap-2 flex-wrap">
-                  <h1 className="text-xl sm:text-2xl font-black tracking-tight text-white capitalize flex items-baseline gap-1.5">
+                  <h1 className="text-lg sm:text-2xl font-black tracking-tight text-white capitalize flex items-baseline gap-1.5 leading-tight">
                     <span>{nombreBase}</span>
                     <span className="text-slate-400 font-bold text-xs sm:text-sm lowercase tracking-normal">bm</span>
                   </h1>
-                  <span className="inline-flex items-center gap-1 bg-emerald-950/80 text-emerald-400 border border-emerald-500/40 text-[11px] font-black px-2.5 py-0.5 rounded-full select-none">
+                  <span className="inline-flex items-center gap-1 bg-emerald-950/80 text-emerald-400 border border-emerald-500/40 text-[10px] sm:text-[11px] font-black px-2 py-0.5 rounded-full select-none shrink-0">
                     <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
                     Tienda Oficial
                   </span>
                 </div>
 
                 <p className="text-slate-300 text-xs sm:text-sm mt-1 truncate">
-                  {store.tagline || `Tienda Oficial en Boga Network · Envíos en ${ciudad}`}
+                  {subtituloTienda}
                 </p>
               </div>
             </div>
 
-            {/* Acceso rápido a carrito si hay productos */}
-            {totalUnidades > 0 && (
-              <button
-                type="button"
-                onClick={() => setModalCarritoAbierto(true)}
-                className="self-start sm:self-auto inline-flex items-center gap-2 bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs px-3.5 py-2 rounded-xl shadow-xs transition cursor-pointer"
-              >
-                <span className="material-symbols-outlined text-[18px]">shopping_cart</span>
-                <span>{totalUnidades} {totalUnidades === 1 ? 'item' : 'items'}</span>
-                <span className="bg-emerald-700 px-1.5 py-0.5 rounded-md font-mono">S/ {totalPrecio.toFixed(2)}</span>
-              </button>
-            )}
+            {/* Acciones derecha: Carrito (si hay) + Perfil integrado en el header */}
+            <div className="flex items-center gap-2 shrink-0">
+              {totalUnidades > 0 && (
+                <button
+                  type="button"
+                  onClick={() => setModalCarritoAbierto(true)}
+                  className="inline-flex items-center gap-1.5 sm:gap-2 bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs px-2.5 sm:px-3.5 py-2 rounded-xl shadow-xs transition cursor-pointer"
+                >
+                  <span className="material-symbols-outlined text-[18px]">shopping_cart</span>
+                  <span className="hidden sm:inline">{totalUnidades} {totalUnidades === 1 ? 'item' : 'items'}</span>
+                  <span className="bg-emerald-700 px-1.5 py-0.5 rounded-md font-mono">S/ {totalPrecio.toFixed(2)}</span>
+                </button>
+              )}
+              <CustomerAccountButton variant="encabezado" background="#1e293b" color="#f8fafc" />
+            </div>
           </div>
         </div>
       </header>
@@ -497,6 +521,12 @@ export default function NetworkTemplate({ store, initialProductId }: Props) {
                   <div>
                     {/* Imagen del Producto */}
                     <div className="w-full aspect-square rounded-xl bg-slate-50 overflow-hidden relative mb-2.5">
+                      {prod.reservable && (
+                        <div className="absolute top-2 left-2 z-10 bg-amber-500 text-white text-[9px] font-black px-2 py-0.5 rounded-full shadow-md uppercase tracking-wider flex items-center gap-1">
+                          <span className="material-symbols-outlined text-[11px]">schedule</span>
+                          A pedido
+                        </div>
+                      )}
                       {prod.agotado && (
                         <div className="absolute top-2 left-2 z-10 bg-rose-600 text-white text-[9px] font-black px-2 py-0.5 rounded-full shadow-md uppercase tracking-wider flex items-center gap-1">
                           <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
@@ -540,6 +570,16 @@ export default function NetworkTemplate({ store, initialProductId }: Props) {
                           <span className="material-symbols-outlined text-[15px]">block</span>
                           <span>Sin Stock</span>
                         </div>
+                      ) : prod.reservable ? (
+                        <button
+                          type="button"
+                          onClick={(e) => pedirPorWhatsApp(prod, e)}
+                          className="w-full py-2 px-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-black text-xs flex items-center justify-center gap-1.5 shadow-xs transition active:scale-95 cursor-pointer truncate"
+                          title="Reservar este producto a pedido por WhatsApp"
+                        >
+                          <IconoWhatsApp className="w-3.5 h-3.5 shrink-0 text-white" />
+                          <span className="truncate">Reservar</span>
+                        </button>
                       ) : (
                         <>
                           {/* Botón WhatsApp de Verdad */}
@@ -689,6 +729,15 @@ export default function NetworkTemplate({ store, initialProductId }: Props) {
                     <span className="material-symbols-outlined text-[18px]">block</span>
                     <span>Producto temporalmente sin stock (Agotado en proveedor)</span>
                   </div>
+                ) : productoModal.reservable ? (
+                  <button
+                    type="button"
+                    onClick={() => pedirPorWhatsApp(productoModal)}
+                    className="w-full py-3 px-4 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-extrabold text-xs sm:text-sm shadow-md transition flex items-center justify-center gap-2 cursor-pointer active:scale-95"
+                  >
+                    <IconoWhatsApp className="w-4 h-4 text-white" />
+                    <span>Reservar a pedido por WhatsApp</span>
+                  </button>
                 ) : (
                   <>
                     <button

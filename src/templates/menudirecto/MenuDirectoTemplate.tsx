@@ -114,7 +114,7 @@ export default function MenuDirectoTemplate({ store, initialProductId, initialTa
               )}
             </div>
 
-            {/* Tarjeta compacta de información rápida y acciones (estilo ficha de local, sin ocupar mucho espacio) */}
+            {/* Tarjeta compacta de información rápida y acciones: se adapta a la cantidad de datos cargados */}
             {(() => {
               const wspLimpio = (store.whatsapp || '').replace(/\D/g, '');
               const wspHref = wspLimpio ? `https://wa.me/${wspLimpio.length === 9 ? `51${wspLimpio}` : wspLimpio}` : '';
@@ -123,10 +123,26 @@ export default function MenuDirectoTemplate({ store, initialProductId, initialTa
                   ? `https://www.google.com/maps?q=${store.latitud},${store.longitud}`
                   : undefined;
 
+              const entregaInfo =
+                store.entrega === 'recojo'
+                  ? { icon: 'storefront', label: 'Recojo en local' }
+                  : store.entrega === 'ambos'
+                    ? { icon: 'delivery_dining', label: 'Delivery · Recojo' }
+                    : { icon: 'delivery_dining', label: 'Delivery' };
+
+              const infoCount =
+                (store.horario ? 1 : 0) +
+                (store.zona || store.direccion ? 1 : 0) +
+                1; // pastilla de entrega
+              const actionCount = (wspHref ? 1 : 0) + (wspLimpio ? 1 : 0) + 1 /* Info o Llegar */ + 1 /* Compartir */;
+              const modoCompacto = infoCount <= 1 && actionCount <= 2;
+
               return (
                 <section className="px-4 md:px-6 pt-3">
                   <div
-                    className="rounded-2xl p-3 sm:px-4 sm:py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 shadow-2xs"
+                    className={`rounded-2xl p-3 sm:px-4 sm:py-3 flex justify-between gap-2.5 shadow-2xs ${
+                      modoCompacto ? 'flex-row items-center' : 'flex-col sm:flex-row sm:items-center'
+                    }`}
                     style={{ background: t.surface, border: `1px solid ${t.outlineVariant}40` }}
                   >
                     {/* Info rápida en pastillas compactas */}
@@ -150,22 +166,29 @@ export default function MenuDirectoTemplate({ store, initialProductId, initialTa
                         </span>
                       )}
                       <span
-                        className="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-semibold"
+                        className="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-semibold shrink-0"
                         style={{ background: `${t.outlineVariant}22`, color: t.onSurface }}
                       >
-                        <span className="material-symbols-outlined text-[13px]" style={{ color: t.primary }}>delivery_dining</span>
-                        <span>Delivery</span>
+                        <span className="material-symbols-outlined text-[13px]" style={{ color: t.primary }}>{entregaInfo.icon}</span>
+                        <span>{entregaInfo.label}</span>
                       </span>
                     </div>
 
                     {/* Acciones rápidas compactas */}
-                    <div className="flex items-center justify-around sm:justify-end gap-1.5 pt-2 sm:pt-0 border-t sm:border-t-0" style={{ borderColor: `${t.outlineVariant}30` }}>
+                    <div
+                      className={`flex items-center gap-1.5 ${
+                        modoCompacto
+                          ? 'justify-end shrink-0'
+                          : 'justify-between sm:justify-end pt-2 sm:pt-0 border-t sm:border-t-0'
+                      }`}
+                      style={modoCompacto ? undefined : { borderColor: `${t.outlineVariant}30` }}
+                    >
                       {wspHref && (
                         <a
                           href={wspHref}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-[11px] font-bold transition active:scale-95"
+                          className={`${modoCompacto ? '' : 'flex-1 sm:flex-none justify-center '}flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-[11px] font-bold transition active:scale-95`}
                           style={{ background: '#25D3661A', color: '#128C7E' }}
                         >
                           <span className="material-symbols-outlined text-[15px]">chat</span>
@@ -175,7 +198,7 @@ export default function MenuDirectoTemplate({ store, initialProductId, initialTa
                       {wspLimpio && (
                         <a
                           href={`tel:${store.whatsapp}`}
-                          className="flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-[11px] font-bold transition active:scale-95"
+                          className={`${modoCompacto ? '' : 'flex-1 sm:flex-none justify-center '}flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-[11px] font-bold transition active:scale-95`}
                           style={{ background: `${t.outlineVariant}22`, color: t.onSurface }}
                         >
                           <span className="material-symbols-outlined text-[15px]" style={{ color: t.primary }}>call</span>
@@ -187,7 +210,7 @@ export default function MenuDirectoTemplate({ store, initialProductId, initialTa
                           href={mapsHref}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-[11px] font-bold transition active:scale-95"
+                          className={`${modoCompacto ? '' : 'flex-1 sm:flex-none justify-center '}flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-[11px] font-bold transition active:scale-95`}
                           style={{ background: `${t.outlineVariant}22`, color: t.onSurface }}
                         >
                           <span className="material-symbols-outlined text-[15px]" style={{ color: t.primary }}>directions</span>
@@ -197,7 +220,7 @@ export default function MenuDirectoTemplate({ store, initialProductId, initialTa
                         <button
                           type="button"
                           onClick={() => setActiveTab('contacto')}
-                          className="flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-[11px] font-bold transition active:scale-95 cursor-pointer"
+                          className={`${modoCompacto ? '' : 'flex-1 sm:flex-none justify-center '}flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-[11px] font-bold transition active:scale-95 cursor-pointer`}
                           style={{ background: `${t.outlineVariant}22`, color: t.onSurface }}
                         >
                           <span className="material-symbols-outlined text-[15px]" style={{ color: t.primary }}>info</span>
@@ -207,11 +230,11 @@ export default function MenuDirectoTemplate({ store, initialProductId, initialTa
                       <button
                         type="button"
                         onClick={compartir}
-                        className="flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-[11px] font-bold transition active:scale-95 cursor-pointer"
+                        className={`${modoCompacto ? '' : 'flex-1 sm:flex-none justify-center '}flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-[11px] font-bold transition active:scale-95 cursor-pointer`}
                         style={{ background: `${t.outlineVariant}22`, color: t.onSurface }}
                       >
                         <span className="material-symbols-outlined text-[15px]" style={{ color: t.primary }}>share</span>
-                        <span className="hidden xs:inline sm:inline">Compartir</span>
+                        <span className={actionCount >= 4 ? 'hidden sm:inline' : ''}>Compartir</span>
                       </button>
                     </div>
                   </div>

@@ -42,6 +42,9 @@ export async function GET(request: Request) {
   const productosSeleccionados = Array.isArray(modulos.productosSeleccionados) ? modulos.productosSeleccionados : [];
   const preciosPersonalizados = (modulos.preciosPersonalizados && typeof modulos.preciosPersonalizados === 'object') ? modulos.preciosPersonalizados : {};
 
+  const ciudadCap = ciudad.replace(/\b\w/g, (l: string) => l.toUpperCase());
+  const taglineActual = store?.tagline && !/de reventa/i.test(store.tagline) ? store.tagline : '';
+
   return NextResponse.json({
     ok: true,
     tienda: {
@@ -55,7 +58,7 @@ export async function GET(request: Request) {
       productosSeleccionados,
       preciosPersonalizados,
       status: store?.status || (requestRow?.status === 'approved' ? 'active' : 'inactive'),
-      tagline: store?.tagline || `Tienda Oficial de Reventa · Envíos en ${ciudad}`,
+      tagline: taglineActual || `Catálogo Oficial · Envíos en ${ciudadCap}`,
       template: store?.template || 'network',
       esRevendedor: true,
     },
@@ -101,7 +104,11 @@ export async function POST(request: Request) {
     ciudad: ciudad || 'pucallpa',
   };
 
-  const tagline = `Tienda Oficial de Reventa · Envíos en ${ciudad || 'pucallpa'}`;
+  const ciudadNombre = (ciudad || 'Pucallpa').trim();
+  const ciudadCap = ciudadNombre.replace(/\b\w/g, (l: string) => l.toUpperCase());
+  const tagline = (typeof body.tagline === 'string' && body.tagline.trim())
+    ? body.tagline.trim()
+    : `Catálogo Oficial · Envíos en ${ciudadCap}`;
 
   const slugSinBm = cleanSlug.replace(/-bm$/, '');
   const slugConBm = cleanSlug.endsWith('-bm') ? cleanSlug : `${cleanSlug}-bm`;

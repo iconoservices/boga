@@ -120,7 +120,7 @@ export async function POST(request: Request) {
         tienda_proveedora: 'delva',
         whatsapp: whatsapp || null,
         marketplace_category: 'Tienda de Reventa',
-        tagline: 'Tienda de Reventa Oficial en Boga Network',
+        tagline: `Catálogo Oficial · Envíos en ${(city || 'Pucallpa').replace(/\b\w/g, (l: string) => l.toUpperCase())}`,
         template: 'network',
         zona: city || 'pucallpa',
       };
