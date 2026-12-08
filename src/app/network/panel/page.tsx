@@ -651,10 +651,19 @@ function RevendedorPanelContent() {
     return Object.entries(map).map(([name, count]) => ({ name, count }));
   }, [productosDisponibles]);
 
-  // Productos con bono especial de afiliado
+  // Productos con bono especial de afiliado (solo los que las tiendas activaron para afiliados)
   const productosConBono = useMemo(() => {
-    return productosDisponibles.filter((p) => !!p.afiliadoComision);
+    return productosDisponibles.filter((p) => !!p.afiliadoComision && Number(p.afiliadoComision) > 0);
   }, [productosDisponibles]);
+
+  const categoriasAfiliados = useMemo(() => {
+    const map: Record<string, number> = {};
+    productosConBono.forEach((p) => {
+      const cat = (p.category || 'General').trim();
+      map[cat] = (map[cat] || 0) + 1;
+    });
+    return Object.entries(map).map(([name, count]) => ({ name, count }));
+  }, [productosConBono]);
 
   // Filtro de productos
   const productosFiltrados = useMemo(() => {
@@ -668,17 +677,17 @@ function RevendedorPanelContent() {
     });
   }, [productosDisponibles, filtroCategoria, busqueda]);
 
-  // Filtro de productos para recomendación individual (referidos)
+  // Filtro de productos para recomendación individual (solo productos habilitados por las tiendas para afiliados)
   const productosReferidosFiltrados = useMemo(() => {
-    return productosDisponibles.filter((p) => {
+    return productosConBono.filter((p) => {
       const matchesSearch = !busquedaReferidos.trim() || p.name.toLowerCase().includes(busquedaReferidos.toLowerCase());
       const matchesCat =
         filtroCatReferidos === 'todas' ||
-        (filtroCatReferidos === 'con-bono' && !!p.afiliadoComision) ||
+        filtroCatReferidos === 'con-bono' ||
         (p.category && p.category.trim().toLowerCase() === filtroCatReferidos.toLowerCase());
       return matchesSearch && matchesCat;
     });
-  }, [productosDisponibles, busquedaReferidos, filtroCatReferidos]);
+  }, [productosConBono, busquedaReferidos, filtroCatReferidos]);
 
   const copiarLinkProductoReferido = (prodId: string | number) => {
     const link = `${origin}/${slugTienda}/producto/${prodId}`;
@@ -1902,7 +1911,7 @@ function RevendedorPanelContent() {
                       <span>Afiliado</span>
                     </span>
                     <span className="text-xs font-extrabold text-white/95 truncate lg:hidden">
-                      {productosDisponibles.length} ítems · 10%-30%
+                      {productosConBono.length} ítems · 10%-30%
                     </span>
                   </div>
 
@@ -1931,7 +1940,7 @@ function RevendedorPanelContent() {
                   <div className="grid grid-cols-3 gap-2 mt-3.5 pt-3 border-t border-white/20">
                     <div className="bg-white/10 rounded-xl p-2 text-center">
                       <span className="text-[9px] text-sky-200 font-bold block uppercase">Catálogo</span>
-                      <span className="text-xs font-black text-white mt-0.5 block">{productosDisponibles.length}</span>
+                      <span className="text-xs font-black text-white mt-0.5 block">{productosConBono.length}</span>
                       <span className="text-[9px] text-white/70">ítems</span>
                     </div>
                     <div className="bg-white/10 rounded-xl p-2 text-center">
@@ -2000,24 +2009,9 @@ function RevendedorPanelContent() {
                       }`}
                   >
                     <span>Todas</span>
-                    <span className="text-[10px] opacity-80 ml-1">({productosDisponibles.length})</span>
+                    <span className="text-[10px] opacity-80 ml-1">({productosConBono.length})</span>
                   </button>
-                  {productosConBono.length > 0 && (
-                    <button
-                      type="button"
-                      onClick={() => setFiltroCatReferidos('con-bono')}
-                      className={`px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer flex items-center justify-between text-left whitespace-nowrap shrink-0 ${filtroCatReferidos === 'con-bono'
-                        ? 'bg-amber-500 text-white shadow-xs font-black'
-                        : 'bg-amber-50 text-amber-800 border border-amber-200/80 hover:bg-amber-100'
-                        }`}
-                    >
-                      <span className="flex items-center gap-1 truncate mr-1">
-                        <span>⭐</span> Bono Afiliado
-                      </span>
-                      <span className="text-[10px] opacity-90 shrink-0 font-black">({productosConBono.length})</span>
-                    </button>
-                  )}
-                  {categoriasDisponibles.map((cat) => (
+                  {categoriasAfiliados.map((cat) => (
                     <button
                       key={cat.name}
                       type="button"
