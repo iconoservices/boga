@@ -1775,91 +1775,115 @@ function RevendedorPanelContent() {
               </div>
             </div>
 
-            {/* 3. PARTE DE ABAJO COMBINADA: GUÍA RÁPIDA EN 3 PASOS (media_1794879314322_c26b6a23.png) */}
-            <div className="bg-white rounded-3xl border border-slate-200 p-6 shadow-2xs mt-2">
-              <h3 className="text-sm font-extrabold text-slate-900 mb-4 flex items-center gap-2">
-                <span className="material-symbols-outlined text-emerald-600 text-xl">rocket_launch</span>
+            {/* 3. PARTE DE ABAJO UNIFICADA EN UN SOLO ESPACIO: PLAN DE ACCIÓN RÁPIDO */}
+            <div className="bg-white rounded-3xl border border-slate-200 p-4 sm:p-5 shadow-2xs">
+              <h3 className="text-xs sm:text-sm font-extrabold text-slate-900 mb-3 flex items-center gap-2">
+                <span className="material-symbols-outlined text-emerald-600 text-[18px] sm:text-xl">rocket_launch</span>
                 <span>Plan de Acción Rápido: Cómo hacer tus primeras ventas hoy</span>
               </h3>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
-                <div className="p-4 rounded-2xl bg-slate-50 border border-slate-100 flex flex-col justify-between">
-                  <div>
-                    <span className="w-6 h-6 rounded-full bg-emerald-600 text-white font-extrabold text-xs flex items-center justify-center mb-2">
-                      1
-                    </span>
-                    <h4 className="font-extrabold text-slate-900 text-sm">Ajusta tu Margen & Catálogo</h4>
-                    <p className="text-slate-600 text-xs mt-1 leading-relaxed">
-                      Elige los productos que más te gusten y define tu porcentaje de ganancia (15% recomendado).
+              <div className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-slate-100 text-xs">
+                <div className="py-2.5 md:py-0 md:pr-4 first:pt-0 flex items-start gap-2.5">
+                  <span className="w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-emerald-600 text-white font-extrabold text-[11px] flex items-center justify-center shrink-0 mt-0.5">
+                    1
+                  </span>
+                  <div className="min-w-0">
+                    <h4 className="font-extrabold text-slate-900 text-xs sm:text-sm leading-snug">Ajusta tu Margen & Catálogo</h4>
+                    <p className="text-slate-600 text-[11px] sm:text-xs mt-0.5 leading-snug">
+                      Elige productos y define tu ganancia (15% recomendado).
                     </p>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      if (!user) router.push('/login?redirect=/network');
-                      else if (!tieneTienda) { setPasoRegistro('form'); setModalRegistro(true); }
-                      else setPestañaActiva('preview');
-                    }}
-                    className="mt-3 text-[11px] font-bold text-emerald-700 hover:underline text-left cursor-pointer"
-                  >
-                    Ir a Mis Tiendas →
-                  </button>
-                </div>
-
-                <div className="p-4 rounded-2xl bg-slate-50 border border-slate-100 flex flex-col justify-between">
-                  <div>
-                    <span className="w-6 h-6 rounded-full bg-emerald-600 text-white font-extrabold text-xs flex items-center justify-center mb-2">
-                      2
-                    </span>
-                    <h4 className="font-extrabold text-slate-900 text-sm">Publica en Estados de WhatsApp</h4>
-                    <p className="text-slate-600 text-xs mt-1 leading-relaxed">
-                      Comparte el enlace de tu tienda o producto estrella con tus contactos de Pucallpa.
-                    </p>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      if (!user) router.push('/login?redirect=/network');
-                      else setPestañaActiva('productos');
-                    }}
-                    className="mt-3 text-[11px] font-bold text-emerald-700 hover:underline text-left cursor-pointer"
-                  >
-                    Compartir ahora →
-                  </button>
-                </div>
-
-                <div className="p-4 rounded-2xl bg-slate-50 border border-slate-100 flex flex-col justify-between">
-                  <div>
-                    <span className="w-6 h-6 rounded-full bg-emerald-600 text-white font-extrabold text-xs flex items-center justify-center mb-2">
-                      3
-                    </span>
-                    <h4 className="font-extrabold text-slate-900 text-sm">Recibe Pedidos y Cobra Ganancia</h4>
-                    <p className="text-slate-600 text-xs mt-1 leading-relaxed">
-                      Tu cliente te pide al WhatsApp, el proveedor entrega localmente y tú te quedas con tu margen neto.
-                    </p>
-                  </div>
-                  {tieneTienda ? (
-                    <a
-                      href={`${origin}/${slugTienda}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="mt-3 text-[11px] font-bold text-emerald-700 hover:underline text-left cursor-pointer"
-                    >
-                      Ver mi Tienda →
-                    </a>
-                  ) : (
                     <button
                       type="button"
                       onClick={() => {
                         if (!user) router.push('/login?redirect=/network');
-                        else { setPasoRegistro('form'); setModalRegistro(true); }
+                        else if (!tieneTienda) { setPasoRegistro('form'); setModalRegistro(true); }
+                        else setPestañaActiva('preview');
                       }}
-                      className="mt-3 text-[11px] font-bold text-emerald-700 hover:underline text-left cursor-pointer"
+                      className="mt-1 text-[11px] font-bold text-emerald-700 hover:underline text-left cursor-pointer"
                     >
-                      Crear mi Tienda →
+                      Ir a Mis Tiendas →
                     </button>
-                  )}
+                  </div>
+                </div>
+
+                <div className="py-2.5 md:py-0 md:px-4 flex items-start gap-2.5">
+                  <span className="w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-emerald-600 text-white font-extrabold text-[11px] flex items-center justify-center shrink-0 mt-0.5">
+                    2
+                  </span>
+                  <div className="min-w-0">
+                    <h4 className="font-extrabold text-slate-900 text-xs sm:text-sm leading-snug">Publica en Estados de WhatsApp</h4>
+                    <p className="text-slate-600 text-[11px] sm:text-xs mt-0.5 leading-snug">
+                      Comparte tu enlace de tienda o producto en Pucallpa.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (!user) router.push('/login?redirect=/network');
+                        else setPestañaActiva('productos');
+                      }}
+                      className="mt-1 text-[11px] font-bold text-emerald-700 hover:underline text-left cursor-pointer"
+                    >
+                      Compartir ahora →
+                    </button>
+                  </div>
+                </div>
+
+                <div className="py-2.5 md:py-0 md:pl-4 last:pb-0 flex items-start gap-2.5">
+                  <span className="w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-emerald-600 text-white font-extrabold text-[11px] flex items-center justify-center shrink-0 mt-0.5">
+                    3
+                  </span>
+                  <div className="min-w-0">
+                    <h4 className="font-extrabold text-slate-900 text-xs sm:text-sm leading-snug">Recibe Pedidos y Cobra Ganancia</h4>
+                    <p className="text-slate-600 text-[11px] sm:text-xs mt-0.5 leading-snug">
+                      Te piden al WhatsApp, el proveedor entrega y tú cobras tu margen.
+                    </p>
+                    {tieneTienda ? (
+                      <a
+                        href={`${origin}/${slugTienda}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="mt-1 inline-block text-[11px] font-bold text-emerald-700 hover:underline text-left cursor-pointer"
+                      >
+                        Ver mi Tienda →
+                      </a>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (!user) router.push('/login?redirect=/network');
+                          else { setPasoRegistro('form'); setModalRegistro(true); }
+                        }}
+                        className="mt-1 text-[11px] font-bold text-emerald-700 hover:underline text-left cursor-pointer"
+                      >
+                        Crear mi Tienda →
+                      </button>
+                    )}
+                  </div>
                 </div>
               </div>
+            </div>
+
+            {/* Tarjeta de Beneficios oficiales en móvil (al final del Home para no empujar las opciones) */}
+            <div className="flex lg:hidden w-full bg-white rounded-3xl p-4 border border-slate-200/80 shadow-2xs flex-col gap-2">
+              <div className="flex items-center gap-2 text-slate-900 font-extrabold text-xs">
+                <span className="w-6 h-6 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center">
+                  <span className="material-symbols-outlined text-[15px]">verified</span>
+                </span>
+                <span>Beneficios oficiales de la red</span>
+              </div>
+              <ul className="text-xs text-slate-600 space-y-1.5">
+                <li className="flex items-start gap-2">
+                  <span className="material-symbols-outlined text-emerald-600 text-[15px] shrink-0 mt-0.5">check_circle</span>
+                  <span>Proveedores con stock verificado en Pucallpa.</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <span className="material-symbols-outlined text-emerald-600 text-[15px] shrink-0 mt-0.5">check_circle</span>
+                  <span>Cobros inmediatos por Yape o Plin al entregar.</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <span className="material-symbols-outlined text-emerald-600 text-[15px] shrink-0 mt-0.5">check_circle</span>
+                  <span>Comunidad activa con soporte directo por WhatsApp.</span>
+                </li>
+              </ul>
             </div>
           </div>
         )}
