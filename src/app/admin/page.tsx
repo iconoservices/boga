@@ -271,7 +271,8 @@ function AdminDashboard({ user }: { user: User }) {
 
   // Estados y acciones para el Programa de Afiliados (Boga Network)
   const [busquedaAfiliados, setBusquedaAfiliados] = useState('');
-  const [filtroAfiliados, setFiltroAfiliados] = useState<'todos' | 'activos' | 'inactivos'>('todos');
+  const [modalAgregarAfiliados, setModalAgregarAfiliados] = useState(false);
+  const [busquedaModalAfiliados, setBusquedaModalAfiliados] = useState('');
   const [afiliadosDraft, setAfiliadosDraft] = useState<Record<string, { activo: boolean; comision: number }>>({});
   const [guardandoTodosAfiliados, setGuardandoTodosAfiliados] = useState(false);
   const [afiliadosGuardadoExito, setAfiliadosGuardadoExito] = useState(false);
@@ -594,15 +595,22 @@ function AdminDashboard({ user }: { user: User }) {
   }, [productosAfiliadosActivos, getAfiliadoEstado]);
 
   const productosAfiliadosFiltrados = React.useMemo(() => {
-    return productosTiendaActual.filter((p) => {
-      const st = getAfiliadoEstado(p);
-      if (filtroAfiliados === 'activos' && !st.activo) return false;
-      if (filtroAfiliados === 'inactivos' && st.activo) return false;
+    return productosAfiliadosActivos.filter((p) => {
       if (!busquedaAfiliados.trim()) return true;
       const b = busquedaAfiliados.toLowerCase();
       return p.name.toLowerCase().includes(b) || (p.category || '').toLowerCase().includes(b);
     });
-  }, [productosTiendaActual, filtroAfiliados, busquedaAfiliados, getAfiliadoEstado]);
+  }, [productosAfiliadosActivos, busquedaAfiliados]);
+
+  const productosParaAgregarAfiliados = React.useMemo(() => {
+    return productosTiendaActual.filter((p) => {
+      const st = getAfiliadoEstado(p);
+      if (st.activo) return false;
+      if (!busquedaModalAfiliados.trim()) return true;
+      const b = busquedaModalAfiliados.toLowerCase();
+      return p.name.toLowerCase().includes(b) || (p.category || '').toLowerCase().includes(b);
+    });
+  }, [productosTiendaActual, getAfiliadoEstado, busquedaModalAfiliados]);
   // Una empresa no tiene pedidos ni caja: el cliente cotiza por WhatsApp y no queda nada que gestionar aquí.
   const navTabs = (esEmpresa || esAcademia) ? navTabsBase.filter(t => t.id !== 'orders') : navTabsBase;
   const inicioDb = dbStores.find((s: any) => s.slug === focusedStore);
@@ -3489,39 +3497,22 @@ function AdminDashboard({ user }: { user: User }) {
               </div>
 
               <div className="flex flex-wrap items-center gap-2">
-                <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0 [scrollbar-width:none]">
-                  <button
-                    type="button"
-                    onClick={() => setFiltroAfiliados('todos')}
-                    className={`px-3 py-1.5 rounded-xl text-xs font-bold transition whitespace-nowrap ${filtroAfiliados === 'todos'
-                        ? 'bg-gray-900 text-white shadow-2xs'
-                        : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
-                      }`}
-                  >
-                    Todos ({productosTiendaActual.length})
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setFiltroAfiliados('activos')}
-                    className={`px-3 py-1.5 rounded-xl text-xs font-bold transition whitespace-nowrap flex items-center gap-1 ${filtroAfiliados === 'activos'
-                        ? 'bg-emerald-600 text-white shadow-2xs'
-                        : 'bg-emerald-50 text-emerald-800 hover:bg-emerald-100'
-                      }`}
-                  >
-                    <span className="material-symbols-outlined text-[14px]">loyalty</span>
-                    <span>Activos en Red ({productosAfiliadosActivos.length})</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setFiltroAfiliados('inactivos')}
-                    className={`px-3 py-1.5 rounded-xl text-xs font-bold transition whitespace-nowrap ${filtroAfiliados === 'inactivos'
-                        ? 'bg-gray-900 text-white shadow-2xs'
-                        : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
-                      }`}
-                  >
-                    Sin Comisión ({productosTiendaActual.length - productosAfiliadosActivos.length})
-                  </button>
-                </div>
+                <span className="px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-200/80 flex items-center gap-1.5">
+                  <span className="material-symbols-outlined text-[15px]">loyalty</span>
+                  <span>Activos en Red ({productosAfiliadosActivos.length})</span>
+                </span>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setBusquedaModalAfiliados('');
+                    setModalAgregarAfiliados(true);
+                  }}
+                  className="px-3.5 py-2 rounded-xl text-xs font-black bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs transition flex items-center gap-1.5 cursor-pointer active:scale-95"
+                >
+                  <span className="material-symbols-outlined text-[16px]">add</span>
+                  <span>Agregar Productos</span>
+                </button>
 
                 {/* Botón Guardar Cambios en Lote */}
                 <div className="flex items-center gap-2 ml-auto">
@@ -3561,12 +3552,33 @@ function AdminDashboard({ user }: { user: User }) {
               </div>
             </div>
 
-            {/* Listado de Productos */}
+            {/* Listado de Productos Activos en Afiliados */}
             {productosAfiliadosFiltrados.length === 0 ? (
               <div className="bg-white rounded-3xl border border-gray-200 p-8 sm:p-12 text-center flex flex-col items-center justify-center max-w-md mx-auto">
-                <span className="material-symbols-outlined text-4xl text-gray-300 mb-2">inventory_2</span>
-                <p className="text-sm font-bold text-gray-700">No se encontraron productos</p>
-                <p className="text-xs text-gray-400 mt-1">Prueba cambiando el filtro o agrega productos a tu catálogo.</p>
+                <span className="material-symbols-outlined text-4xl text-emerald-300 mb-2">loyalty</span>
+                <p className="text-sm font-bold text-gray-800">
+                  {busquedaAfiliados.trim()
+                    ? 'No se encontraron productos activos con esa búsqueda'
+                    : 'Aún no tienes productos en afiliados'}
+                </p>
+                <p className="text-xs text-gray-400 mt-1">
+                  {busquedaAfiliados.trim()
+                    ? 'Prueba con otro nombre o categoría.'
+                    : 'Agrega productos de tu catálogo para que los promotores de Boga Network los compartan.'}
+                </p>
+                {!busquedaAfiliados.trim() && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setBusquedaModalAfiliados('');
+                      setModalAgregarAfiliados(true);
+                    }}
+                    className="mt-4 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black flex items-center gap-1.5 shadow-xs transition cursor-pointer active:scale-95"
+                  >
+                    <span className="material-symbols-outlined text-[16px]">add</span>
+                    <span>Agregar Productos a Afiliados</span>
+                  </button>
+                )}
               </div>
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
@@ -3701,6 +3713,102 @@ function AdminDashboard({ user }: { user: User }) {
                     </div>
                   );
                 })}
+              </div>
+            )}
+
+            {/* Modal para elegir y agregar productos al Programa de Afiliados */}
+            {modalAgregarAfiliados && (
+              <div
+                className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in"
+                onClick={() => setModalAgregarAfiliados(false)}
+              >
+                <div
+                  className="bg-white rounded-3xl max-w-2xl w-full max-h-[85vh] flex flex-col shadow-2xl border border-gray-200 overflow-hidden animate-in zoom-in-95"
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  <div className="p-4 sm:p-5 border-b border-gray-100 flex items-center justify-between gap-3">
+                    <div>
+                      <h3 className="text-base sm:text-lg font-black text-gray-900">
+                        Agregar Productos a Afiliados
+                      </h3>
+                      <p className="text-xs text-gray-500 mt-0.5">
+                        Elige los productos que deseas ofrecer a promotores (comisión inicial 15%, editable luego).
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setModalAgregarAfiliados(false)}
+                      className="w-8 h-8 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-600 flex items-center justify-center cursor-pointer shrink-0"
+                    >
+                      <span className="material-symbols-outlined text-[18px]">close</span>
+                    </button>
+                  </div>
+
+                  <div className="p-3.5 sm:p-4 border-b border-gray-100 bg-gray-50/70">
+                    <div className="relative">
+                      <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-[18px]">
+                        search
+                      </span>
+                      <input
+                        type="text"
+                        value={busquedaModalAfiliados}
+                        onChange={(e) => setBusquedaModalAfiliados(e.target.value)}
+                        placeholder="Buscar producto para agregar..."
+                        className="w-full pl-9 pr-3 py-2 rounded-xl border border-gray-200 text-xs font-medium bg-white focus:outline-none focus:border-emerald-500"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="flex-1 overflow-y-auto p-3.5 sm:p-4 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    {productosParaAgregarAfiliados.length === 0 ? (
+                      <div className="col-span-full py-10 text-center text-gray-400 text-xs">
+                        No hay más productos disponibles para agregar.
+                      </div>
+                    ) : (
+                      productosParaAgregarAfiliados.map((prod) => (
+                        <div
+                          key={prod.id}
+                          className="flex items-center gap-3 p-2.5 rounded-2xl border border-gray-200 hover:border-emerald-300 bg-white transition"
+                        >
+                          <div className="w-12 h-12 rounded-xl bg-gray-100 overflow-hidden shrink-0">
+                            {prod.image ? (
+                              <img src={prod.image} alt={prod.name} className="w-full h-full object-cover" />
+                            ) : (
+                              <div className="w-full h-full flex items-center justify-center text-gray-300">
+                                <span className="material-symbols-outlined text-xl">image</span>
+                              </div>
+                            )}
+                          </div>
+                          <div className="flex-1 min-w-0">
+                            <p className="text-xs font-bold text-gray-900 truncate">{prod.name}</p>
+                            <p className="text-[11px] text-gray-500">S/ {Number(prod.price || 0).toFixed(2)}</p>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => toggleDraftAfiliado(prod, true)}
+                            className="px-2.5 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-600 text-emerald-700 hover:text-white border border-emerald-200 text-[11px] font-black transition cursor-pointer shrink-0 flex items-center gap-1"
+                          >
+                            <span className="material-symbols-outlined text-[14px]">add</span>
+                            <span>Agregar</span>
+                          </button>
+                        </div>
+                      ))
+                    )}
+                  </div>
+
+                  <div className="p-3.5 sm:p-4 border-t border-gray-100 bg-gray-50 flex items-center justify-between gap-3">
+                    <span className="text-xs text-gray-600 font-semibold">
+                      Activos en red: <strong className="text-emerald-700">{productosAfiliadosActivos.length}</strong>
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setModalAgregarAfiliados(false)}
+                      className="px-4 py-2 rounded-xl bg-gray-900 hover:bg-gray-800 text-white text-xs font-black cursor-pointer transition"
+                    >
+                      Listo
+                    </button>
+                  </div>
+                </div>
               </div>
             )}
 

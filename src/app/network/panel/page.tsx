@@ -1234,13 +1234,13 @@ function RevendedorPanelContent() {
               <button
                 type="button"
                 onClick={() => setPestañaActiva('cuenta')}
-                className="h-8 sm:h-9 flex items-center gap-1.5 pl-1.5 pr-2.5 sm:pr-3 rounded-full bg-gradient-to-r from-emerald-50 to-teal-50 hover:from-emerald-100 hover:to-teal-100 border border-emerald-200/90 text-emerald-900 text-xs font-black transition cursor-pointer shadow-2xs shrink-0 whitespace-nowrap active:scale-95"
+                className="h-8 sm:h-9 flex items-center gap-1.5 pl-1.5 pr-2.5 sm:pr-3 rounded-full bg-gradient-to-r from-sky-50 to-blue-50 hover:from-sky-100 hover:to-blue-100 border border-sky-200/90 text-sky-900 text-xs font-black transition cursor-pointer shadow-2xs shrink-0 whitespace-nowrap active:scale-95"
                 title="Ver mis ventas y dinero recaudado"
               >
-                <span className="w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-emerald-600 text-white flex items-center justify-center shrink-0 shadow-2xs">
+                <span className="w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-sky-600 text-white flex items-center justify-center shrink-0 shadow-2xs">
                   <span className="material-symbols-outlined text-[13px] sm:text-[14px]">account_balance_wallet</span>
                 </span>
-                <span className="hidden sm:inline text-emerald-700 font-bold">Ganancias:</span>
+                <span className="hidden sm:inline text-sky-700 font-bold">Ganancias:</span>
                 <span>S/ {resumenVentas.gananciasCobradas.toFixed(2)}</span>
                 {resumenVentas.pedidosPendientes > 0 && (
                   <span className="bg-amber-500 text-white text-[9px] px-1.5 py-0.5 rounded-full font-black animate-pulse">
@@ -1693,14 +1693,14 @@ function RevendedorPanelContent() {
                       setPestañaActiva('preview');
                     }
                   }}
-                  className="group text-left bg-white rounded-3xl p-4 sm:p-5 border border-slate-200/90 shadow-xs flex flex-col justify-between gap-4 hover:border-emerald-400 hover:shadow-md hover:-translate-y-0.5 transition-all cursor-pointer active:scale-[0.98]"
+                  className="group text-left bg-white rounded-3xl p-4 sm:p-5 border border-slate-200/90 shadow-xs flex flex-col justify-between gap-4 hover:border-sky-400 hover:shadow-md hover:-translate-y-0.5 transition-all cursor-pointer active:scale-[0.98]"
                 >
                   <div className="flex flex-col gap-3">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="w-7 h-7 rounded-xl bg-emerald-100 text-emerald-800 flex items-center justify-center text-xs font-black shrink-0">
+                      <span className="w-7 h-7 rounded-xl bg-sky-100 text-sky-800 flex items-center justify-center text-xs font-black shrink-0">
                         2
                       </span>
-                      <span className="bg-emerald-100 text-emerald-800 text-[9px] font-black px-2 py-0.5 rounded-full uppercase tracking-wider shrink-0">
+                      <span className="bg-sky-100 text-sky-800 text-[9px] font-black px-2 py-0.5 rounded-full uppercase tracking-wider shrink-0">
                         Tu Marca
                       </span>
                     </div>
@@ -1714,18 +1714,18 @@ function RevendedorPanelContent() {
                       </p>
                     </div>
 
-                    <div className="bg-gradient-to-r from-emerald-500/10 to-teal-500/10 border border-emerald-500/20 rounded-2xl p-3">
+                    <div className="bg-gradient-to-r from-sky-500/10 to-blue-500/10 border border-sky-500/20 rounded-2xl p-3">
                       <span className="text-[9px] font-extrabold text-slate-500 uppercase tracking-wider block">
                         Tu margen
                       </span>
-                      <span className="text-lg font-black text-emerald-700 block leading-tight mt-0.5">
+                      <span className="text-lg font-black text-sky-800 block leading-tight mt-0.5">
                         +15% a +25%
                       </span>
                       <span className="text-[10px] text-slate-500">S/ 600 - 1,200 / mes</span>
                     </div>
                   </div>
 
-                  <div className="w-full py-2.5 px-3 rounded-xl bg-emerald-600 group-hover:bg-emerald-700 text-white font-black text-xs shadow-xs transition flex items-center justify-center gap-1.5">
+                  <div className="w-full py-2.5 px-3 rounded-xl bg-sky-600 group-hover:bg-sky-700 text-white font-black text-xs shadow-xs transition flex items-center justify-center gap-1.5">
                     <span className="material-symbols-outlined text-[16px]">store</span>
                     <span>{tieneTienda ? 'Mi Tienda →' : 'Crear Tienda →'}</span>
                   </div>
@@ -2360,7 +2360,7 @@ function RevendedorPanelContent() {
                 {/* Detalles de Tienda Virtual Propia (scroll horizontal compacto en móvil, 3 columnas en PC) */}
                 <div className="flex flex-nowrap overflow-x-auto sm:grid sm:grid-cols-3 gap-2.5 sm:gap-3 no-scrollbar [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
                   <div className="min-w-[215px] sm:min-w-0 shrink-0 flex items-center gap-2.5 p-2.5 sm:p-3 rounded-2xl bg-white border border-slate-200/80 shadow-2xs">
-                    <span className="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
+                    <span className="w-8 h-8 rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center shrink-0">
                       <span className="material-symbols-outlined text-[18px]">storefront</span>
                     </span>
                     <div className="min-w-0">
@@ -2369,7 +2369,7 @@ function RevendedorPanelContent() {
                     </div>
                   </div>
                   <div className="min-w-[215px] sm:min-w-0 shrink-0 flex items-center gap-2.5 p-2.5 sm:p-3 rounded-2xl bg-white border border-slate-200/80 shadow-2xs">
-                    <span className="w-8 h-8 rounded-xl bg-teal-100 text-teal-700 flex items-center justify-center shrink-0">
+                    <span className="w-8 h-8 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center shrink-0">
                       <span className="material-symbols-outlined text-[18px]">inventory_2</span>
                     </span>
                     <div className="min-w-0">
@@ -2392,7 +2392,7 @@ function RevendedorPanelContent() {
                 <div className="flex flex-col gap-4">
                   {tiendasUsuario.length === 0 ? (
                     <div className="bg-white rounded-3xl border border-slate-200/90 p-8 sm:p-12 text-center flex flex-col items-center justify-center max-w-lg mx-auto shadow-xs">
-                      <div className="w-16 h-16 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center mb-4">
+                      <div className="w-16 h-16 rounded-2xl bg-sky-50 text-sky-600 flex items-center justify-center mb-4">
                         <span className="material-symbols-outlined text-3xl">storefront</span>
                       </div>
                       <h3 className="text-base font-black text-slate-800">No tienes tiendas de reventa activas</h3>
@@ -2402,7 +2402,7 @@ function RevendedorPanelContent() {
                       <button
                         type="button"
                         onClick={() => setModalCrearTienda(true)}
-                        className="mt-5 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black shadow-md transition cursor-pointer flex items-center gap-2 active:scale-95"
+                        className="mt-5 px-5 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-black shadow-md transition cursor-pointer flex items-center gap-2 active:scale-95"
                       >
                         <span className="material-symbols-outlined text-[18px]">add_circle</span>
                         <span>Crear mi tienda virtual</span>
@@ -2423,18 +2423,18 @@ function RevendedorPanelContent() {
                       return (
                         <div
                           key={t.id || tSlug || idx}
-                          className="group bg-white rounded-3xl border border-slate-200 hover:border-emerald-500 p-4 sm:p-6 shadow-sm hover:shadow-md transition-all flex flex-col lg:flex-row lg:items-center justify-between gap-4 sm:gap-5 relative overflow-hidden"
+                          className="group bg-white rounded-3xl border border-slate-200 hover:border-sky-500 p-4 sm:p-6 shadow-sm hover:shadow-md transition-all flex flex-col lg:flex-row lg:items-center justify-between gap-4 sm:gap-5 relative overflow-hidden"
                         >
                           <div className="flex flex-col gap-3 min-w-0 flex-1">
                             {/* Cabecera de la tienda + botón eliminar discreto arriba a la derecha */}
                             <div className="flex items-start justify-between gap-3">
                               <div className="flex items-center gap-3 sm:gap-4 min-w-0">
-                                <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-700 text-white font-black text-xl sm:text-2xl flex items-center justify-center shrink-0 shadow-md ring-2 ring-emerald-100 transition">
+                                <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-sky-500 to-blue-700 text-white font-black text-xl sm:text-2xl flex items-center justify-center shrink-0 shadow-md ring-2 ring-sky-100 transition">
                                   {(tNombre || 'T').slice(0, 1).toUpperCase()}
                                 </div>
                                 <div className="min-w-0">
                                   <div className="flex items-center gap-2 flex-wrap">
-                                    <h3 className="text-base sm:text-lg font-black text-slate-900 group-hover:text-emerald-700 transition capitalize flex items-baseline gap-1">
+                                    <h3 className="text-base sm:text-lg font-black text-slate-900 group-hover:text-sky-700 transition capitalize flex items-baseline gap-1">
                                       <span className="truncate">{tNombre.replace(/\s+bm$/i, '')}</span>
                                       <span className="text-slate-400 font-bold text-xs lowercase shrink-0">bm</span>
                                     </h3>
@@ -2472,10 +2472,10 @@ function RevendedorPanelContent() {
                               href={`/${tSlug}`}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="bg-slate-50 hover:bg-emerald-50/60 border border-slate-200/80 hover:border-emerald-200 rounded-xl px-3 py-2 text-[11px] sm:text-xs font-mono font-bold text-emerald-800 flex items-center justify-between gap-2 transition"
+                              className="bg-slate-50 hover:bg-sky-50/60 border border-slate-200/80 hover:border-sky-200 rounded-xl px-3 py-2 text-[11px] sm:text-xs font-mono font-bold text-sky-800 flex items-center justify-between gap-2 transition"
                             >
                               <span className="truncate">{tLink}</span>
-                              <span className="material-symbols-outlined text-[15px] shrink-0 text-emerald-700">open_in_new</span>
+                              <span className="material-symbols-outlined text-[15px] shrink-0 text-sky-700">open_in_new</span>
                             </a>
                           </div>
 
@@ -2488,7 +2488,7 @@ function RevendedorPanelContent() {
                             <button
                               type="button"
                               onClick={() => abrirModalAdminTienda(t)}
-                              className="col-span-2 lg:col-span-1 py-2.5 px-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs flex items-center justify-center gap-1.5 shadow-xs transition active:scale-95 cursor-pointer"
+                              className="col-span-2 lg:col-span-1 py-2.5 px-3.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-black text-xs flex items-center justify-center gap-1.5 shadow-xs transition active:scale-95 cursor-pointer"
                               title="Administrar qué productos y qué precios tiene esta tienda"
                             >
                               <span className="material-symbols-outlined text-[16px]">tune</span>
@@ -2564,7 +2564,7 @@ function RevendedorPanelContent() {
                 <button
                   type="button"
                   onClick={() => { setPasoRegistro('form'); setModalRegistro(true); }}
-                  className="mt-5 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black shadow-md transition cursor-pointer flex items-center gap-2 active:scale-95"
+                  className="mt-5 px-5 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-black shadow-md transition cursor-pointer flex items-center gap-2 active:scale-95"
                 >
                   <span className="material-symbols-outlined text-[18px]">badge</span>
                   <span>Activar Mi Cuenta Network</span>
@@ -2575,8 +2575,8 @@ function RevendedorPanelContent() {
                 {/* Header de la pestaña */}
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-200">
                   <div>
-                    <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] font-bold mb-1">
-                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                    <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-sky-50 border border-sky-200 text-sky-800 text-[11px] font-bold mb-1">
+                      <span className="w-1.5 h-1.5 rounded-full bg-sky-500 animate-pulse" />
                       Control de Recaudación y Entregas
                     </div>
                     <h2 className="text-lg sm:text-xl font-black text-slate-900 tracking-tight">
@@ -3008,8 +3008,8 @@ function RevendedorPanelContent() {
               </div>
             ) : (
               <>
-                {/* Banner en tono gris oscuro / slate elegante de próximamente */}
-                <div className="bg-gradient-to-r from-slate-700 via-slate-800 to-slate-900 rounded-3xl p-6 sm:p-8 text-white shadow-md relative overflow-hidden flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+                {/* Banner en tono azul Boga Network */}
+                <div className="bg-gradient-to-r from-sky-700 via-sky-800 to-blue-900 rounded-3xl p-6 sm:p-8 text-white shadow-md relative overflow-hidden flex flex-col lg:flex-row lg:items-center justify-between gap-6">
                   <div className="relative z-10 max-w-3xl">
                     <span className="inline-flex items-center gap-1 bg-white/10 backdrop-blur-xs text-slate-200 text-[11px] font-extrabold px-2.5 py-0.5 rounded-full mb-3 border border-white/10">
                       <span className="material-symbols-outlined text-[14px]">lock</span>
