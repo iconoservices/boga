@@ -54,7 +54,8 @@ function RevendedorPanelContent() {
   const [wspBoga, setWspBoga] = useState('51987911213');
 
   // Estado del panel (Pestañas limpias por tienda)
-  const [pestañaActiva, setPestañaActiva] = useState<'inicio' | 'productos' | 'ventas' | 'preview' | 'afiliados' | 'ajustes'>('inicio');
+  const [pestañaActiva, setPestañaActiva] = useState<'inicio' | 'productos' | 'preview' | 'afiliados' | 'cuenta'>('inicio');
+  const [subTabCuenta, setSubTabCuenta] = useState<'ventas' | 'ajustes'>('ventas');
   const [modalAvisoAsesor, setModalAvisoAsesor] = useState(false);
   const [modalCrearTienda, setModalCrearTienda] = useState(false);
   const [nuevoNombreTienda, setNuevoNombreTienda] = useState('');
@@ -73,10 +74,16 @@ function RevendedorPanelContent() {
   const [isActivating, setIsActivating] = useState(false);
   const [errorMsgActivacion, setErrorMsgActivacion] = useState('');
 
-  // Leer pestaña desde query parameter (ej: ?tab=ventas, ?tab=preview, etc.)
+  // Leer pestaña desde query parameter (ej: ?tab=ventas, ?tab=preview, ?tab=cuenta, etc.)
   useEffect(() => {
     const tabParam = searchParams?.get('tab');
-    if (tabParam && ['inicio', 'productos', 'ventas', 'preview', 'afiliados', 'ajustes'].includes(tabParam)) {
+    if (tabParam === 'ventas') {
+      setPestañaActiva('cuenta');
+      setSubTabCuenta('ventas');
+    } else if (tabParam === 'ajustes') {
+      setPestañaActiva('cuenta');
+      setSubTabCuenta('ajustes');
+    } else if (tabParam && ['inicio', 'productos', 'preview', 'afiliados', 'cuenta'].includes(tabParam)) {
       setPestañaActiva(tabParam as any);
     }
   }, [searchParams]);
@@ -126,6 +133,8 @@ function RevendedorPanelContent() {
   const [busquedaReferidos, setBusquedaReferidos] = useState('');
   const [filtroCatReferidos, setFiltroCatReferidos] = useState('todas');
   const [prodReferidoCopiadoId, setProdReferidoCopiadoId] = useState<string | number | null>(null);
+  const [mostrarInfoAfiliado, setMostrarInfoAfiliado] = useState(false);
+  const [mostrarTipFlotante, setMostrarTipFlotante] = useState(true);
 
   // Link público y slug de la tienda
   const slugTienda = (nombreTienda || 'tienda')
@@ -1219,7 +1228,10 @@ function RevendedorPanelContent() {
             {user && tieneTienda && (
               <button
                 type="button"
-                onClick={() => setPestañaActiva('ventas')}
+                onClick={() => {
+                  setPestañaActiva('cuenta');
+                  setSubTabCuenta('ventas');
+                }}
                 className="h-8 sm:h-9 flex items-center gap-1 px-2.5 sm:px-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 text-xs font-black transition cursor-pointer shadow-2xs shrink-0 whitespace-nowrap"
                 title="Ver mis ventas y dinero recaudado"
               >
@@ -1280,37 +1292,45 @@ function RevendedorPanelContent() {
         </div>
       </header>
 
-      {/* ── Barra de Pestañas en Escritorio (arriba) ── */}
-      {user && (
-        <div className="hidden lg:block bg-white border-b border-slate-200 sticky top-14 z-20 shadow-2xs w-full">
-          <div className="w-full max-w-7xl mx-auto px-3 sm:px-6 py-2 flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
+      {/* ── Contenedor Principal: Sidebar Izquierdo en PC + Contenido ── */}
+      <div className="flex-1 flex flex-col lg:flex-row w-full">
+        {/* ── Menú Lateral Izquierdo en Escritorio (estilo BogaHub) ── */}
+        {user && (
+          <aside
+            aria-label="Menú lateral Boga Network"
+            className="hidden lg:flex flex-col w-60 xl:w-64 shrink-0 bg-white border-r border-slate-200/90 sticky top-14 h-[calc(100vh-3.5rem)] p-3.5 gap-1.5 overflow-y-auto z-20"
+          >
+            <span className="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider px-2.5 pt-1 pb-1.5">
+              Menú Principal
+            </span>
+
             {/* PESTAÑA 1: INICIO */}
             <button
               type="button"
               onClick={() => setPestañaActiva('inicio')}
-              className={`px-3.5 py-2 rounded-full text-xs font-bold flex items-center gap-1.5 transition-all active:scale-95 cursor-pointer whitespace-nowrap shrink-0 ${pestañaActiva === 'inicio'
+              className={`w-full px-3 py-2.5 rounded-2xl text-xs font-bold flex items-center gap-2.5 transition-all active:scale-[0.98] cursor-pointer text-left ${pestañaActiva === 'inicio'
                 ? 'bg-emerald-600 text-white shadow-sm'
-                : 'bg-slate-100 text-slate-600 hover:bg-slate-200/80 hover:text-slate-900'
+                : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
                 }`}
             >
-              <span className="material-symbols-outlined text-[17px]" style={pestañaActiva === 'inicio' ? { fontVariationSettings: "'FILL' 1" } : {}}>home</span>
-              <span>Inicio</span>
+              <span className="material-symbols-outlined text-[19px]" style={pestañaActiva === 'inicio' ? { fontVariationSettings: "'FILL' 1" } : {}}>home</span>
+              <span className="flex-1">Inicio</span>
             </button>
 
             {/* PESTAÑA 2: PRODUCTOS DE AFILIADO */}
             <button
               type="button"
               onClick={() => setPestañaActiva('productos')}
-              className={`px-3.5 py-2 rounded-full text-xs font-bold flex items-center gap-1.5 transition-all active:scale-95 cursor-pointer whitespace-nowrap shrink-0 ${pestañaActiva === 'productos'
+              className={`w-full px-3 py-2.5 rounded-2xl text-xs font-bold flex items-center gap-2.5 transition-all active:scale-[0.98] cursor-pointer text-left ${pestañaActiva === 'productos'
                 ? 'bg-sky-600 text-white shadow-sm'
-                : 'bg-slate-100 text-slate-600 hover:bg-slate-200/80 hover:text-slate-900'
+                : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
                 }`}
             >
-              <span className="material-symbols-outlined text-[17px]" style={pestañaActiva === 'productos' ? { fontVariationSettings: "'FILL' 1" } : {}}>loyalty</span>
-              <span>Productos</span>
+              <span className="material-symbols-outlined text-[19px]" style={pestañaActiva === 'productos' ? { fontVariationSettings: "'FILL' 1" } : {}}>loyalty</span>
+              <span className="flex-1">Productos</span>
               {!cuentaActiva && (
-                <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-bold ${pestañaActiva === 'productos' ? 'bg-white/20 text-white' : 'bg-white text-slate-500'}`}>
-                  Vista Previa
+                <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-bold ${pestañaActiva === 'productos' ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-500'}`}>
+                  Preview
                 </span>
               )}
             </button>
@@ -1326,15 +1346,15 @@ function RevendedorPanelContent() {
                 }
                 setPestañaActiva('preview');
               }}
-              className={`px-3.5 py-2 rounded-full text-xs font-bold flex items-center gap-1.5 transition-all active:scale-95 cursor-pointer whitespace-nowrap shrink-0 ${pestañaActiva === 'preview'
+              className={`w-full px-3 py-2.5 rounded-2xl text-xs font-bold flex items-center gap-2.5 transition-all active:scale-[0.98] cursor-pointer text-left ${pestañaActiva === 'preview'
                 ? 'bg-emerald-600 text-white shadow-sm'
                 : cuentaActiva
-                  ? 'bg-slate-100 text-slate-600 hover:bg-slate-200/80 hover:text-slate-900'
-                  : 'bg-slate-100/70 text-slate-400 opacity-75 hover:opacity-100'
+                  ? 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                  : 'text-slate-400 opacity-75 hover:bg-slate-50 hover:opacity-100'
                 }`}
             >
-              <span className="material-symbols-outlined text-[17px]" style={pestañaActiva === 'preview' ? { fontVariationSettings: "'FILL' 1" } : {}}>store</span>
-              <span>Mis Tiendas</span>
+              <span className="material-symbols-outlined text-[19px]" style={pestañaActiva === 'preview' ? { fontVariationSettings: "'FILL' 1" } : {}}>store</span>
+              <span className="flex-1">Mis Tiendas</span>
               {cuentaActiva && tieneTienda && (
                 estadoTienda === 'activa' ? (
                   <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-bold flex items-center gap-1 ${pestañaActiva === 'preview' ? 'bg-white/20 text-white' : 'bg-emerald-100 text-emerald-800'}`}>
@@ -1342,48 +1362,14 @@ function RevendedorPanelContent() {
                     Pública
                   </span>
                 ) : (
-                  <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-bold ${pestañaActiva === 'preview' ? 'bg-white/20 text-white' : 'bg-white text-slate-600'}`}>
+                  <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-bold ${pestañaActiva === 'preview' ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-600'}`}>
                     Privada
                   </span>
                 )
               )}
             </button>
 
-            {/* PESTAÑA 4: MIS VENTAS & GANANCIAS */}
-            <button
-              type="button"
-              onClick={() => {
-                if (!cuentaActiva) {
-                  setPasoRegistro('form');
-                  setModalRegistro(true);
-                  return;
-                }
-                setPestañaActiva('ventas');
-              }}
-              className={`px-3.5 py-2 rounded-full text-xs font-bold flex items-center gap-1.5 transition-all active:scale-95 cursor-pointer whitespace-nowrap shrink-0 ${pestañaActiva === 'ventas'
-                ? 'bg-emerald-600 text-white shadow-sm'
-                : cuentaActiva
-                  ? 'bg-slate-100 text-slate-600 hover:bg-slate-200/80 hover:text-slate-900'
-                  : 'bg-slate-100/70 text-slate-400 opacity-75 hover:opacity-100'
-                }`}
-            >
-              <span className="material-symbols-outlined text-[17px]" style={pestañaActiva === 'ventas' ? { fontVariationSettings: "'FILL' 1" } : {}}>account_balance_wallet</span>
-              <span>Ventas</span>
-              {cuentaActiva && (
-                <>
-                  <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-black ${pestañaActiva === 'ventas' ? 'bg-white/20 text-white' : 'bg-emerald-100 text-emerald-800'}`}>
-                    S/ {resumenVentas.gananciasCobradas.toFixed(2)}
-                  </span>
-                  {resumenVentas.pedidosPendientes > 0 && (
-                    <span className="bg-amber-100 text-amber-800 text-[10px] px-1.5 py-0.5 rounded-full font-bold">
-                      {resumenVentas.pedidosPendientes}
-                    </span>
-                  )}
-                </>
-              )}
-            </button>
-
-            {/* PESTAÑA 5: BONOS POR RECOMENDACIÓN */}
+            {/* PESTAÑA 4: BONOS POR RECOMENDACIÓN */}
             <button
               type="button"
               onClick={() => {
@@ -1394,33 +1380,64 @@ function RevendedorPanelContent() {
                 }
                 setPestañaActiva('afiliados');
               }}
-              className={`px-3.5 py-2 rounded-full text-xs font-bold flex items-center gap-1.5 transition-all active:scale-95 cursor-pointer whitespace-nowrap shrink-0 ${pestañaActiva === 'afiliados'
+              className={`w-full px-3 py-2.5 rounded-2xl text-xs font-bold flex items-center gap-2.5 transition-all active:scale-[0.98] cursor-pointer text-left ${pestañaActiva === 'afiliados'
                 ? 'bg-slate-800 text-white shadow-sm'
                 : cuentaActiva
-                  ? 'bg-slate-100 text-slate-500 hover:bg-slate-200/80'
-                  : 'bg-slate-100/70 text-slate-400 opacity-75 hover:opacity-100'
+                  ? 'text-slate-500 hover:bg-slate-100'
+                  : 'text-slate-400 opacity-75 hover:bg-slate-50 hover:opacity-100'
                 }`}
             >
-              <span className="material-symbols-outlined text-[17px]" style={pestañaActiva === 'afiliados' ? { fontVariationSettings: "'FILL' 1" } : {}}>volunteer_activism</span>
-              <span>Bonos</span>
+              <span className="material-symbols-outlined text-[19px]" style={pestañaActiva === 'afiliados' ? { fontVariationSettings: "'FILL' 1" } : {}}>volunteer_activism</span>
+              <span className="flex-1">Bonos</span>
               {cuentaActiva && (
-                <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-bold ${pestañaActiva === 'afiliados' ? 'bg-white/20 text-white' : 'bg-white text-slate-500'}`}>
+                <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-bold ${pestañaActiva === 'afiliados' ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-500'}`}>
                   Pronto
                 </span>
               )}
             </button>
 
-            {/* PESTAÑA 6: AJUSTES & CUENTA */}
+            {/* PESTAÑA 5: MI CUENTA (VENTAS + AJUSTES) */}
             <button
               type="button"
-              onClick={() => setPestañaActiva('ajustes')}
-              className={`px-3.5 py-2 rounded-full text-xs font-bold flex items-center gap-1.5 transition-all active:scale-95 cursor-pointer whitespace-nowrap shrink-0 ${pestañaActiva === 'ajustes'
+              onClick={() => setPestañaActiva('cuenta')}
+              className={`w-full px-3 py-2.5 rounded-2xl text-xs font-bold flex items-center gap-2.5 transition-all active:scale-[0.98] cursor-pointer text-left ${pestañaActiva === 'cuenta'
                 ? 'bg-emerald-600 text-white shadow-sm'
-                : 'bg-slate-100 text-slate-600 hover:bg-slate-200/80 hover:text-slate-900'
+                : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
                 }`}
             >
-              <span className="material-symbols-outlined text-[17px]" style={pestañaActiva === 'ajustes' ? { fontVariationSettings: "'FILL' 1" } : {}}>settings</span>
-              <span>Ajustes</span>
+              <span className="material-symbols-outlined text-[19px]" style={pestañaActiva === 'cuenta' ? { fontVariationSettings: "'FILL' 1" } : {}}>account_circle</span>
+              <span className="flex-1">Mi Cuenta</span>
+              {cuentaActiva && (
+                <div className="flex items-center gap-1">
+                  <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-black ${pestañaActiva === 'cuenta' ? 'bg-white/20 text-white' : 'bg-emerald-100 text-emerald-800'}`}>
+                    S/ {resumenVentas.gananciasCobradas.toFixed(2)}
+                  </span>
+                  {resumenVentas.pedidosPendientes > 0 && (
+                    <span className="bg-amber-100 text-amber-800 text-[10px] px-1.5 py-0.5 rounded-full font-bold">
+                      {resumenVentas.pedidosPendientes}
+                    </span>
+                  )}
+                </div>
+              )}
+            </button>
+          </aside>
+        )}
+
+      {/* ── Tarjeta Flotante de Tip Pro encima del menú en móvil (con botón X para cerrar) ── */}
+      {user && pestañaActiva === 'productos' && mostrarTipFlotante && (
+        <div className="fixed inset-x-3 bottom-[calc(max(20px,calc(env(safe-area-inset-bottom)+12px))+72px)] z-40 flex justify-center pointer-events-none lg:hidden animate-in fade-in slide-in-from-bottom-2">
+          <div className="w-full max-w-[400px] bg-amber-50/95 backdrop-blur-md border border-amber-200 shadow-[0_6px_20px_rgba(0,0,0,0.10)] rounded-2xl px-3 py-2.5 flex items-start gap-2 pointer-events-auto">
+            <span className="material-symbols-outlined text-amber-600 text-[18px] shrink-0 mt-0.5">lightbulb</span>
+            <p className="flex-1 text-[11px] text-amber-950 leading-snug">
+              <b>Tip pro:</b> Publica 1 producto en tus Estados de WhatsApp en la mañana y otro en la tarde para multiplicar tus ventas.
+            </p>
+            <button
+              type="button"
+              onClick={() => setMostrarTipFlotante(false)}
+              aria-label="Cerrar tip"
+              className="w-6 h-6 rounded-full bg-amber-200/70 hover:bg-amber-300 text-amber-900 flex items-center justify-center shrink-0 transition active:scale-90 cursor-pointer"
+            >
+              <span className="material-symbols-outlined text-[15px]">close</span>
             </button>
           </div>
         </div>
@@ -1441,9 +1458,8 @@ function RevendedorPanelContent() {
                 { key: 'inicio', label: 'Inicio', icon: 'home', activeClass: 'bg-emerald-100 text-emerald-700', requiresAccount: false },
                 { key: 'productos', label: 'Productos', icon: 'loyalty', activeClass: 'bg-sky-100 text-sky-700', requiresAccount: false },
                 { key: 'preview', label: 'Tiendas', icon: 'store', activeClass: 'bg-emerald-100 text-emerald-700', requiresAccount: true },
-                { key: 'ventas', label: 'Ventas', icon: 'account_balance_wallet', activeClass: 'bg-emerald-100 text-emerald-700', requiresAccount: true },
                 { key: 'afiliados', label: 'Bonos', icon: 'volunteer_activism', activeClass: 'bg-slate-200 text-slate-800', requiresAccount: true },
-                { key: 'ajustes', label: 'Ajustes', icon: 'settings', activeClass: 'bg-emerald-100 text-emerald-700', requiresAccount: false },
+                { key: 'cuenta', label: 'Mi Cuenta', icon: 'account_circle', activeClass: 'bg-emerald-100 text-emerald-700', requiresAccount: false },
               ].map((tab) => {
                 const isActive = pestañaActiva === tab.key;
                 const locked = tab.requiresAccount && !cuentaActiva;
@@ -1482,7 +1498,7 @@ function RevendedorPanelContent() {
       )}
 
       {/* ── Contenido Principal a Pantalla Completa ── */}
-      <main className="flex-1 w-full px-3 sm:px-6 xl:px-8 pt-6 pb-28 lg:pb-6">
+      <main className="flex-1 min-w-0 px-3 sm:px-6 xl:px-8 pt-4 sm:pt-6 pb-28 lg:pb-8">
         {/* ══ PESTAÑA 1: INICIO (HOME PRINCIPAL UNIFICADO) ══ */}
         {pestañaActiva === 'inicio' && (
           <div className="max-w-7xl mx-auto flex flex-col gap-6 animate-in fade-in">
@@ -1614,302 +1630,160 @@ function RevendedorPanelContent() {
                 </div>
               </div>
 
-              {/* ── COLUMNA DERECHA: LAS 3 TARJETAS (ESTILO IMAGEN media_1794879485019_b5734ae9.png + TEXTO EXTRA media_1794879507585_6c55d750.png) ── */}
-              <div className="lg:col-span-7 flex flex-col gap-4">
-                {/* TARJETA 1: AFILIADO (RECOMIENDA PRODUCTOS O NEGOCIOS) */}
-                <div className="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200/90 shadow-xs flex flex-col justify-between gap-3.5 hover:border-sky-300 hover:shadow-md transition">
+              {/* ── COLUMNA DERECHA: LAS 3 OPCIONES LADO A LADO (RESUMIDAS COMO BOTONES) ── */}
+              <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-3 gap-3.5 items-stretch">
+                {/* TARJETA 1: AFILIADO */}
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (!user) {
+                      router.push('/login?redirect=/network');
+                    } else {
+                      setPestañaActiva('productos');
+                    }
+                  }}
+                  className="group text-left bg-white rounded-3xl p-4 sm:p-5 border border-slate-200/90 shadow-xs flex flex-col justify-between gap-4 hover:border-sky-400 hover:shadow-md hover:-translate-y-0.5 transition-all cursor-pointer active:scale-[0.98]"
+                >
                   <div className="flex flex-col gap-3">
-                    <div className="flex items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
-                      <div className="flex items-center gap-2">
-                        <span className="w-7 h-7 rounded-xl bg-sky-100 text-sky-800 flex items-center justify-center text-xs font-black shrink-0">
-                          1
-                        </span>
-                        <h3 className="text-sm sm:text-base font-black text-slate-900 tracking-tight leading-snug">
-                          Afiliado (Recomienda Productos o Negocios)
-                        </h3>
-                      </div>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="w-7 h-7 rounded-xl bg-sky-100 text-sky-800 flex items-center justify-center text-xs font-black shrink-0">
+                        1
+                      </span>
                       <span className="bg-sky-100 text-sky-800 text-[9px] font-black px-2 py-0.5 rounded-full uppercase tracking-wider shrink-0">
-                        Recomendado · Rápido
+                        Rápido
                       </span>
                     </div>
 
-                    {/* Caja de Comisión */}
-                    <div className="bg-gradient-to-r from-sky-500/10 to-blue-500/10 border border-sky-500/20 rounded-2xl p-3 flex items-center justify-between gap-2">
-                      <div>
-                        <span className="text-[9px] font-extrabold text-slate-500 uppercase tracking-wider block">Comisión Directa</span>
-                        <span className="text-lg font-black text-sky-800 block leading-tight">+10% a +30%</span>
-                        <span className="text-[9px] text-slate-500">por cada producto o venta</span>
-                      </div>
-                      <div className="text-right bg-white/80 px-2.5 py-1.5 rounded-xl border border-sky-200/60 shrink-0">
-                        <span className="text-[8px] font-bold text-slate-500 block uppercase">En Redes</span>
-                        <span className="text-xs font-black text-slate-900 block leading-tight">1 Clic</span>
-                        <span className="text-[8px] text-sky-700 font-bold">compartir</span>
-                      </div>
+                    <div>
+                      <h3 className="text-sm font-black text-slate-900 tracking-tight leading-snug">
+                        Afiliado
+                      </h3>
+                      <p className="text-[11px] text-slate-500 mt-0.5 leading-snug">
+                        Recomienda productos o negocios en WhatsApp y redes.
+                      </p>
                     </div>
 
-                    {/* 3 Pills */}
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
-                      <div className="flex items-center gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-100">
-                        <span className="w-7 h-7 rounded-lg bg-sky-100 text-sky-700 flex items-center justify-center shrink-0">
-                          <span className="material-symbols-outlined text-[16px]">share</span>
-                        </span>
-                        <div className="min-w-0">
-                          <p className="font-extrabold text-slate-900 text-[11px] leading-tight">Wsp y Redes</p>
-                          <p className="text-[9px] text-slate-500 leading-tight">Compártelo en tus estados y redes.</p>
-                        </div>
-                      </div>
-
-                      <div className="flex items-center gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-100">
-                        <span className="w-7 h-7 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
-                          <span className="material-symbols-outlined text-[16px]">store</span>
-                        </span>
-                        <div className="min-w-0">
-                          <p className="font-extrabold text-slate-900 text-[11px] leading-tight">Negocios o Productos</p>
-                          <p className="text-[9px] text-slate-500 leading-tight">Links directos a productos y tiendas.</p>
-                        </div>
-                      </div>
-
-                      <div className="flex items-center gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-100">
-                        <span className="w-7 h-7 rounded-lg bg-purple-100 text-purple-700 flex items-center justify-center shrink-0">
-                          <span className="material-symbols-outlined text-[16px]">payments</span>
-                        </span>
-                        <div className="min-w-0">
-                          <p className="font-extrabold text-slate-900 text-[11px] leading-tight">Gana por cada uno</p>
-                          <p className="text-[9px] text-slate-500 leading-tight">Cobras al instante por Yape o Plin.</p>
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Texto y Checkmarks adicionales (de media_1794879507585_6c55d750.png) */}
-                    <div className="bg-slate-50/80 rounded-2xl p-3 border border-slate-100 text-xs flex flex-col gap-1.5 mt-0.5">
-                      <div className="flex items-start gap-2">
-                        <span className="material-symbols-outlined text-[15px] text-sky-600 shrink-0 mt-0.5">check_circle</span>
-                        <span className="text-slate-700 text-[11px]">Ideal para publicar en <b>Estados de WhatsApp</b> e historias.</span>
-                      </div>
-                      <div className="flex items-start gap-2">
-                        <span className="material-symbols-outlined text-[15px] text-sky-600 shrink-0 mt-0.5">check_circle</span>
-                        <span className="text-slate-700 text-[11px]">Comisiones desde <b>10%, 15%, 20% al 30%</b> por cada venta generada.</span>
-                      </div>
-                      <div className="flex items-start gap-2">
-                        <span className="material-symbols-outlined text-[15px] text-sky-600 shrink-0 mt-0.5">check_circle</span>
-                        <span className="text-slate-700 text-[11px]"><b>Cobras al instante</b> por Yape o Plin al concretarse la entrega.</span>
-                      </div>
+                    <div className="bg-gradient-to-r from-sky-500/10 to-blue-500/10 border border-sky-500/20 rounded-2xl p-3">
+                      <span className="text-[9px] font-extrabold text-slate-500 uppercase tracking-wider block">
+                        Comisión directa
+                      </span>
+                      <span className="text-lg font-black text-sky-800 block leading-tight mt-0.5">
+                        +10% a +30%
+                      </span>
+                      <span className="text-[10px] text-slate-500">por cada venta</span>
                     </div>
                   </div>
 
-                  <button
-                    type="button"
-                    onClick={() => {
-                      if (!user) {
-                        router.push('/login?redirect=/network');
-                      } else {
-                        setPestañaActiva('productos');
-                      }
-                    }}
-                    className="w-full py-2.5 px-3 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-black text-xs shadow-xs transition flex items-center justify-center gap-1.5 cursor-pointer active:scale-95"
-                  >
+                  <div className="w-full py-2.5 px-3 rounded-xl bg-sky-600 group-hover:bg-sky-700 text-white font-black text-xs shadow-xs transition flex items-center justify-center gap-1.5">
                     <span className="material-symbols-outlined text-[16px]">open_in_new</span>
-                    <span>{user ? 'Ir a Productos de Afiliado →' : 'Empezar como Afiliado →'}</span>
-                  </button>
-                </div>
+                    <span>{user ? 'Ver Productos →' : 'Empezar →'}</span>
+                  </div>
+                </button>
 
                 {/* TARJETA 2: TIENDA VIRTUAL PROPIA */}
-                <div className="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200/90 shadow-xs flex flex-col justify-between gap-3.5 hover:border-emerald-300 hover:shadow-md transition">
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (!user) {
+                      router.push('/login?redirect=/network');
+                    } else if (!cuentaActiva) {
+                      setPasoRegistro('form');
+                      setModalRegistro(true);
+                    } else if (!tieneTienda) {
+                      setPestañaActiva('preview');
+                      setModalCrearTienda(true);
+                    } else {
+                      setPestañaActiva('preview');
+                    }
+                  }}
+                  className="group text-left bg-white rounded-3xl p-4 sm:p-5 border border-slate-200/90 shadow-xs flex flex-col justify-between gap-4 hover:border-emerald-400 hover:shadow-md hover:-translate-y-0.5 transition-all cursor-pointer active:scale-[0.98]"
+                >
                   <div className="flex flex-col gap-3">
-                    <div className="flex items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
-                      <div className="flex items-center gap-2">
-                        <span className="w-7 h-7 rounded-xl bg-emerald-100 text-emerald-800 flex items-center justify-center text-xs font-black shrink-0">
-                          2
-                        </span>
-                        <h3 className="text-sm sm:text-base font-black text-slate-900 tracking-tight leading-snug">
-                          Tienda Virtual Propia
-                        </h3>
-                      </div>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="w-7 h-7 rounded-xl bg-emerald-100 text-emerald-800 flex items-center justify-center text-xs font-black shrink-0">
+                        2
+                      </span>
                       <span className="bg-emerald-100 text-emerald-800 text-[9px] font-black px-2 py-0.5 rounded-full uppercase tracking-wider shrink-0">
                         Tu Marca
                       </span>
                     </div>
 
-                    {/* Caja de Margen */}
-                    <div className="bg-gradient-to-r from-emerald-500/10 to-teal-500/10 border border-emerald-500/20 rounded-2xl p-3 flex items-center justify-between gap-2">
-                      <div>
-                        <span className="text-[9px] font-extrabold text-slate-500 uppercase tracking-wider block">Tu Margen</span>
-                        <span className="text-lg font-black text-emerald-700 block leading-tight">+15% a +25%</span>
-                        <span className="text-[9px] text-slate-500">sobre cada producto</span>
-                      </div>
-                      <div className="text-right bg-white/80 px-2.5 py-1.5 rounded-xl border border-emerald-200/60 shrink-0">
-                        <span className="text-[8px] font-bold text-slate-500 block uppercase">Estimado</span>
-                        <span className="text-xs font-black text-slate-900 block leading-tight">S/ 600 - 1,200</span>
-                        <span className="text-[8px] text-emerald-700 font-bold">mes</span>
-                      </div>
+                    <div>
+                      <h3 className="text-sm font-black text-slate-900 tracking-tight leading-snug">
+                        Tienda Virtual
+                      </h3>
+                      <p className="text-[11px] text-slate-500 mt-0.5 leading-snug">
+                        Tu catálogo online con precios propios y cero inversión.
+                      </p>
                     </div>
 
-                    {/* 3 Pills */}
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
-                      <div className="flex items-center gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-100">
-                        <span className="w-7 h-7 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
-                          <span className="material-symbols-outlined text-[16px]">storefront</span>
-                        </span>
-                        <div className="min-w-0">
-                          <p className="font-extrabold text-slate-900 text-[11px] leading-tight">Catálogo propio</p>
-                          <p className="text-[9px] text-slate-500 leading-tight">Con tus fotos y precios.</p>
-                        </div>
-                      </div>
-
-                      <div className="flex items-center gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-100">
-                        <span className="w-7 h-7 rounded-lg bg-teal-100 text-teal-700 flex items-center justify-center shrink-0">
-                          <span className="material-symbols-outlined text-[16px]">inventory_2</span>
-                        </span>
-                        <div className="min-w-0">
-                          <p className="font-extrabold text-slate-900 text-[11px] leading-tight">Cero inversión</p>
-                          <p className="text-[9px] text-slate-500 leading-tight">Proveedor despacha.</p>
-                        </div>
-                      </div>
-
-                      <div className="flex items-center gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-100">
-                        <span className="w-7 h-7 rounded-lg bg-orange-100 text-orange-700 flex items-center justify-center shrink-0">
-                          <span className="material-symbols-outlined text-[16px]">shopping_cart</span>
-                        </span>
-                        <div className="min-w-0">
-                          <p className="font-extrabold text-slate-900 text-[11px] leading-tight">A tu WhatsApp</p>
-                          <p className="text-[9px] text-slate-500 leading-tight">Te pagan directamente.</p>
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Texto y Checkmarks adicionales (de media_1794879507585_6c55d750.png) */}
-                    <p className="text-[11px] text-slate-600 leading-relaxed mt-0.5">
-                      Tienes tu propia tienda online oficial ({nombreTienda ? <b>{nombreTienda}</b> : 'con tu propia marca'}) con catálogo completo de productos de proveedores de Pucallpa con entrega local.
-                    </p>
-
-                    <div className="bg-slate-50/80 rounded-2xl p-3 border border-slate-100 text-xs flex flex-col gap-1.5">
-                      <div className="flex items-start gap-2">
-                        <span className="material-symbols-outlined text-[15px] text-emerald-600 shrink-0 mt-0.5">check_circle</span>
-                        <span className="text-slate-700 text-[11px]">Tú fijas tu propio margen de ganancia (ej. <b>+{margenPorcentaje}%</b>).</span>
-                      </div>
-                      <div className="flex items-start gap-2">
-                        <span className="material-symbols-outlined text-[15px] text-emerald-600 shrink-0 mt-0.5">check_circle</span>
-                        <span className="text-slate-700 text-[11px]">Tus clientes arman carrito y te piden directo a tu <b>WhatsApp</b>.</span>
-                      </div>
-                      <div className="flex items-start gap-2">
-                        <span className="material-symbols-outlined text-[15px] text-emerald-600 shrink-0 mt-0.5">check_circle</span>
-                        <span className="text-slate-700 text-[11px]"><b>Cero inversión previa:</b> tú solo compras al proveedor cuando ya te pagaron.</span>
-                      </div>
+                    <div className="bg-gradient-to-r from-emerald-500/10 to-teal-500/10 border border-emerald-500/20 rounded-2xl p-3">
+                      <span className="text-[9px] font-extrabold text-slate-500 uppercase tracking-wider block">
+                        Tu margen
+                      </span>
+                      <span className="text-lg font-black text-emerald-700 block leading-tight mt-0.5">
+                        +15% a +25%
+                      </span>
+                      <span className="text-[10px] text-slate-500">S/ 600 - 1,200 / mes</span>
                     </div>
                   </div>
 
-                  <button
-                    type="button"
-                    onClick={() => {
-                      if (!user) {
-                        router.push('/login?redirect=/network');
-                      } else if (!cuentaActiva) {
-                        setPasoRegistro('form');
-                        setModalRegistro(true);
-                      } else if (!tieneTienda) {
-                        setPestañaActiva('preview');
-                        setModalCrearTienda(true);
-                      } else {
-                        setPestañaActiva('preview');
-                      }
-                    }}
-                    className="w-full py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs shadow-xs transition flex items-center justify-center gap-1.5 cursor-pointer active:scale-95"
-                  >
+                  <div className="w-full py-2.5 px-3 rounded-xl bg-emerald-600 group-hover:bg-emerald-700 text-white font-black text-xs shadow-xs transition flex items-center justify-center gap-1.5">
                     <span className="material-symbols-outlined text-[16px]">store</span>
-                    <span>{tieneTienda ? 'Administrar Mi Tienda →' : 'Crear Tienda Virtual →'}</span>
-                  </button>
-                </div>
+                    <span>{tieneTienda ? 'Mi Tienda →' : 'Crear Tienda →'}</span>
+                  </div>
+                </button>
 
-                {/* TARJETA 3: BONOS POR RECOMENDACIÓN (DESACTIVADO / PRÓXIMAMENTE) */}
-                <div className="bg-slate-50/90 rounded-3xl p-5 sm:p-6 border border-slate-200 shadow-2xs flex flex-col justify-between gap-3.5 transition opacity-80">
+                {/* TARJETA 3: BONOS POR RECOMENDACIÓN */}
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (!user) {
+                      router.push('/login?redirect=/network');
+                    } else if (!cuentaActiva) {
+                      setPasoRegistro('form');
+                      setModalRegistro(true);
+                    } else {
+                      setPestañaActiva('afiliados');
+                    }
+                  }}
+                  className="group text-left bg-slate-50/90 rounded-3xl p-4 sm:p-5 border border-slate-200 shadow-2xs flex flex-col justify-between gap-4 hover:border-slate-300 hover:bg-slate-100/70 transition-all cursor-pointer active:scale-[0.98] opacity-90"
+                >
                   <div className="flex flex-col gap-3">
-                    <div className="flex items-center justify-between gap-2 border-b border-slate-200/80 pb-2.5">
-                      <div className="flex items-center gap-2">
-                        <span className="w-7 h-7 rounded-xl bg-slate-200 text-slate-600 flex items-center justify-center text-xs font-black shrink-0">
-                          3
-                        </span>
-                        <h3 className="text-sm sm:text-base font-black text-slate-600 tracking-tight leading-snug">
-                          Bonos por Recomendación
-                        </h3>
-                      </div>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="w-7 h-7 rounded-xl bg-slate-200 text-slate-600 flex items-center justify-center text-xs font-black shrink-0">
+                        3
+                      </span>
                       <span className="bg-slate-200 text-slate-600 text-[9px] font-black px-2 py-0.5 rounded-full uppercase tracking-wider shrink-0">
-                        Próximamente
+                        Pronto
                       </span>
                     </div>
 
-                    {/* Caja de Ganancia Desactivada */}
-                    <div className="bg-slate-100/80 border border-slate-200 rounded-2xl p-3 flex items-center justify-between gap-2">
-                      <div>
-                        <span className="text-[9px] font-extrabold text-slate-400 uppercase tracking-wider block">Bono por Referido</span>
-                        <span className="text-lg font-black text-slate-600 block leading-tight">+S/ 20 a S/ 50</span>
-                        <span className="text-[9px] text-slate-400">por cada referido activo</span>
-                      </div>
-                      <div className="text-right bg-white px-2.5 py-1.5 rounded-xl border border-slate-200 shrink-0">
-                        <span className="text-[8px] font-bold text-slate-400 block uppercase">Estado</span>
-                        <span className="text-xs font-black text-slate-600 block leading-tight">En pausa</span>
-                        <span className="text-[8px] text-slate-400 font-bold">por ahora</span>
-                      </div>
+                    <div>
+                      <h3 className="text-sm font-black text-slate-700 tracking-tight leading-snug">
+                        Bonos
+                      </h3>
+                      <p className="text-[11px] text-slate-500 mt-0.5 leading-snug">
+                        Recomienda comercios, choferes y contactos en Pucallpa.
+                      </p>
                     </div>
 
-                    {/* 3 Pills */}
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
-                      <div className="flex items-center gap-2 p-2.5 rounded-xl bg-white border border-slate-200/60">
-                        <span className="w-7 h-7 rounded-lg bg-slate-100 text-slate-500 flex items-center justify-center shrink-0">
-                          <span className="material-symbols-outlined text-[16px]">store</span>
-                        </span>
-                        <div className="min-w-0">
-                          <p className="font-extrabold text-slate-700 text-[11px] leading-tight">Comercios</p>
-                          <p className="text-[9px] text-slate-400 leading-tight">Pollerías, boutiques.</p>
-                        </div>
-                      </div>
-
-                      <div className="flex items-center gap-2 p-2.5 rounded-xl bg-white border border-slate-200/60">
-                        <span className="w-7 h-7 rounded-lg bg-slate-100 text-slate-500 flex items-center justify-center shrink-0">
-                          <span className="material-symbols-outlined text-[16px]">local_taxi</span>
-                        </span>
-                        <div className="min-w-0">
-                          <p className="font-extrabold text-slate-700 text-[11px] leading-tight">Choferes</p>
-                          <p className="text-[9px] text-slate-400 leading-tight">Taxi o mototaxis.</p>
-                        </div>
-                      </div>
-
-                      <div className="flex items-center gap-2 p-2.5 rounded-xl bg-white border border-slate-200/60">
-                        <span className="w-7 h-7 rounded-lg bg-slate-100 text-slate-500 flex items-center justify-center shrink-0">
-                          <span className="material-symbols-outlined text-[16px]">group_add</span>
-                        </span>
-                        <div className="min-w-0">
-                          <p className="font-extrabold text-slate-700 text-[11px] leading-tight">Contactos</p>
-                          <p className="text-[9px] text-slate-400 leading-tight">Amigos y revendedores.</p>
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Texto y Checkmarks adicionales */}
-                    <div className="bg-white/80 rounded-2xl p-3 border border-slate-200/60 text-xs flex flex-col gap-1.5 mt-0.5">
-                      <div className="flex items-start gap-2">
-                        <span className="material-symbols-outlined text-[15px] text-slate-400 shrink-0 mt-0.5">check_circle</span>
-                        <span className="text-slate-600 text-[11px]"><b>Comercios BogaHub:</b> Recomienda negocios de Pucallpa para digitalizarse.</span>
-                      </div>
-                      <div className="flex items-start gap-2">
-                        <span className="material-symbols-outlined text-[15px] text-slate-400 shrink-0 mt-0.5">check_circle</span>
-                        <span className="text-slate-600 text-[11px]"><b>Choferes:</b> Recomienda conductores de taxi o mototaxi.</span>
-                      </div>
-                      <div className="flex items-start gap-2">
-                        <span className="material-symbols-outlined text-[15px] text-slate-400 shrink-0 mt-0.5">check_circle</span>
-                        <span className="text-slate-600 text-[11px]">Bonos en efectivo por cada referido activo.</span>
-                      </div>
+                    <div className="bg-slate-100/90 border border-slate-200 rounded-2xl p-3">
+                      <span className="text-[9px] font-extrabold text-slate-400 uppercase tracking-wider block">
+                        Bono por referido
+                      </span>
+                      <span className="text-lg font-black text-slate-600 block leading-tight mt-0.5">
+                        +S/ 20 a S/ 50
+                      </span>
+                      <span className="text-[10px] text-slate-400">por referido activo</span>
                     </div>
                   </div>
 
-                  <button
-                    type="button"
-                    disabled
-                    className="w-full py-2.5 px-3 rounded-xl bg-slate-200 text-slate-500 font-bold text-xs shadow-none cursor-not-allowed flex items-center justify-center gap-1.5"
-                  >
+                  <div className="w-full py-2.5 px-3 rounded-xl bg-slate-200 group-hover:bg-slate-300 text-slate-600 font-bold text-xs transition flex items-center justify-center gap-1.5">
                     <span className="material-symbols-outlined text-[16px]">lock</span>
-                    <span>Desactivado por ahora · Próximamente</span>
-                  </button>
-                </div>
+                    <span>Próximamente →</span>
+                  </div>
+                </button>
               </div>
             </div>
 
@@ -2004,39 +1878,73 @@ function RevendedorPanelContent() {
 
         {/* ══ PESTAÑA 2: PRODUCTOS DE AFILIADO (COMISIÓN POR VENTA) ══ */}
         {pestañaActiva === 'productos' && (
-          <div className="w-full flex flex-col lg:flex-row gap-6 items-start animate-in fade-in">
+          <div className="w-full flex flex-col lg:flex-row gap-3.5 sm:gap-6 items-start animate-in fade-in">
             {/* Columna Izquierda: Información, Búsqueda y Filtro de Categorías */}
-            <div className="w-full lg:w-80 xl:w-96 shrink-0 flex flex-col gap-4 lg:sticky lg:top-28">
-              {/* Tarjeta Informativa / Banner Lateral */}
-              <div className="bg-gradient-to-br from-sky-600 via-sky-700 to-blue-800 rounded-3xl p-5 sm:p-6 text-white shadow-lg relative overflow-hidden">
-                <span className="inline-flex items-center gap-1.5 bg-white/20 backdrop-blur-xs text-white text-[11px] font-black px-2.5 py-1 rounded-full mb-2.5 shadow-2xs">
-                  <span className="material-symbols-outlined text-[15px]">loyalty</span>
-                  Links de Afiliado
-                </span>
-                <h2 className="text-lg sm:text-xl font-black tracking-tight leading-tight">
-                  Productos Disponibles para Recomendar
-                </h2>
-                <p className="mt-2 text-white/90 text-xs leading-relaxed">
-                  Copia tu enlace exclusivo o compártelo directo a WhatsApp. Al venderse, recibes tu ganancia neta en soles sin invertir en mercadería.
-                </p>
+            <div className="w-full lg:w-72 xl:w-80 shrink-0 flex flex-col gap-2.5 sm:gap-4 lg:sticky lg:top-20">
+              {/* Tarjeta Informativa / Banner Lateral (compacta y desplegable en móvil) */}
+              <div className="bg-gradient-to-br from-sky-600 via-sky-700 to-blue-800 rounded-2xl sm:rounded-3xl p-3.5 sm:p-5 text-white shadow-md sm:shadow-lg relative overflow-hidden">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <span className="inline-flex items-center gap-1 bg-white/20 backdrop-blur-xs text-white text-[10px] sm:text-[11px] font-black px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-full shadow-2xs shrink-0">
+                      <span className="material-symbols-outlined text-[14px]">loyalty</span>
+                      <span>Afiliado</span>
+                    </span>
+                    <span className="text-xs font-extrabold text-white/95 truncate lg:hidden">
+                      {productosDisponibles.length} ítems · 10%-30%
+                    </span>
+                  </div>
 
-                {/* Resumen métricas */}
-                <div className="grid grid-cols-3 gap-2 mt-4 pt-3 border-t border-white/20">
-                  <div className="bg-white/10 rounded-xl p-2 text-center">
-                    <span className="text-[9px] text-sky-200 font-bold block uppercase">Catálogo</span>
-                    <span className="text-xs font-black text-white mt-0.5 block">{productosDisponibles.length}</span>
-                    <span className="text-[9px] text-white/70">ítems</span>
+                  {/* Botón desplegable solo en móvil */}
+                  <button
+                    type="button"
+                    onClick={() => setMostrarInfoAfiliado((v) => !v)}
+                    className="lg:hidden inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/15 hover:bg-white/25 text-white text-[10px] font-bold transition cursor-pointer shrink-0 active:scale-95"
+                  >
+                    <span>{mostrarInfoAfiliado ? 'Ocultar' : 'Ver info'}</span>
+                    <span className="material-symbols-outlined text-[14px]">
+                      {mostrarInfoAfiliado ? 'expand_less' : 'expand_more'}
+                    </span>
+                  </button>
+                </div>
+
+                <div className={`${mostrarInfoAfiliado ? 'block mt-3' : 'hidden lg:block lg:mt-2.5'}`}>
+                  <h2 className="text-base sm:text-lg font-black tracking-tight leading-tight">
+                    Productos Disponibles para Recomendar
+                  </h2>
+                  <p className="mt-1.5 text-white/90 text-xs leading-relaxed">
+                    Copia tu enlace exclusivo o compártelo directo a WhatsApp. Al venderse, recibes tu ganancia neta en soles sin invertir en mercadería.
+                  </p>
+
+                  {/* Resumen métricas */}
+                  <div className="grid grid-cols-3 gap-2 mt-3.5 pt-3 border-t border-white/20">
+                    <div className="bg-white/10 rounded-xl p-2 text-center">
+                      <span className="text-[9px] text-sky-200 font-bold block uppercase">Catálogo</span>
+                      <span className="text-xs font-black text-white mt-0.5 block">{productosDisponibles.length}</span>
+                      <span className="text-[9px] text-white/70">ítems</span>
+                    </div>
+                    <div className="bg-white/10 rounded-xl p-2 text-center">
+                      <span className="text-[9px] text-emerald-200 font-bold block uppercase">Comisión</span>
+                      <span className="text-xs font-black text-emerald-300 mt-0.5 block">10% - 30%</span>
+                      <span className="text-[9px] text-white/70">directa</span>
+                    </div>
+                    <div className="bg-white/10 rounded-xl p-2 text-center">
+                      <span className="text-[9px] text-sky-200 font-bold block uppercase">Cobro</span>
+                      <span className="text-xs font-black text-white mt-0.5 block">Yape/Plin</span>
+                      <span className="text-[9px] text-white/70">al instante</span>
+                    </div>
                   </div>
-                  <div className="bg-white/10 rounded-xl p-2 text-center">
-                    <span className="text-[9px] text-emerald-200 font-bold block uppercase">Margen</span>
-                    <span className="text-xs font-black text-emerald-300 mt-0.5 block">+{margenPorcentaje}%</span>
-                    <span className="text-[9px] text-white/70">neto</span>
-                  </div>
-                  <div className="bg-white/10 rounded-xl p-2 text-center">
-                    <span className="text-[9px] text-sky-200 font-bold block uppercase">Envío</span>
-                    <span className="text-xs font-black text-white mt-0.5 block">Local</span>
-                    <span className="text-[9px] text-white/70">Pucallpa</span>
-                  </div>
+
+                  {/* Detalles de cómo funciona */}
+                  <ul className="mt-3 pt-2.5 border-t border-white/15 space-y-1.5 text-[11px] text-white/90">
+                    <li className="flex items-start gap-1.5">
+                      <span className="material-symbols-outlined text-[14px] text-sky-200 shrink-0 mt-0.5">check_circle</span>
+                      <span>Ideal para publicar en <b>Estados de WhatsApp</b> e historias.</span>
+                    </li>
+                    <li className="flex items-start gap-1.5">
+                      <span className="material-symbols-outlined text-[14px] text-sky-200 shrink-0 mt-0.5">check_circle</span>
+                      <span>Comparte links directos a productos y tiendas en 1 clic.</span>
+                    </li>
+                  </ul>
                 </div>
               </div>
 
@@ -2065,34 +1973,34 @@ function RevendedorPanelContent() {
                 </div>
               </div>
 
-              {/* Categorías */}
-              <div className="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-xs flex flex-col gap-1.5">
-                <span className="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider px-1">
+              {/* Categorías (horizontal en móvil, vertical en PC) */}
+              <div className="bg-white rounded-2xl border border-slate-200 p-2 sm:p-3.5 shadow-xs flex flex-col gap-1.5">
+                <span className="hidden lg:block text-[10px] font-extrabold text-slate-400 uppercase tracking-wider px-1">
                   Categorías
                 </span>
-                <div className="flex flex-wrap lg:flex-col gap-1.5 max-h-[35vh] lg:max-h-[45vh] overflow-y-auto scrollbar-none">
+                <div className="flex flex-nowrap overflow-x-auto lg:flex-col lg:overflow-x-visible gap-1.5 lg:max-h-[45vh] lg:overflow-y-auto no-scrollbar [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
                   <button
                     type="button"
                     onClick={() => setFiltroCatReferidos('todas')}
-                    className={`px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer flex items-center justify-between text-left ${filtroCatReferidos === 'todas'
+                    className={`px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer flex items-center justify-between text-left whitespace-nowrap shrink-0 ${filtroCatReferidos === 'todas'
                       ? 'bg-sky-600 text-white shadow-xs'
                       : 'bg-slate-50 text-slate-700 hover:bg-slate-100'
                       }`}
                   >
-                    <span>Todas las categorías</span>
-                    <span className="text-[10px] opacity-80">({productosDisponibles.length})</span>
+                    <span>Todas</span>
+                    <span className="text-[10px] opacity-80 ml-1">({productosDisponibles.length})</span>
                   </button>
                   {productosConBono.length > 0 && (
                     <button
                       type="button"
                       onClick={() => setFiltroCatReferidos('con-bono')}
-                      className={`px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer flex items-center justify-between text-left ${filtroCatReferidos === 'con-bono'
+                      className={`px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer flex items-center justify-between text-left whitespace-nowrap shrink-0 ${filtroCatReferidos === 'con-bono'
                         ? 'bg-amber-500 text-white shadow-xs font-black'
                         : 'bg-amber-50 text-amber-800 border border-amber-200/80 hover:bg-amber-100'
                         }`}
                     >
-                      <span className="flex items-center gap-1 truncate mr-2">
-                        <span>⭐</span> Con Bono Afiliado
+                      <span className="flex items-center gap-1 truncate mr-1">
+                        <span>⭐</span> Bono Afiliado
                       </span>
                       <span className="text-[10px] opacity-90 shrink-0 font-black">({productosConBono.length})</span>
                     </button>
@@ -2102,20 +2010,20 @@ function RevendedorPanelContent() {
                       key={cat.name}
                       type="button"
                       onClick={() => setFiltroCatReferidos(cat.name)}
-                      className={`px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer flex items-center justify-between text-left ${filtroCatReferidos.toLowerCase() === cat.name.toLowerCase()
+                      className={`px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer flex items-center justify-between text-left whitespace-nowrap shrink-0 ${filtroCatReferidos.toLowerCase() === cat.name.toLowerCase()
                         ? 'bg-sky-600 text-white shadow-xs'
                         : 'bg-slate-50 text-slate-700 hover:bg-slate-100'
                         }`}
                     >
-                      <span className="truncate mr-2">{cat.name}</span>
+                      <span className="truncate mr-1">{cat.name}</span>
                       <span className="text-[10px] opacity-80 shrink-0">({cat.count})</span>
                     </button>
                   ))}
                 </div>
               </div>
 
-              {/* Tip Pro */}
-              <div className="bg-amber-50 border border-amber-200/80 rounded-2xl p-3.5 text-xs text-amber-900 flex items-start gap-2.5">
+              {/* Tip Pro (visible en PC o si despliegan info en móvil) */}
+              <div className={`${mostrarInfoAfiliado ? 'flex' : 'hidden lg:flex'} bg-amber-50 border border-amber-200/80 rounded-2xl p-3.5 text-xs text-amber-900 items-start gap-2.5`}>
                 <span className="material-symbols-outlined text-amber-600 text-[20px] shrink-0 mt-0.5">lightbulb</span>
                 <p className="text-[11px] leading-relaxed">
                   <b>Tip pro:</b> Publica 1 producto en tus Estados de WhatsApp en la mañana y otro en la tarde para multiplicar tus ventas.
@@ -2197,7 +2105,7 @@ function RevendedorPanelContent() {
                   </button>
                 </div>
               ) : (
-                <div className="grid grid-cols-1 md:grid-cols-2 2xl:grid-cols-3 gap-4">
+                <div className="grid grid-cols-2 md:grid-cols-2 xl:grid-cols-3 gap-2.5 sm:gap-4">
                   {productosReferidosFiltrados.map((prod) => {
                     const precioCliente = calcularPrecio(prod.price, prod.id);
                     const ganancia = calcularGanancia(prod.price, prod.id);
@@ -2209,66 +2117,66 @@ function RevendedorPanelContent() {
                     return (
                       <div
                         key={prod.id}
-                        className={`rounded-3xl border shadow-xs hover:shadow-md transition p-4 sm:p-5 flex flex-col justify-between gap-3 group ${prod.agotado
+                        className={`rounded-2xl sm:rounded-3xl border shadow-xs hover:shadow-md transition p-2.5 sm:p-4 lg:p-5 flex flex-col justify-between gap-2 sm:gap-3 group ${prod.agotado
                           ? 'bg-slate-50/70 border-slate-200 opacity-65'
                           : 'bg-white border-slate-200/90'
                           }`}
                       >
-                        {/* Fila superior: Texto a la izquierda y Foto a la derecha */}
-                        <div className="flex items-start justify-between gap-3 sm:gap-4">
-                          {/* Izquierda: Texto, badges y precios */}
+                        {/* En móvil: imagen arriba y texto abajo; en PC: texto izquierda y foto derecha */}
+                        <div className="flex flex-col-reverse sm:flex-row items-stretch sm:items-start justify-between gap-2 sm:gap-3">
+                          {/* Texto, badges y precios */}
                           <div className="flex-1 min-w-0 flex flex-col justify-between">
-                            <div className="flex items-center gap-1.5 flex-wrap mb-1">
-                              <span className="bg-slate-100 text-slate-700 text-[10px] font-bold px-2 py-0.5 rounded-lg truncate max-w-[130px]">
+                            <div className="flex items-center gap-1 flex-wrap mb-1">
+                              <span className="hidden sm:inline-block bg-slate-100 text-slate-700 text-[10px] font-bold px-2 py-0.5 rounded-lg truncate max-w-[120px]">
                                 {prod.category || 'Producto'}
                               </span>
                               {prod.store && (
-                                <span className="bg-slate-50 text-slate-600 border border-slate-200/80 text-[10px] font-bold px-2 py-0.5 rounded-lg truncate max-w-[140px] flex items-center gap-0.5" title={`Tienda: ${prod.store}`}>
+                                <span className="hidden sm:flex bg-slate-50 text-slate-600 border border-slate-200/80 text-[10px] font-bold px-2 py-0.5 rounded-lg truncate max-w-[130px] items-center gap-0.5" title={`Tienda: ${prod.store}`}>
                                   <span className="material-symbols-outlined text-[11px] text-slate-500">storefront</span>
                                   <span>{prod.store}</span>
                                 </span>
                               )}
                               {prod.agotado ? (
-                                <span className="bg-rose-600 text-white text-[10px] font-black px-2 py-0.5 rounded-full flex items-center gap-0.5 shadow-2xs">
-                                  <span className="material-symbols-outlined text-[13px]">block</span>
-                                  <span>Sin Stock / Agotado</span>
+                                <span className="bg-rose-600 text-white text-[9px] sm:text-[10px] font-black px-1.5 sm:px-2 py-0.5 rounded-full flex items-center gap-0.5 shadow-2xs">
+                                  <span className="material-symbols-outlined text-[11px] sm:text-[13px]">block</span>
+                                  <span>Agotado</span>
                                 </span>
                               ) : prod.afiliadoComision ? (
-                                <span className="bg-amber-500 text-white text-[10px] font-black px-2 py-0.5 rounded-full flex items-center gap-0.5 shadow-2xs">
-                                  <span className="material-symbols-outlined text-[13px]">verified</span>
-                                  <span>Bono {prod.afiliadoComision}% (+S/ {ganancia})</span>
+                                <span className="bg-amber-500 text-white text-[9px] sm:text-[10px] font-black px-1.5 sm:px-2 py-0.5 rounded-full flex items-center gap-0.5 shadow-2xs">
+                                  <span className="material-symbols-outlined text-[11px] sm:text-[13px]">verified</span>
+                                  <span>Bono {prod.afiliadoComision}%</span>
                                 </span>
                               ) : (
-                                <span className="bg-emerald-600 text-white text-[10px] font-black px-2 py-0.5 rounded-full flex items-center gap-0.5 shadow-2xs">
-                                  <span className="material-symbols-outlined text-[13px]">monetization_on</span>
+                                <span className="bg-emerald-600 text-white text-[9px] sm:text-[10px] font-black px-1.5 sm:px-2 py-0.5 rounded-full flex items-center gap-0.5 shadow-2xs">
+                                  <span className="material-symbols-outlined text-[11px] sm:text-[13px]">monetization_on</span>
                                   <span>+S/ {ganancia}</span>
                                 </span>
                               )}
                             </div>
 
-                            <h4 className="text-xs sm:text-sm font-black text-slate-900 line-clamp-2 leading-snug" title={prod.name}>
+                            <h4 className="text-[11px] sm:text-sm font-black text-slate-900 line-clamp-2 leading-snug" title={prod.name}>
                               {prod.name}
                             </h4>
 
                             {/* Precios y Ganancia */}
-                            <div className="mt-2.5 p-2 bg-emerald-50/70 rounded-xl border border-emerald-100/80 flex items-center gap-3">
+                            <div className="mt-1.5 sm:mt-2.5 p-1.5 sm:p-2 bg-emerald-50/70 rounded-lg sm:rounded-xl border border-emerald-100/80 flex items-center justify-between sm:justify-start gap-2 sm:gap-3">
                               <div>
-                                <span className="text-[9px] uppercase font-bold text-slate-500 block">Precio</span>
-                                <span className="text-xs font-black text-slate-900">S/ {precioCliente}</span>
+                                <span className="text-[8px] sm:text-[9px] uppercase font-bold text-slate-500 block">Precio</span>
+                                <span className="text-[11px] sm:text-xs font-black text-slate-900">S/ {precioCliente}</span>
                               </div>
-                              <div className="border-l border-emerald-200/80 pl-3">
-                                <span className="text-[9px] uppercase font-extrabold text-emerald-700 block">
-                                  {prod.afiliadoComision ? `Comisión Afiliado (${prod.afiliadoComision}%)` : 'Tu Ganancia'}
+                              <div className="border-l border-emerald-200/80 pl-2 sm:pl-3 text-right sm:text-left">
+                                <span className="text-[8px] sm:text-[9px] uppercase font-extrabold text-emerald-700 block">
+                                  {prod.afiliadoComision ? `Bono (${prod.afiliadoComision}%)` : 'Ganas'}
                                 </span>
-                                <span className="text-xs font-black text-emerald-700">+S/ {ganancia}</span>
+                                <span className="text-[11px] sm:text-xs font-black text-emerald-700">+S/ {ganancia}</span>
                               </div>
                             </div>
                           </div>
 
-                          {/* Derecha: Imagen más chica */}
-                          <div className="w-20 h-20 sm:w-28 sm:h-28 rounded-2xl bg-slate-100 overflow-hidden shrink-0 relative border border-slate-100 shadow-2xs">
+                          {/* Imagen */}
+                          <div className="w-full h-28 sm:w-24 sm:h-24 lg:w-28 lg:h-28 rounded-xl sm:rounded-2xl bg-slate-100 overflow-hidden shrink-0 relative border border-slate-100 shadow-2xs">
                             {prod.agotado && (
-                              <div className="absolute top-1.5 left-1.5 z-10 bg-rose-600 text-white text-[9px] font-black px-1.5 py-0.5 rounded-md uppercase tracking-wider flex items-center gap-1 shadow-xs">
+                              <div className="absolute top-1.5 left-1.5 z-10 bg-rose-600 text-white text-[8px] sm:text-[9px] font-black px-1.5 py-0.5 rounded-md uppercase tracking-wider flex items-center gap-1 shadow-xs">
                                 Agotado
                               </div>
                             )}
@@ -2291,15 +2199,15 @@ function RevendedorPanelContent() {
                         </div>
 
                         {/* Fila inferior: Link y Botones de acción */}
-                        <div className="pt-2 border-t border-slate-100 flex flex-col gap-2">
+                        <div className="pt-1.5 sm:pt-2 border-t border-slate-100 flex flex-col gap-1.5 sm:gap-2">
                           {prod.agotado ? (
-                            <div className="bg-rose-50 border border-rose-200/80 rounded-xl p-2.5 text-center text-xs text-rose-700 font-bold flex items-center justify-center gap-1.5">
-                              <span className="material-symbols-outlined text-[16px] text-rose-600">inventory_2</span>
-                              <span>Producto sin stock en tienda proveedora (No disponible)</span>
+                            <div className="bg-rose-50 border border-rose-200/80 rounded-lg sm:rounded-xl p-1.5 sm:p-2.5 text-center text-[10px] sm:text-xs text-rose-700 font-bold flex items-center justify-center gap-1">
+                              <span className="material-symbols-outlined text-[14px] sm:text-[16px] text-rose-600">inventory_2</span>
+                              <span className="truncate">Sin stock</span>
                             </div>
                           ) : cuentaActiva ? (
                             <>
-                              <div className="bg-slate-50 rounded-xl px-2.5 py-1.5 border border-slate-200/80">
+                              <div className="hidden sm:block bg-slate-50 rounded-xl px-2.5 py-1.5 border border-slate-200/80">
                                 <span className="text-[9px] font-bold text-slate-400 uppercase tracking-wider block mb-0.5">
                                   Link de Afiliado Personalizado
                                 </span>
@@ -2308,35 +2216,37 @@ function RevendedorPanelContent() {
                                 </p>
                               </div>
 
-                              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                              <div className="grid grid-cols-2 gap-1.5 sm:gap-2">
                                 <button
                                   type="button"
                                   onClick={() => copiarLinkProductoReferido(prod.id)}
-                                  className={`w-full py-2 px-2.5 rounded-xl font-black text-xs transition flex items-center justify-center gap-1.5 cursor-pointer shadow-2xs active:scale-95 ${esCopiado
+                                  className={`w-full py-1.5 sm:py-2 px-2 sm:px-2.5 rounded-lg sm:rounded-xl font-black text-[11px] sm:text-xs transition flex items-center justify-center gap-1 sm:gap-1.5 cursor-pointer shadow-2xs active:scale-95 ${esCopiado
                                     ? 'bg-emerald-600 text-white'
                                     : 'bg-sky-600 hover:bg-sky-700 text-white'
                                     }`}
                                 >
-                                  <span className="material-symbols-outlined text-[15px]">
+                                  <span className="material-symbols-outlined text-[14px] sm:text-[15px]">
                                     {esCopiado ? 'check_circle' : 'content_copy'}
                                   </span>
-                                  <span className="truncate">{esCopiado ? '¡Copiado!' : 'Copiar Link'}</span>
+                                  <span className="truncate sm:hidden">{esCopiado ? '¡Listo!' : 'Copiar'}</span>
+                                  <span className="truncate hidden sm:inline">{esCopiado ? '¡Copiado!' : 'Copiar Link'}</span>
                                 </button>
 
                                 <a
                                   href={`https://wa.me/?text=${encodeURIComponent(textoWsp)}`}
                                   target="_blank"
                                   rel="noopener noreferrer"
-                                  className="w-full py-2 px-2.5 rounded-xl bg-[#25D366]/10 hover:bg-[#25D366]/20 text-[#128C7E] font-bold text-xs transition flex items-center justify-center gap-1.5 cursor-pointer text-center"
+                                  className="w-full py-1.5 sm:py-2 px-2 sm:px-2.5 rounded-lg sm:rounded-xl bg-[#25D366]/10 hover:bg-[#25D366]/20 text-[#128C7E] font-bold text-[11px] sm:text-xs transition flex items-center justify-center gap-1 sm:gap-1.5 cursor-pointer text-center"
                                 >
                                   <IconoWhatsApp className="w-3.5 h-3.5 shrink-0" />
-                                  <span className="truncate">WhatsApp</span>
+                                  <span className="truncate sm:hidden">Wsp</span>
+                                  <span className="truncate hidden sm:inline">WhatsApp</span>
                                 </a>
                               </div>
                             </>
                           ) : (
                             <>
-                              <div className="bg-slate-100/70 rounded-xl px-2.5 py-2 border border-slate-200/80 text-center">
+                              <div className="hidden sm:block bg-slate-100/70 rounded-xl px-2.5 py-2 border border-slate-200/80 text-center">
                                 <span className="text-[9px] font-bold text-slate-400 uppercase tracking-wider block mb-0.5">
                                   Link de Afiliado Exclusivo
                                 </span>
@@ -2355,10 +2265,11 @@ function RevendedorPanelContent() {
                                     setModalRegistro(true);
                                   }
                                 }}
-                                className="w-full py-2 px-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition flex items-center justify-center gap-1.5 cursor-pointer border border-slate-200/80 active:scale-95 shadow-2xs"
+                                className="w-full py-1.5 sm:py-2 px-2 sm:px-2.5 rounded-lg sm:rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-[10px] sm:text-xs transition flex items-center justify-center gap-1 cursor-pointer border border-slate-200/80 active:scale-95 shadow-2xs"
                               >
-                                <span className="material-symbols-outlined text-[15px] text-slate-500">lock</span>
-                                <span>Activar cuenta para compartir enlace</span>
+                                <span className="material-symbols-outlined text-[14px] sm:text-[15px] text-slate-500">lock</span>
+                                <span className="truncate sm:hidden">Activar</span>
+                                <span className="truncate hidden sm:inline">Activar cuenta para compartir enlace</span>
                               </button>
                             </>
                           )}
@@ -2440,6 +2351,37 @@ function RevendedorPanelContent() {
                   </button>
                 </div>
 
+                {/* Detalles de Tienda Virtual Propia (scroll horizontal compacto en móvil, 3 columnas en PC) */}
+                <div className="flex flex-nowrap overflow-x-auto sm:grid sm:grid-cols-3 gap-2.5 sm:gap-3 no-scrollbar [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
+                  <div className="min-w-[215px] sm:min-w-0 shrink-0 flex items-center gap-2.5 p-2.5 sm:p-3 rounded-2xl bg-white border border-slate-200/80 shadow-2xs">
+                    <span className="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
+                      <span className="material-symbols-outlined text-[18px]">storefront</span>
+                    </span>
+                    <div className="min-w-0">
+                      <p className="font-extrabold text-slate-900 text-xs leading-tight">Catálogo y margen propio</p>
+                      <p className="text-[11px] text-slate-500 leading-tight mt-0.5">Fijas tu ganancia (+15% a +25%).</p>
+                    </div>
+                  </div>
+                  <div className="min-w-[215px] sm:min-w-0 shrink-0 flex items-center gap-2.5 p-2.5 sm:p-3 rounded-2xl bg-white border border-slate-200/80 shadow-2xs">
+                    <span className="w-8 h-8 rounded-xl bg-teal-100 text-teal-700 flex items-center justify-center shrink-0">
+                      <span className="material-symbols-outlined text-[18px]">inventory_2</span>
+                    </span>
+                    <div className="min-w-0">
+                      <p className="font-extrabold text-slate-900 text-xs leading-tight">Cero inversión previa</p>
+                      <p className="text-[11px] text-slate-500 leading-tight mt-0.5">Solo compras cuando ya te pagaron.</p>
+                    </div>
+                  </div>
+                  <div className="min-w-[215px] sm:min-w-0 shrink-0 flex items-center gap-2.5 p-2.5 sm:p-3 rounded-2xl bg-white border border-slate-200/80 shadow-2xs">
+                    <span className="w-8 h-8 rounded-xl bg-orange-100 text-orange-700 flex items-center justify-center shrink-0">
+                      <span className="material-symbols-outlined text-[18px]">shopping_cart</span>
+                    </span>
+                    <div className="min-w-0">
+                      <p className="font-extrabold text-slate-900 text-xs leading-tight">Pedidos a tu WhatsApp</p>
+                      <p className="text-[11px] text-slate-500 leading-tight mt-0.5">Tus clientes arman carrito directo.</p>
+                    </div>
+                  </div>
+                </div>
+
                 {/* Lista de Tiendas de Reventa */}
                 <div className="flex flex-col gap-4">
                   {tiendasUsuario.length === 0 ? (
@@ -2475,55 +2417,72 @@ function RevendedorPanelContent() {
                       return (
                         <div
                           key={t.id || tSlug || idx}
-                          className="group bg-white rounded-3xl border border-slate-200 hover:border-emerald-500 p-5 sm:p-6 shadow-sm hover:shadow-md transition-all flex flex-col lg:flex-row lg:items-center justify-between gap-5 relative overflow-hidden"
+                          className="group bg-white rounded-3xl border border-slate-200 hover:border-emerald-500 p-4 sm:p-6 shadow-sm hover:shadow-md transition-all flex flex-col lg:flex-row lg:items-center justify-between gap-4 sm:gap-5 relative overflow-hidden"
                         >
-                          <div className="flex items-center gap-4 min-w-0">
-                            <div className="w-14 h-14 rounded-2xl bg-emerald-600 group-hover:bg-emerald-500 text-white font-black text-2xl flex items-center justify-center shrink-0 shadow-md ring-2 ring-emerald-100 transition">
-                              {(tNombre || 'T').slice(0, 1).toUpperCase()}
-                            </div>
-                            <div className="min-w-0">
-                              <div className="flex items-center gap-2 flex-wrap">
-                                <h3 className="text-base sm:text-lg font-black text-slate-900 group-hover:text-emerald-700 transition capitalize flex items-baseline gap-1">
-                                  <span>{tNombre.replace(/\s+bm$/i, '')}</span>
-                                  <span className="text-slate-400 font-bold text-xs lowercase">bm</span>
-                                </h3>
-                                {tEstado === 'activa' ? (
-                                  <span className="bg-emerald-100 text-emerald-800 border border-emerald-300 text-[10px] font-black px-2 py-0.5 rounded-full flex items-center gap-1">
-                                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                                    Pública
-                                  </span>
-                                ) : (
-                                  <span className="bg-amber-100 text-amber-800 border border-amber-300 text-[10px] font-bold px-2 py-0.5 rounded-full">
-                                    En borrador (Privada)
-                                  </span>
-                                )}
+                          <div className="flex flex-col gap-3 min-w-0 flex-1">
+                            {/* Cabecera de la tienda + botón eliminar discreto arriba a la derecha */}
+                            <div className="flex items-start justify-between gap-3">
+                              <div className="flex items-center gap-3 sm:gap-4 min-w-0">
+                                <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-700 text-white font-black text-xl sm:text-2xl flex items-center justify-center shrink-0 shadow-md ring-2 ring-emerald-100 transition">
+                                  {(tNombre || 'T').slice(0, 1).toUpperCase()}
+                                </div>
+                                <div className="min-w-0">
+                                  <div className="flex items-center gap-2 flex-wrap">
+                                    <h3 className="text-base sm:text-lg font-black text-slate-900 group-hover:text-emerald-700 transition capitalize flex items-baseline gap-1">
+                                      <span className="truncate">{tNombre.replace(/\s+bm$/i, '')}</span>
+                                      <span className="text-slate-400 font-bold text-xs lowercase shrink-0">bm</span>
+                                    </h3>
+                                    {tEstado === 'activa' ? (
+                                      <span className="bg-emerald-100 text-emerald-800 border border-emerald-300 text-[10px] font-black px-2 py-0.5 rounded-full flex items-center gap-1 shrink-0">
+                                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                                        Pública
+                                      </span>
+                                    ) : (
+                                      <span className="bg-amber-100 text-amber-800 border border-amber-300 text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0">
+                                        En borrador
+                                      </span>
+                                    )}
+                                  </div>
+
+                                  <p className="text-[11px] sm:text-xs text-slate-500 mt-0.5 truncate">
+                                    {t.tagline || t.description || `Tienda Oficial de Reventa · Envíos en ${t.city || ciudad}`}
+                                  </p>
+                                </div>
                               </div>
 
-                              <p className="text-xs text-slate-500 mt-1 truncate">
-                                {t.tagline || t.description || `Tienda Oficial de Reventa · Envíos en ${t.city || ciudad}`}
-                              </p>
-
-                              <a
-                                href={`/${tSlug}`}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="text-xs font-mono font-bold text-emerald-800 mt-1.5 flex items-center gap-1 hover:underline"
+                              {/* Botón eliminar en esquina superior derecha en móvil */}
+                              <button
+                                type="button"
+                                onClick={() => eliminarTiendaDeReventa(t)}
+                                className="lg:hidden w-8 h-8 rounded-xl border border-slate-200/80 hover:border-rose-200 hover:bg-rose-50 text-slate-400 hover:text-rose-600 flex items-center justify-center shrink-0 transition cursor-pointer active:scale-90"
+                                title="Eliminar esta tienda de reventa"
                               >
-                                <span>{tLink}</span>
-                                <span className="material-symbols-outlined text-[14px]">open_in_new</span>
-                              </a>
+                                <span className="material-symbols-outlined text-[16px]">delete</span>
+                              </button>
                             </div>
+
+                            {/* Link de la tienda en caja limpia */}
+                            <a
+                              href={`/${tSlug}`}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="bg-slate-50 hover:bg-emerald-50/60 border border-slate-200/80 hover:border-emerald-200 rounded-xl px-3 py-2 text-[11px] sm:text-xs font-mono font-bold text-emerald-800 flex items-center justify-between gap-2 transition"
+                            >
+                              <span className="truncate">{tLink}</span>
+                              <span className="material-symbols-outlined text-[15px] shrink-0 text-emerald-700">open_in_new</span>
+                            </a>
                           </div>
 
+                          {/* Botones de acción en grilla simétrica en móvil */}
                           <div
-                            className="flex items-center gap-2 shrink-0 pt-3 lg:pt-0 border-t lg:border-t-0 border-slate-100 flex-wrap"
+                            className="grid grid-cols-2 lg:flex lg:items-center gap-2 shrink-0 pt-3 lg:pt-0 border-t lg:border-t-0 border-slate-100"
                             onClick={(e) => e.stopPropagation()}
                           >
                             {/* BOTÓN PROMINENTE QUE ABRE EL ADMINISTRADOR DE PRODUCTOS Y PRECIOS */}
                             <button
                               type="button"
                               onClick={() => abrirModalAdminTienda(t)}
-                              className="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs flex items-center gap-1.5 shadow-xs transition active:scale-95 cursor-pointer"
+                              className="col-span-2 lg:col-span-1 py-2.5 px-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs flex items-center justify-center gap-1.5 shadow-xs transition active:scale-95 cursor-pointer"
                               title="Administrar qué productos y qué precios tiene esta tienda"
                             >
                               <span className="material-symbols-outlined text-[16px]">tune</span>
@@ -2533,7 +2492,7 @@ function RevendedorPanelContent() {
                             <button
                               type="button"
                               onClick={() => copiarLinkDeTienda(tSlug)}
-                              className="px-3 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 font-bold text-xs flex items-center gap-1.5 transition cursor-pointer"
+                              className="py-2.5 px-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-bold text-xs flex items-center justify-center gap-1.5 transition cursor-pointer active:scale-95"
                             >
                               <span className="material-symbols-outlined text-[16px]">
                                 {tiendaCopiadaSlug === tSlug ? 'check' : 'content_copy'}
@@ -2547,7 +2506,7 @@ function RevendedorPanelContent() {
                               )}`}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="px-3.5 py-2 rounded-xl bg-[#25D366] hover:bg-[#20ba5a] text-white font-black text-xs flex items-center gap-1.5 shadow-xs transition cursor-pointer"
+                              className="py-2.5 px-3.5 rounded-xl bg-[#25D366] hover:bg-[#20ba5a] text-white font-black text-xs flex items-center justify-center gap-1.5 shadow-xs transition cursor-pointer active:scale-95"
                             >
                               <IconoWhatsApp className="w-4 h-4 text-white" />
                               <span>Compartir</span>
@@ -2557,17 +2516,17 @@ function RevendedorPanelContent() {
                               href={`/${tSlug}`}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs flex items-center gap-1.5 shadow-xs transition"
+                              className="col-span-2 lg:col-span-1 py-2.5 px-3.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-xs transition active:scale-95"
                             >
                               <span>Abrir Tienda</span>
                               <span className="material-symbols-outlined text-[15px]">arrow_forward</span>
                             </a>
 
-                            {/* Botón para eliminar la tienda */}
+                            {/* Botón para eliminar la tienda en PC */}
                             <button
                               type="button"
                               onClick={() => eliminarTiendaDeReventa(t)}
-                              className="p-2 rounded-xl border border-rose-200 hover:bg-rose-50 text-rose-600 hover:text-rose-700 font-bold text-xs flex items-center justify-center transition cursor-pointer"
+                              className="hidden lg:flex p-2.5 rounded-xl border border-rose-200 hover:bg-rose-50 text-rose-600 hover:text-rose-700 font-bold text-xs items-center justify-center transition cursor-pointer"
                               title="Eliminar esta tienda de reventa"
                             >
                               <span className="material-symbols-outlined text-[17px]">delete</span>
@@ -2583,9 +2542,42 @@ function RevendedorPanelContent() {
           </div>
         )}
 
-        {/* ══ PESTAÑA 4: MIS VENTAS & GANANCIAS EN TIEMPO REAL ══ */}
-        {pestañaActiva === 'ventas' && (
-          <div className="w-full flex flex-col gap-6 animate-in fade-in">
+        {/* ══ PESTAÑA 4: MI CUENTA (MIS VENTAS & AJUSTES) ══ */}
+        {pestañaActiva === 'cuenta' && (
+          <div className="w-full flex flex-col gap-5 animate-in fade-in">
+            {/* Selector interno de Mi Cuenta: Mis Ventas (diseño principal) | Ajustes */}
+            <div className="flex items-center gap-1.5 bg-slate-100 p-1 rounded-2xl w-full sm:w-fit border border-slate-200/80">
+              <button
+                type="button"
+                onClick={() => setSubTabCuenta('ventas')}
+                className={`flex-1 sm:flex-initial px-4 py-2 rounded-xl text-xs font-black flex items-center justify-center gap-1.5 transition cursor-pointer ${subTabCuenta === 'ventas'
+                  ? 'bg-white text-emerald-700 shadow-xs'
+                  : 'text-slate-600 hover:text-slate-900'
+                  }`}
+              >
+                <span className="material-symbols-outlined text-[16px]">account_balance_wallet</span>
+                <span>Mis Ventas</span>
+                {cuentaActiva && (
+                  <span className="bg-emerald-100 text-emerald-800 text-[10px] px-1.5 py-0.5 rounded-full font-black">
+                    S/ {resumenVentas.gananciasCobradas.toFixed(2)}
+                  </span>
+                )}
+              </button>
+              <button
+                type="button"
+                onClick={() => setSubTabCuenta('ajustes')}
+                className={`flex-1 sm:flex-initial px-4 py-2 rounded-xl text-xs font-black flex items-center justify-center gap-1.5 transition cursor-pointer ${subTabCuenta === 'ajustes'
+                  ? 'bg-white text-slate-900 shadow-xs'
+                  : 'text-slate-600 hover:text-slate-900'
+                  }`}
+              >
+                <span className="material-symbols-outlined text-[16px]">settings</span>
+                <span>Ajustes de Cuenta</span>
+              </button>
+            </div>
+
+            {subTabCuenta === 'ventas' && (
+              <div className="w-full flex flex-col gap-6 animate-in fade-in">
             {!cuentaActiva ? (
               <div className="bg-white rounded-3xl border border-slate-200/90 p-8 sm:p-12 text-center flex flex-col items-center justify-center max-w-lg mx-auto shadow-xs">
                 <div className="w-16 h-16 rounded-2xl bg-sky-50 text-sky-600 flex items-center justify-center mb-4">
@@ -2988,6 +2980,8 @@ function RevendedorPanelContent() {
                 )}
               </>
             )}
+              </div>
+            )}
           </div>
         )}
 
@@ -3207,9 +3201,9 @@ function RevendedorPanelContent() {
           </div>
         )}
 
-        {/* ══ PESTAÑA 6: AJUSTES & ESTADO (TIENDA EN GRIS / ACTIVACIÓN) ══ */}
-        {pestañaActiva === 'ajustes' && (
-          <div className="max-w-2xl mx-auto flex flex-col gap-6 animate-in fade-in">
+        {/* ══ SUB-PESTAÑA DE MI CUENTA: AJUSTES & ESTADO ══ */}
+        {pestañaActiva === 'cuenta' && subTabCuenta === 'ajustes' && (
+          <div className="max-w-2xl w-full mx-auto flex flex-col gap-6 animate-in fade-in mt-5">
             {!user ? (
               <div className="bg-white rounded-3xl border border-slate-200/90 p-8 sm:p-12 text-center flex flex-col items-center justify-center max-w-lg mx-auto shadow-xs">
                 <div className="w-16 h-16 rounded-2xl bg-sky-50 text-sky-600 flex items-center justify-center mb-4">
@@ -3429,6 +3423,7 @@ function RevendedorPanelContent() {
           </div>
         )}
       </main>
+      </div>
 
       {/* ── Ventana Flotante: Aviso al Asesor ── */}
       {modalAvisoAsesor && (
