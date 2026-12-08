@@ -1035,58 +1035,67 @@ export function CartPanel({
             )}
 
             {!editandoDatos ? (
-              <div
-                className="flex items-start justify-between gap-3 p-3.5 rounded-2xl border"
-                style={{ background: t.surface, borderColor: `${t.outlineVariant}60` }}
-              >
-                {!faltaNombre && !faltaCelular && !faltaDireccion ? (
-                  <>
-                    <div className="min-w-0 space-y-0.5 text-left">
-                      <p className={`font-bold ${TXT.small} truncate`} style={{ color: t.onSurface }}>
-                        {nombre} · {telefono}
-                      </p>
-                      {entrega === 'delivery' ? (
-                        <p className={`${TXT.micro} line-clamp-2`} style={{ color: t.onSurfaceVariant }}>
-                          {direccion}
-                        </p>
-                      ) : (
-                        <p className={TXT.micro} style={{ color: t.onSurfaceVariant }}>
-                          Recojo en tienda
-                        </p>
-                      )}
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => setEditandoDatos(true)}
-                      className={`shrink-0 inline-flex items-center gap-1 px-3 py-1.5 rounded-full ${TXT.micro} font-bold border active:scale-95 transition-all`}
-                      style={{ borderColor: `${t.primary}50`, color: t.primary, background: `${t.primary}0d` }}
-                    >
-                      <span className="material-symbols-outlined text-[14px]">edit</span>
-                      Editar info
-                    </button>
-                  </>
-                ) : (
-                  <>
-                    <div className="min-w-0 space-y-0.5 text-left">
-                      <p className={`font-bold ${TXT.small}`} style={{ color: t.onSurface }}>
-                        Llena tus datos
-                      </p>
+              !faltaNombre && !faltaCelular && !faltaDireccion ? (
+                <div
+                  className="flex items-start justify-between gap-3 p-3.5 rounded-2xl border"
+                  style={{ background: t.surface, borderColor: `${t.outlineVariant}60` }}
+                >
+                  <div className="min-w-0 space-y-0.5 text-left">
+                    <p className={`font-bold ${TXT.small} truncate`} style={{ color: t.onSurface }}>
+                      {nombre} · {telefono}
+                    </p>
+                    {entrega === 'delivery' ? (
                       <p className={`${TXT.micro} line-clamp-2`} style={{ color: t.onSurfaceVariant }}>
+                        {direccion}
+                      </p>
+                    ) : (
+                      <p className={TXT.micro} style={{ color: t.onSurfaceVariant }}>
+                        Recojo en tienda
+                      </p>
+                    )}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setEditandoDatos(true)}
+                    className={`shrink-0 inline-flex items-center gap-1 px-3 py-1.5 rounded-full ${TXT.micro} font-bold border active:scale-95 transition-all`}
+                    style={{ borderColor: `${t.primary}50`, color: t.primary, background: `${t.primary}0d` }}
+                  >
+                    <span className="material-symbols-outlined text-[14px]">edit</span>
+                    Editar info
+                  </button>
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setEditandoDatos(true)}
+                  className="w-full flex items-center justify-between gap-3 p-4 rounded-2xl border-2 text-left active:scale-[0.99] transition-all shadow-xs"
+                  style={{ background: `${t.primary}10`, borderColor: `${t.primary}66` }}
+                >
+                  <div className="flex items-center gap-3 min-w-0">
+                    <span
+                      className="w-10 h-10 rounded-full flex items-center justify-center shrink-0"
+                      style={{ background: `${t.primary}1f`, color: t.primary }}
+                    >
+                      <span className="material-symbols-outlined text-[20px]">person_add</span>
+                    </span>
+                    <div className="min-w-0 space-y-0.5">
+                      <p className={`font-extrabold ${TXT.body}`} style={{ color: t.primary }}>
+                        Llena tus datos para pedir
+                      </p>
+                      <p className={`${TXT.micro} line-clamp-2 font-medium`} style={{ color: t.onSurfaceVariant }}>
                         Falta: {faltantes.join(', ')}.
                       </p>
                     </div>
-                    <button
-                      type="button"
-                      onClick={() => setEditandoDatos(true)}
-                      className={`shrink-0 inline-flex items-center gap-1 px-3 py-1.5 rounded-full ${TXT.micro} font-bold border active:scale-95 transition-all`}
-                      style={{ borderColor: `${t.primary}50`, color: t.primary, background: `${t.primary}0d` }}
-                    >
-                      <span className="material-symbols-outlined text-[14px]">add</span>
-                      Agregar
-                    </button>
-                  </>
-                )}
-              </div>
+                  </div>
+                  <span
+                    className={`shrink-0 inline-flex items-center gap-1 px-3.5 py-2 rounded-full ${TXT.micro} font-bold shadow-sm`}
+                    style={{ background: t.primary, color: t.onPrimary }}
+                  >
+                    <span className="material-symbols-outlined text-[15px]">add</span>
+                    Agregar
+                  </span>
+                </button>
+              )
             ) : (
               <div className="space-y-3">
                 <div>
@@ -1189,7 +1198,7 @@ export function CartPanel({
             )}
           </div>
 
-          {faltantes.length > 0 && (
+          {editandoDatos && faltantes.length > 0 && (
             <p className={`${TXT.small} font-semibold text-center`} style={{ color: t.onSurfaceVariant }}>
               Para confirmar falta: {faltantes.join(', ')}.
             </p>
@@ -1270,11 +1279,13 @@ export function CartPanel({
           ) : (
             <button
               onClick={() => {
-                if (!telefono) return;
+                if (faltaNombre || faltaCelular || faltaDireccion || !telefono) {
+                  setEditandoDatos(true);
+                  return;
+                }
                 setConfirmandoEnvio(true);
               }}
-              disabled={faltaNombre || faltaCelular || faltaDireccion}
-              className={`w-full py-4 rounded-full font-bold ${TXT.lead} shadow-md hover:brightness-110 active:scale-95 transition-all flex items-center justify-center gap-2 uppercase disabled:opacity-50 disabled:pointer-events-none`}
+              className={`w-full py-4 rounded-full font-bold ${TXT.lead} shadow-md hover:brightness-110 active:scale-95 transition-all flex items-center justify-center gap-2 uppercase`}
               style={{ backgroundColor: t.primary, color: t.onPrimary }}
             >
               <span className={`material-symbols-outlined ${ICON.md}`}>chat</span>
