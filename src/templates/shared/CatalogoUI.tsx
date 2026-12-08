@@ -225,36 +225,36 @@ export function ProductGrid({
                 Consultar precio
               </button>
             ) : (
-            <div className="flex justify-between items-center mt-auto">
-              <span className={`font-extrabold ${TXT.lead}`} style={{ color: t.primary }}>
-                {product.presentaciones?.length ? <span className={`block ${TXT.micro} font-semibold`} style={{ color: t.onSurfaceVariant }}>Desde</span> : null}
-                {product.sinPrecio ? <span className={`${TXT.small} font-bold`}>Consultar precio</span> : soles(product.price)}
-                {!product.sinPrecio && product.priceAnterior && (
-                  <span className={`block ${TXT.micro} font-medium line-through`} style={{ color: t.onSurfaceVariant }}>{soles(product.priceAnterior)}</span>
-                )}
-                <OtrosPrecios producto={product} t={t} className={TXT.micro} />
-                <IgvTag t={t} p={product} />
-              </span>
-              {/* Un servicio no se "agrega": se consulta desde su ficha (el tap en la tarjeta ya la abre). */}
-              {product.reservable && (
-                <button
-                  type="button"
-                  onClick={(e) => { e.stopPropagation(); onSelect(product); }}
-                  className={`px-3 py-1.5 rounded-full font-bold ${TXT.small} bg-[#f39c12] text-white active:scale-95 transition-transform`}
-                >
-                  Reservar
-                </button>
-              )}
-              {product.agotado && !product.reservable && (
-                <span className={`px-2.5 py-1 rounded-full font-bold ${TXT.small} bg-gray-100 text-gray-400`}>
-                  Agotado
+              <div className="flex justify-between items-center mt-auto">
+                <span className={`font-extrabold ${TXT.lead}`} style={{ color: t.primary }}>
+                  {product.presentaciones?.length ? <span className={`block ${TXT.micro} font-semibold`} style={{ color: t.onSurfaceVariant }}>Desde</span> : null}
+                  {product.sinPrecio ? <span className={`${TXT.small} font-bold`}>Consultar precio</span> : soles(product.price)}
+                  {!product.sinPrecio && product.priceAnterior && (
+                    <span className={`block ${TXT.micro} font-medium line-through`} style={{ color: t.onSurfaceVariant }}>{soles(product.priceAnterior)}</span>
+                  )}
+                  <OtrosPrecios producto={product} t={t} className={TXT.micro} />
+                  <IgvTag t={t} p={product} />
                 </span>
-              )}
-              {!soloConsulta(product) && (
-                // Con medidas, el "+" agrega la más chica (la del precio "Desde"); para otra medida se toca el producto.
-                <AddButton t={t} nombre={product.name} onAdd={() => onAdd(product)} />
-              )}
-            </div>
+                {/* Un servicio no se "agrega": se consulta desde su ficha (el tap en la tarjeta ya la abre). */}
+                {product.reservable && (
+                  <button
+                    type="button"
+                    onClick={(e) => { e.stopPropagation(); onSelect(product); }}
+                    className={`px-3 py-1.5 rounded-full font-bold ${TXT.small} bg-[#f39c12] text-white active:scale-95 transition-transform`}
+                  >
+                    Reservar
+                  </button>
+                )}
+                {product.agotado && !product.reservable && (
+                  <span className={`px-2.5 py-1 rounded-full font-bold ${TXT.small} bg-gray-100 text-gray-400`}>
+                    Agotado
+                  </span>
+                )}
+                {!soloConsulta(product) && (
+                  // Con medidas, el "+" agrega la más chica (la del precio "Desde"); para otra medida se toca el producto.
+                  <AddButton t={t} nombre={product.name} onAdd={() => onAdd(product)} />
+                )}
+              </div>
             )}
           </div>
         </div>
@@ -375,7 +375,7 @@ export function CombosCarrusel({
                       </span>
                     )}
                     <OtrosPrecios producto={product} t={t} className={TXT.micro} />
-                <IgvTag t={t} p={product} />
+                    <IgvTag t={t} p={product} />
                   </div>
                   {!soloConsulta(product) && (
                     <AddButton t={t} nombre={product.name} onAdd={() => onAdd(product)} />
@@ -655,179 +655,179 @@ export function ProductModal({
 
         <div ref={contenedor} className="flex-1 min-h-0 overflow-y-auto">
           <div className="md:max-w-6xl md:mx-auto md:px-8 md:pt-8">
-        <nav className="hidden md:flex items-center gap-2 mb-5 pr-12 text-sm font-semibold" style={{ color: t.onSurfaceVariant }} aria-label="Ruta">
-          <button type="button" onClick={onClose} className="inline-flex items-center gap-1 hover:underline" style={{ color: t.primary }}>
-            <span className="material-symbols-outlined text-[16px]">storefront</span>
-            Ver tienda completa
-          </button>
-          {producto.category && (<><span aria-hidden="true">›</span><span className="capitalize">{producto.category}</span></>)}
-          <span aria-hidden="true">›</span>
-          <span className="truncate max-w-[40ch]" style={{ color: t.onSurface }}>{producto.name}</span>
-        </nav>
+            <nav className="hidden md:flex items-center gap-2 mb-5 pr-12 text-sm font-semibold" style={{ color: t.onSurfaceVariant }} aria-label="Ruta">
+              <button type="button" onClick={onClose} className="inline-flex items-center gap-1 hover:underline" style={{ color: t.primary }}>
+                <span className="material-symbols-outlined text-[16px]">storefront</span>
+                Ver tienda completa
+              </button>
+              {producto.category && (<><span aria-hidden="true">›</span><span className="capitalize">{producto.category}</span></>)}
+              <span aria-hidden="true">›</span>
+              <span className="truncate max-w-[40ch]" style={{ color: t.onSurface }}>{producto.name}</span>
+            </nav>
 
-        <div className="md:grid md:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] md:gap-12 md:items-start">
-          {/* Galería: la foto se ve ENTERA (contain, con la misma foto desenfocada de fondo) y se puede deslizar a los lados.
+            <div className="md:grid md:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] md:gap-12 md:items-start">
+              {/* Galería: la foto se ve ENTERA (contain, con la misma foto desenfocada de fondo) y se puede deslizar a los lados.
               Las miniaturas van debajo en celular y en una columna a la izquierda en escritorio. */}
-          <div className="w-full md:flex md:gap-4 md:sticky md:top-6">
-            <div
-              className="w-full aspect-square md:flex-1 md:min-w-0 md:rounded-2xl relative overflow-hidden touch-pan-y"
-              style={{ background: t.surfaceContainerLow }}
-              onTouchStart={(e) => { swipeFoto.current = e.touches[0].clientX; }}
-              onClick={() => setVisor(true)}
-              onMouseMove={moverZoom}
-              onMouseLeave={quitarZoom}
-              role="button"
-              aria-label={`Ver la foto de ${producto.name} en grande`}
-              onTouchEnd={(e) => {
-                if (swipeFoto.current === null || fotos.length < 2) return;
-                const dx = e.changedTouches[0].clientX - swipeFoto.current;
-                swipeFoto.current = null;
-                if (Math.abs(dx) > 40) irAFoto((dx < 0 ? fotoActiva + 1 : fotoActiva - 1 + fotos.length) % fotos.length);
-              }}
-            >
-              <img aria-hidden alt="" src={fotos[fotoActiva] ?? producto.image} className="absolute inset-0 w-full h-full object-cover scale-110 blur-2xl opacity-60" />
-              <img ref={fotoZoomRef} className="relative w-full h-full object-contain md:cursor-zoom-in transition-transform duration-150 ease-out will-change-transform" alt={producto.name} src={fotos[fotoActiva] ?? producto.image} />
-              <span className="absolute bottom-2 left-3 w-8 h-8 rounded-full bg-black/55 text-white flex items-center justify-center pointer-events-none md:hidden" aria-hidden="true">
-                <span className={`material-symbols-outlined ${ICON.sm}`}>zoom_in</span>
-              </span>
-              {fotos.length > 1 && (
-                <span className="absolute bottom-2 right-3 text-[11px] font-bold px-2 py-0.5 rounded-full bg-black/55 text-white">
-                  {fotoActiva + 1} / {fotos.length}
-                </span>
-              )}
-            </div>
-            {fotos.length > 1 && (
-              <div className="flex justify-center gap-2 px-4 pt-3 overflow-x-auto hide-scrollbar md:order-first md:flex-col md:justify-start md:gap-3 md:px-0 md:pt-0 md:overflow-x-visible md:overflow-y-auto md:max-h-[560px]" style={{ scrollbarWidth: 'none' }}>
-                {fotos.map((foto, i) => (
-                  <button
-                    key={i}
-                    type="button"
-                    onClick={() => irAFoto(i)}
-                    aria-label={`Ver foto ${i + 1} de ${producto.name}`}
-                    aria-current={fotoActiva === i}
-                    className="w-14 h-14 md:w-16 md:h-16 rounded-lg overflow-hidden border-2 shrink-0 transition-all active:scale-95"
-                    style={{ borderColor: fotoActiva === i ? t.primary : `${t.outlineVariant}`, opacity: fotoActiva === i ? 1 : 0.75, background: t.surfaceContainerLow }}
-                  >
-                    <img src={foto} className="w-full h-full object-contain" alt="" />
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
-
-          <div className="max-w-2xl mx-auto px-5 pt-5 pb-2 md:max-w-none md:mx-0 md:px-0 md:pt-0 md:pb-6">
-            {producto.esCombo && (
-              <div className="mb-2">
-                <span className="bg-gradient-to-r from-amber-500 to-orange-500 text-white text-[11px] font-black px-2.5 py-1 rounded-lg shadow-sm inline-flex items-center gap-1">
-                  <span>🔥</span> COMBO / PACK
-                </span>
-              </div>
-            )}
-            <div className="flex items-start justify-between gap-3">
-              <h2 className={`font-bold ${TXT.title} md:text-3xl md:leading-tight`} style={{ color: t.onSurface }}>{producto.name}</h2>
-              <BotonFavorito producto={producto} grande className="shrink-0 border" />
-            </div>
-
-            {/* Precio destacado (solo escritorio: en celular el precio va en la barra de abajo). */}
-            <div className="hidden md:flex items-baseline gap-3 flex-wrap mt-4 pt-4 border-t" style={{ borderColor: `${t.outlineVariant}80` }}>
-              <span className="text-4xl font-black" style={{ color: t.primary }}>{precioTexto}</span>
-              <IgvTag t={t} p={producto} className="self-center" />
-              {enOferta && (
-                <>
-                  <span className="text-lg font-medium line-through" style={{ color: t.onSurfaceVariant }}>{soles(anteriorTotal)}</span>
-                  <span className="text-xs font-black px-2 py-1 rounded-md bg-red-100 text-red-700">-{pctOferta}%</span>
-                </>
-              )}
-              {otrosPrecios && (
-                <span className="basis-full text-lg font-bold" style={{ color: t.onSurfaceVariant }}>{otrosPrecios}</span>
-              )}
-            </div>
-
-            {producto.desc && (
-              <p className={`${TXT.body} mt-2 md:mt-4 leading-relaxed whitespace-pre-line`} style={{ color: t.onSurfaceVariant }}>{producto.desc}</p>
-            )}
-
-            {/* Presentaciones: el cliente elige la cantidad (100 g, 250 g, 1 kg…) y el precio cambia. */}
-            {producto.presentaciones && producto.presentaciones.length > 0 && (
-              <div className="mt-6">
-                <h3 className={`font-bold ${TXT.body} mb-2`} style={{ color: t.onSurface }}>Elige la cantidad</h3>
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-                  {producto.presentaciones.map((x) => {
-                    const activa = medida?.label === x.label;
-                    const ahorro = ahorros[x.label];
-                    return (
+              <div className="w-full md:flex md:gap-4 md:sticky md:top-6">
+                <div
+                  className="w-full aspect-square md:flex-1 md:min-w-0 md:rounded-2xl relative overflow-hidden touch-pan-y"
+                  style={{ background: t.surfaceContainerLow }}
+                  onTouchStart={(e) => { swipeFoto.current = e.touches[0].clientX; }}
+                  onClick={() => setVisor(true)}
+                  onMouseMove={moverZoom}
+                  onMouseLeave={quitarZoom}
+                  role="button"
+                  aria-label={`Ver la foto de ${producto.name} en grande`}
+                  onTouchEnd={(e) => {
+                    if (swipeFoto.current === null || fotos.length < 2) return;
+                    const dx = e.changedTouches[0].clientX - swipeFoto.current;
+                    swipeFoto.current = null;
+                    if (Math.abs(dx) > 40) irAFoto((dx < 0 ? fotoActiva + 1 : fotoActiva - 1 + fotos.length) % fotos.length);
+                  }}
+                >
+                  <img aria-hidden alt="" src={fotos[fotoActiva] ?? producto.image} className="absolute inset-0 w-full h-full object-cover scale-110 blur-2xl opacity-60" />
+                  <img ref={fotoZoomRef} className="relative w-full h-full object-contain md:cursor-zoom-in transition-transform duration-150 ease-out will-change-transform" alt={producto.name} src={fotos[fotoActiva] ?? producto.image} />
+                  <span className="absolute bottom-2 left-3 w-8 h-8 rounded-full bg-black/55 text-white flex items-center justify-center pointer-events-none md:hidden" aria-hidden="true">
+                    <span className={`material-symbols-outlined ${ICON.sm}`}>zoom_in</span>
+                  </span>
+                  {fotos.length > 1 && (
+                    <span className="absolute bottom-2 right-3 text-[11px] font-bold px-2 py-0.5 rounded-full bg-black/55 text-white">
+                      {fotoActiva + 1} / {fotos.length}
+                    </span>
+                  )}
+                </div>
+                {fotos.length > 1 && (
+                  <div className="flex justify-center gap-2 px-4 pt-3 overflow-x-auto hide-scrollbar md:order-first md:flex-col md:justify-start md:gap-3 md:px-0 md:pt-0 md:overflow-x-visible md:overflow-y-auto md:max-h-[560px]" style={{ scrollbarWidth: 'none' }}>
+                    {fotos.map((foto, i) => (
                       <button
-                        key={x.label}
+                        key={i}
                         type="button"
-                        onClick={() => elegirMedida(x)}
-                        aria-pressed={activa}
-                        className="rounded-xl px-3 py-2.5 text-left border-2 transition-colors active:scale-[0.98]"
-                        style={{ borderColor: activa ? t.primary : `${t.outlineVariant}80`, background: activa ? `${t.primary}14` : t.surface, color: t.onSurface }}
+                        onClick={() => irAFoto(i)}
+                        aria-label={`Ver foto ${i + 1} de ${producto.name}`}
+                        aria-current={fotoActiva === i}
+                        className="w-14 h-14 md:w-16 md:h-16 rounded-lg overflow-hidden border-2 shrink-0 transition-all active:scale-95"
+                        style={{ borderColor: fotoActiva === i ? t.primary : `${t.outlineVariant}`, opacity: fotoActiva === i ? 1 : 0.75, background: t.surfaceContainerLow }}
                       >
-                        <span className={`flex items-center justify-between gap-1 font-extrabold ${TXT.body}`}>
-                          {x.label}
-                          {x.promo && <span className="text-[10px] font-black px-1.5 py-0.5 rounded-md bg-gradient-to-r from-amber-500 to-orange-500 text-white shrink-0">🔥 PROMO</span>}
-                        </span>
-                        <span className={`block font-bold ${TXT.body}`} style={{ color: t.primary }}>{soles(x.price)}</span>
-                    {x.preciosMoneda && (
-                      <span className="block text-[11px] font-semibold leading-tight" style={{ color: t.onSurfaceVariant }}>{textoOtrosPrecios(x.preciosMoneda)}</span>
-                    )}
-                        {ahorro && (
-                          <span className="block text-[10px] font-bold leading-tight mt-0.5 text-green-700">
-                            Ahorras {soles(ahorro.ahorro)} · {soles(ahorro.porUnidad)} c/u
-                          </span>
-                        )}
+                        <img src={foto} className="w-full h-full object-contain" alt="" />
                       </button>
-                    );
-                  })}
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              <div className="max-w-2xl mx-auto px-5 pt-5 pb-2 md:max-w-none md:mx-0 md:px-0 md:pt-0 md:pb-6">
+                {producto.esCombo && (
+                  <div className="mb-2">
+                    <span className="bg-gradient-to-r from-amber-500 to-orange-500 text-white text-[11px] font-black px-2.5 py-1 rounded-lg shadow-sm inline-flex items-center gap-1">
+                      <span>🔥</span> COMBO / PACK
+                    </span>
+                  </div>
+                )}
+                <div className="flex items-start justify-between gap-3">
+                  <h2 className={`font-bold ${TXT.title} md:text-3xl md:leading-tight`} style={{ color: t.onSurface }}>{producto.name}</h2>
+                  <BotonFavorito producto={producto} grande className="shrink-0 border" />
+                </div>
+
+                {/* Precio destacado (solo escritorio: en celular el precio va en la barra de abajo). */}
+                <div className="hidden md:flex items-baseline gap-3 flex-wrap mt-4 pt-4 border-t" style={{ borderColor: `${t.outlineVariant}80` }}>
+                  <span className="text-4xl font-black" style={{ color: t.primary }}>{precioTexto}</span>
+                  <IgvTag t={t} p={producto} className="self-center" />
+                  {enOferta && (
+                    <>
+                      <span className="text-lg font-medium line-through" style={{ color: t.onSurfaceVariant }}>{soles(anteriorTotal)}</span>
+                      <span className="text-xs font-black px-2 py-1 rounded-md bg-red-100 text-red-700">-{pctOferta}%</span>
+                    </>
+                  )}
+                  {otrosPrecios && (
+                    <span className="basis-full text-lg font-bold" style={{ color: t.onSurfaceVariant }}>{otrosPrecios}</span>
+                  )}
+                </div>
+
+                {producto.desc && (
+                  <p className={`${TXT.body} mt-2 md:mt-4 leading-relaxed whitespace-pre-line`} style={{ color: t.onSurfaceVariant }}>{producto.desc}</p>
+                )}
+
+                {/* Presentaciones: el cliente elige la cantidad (100 g, 250 g, 1 kg…) y el precio cambia. */}
+                {producto.presentaciones && producto.presentaciones.length > 0 && (
+                  <div className="mt-6">
+                    <h3 className={`font-bold ${TXT.body} mb-2`} style={{ color: t.onSurface }}>Elige la cantidad</h3>
+                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                      {producto.presentaciones.map((x) => {
+                        const activa = medida?.label === x.label;
+                        const ahorro = ahorros[x.label];
+                        return (
+                          <button
+                            key={x.label}
+                            type="button"
+                            onClick={() => elegirMedida(x)}
+                            aria-pressed={activa}
+                            className="rounded-xl px-3 py-2.5 text-left border-2 transition-colors active:scale-[0.98]"
+                            style={{ borderColor: activa ? t.primary : `${t.outlineVariant}80`, background: activa ? `${t.primary}14` : t.surface, color: t.onSurface }}
+                          >
+                            <span className={`flex items-center justify-between gap-1 font-extrabold ${TXT.body}`}>
+                              {x.label}
+                              {x.promo && <span className="text-[10px] font-black px-1.5 py-0.5 rounded-md bg-gradient-to-r from-amber-500 to-orange-500 text-white shrink-0">🔥 PROMO</span>}
+                            </span>
+                            <span className={`block font-bold ${TXT.body}`} style={{ color: t.primary }}>{soles(x.price)}</span>
+                            {x.preciosMoneda && (
+                              <span className="block text-[11px] font-semibold leading-tight" style={{ color: t.onSurfaceVariant }}>{textoOtrosPrecios(x.preciosMoneda)}</span>
+                            )}
+                            {ahorro && (
+                              <span className="block text-[10px] font-bold leading-tight mt-0.5 text-green-700">
+                                Ahorras {soles(ahorro.ahorro)} · {soles(ahorro.porUnidad)} c/u
+                              </span>
+                            )}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+
+                {/* Compra en escritorio: cantidad y botón junto a los datos (en celular van en la barra fija de abajo). */}
+                <div className="hidden md:flex items-center gap-4 flex-wrap mt-8">
+                  {controlCantidad}
+                  {botonCompra}
                 </div>
               </div>
-            )}
+            </div>
 
-            {/* Compra en escritorio: cantidad y botón junto a los datos (en celular van en la barra fija de abajo). */}
-            <div className="hidden md:flex items-center gap-4 flex-wrap mt-8">
+            {sugeridos.length > 0 && (
+              <div className="max-w-2xl mx-auto px-5 mt-8 pb-6 md:max-w-none md:px-0 md:mt-14 md:pb-12">
+                <h3 className={`font-black uppercase italic tracking-tight mb-4 ${TXT.title}`} style={{ color: t.onBackground }}>
+                  También te puede interesar
+                </h3>
+                <ProductGrid t={t} productos={sugeridos} onSelect={(p) => onSelect?.(p)} onAdd={onAdd} />
+              </div>
+            )}
+            {sugeridos.length === 0 && <div className="pb-6 md:pb-10" />}
+          </div>
+        </div>
+
+        {/* Barra de compra fija: solo celular. */}
+        <div
+          className="md:hidden shrink-0 px-4 py-3.5 flex justify-center"
+          style={{ background: `${t.surface}F5`, backdropFilter: 'blur(12px)', borderTop: `1px solid ${t.outlineVariant}40` }}
+        >
+          {/* flex-wrap: si el precio (con otras monedas) + cantidad + botón no caben en una línea, la cantidad y el botón pasan
+            a la siguiente en vez de salirse de la pantalla y cortar "Agregar". */}
+          <div className="w-full max-w-2xl flex flex-wrap items-center justify-between gap-x-2 gap-y-2 sm:gap-x-4 px-1">
+            <span className="font-black text-lg sm:text-xl min-w-0" style={{ color: t.primary }}>
+              {precioTexto}
+              {producto.conIgv && !producto.sinPrecio && <span className="block text-[10px] font-semibold leading-none mt-0.5" style={{ color: t.onSurfaceVariant }}>IGV incluido</span>}
+              {enOferta && (
+                <span className="ml-2 text-sm font-medium line-through" style={{ color: t.onSurfaceVariant }}>{soles(anteriorTotal)}</span>
+              )}
+              {otrosPrecios && (
+                <span className="block text-xs font-semibold" style={{ color: t.onSurfaceVariant }}>{otrosPrecios}</span>
+              )}
+            </span>
+            <div className="flex items-center gap-2 ml-auto shrink-0">
               {controlCantidad}
               {botonCompra}
             </div>
           </div>
         </div>
-
-        {sugeridos.length > 0 && (
-          <div className="max-w-2xl mx-auto px-5 mt-8 pb-6 md:max-w-none md:px-0 md:mt-14 md:pb-12">
-            <h3 className={`font-black uppercase italic tracking-tight mb-4 ${TXT.title}`} style={{ color: t.onBackground }}>
-              También te puede interesar
-            </h3>
-            <ProductGrid t={t} productos={sugeridos} onSelect={(p) => onSelect?.(p)} onAdd={onAdd} />
-          </div>
-        )}
-        {sugeridos.length === 0 && <div className="pb-6 md:pb-10" />}
-          </div>
-        </div>
-
-      {/* Barra de compra fija: solo celular. */}
-      <div
-        className="md:hidden shrink-0 px-4 py-3.5 flex justify-center"
-        style={{ background: `${t.surface}F5`, backdropFilter: 'blur(12px)', borderTop: `1px solid ${t.outlineVariant}40` }}
-      >
-        {/* flex-wrap: si el precio (con otras monedas) + cantidad + botón no caben en una línea, la cantidad y el botón pasan
-            a la siguiente en vez de salirse de la pantalla y cortar "Agregar". */}
-        <div className="w-full max-w-2xl flex flex-wrap items-center justify-between gap-x-2 gap-y-2 sm:gap-x-4 px-1">
-          <span className="font-black text-lg sm:text-xl min-w-0" style={{ color: t.primary }}>
-            {precioTexto}
-            {producto.conIgv && !producto.sinPrecio && <span className="block text-[10px] font-semibold leading-none mt-0.5" style={{ color: t.onSurfaceVariant }}>IGV incluido</span>}
-            {enOferta && (
-              <span className="ml-2 text-sm font-medium line-through" style={{ color: t.onSurfaceVariant }}>{soles(anteriorTotal)}</span>
-            )}
-            {otrosPrecios && (
-              <span className="block text-xs font-semibold" style={{ color: t.onSurfaceVariant }}>{otrosPrecios}</span>
-            )}
-          </span>
-          <div className="flex items-center gap-2 ml-auto shrink-0">
-            {controlCantidad}
-            {botonCompra}
-          </div>
-        </div>
-      </div>
       </div>
     </div>
   );
@@ -858,6 +858,8 @@ export function CartPanel({
   /** Cómo entrega la tienda: 'ambos' deja elegir (de siempre); 'delivery'/'recojo' fuerza esa sola opción y esconde el selector. */
   entregaDisponible?: 'delivery' | 'recojo' | 'ambos';
 }) {
+  const { cliente, guardarCliente: guardarEnCuenta } = useCustomerSession();
+  const { user } = useAuth();
   const [pagando, setPagando] = React.useState(false);
   // «Usar mi ubicación»: en Pucallpa muchas direcciones son «jirón tal, frente al colegio»; con el punto del GPS el repartidor llega.
   // Se agrega a la dirección un enlace de Google Maps (la tienda lo abre con un toque). Solo se envía a la tienda, al confirmar.
@@ -870,16 +872,16 @@ export function CartPanel({
   const [entrega, setEntrega] = React.useState<'delivery' | 'recojo'>(entregaDisponible === 'recojo' ? 'recojo' : 'delivery');
   const [direccion, setDireccion] = React.useState('');
   const [celular, setCelular] = React.useState('');
+  const [editandoDatos, setEditandoDatos] = React.useState(false);
 
-  // Si ya pidió antes, se le rellenan el nombre y el celular (se leen recién en el navegador, no en el servidor).
+  // Si ya pidió antes o tiene datos en su cuenta, se rellenan nombre, celular y dirección.
   React.useEffect(() => {
     const previo = leerCliente();
-    if (previo) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      setNombre((n) => n || previo.nombre);
-      setCelular((c) => c || previo.telefono);
-    }
-  }, []);
+    const nombreCuenta = user?.user_metadata?.name || user?.user_metadata?.full_name || '';
+    setNombre((n) => n || cliente?.nombre || previo?.nombre || nombreCuenta);
+    setCelular((c) => c || cliente?.telefono || previo?.telefono || '');
+    setDireccion((d) => d || cliente?.direccion || '');
+  }, [cliente, user]);
 
   const telefono = normalizarCelular(celular);
   const usarUbicacion = () => {
@@ -1011,51 +1013,6 @@ export function CartPanel({
           </div>
 
           <div className="space-y-3 pt-1">
-            <div>
-              <label htmlFor="carrito-nombre" className={`block ${TXT.micro} font-bold uppercase mb-1`} style={{ color: t.onSurfaceVariant }}>
-                Tu nombre
-              </label>
-              <input
-                id="carrito-nombre"
-                type="text"
-                value={nombre}
-                onChange={(e) => setNombre(e.target.value)}
-                placeholder="¿A nombre de quién va el pedido?"
-                className={`w-full border rounded-xl px-3 py-2.5 ${TXT.small} font-semibold focus:outline-none`}
-                style={{ borderColor: `${t.outlineVariant}80`, background: t.surface, color: t.onSurface }}
-              />
-            </div>
-
-            <div>
-              <label htmlFor="carrito-celular" className={`block ${TXT.micro} font-bold uppercase mb-1`} style={{ color: t.onSurfaceVariant }}>
-                Tu celular
-              </label>
-              <input
-                id="carrito-celular"
-                type="tel"
-                inputMode="numeric"
-                value={celular}
-                onChange={(e) => setCelular(e.target.value)}
-                onBlur={() => setCelularTocado(true)}
-                aria-invalid={celularInvalido}
-                aria-describedby="carrito-celular-ayuda"
-                placeholder="9XX XXX XXX"
-                className={`w-full border rounded-xl px-3 py-2.5 ${TXT.small} font-semibold focus:outline-none`}
-                style={{ borderColor: celularInvalido ? '#dc2626' : `${t.outlineVariant}80`, background: t.surface, color: t.onSurface }}
-              />
-              {/* Antes el boton quedaba apagado sin decir por que: quien ponia un
-                  numero que no era un celular no sabia que era eso lo que fallaba. */}
-              <p
-                id="carrito-celular-ayuda"
-                className={`${TXT.micro} mt-1 text-left`}
-                style={{ color: celularInvalido ? '#dc2626' : t.onSurfaceVariant }}
-              >
-                {celularInvalido
-                  ? 'Ese número no es válido. Escribe un celular peruano real: 9 dígitos que empiecen con 9 (ej. 987 654 321).'
-                  : 'Pon un número de celular real: te avisamos de tu pedido por WhatsApp a este número.'}
-              </p>
-            </div>
-
             {entregaDisponible === 'ambos' && (
               <div className="flex gap-2">
                 {(['delivery', 'recojo'] as const).map((opcion) => (
@@ -1076,31 +1033,124 @@ export function CartPanel({
               </div>
             )}
 
-            {entrega === 'delivery' && (
-              <div>
-                <label htmlFor="carrito-direccion" className={`block ${TXT.micro} font-bold uppercase mb-1`} style={{ color: t.onSurfaceVariant }}>
-                  Dirección de entrega
-                </label>
-                <input
-                  id="carrito-direccion"
-                  type="text"
-                  value={direccion}
-                  onChange={(e) => setDireccion(e.target.value)}
-                  placeholder="Calle, número, referencia"
-                  className={`w-full border rounded-xl px-3 py-2.5 ${TXT.small} font-semibold focus:outline-none`}
-                  style={{ borderColor: `${t.outlineVariant}80`, background: t.surface, color: t.onSurface }}
-                />
+            {!faltaNombre && !faltaCelular && !faltaDireccion && !editandoDatos ? (
+              <div
+                className="flex items-start justify-between gap-3 p-3.5 rounded-2xl border"
+                style={{ background: t.surface, borderColor: `${t.outlineVariant}60` }}
+              >
+                <div className="min-w-0 space-y-0.5 text-left">
+                  <p className={`font-bold ${TXT.small} truncate`} style={{ color: t.onSurface }}>
+                    {nombre} · {telefono}
+                  </p>
+                  {entrega === 'delivery' ? (
+                    <p className={`${TXT.micro} line-clamp-2`} style={{ color: t.onSurfaceVariant }}>
+                      {direccion}
+                    </p>
+                  ) : (
+                    <p className={TXT.micro} style={{ color: t.onSurfaceVariant }}>
+                      Recojo en tienda
+                    </p>
+                  )}
+                </div>
                 <button
                   type="button"
-                  onClick={usarUbicacion}
-                  disabled={ubicando}
-                  className={`mt-2 inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 ${TXT.small} font-bold active:scale-95 transition-all disabled:opacity-60`}
-                  style={{ borderColor: `${t.primary}66`, color: t.primary, background: `${t.primary}0d` }}
+                  onClick={() => setEditandoDatos(true)}
+                  className={`shrink-0 inline-flex items-center gap-1 px-3 py-1.5 rounded-full ${TXT.micro} font-bold border active:scale-95 transition-all`}
+                  style={{ borderColor: `${t.primary}50`, color: t.primary, background: `${t.primary}0d` }}
                 >
-                  <span className={`material-symbols-outlined ${ICON.md}`}>my_location</span>
-                  {ubicando ? 'Ubicándote…' : 'Usar mi ubicación'}
+                  <span className="material-symbols-outlined text-[14px]">edit</span>
+                  Editar info
                 </button>
-                {ubicMsg && <p className={`${TXT.micro} mt-1.5 leading-snug`} style={{ color: t.onSurfaceVariant }}>{ubicMsg}</p>}
+              </div>
+            ) : (
+              <div className="space-y-3">
+                <div>
+                  <label htmlFor="carrito-nombre" className={`block ${TXT.micro} font-bold uppercase mb-1`} style={{ color: t.onSurfaceVariant }}>
+                    Tu nombre
+                  </label>
+                  <input
+                    id="carrito-nombre"
+                    type="text"
+                    value={nombre}
+                    onChange={(e) => setNombre(e.target.value)}
+                    placeholder="¿A nombre de quién va el pedido?"
+                    className={`w-full border rounded-xl px-3 py-2.5 ${TXT.small} font-semibold focus:outline-none`}
+                    style={{ borderColor: `${t.outlineVariant}80`, background: t.surface, color: t.onSurface }}
+                  />
+                </div>
+
+                <div>
+                  <label htmlFor="carrito-celular" className={`block ${TXT.micro} font-bold uppercase mb-1`} style={{ color: t.onSurfaceVariant }}>
+                    Tu celular
+                  </label>
+                  <input
+                    id="carrito-celular"
+                    type="tel"
+                    inputMode="numeric"
+                    value={celular}
+                    onChange={(e) => setCelular(e.target.value)}
+                    onBlur={() => setCelularTocado(true)}
+                    aria-invalid={celularInvalido}
+                    aria-describedby="carrito-celular-ayuda"
+                    placeholder="9XX XXX XXX"
+                    className={`w-full border rounded-xl px-3 py-2.5 ${TXT.small} font-semibold focus:outline-none`}
+                    style={{ borderColor: celularInvalido ? '#dc2626' : `${t.outlineVariant}80`, background: t.surface, color: t.onSurface }}
+                  />
+                  {/* Antes el boton quedaba apagado sin decir por que: quien ponia un
+                      numero que no era un celular no sabia que era eso lo que fallaba. */}
+                  <p
+                    id="carrito-celular-ayuda"
+                    className={`${TXT.micro} mt-1 text-left`}
+                    style={{ color: celularInvalido ? '#dc2626' : t.onSurfaceVariant }}
+                  >
+                    {celularInvalido
+                      ? 'Ese número no es válido. Escribe un celular peruano real: 9 dígitos que empiecen con 9 (ej. 987 654 321).'
+                      : 'Pon un número de celular real: te avisamos de tu pedido por WhatsApp a este número.'}
+                  </p>
+                </div>
+
+                {entrega === 'delivery' && (
+                  <div>
+                    <label htmlFor="carrito-direccion" className={`block ${TXT.micro} font-bold uppercase mb-1`} style={{ color: t.onSurfaceVariant }}>
+                      Dirección de entrega
+                    </label>
+                    <input
+                      id="carrito-direccion"
+                      type="text"
+                      value={direccion}
+                      onChange={(e) => setDireccion(e.target.value)}
+                      placeholder="Calle, número, referencia"
+                      className={`w-full border rounded-xl px-3 py-2.5 ${TXT.small} font-semibold focus:outline-none`}
+                      style={{ borderColor: `${t.outlineVariant}80`, background: t.surface, color: t.onSurface }}
+                    />
+                    <button
+                      type="button"
+                      onClick={usarUbicacion}
+                      disabled={ubicando}
+                      className={`mt-2 inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 ${TXT.small} font-bold active:scale-95 transition-all disabled:opacity-60`}
+                      style={{ borderColor: `${t.primary}66`, color: t.primary, background: `${t.primary}0d` }}
+                    >
+                      <span className={`material-symbols-outlined ${ICON.md}`}>my_location</span>
+                      {ubicando ? 'Ubicándote…' : 'Usar mi ubicación'}
+                    </button>
+                    {ubicMsg && <p className={`${TXT.micro} mt-1.5 leading-snug`} style={{ color: t.onSurfaceVariant }}>{ubicMsg}</p>}
+                  </div>
+                )}
+
+                {editandoDatos && !faltaNombre && !faltaCelular && !faltaDireccion && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      guardarCliente({ nombre: nombre.trim(), telefono });
+                      guardarEnCuenta({ nombre: nombre.trim(), telefono, direccion: direccion.trim() });
+                      setEditandoDatos(false);
+                    }}
+                    className={`w-full py-2.5 rounded-xl font-bold ${TXT.small} border active:scale-95 transition-all`}
+                    style={{ borderColor: t.primary, color: t.primary, background: `${t.primary}10` }}
+                  >
+                    Listo, guardar datos
+                  </button>
+                )}
               </div>
             )}
           </div>
@@ -1115,6 +1165,7 @@ export function CartPanel({
               onClick={async () => {
                 if (!telefono || pagando) return;
                 guardarCliente({ nombre: nombre.trim(), telefono });
+                guardarEnCuenta({ nombre: nombre.trim(), telefono, direccion: direccion.trim() });
                 setPagando(true);
                 try { await onPagarOnline({ nombre: nombre.trim(), telefono, entrega, direccion: direccion.trim() }); } finally { setPagando(false); }
               }}
@@ -1130,6 +1181,7 @@ export function CartPanel({
             onClick={() => {
               if (!telefono) return;
               guardarCliente({ nombre: nombre.trim(), telefono });
+              guardarEnCuenta({ nombre: nombre.trim(), telefono, direccion: direccion.trim() });
               onConfirmar({ nombre: nombre.trim(), telefono, entrega, direccion: direccion.trim() });
             }}
             disabled={faltaNombre || faltaCelular || faltaDireccion}
@@ -1335,34 +1387,54 @@ export function ContactPanel({
       </div>
 
       {tarjeta ?? (
-      <div className="p-6 rounded-3xl border shadow-sm space-y-4" style={{ background: t.surface, borderColor: `${t.outlineVariant}40` }}>
-        <h4 className={`font-bold ${TXT.lead} uppercase`} style={{ color: t.onSurface }}>Déjanos un Mensaje</h4>
-        {/* El mensaje se abre en el WhatsApp de la tienda. Antes era un alert de mentira. */}
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            const f = new FormData(e.currentTarget);
-            onEnviar({
-              nombre: String(f.get('nombre') ?? ''),
-              telefono: String(f.get('telefono') ?? ''),
-              mensaje: String(f.get('mensaje') ?? ''),
-            });
-          }}
-          className="space-y-3.5"
-        >
-          {campos.map((f) => (
-            <div key={f.name}>
+        <div className="p-6 rounded-3xl border shadow-sm space-y-4" style={{ background: t.surface, borderColor: `${t.outlineVariant}40` }}>
+          <h4 className={`font-bold ${TXT.lead} uppercase`} style={{ color: t.onSurface }}>Déjanos un Mensaje</h4>
+          {/* El mensaje se abre en el WhatsApp de la tienda. Antes era un alert de mentira. */}
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              const f = new FormData(e.currentTarget);
+              onEnviar({
+                nombre: String(f.get('nombre') ?? ''),
+                telefono: String(f.get('telefono') ?? ''),
+                mensaje: String(f.get('mensaje') ?? ''),
+              });
+            }}
+            className="space-y-3.5"
+          >
+            {campos.map((f) => (
+              <div key={f.name}>
+                <label
+                  htmlFor={`contacto-${f.name}`}
+                  className={`block ${TXT.micro} font-bold uppercase mb-1`}
+                  style={{ color: t.onSurfaceVariant }}
+                >
+                  {f.label}
+                </label>
+                <input
+                  id={`contacto-${f.name}`}
+                  name={f.name}
+                  type={f.type}
+                  required
+                  className={`w-full border rounded-xl px-3 py-2 ${TXT.small} font-semibold focus:outline-none`}
+                  style={{ borderColor: `${t.outlineVariant}80`, background: t.surface, color: t.onSurface }}
+                  onFocus={(e) => (e.target.style.outline = `2px solid ${t.primary}`)}
+                  onBlur={(e) => (e.target.style.outline = 'none')}
+                />
+              </div>
+            ))}
+            <div>
               <label
-                htmlFor={`contacto-${f.name}`}
+                htmlFor="contacto-mensaje"
                 className={`block ${TXT.micro} font-bold uppercase mb-1`}
                 style={{ color: t.onSurfaceVariant }}
               >
-                {f.label}
+                Mensaje o Consulta
               </label>
-              <input
-                id={`contacto-${f.name}`}
-                name={f.name}
-                type={f.type}
+              <textarea
+                id="contacto-mensaje"
+                name="mensaje"
+                rows={3}
                 required
                 className={`w-full border rounded-xl px-3 py-2 ${TXT.small} font-semibold focus:outline-none`}
                 style={{ borderColor: `${t.outlineVariant}80`, background: t.surface, color: t.onSurface }}
@@ -1370,35 +1442,15 @@ export function ContactPanel({
                 onBlur={(e) => (e.target.style.outline = 'none')}
               />
             </div>
-          ))}
-          <div>
-            <label
-              htmlFor="contacto-mensaje"
-              className={`block ${TXT.micro} font-bold uppercase mb-1`}
-              style={{ color: t.onSurfaceVariant }}
+            <button
+              type="submit"
+              className={`w-full py-3 rounded-full font-bold ${TXT.small} shadow-md uppercase active:scale-95 transition-all`}
+              style={{ backgroundColor: t.primary, color: t.onPrimary }}
             >
-              Mensaje o Consulta
-            </label>
-            <textarea
-              id="contacto-mensaje"
-              name="mensaje"
-              rows={3}
-              required
-              className={`w-full border rounded-xl px-3 py-2 ${TXT.small} font-semibold focus:outline-none`}
-              style={{ borderColor: `${t.outlineVariant}80`, background: t.surface, color: t.onSurface }}
-              onFocus={(e) => (e.target.style.outline = `2px solid ${t.primary}`)}
-              onBlur={(e) => (e.target.style.outline = 'none')}
-            />
-          </div>
-          <button
-            type="submit"
-            className={`w-full py-3 rounded-full font-bold ${TXT.small} shadow-md uppercase active:scale-95 transition-all`}
-            style={{ backgroundColor: t.primary, color: t.onPrimary }}
-          >
-            Enviar por WhatsApp
-          </button>
-        </form>
-      </div>
+              Enviar por WhatsApp
+            </button>
+          </form>
+        </div>
       )}
     </div>
   );
@@ -1435,14 +1487,12 @@ export function BottomNav({
   return (
     <nav
       aria-label="Navegación de la tienda"
-      className={`md:hidden fixed inset-x-3 bottom-[max(20px,calc(env(safe-area-inset-bottom)+12px))] z-50 flex items-center justify-center gap-2 pointer-events-none transition-all duration-300 ease-out ${
-        oculto ? 'translate-y-[calc(100%+36px)] opacity-0' : 'translate-y-0 opacity-100'
-      }`}
+      className={`md:hidden fixed inset-x-3 bottom-[max(20px,calc(env(safe-area-inset-bottom)+12px))] z-50 flex items-center justify-center gap-2 pointer-events-none transition-all duration-300 ease-out ${oculto ? 'translate-y-[calc(100%+36px)] opacity-0' : 'translate-y-0 opacity-100'
+        }`}
     >
       <div
-        className={`flex items-stretch flex-1 min-w-0 max-w-[380px] rounded-full overflow-hidden backdrop-blur-md shadow-[0_8px_28px_rgba(0,0,0,0.14)] p-1.5 ${
-          oculto ? 'pointer-events-none' : 'pointer-events-auto'
-        }`}
+        className={`flex items-stretch flex-1 min-w-0 max-w-[380px] rounded-full overflow-hidden backdrop-blur-md shadow-[0_8px_28px_rgba(0,0,0,0.14)] p-1.5 ${oculto ? 'pointer-events-none' : 'pointer-events-auto'
+          }`}
         style={{
           background: `${t.surface}F2`,
           border: `1px solid ${t.outlineVariant}55`,
@@ -1488,9 +1538,8 @@ export function BottomNav({
         type="button"
         onClick={() => { onSelect('perfil'); window.scrollTo({ top: 0 }); }}
         aria-label="Mi Perfil"
-        className={`shrink-0 w-12 h-12 rounded-full flex items-center justify-center overflow-hidden backdrop-blur-md transition-transform duration-150 active:scale-90 ${
-          oculto ? 'pointer-events-none' : 'pointer-events-auto'
-        }`}
+        className={`shrink-0 w-12 h-12 rounded-full flex items-center justify-center overflow-hidden backdrop-blur-md transition-transform duration-150 active:scale-90 ${oculto ? 'pointer-events-none' : 'pointer-events-auto'
+          }`}
         style={{
           background: `${t.surface}F2`,
           border: isProfileActive ? '2px solid #ffffff' : `1px solid ${t.outlineVariant}55`,
