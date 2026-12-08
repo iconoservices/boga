@@ -93,15 +93,20 @@ export async function POST(request: Request) {
   let tieneProductoAfiliado = false;
   const comisionPorId = new Map<string, number>();
   if (afiliadoRef && ids.length > 0) {
-    const { data: afData } = await db
+    const { data: afData, error: afErr } = await db
       .from('products')
-      .select('id,afiliado_activo,afiliado_comision')
+      .select('id,description,afiliado_activo,afiliado_comision')
       .eq('store', slug)
       .in('id', ids);
-    (afData ?? []).forEach((p: any) => {
-      if (p.afiliado_activo === true) {
+    const rows = afErr
+      ? (await db.from('products').select('id,description').eq('store', slug).in('id', ids)).data
+      : afData;
+    (rows ?? []).forEach((p: any) => {
+      const m = String(p.description || '').match(/\[afiliado:(\d+)%?\]/i);
+      const pctTag = m ? parseInt(m[1], 10) : null;
+      if (p.afiliado_activo === true || (pctTag != null && pctTag > 0)) {
         tieneProductoAfiliado = true;
-        comisionPorId.set(String(p.id), Number(p.afiliado_comision) || 15);
+        comisionPorId.set(String(p.id), Number(p.afiliado_comision) || pctTag || 15);
       }
     });
   }

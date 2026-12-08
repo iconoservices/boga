@@ -64,20 +64,27 @@ function CatalogoAfiliadoContent() {
     let vivo = true;
     setCargando(true);
 
-    Promise.all([
+    Promise.allSettled([
       supabase
         .from('stores')
         .select('slug,name,whatsapp,logo_image,status')
         .eq('status', 'active'),
       supabase
         .from('products')
-        .select('id,name,description,price,precio_oferta,oferta_hasta,image,category,store,status,afiliado_activo,afiliado_comision')
-        .eq('afiliado_activo', true),
+        .select('id,name,description,price,image,category,store,status')
+        .ilike('description', '%[afiliado:%')
+        .limit(200),
+      supabase
+        .from('products')
+        .select('id,name,description,price,image,category,store,status,afiliado_activo,afiliado_comision')
+        .eq('afiliado_activo', true)
+        .limit(200),
     ])
-      .then(([resStores, resProds]) => {
+      .then(([resStores, resTag, resCol]) => {
         if (!vivo) return;
+        const storesData = resStores.status === 'fulfilled' ? ((resStores.value as any)?.data || []) : [];
         const map: Record<string, TiendaInfo> = {};
-        (resStores.data || []).forEach((s: any) => {
+        storesData.forEach((s: any) => {
           map[s.slug] = {
             slug: s.slug,
             name: s.name || s.slug,
@@ -87,9 +94,15 @@ function CatalogoAfiliadoContent() {
         });
         setTiendasMap(map);
 
-        const lista = ((resProds.data || []) as ProductoAfiliado[]).filter(
-          (p) => p.status !== 'Inactivo' && map[p.store]
-        );
+        const tagProds = resTag.status === 'fulfilled' ? ((resTag.value as any)?.data || []) : [];
+        const colProds = resCol.status === 'fulfilled' ? ((resCol.value as any)?.data || []) : [];
+        const merged = new Map<string, ProductoAfiliado>();
+        [...tagProds, ...colProds].forEach((p: any) => {
+          if (p && p.id && p.status !== 'Inactivo' && map[p.store]) {
+            merged.set(String(p.id), p);
+          }
+        });
+        const lista = Array.from(merged.values());
         setProductos(lista);
 
         if (initialProductId) {
@@ -418,9 +431,9 @@ function CatalogoAfiliadoContent() {
                 <p className="text-2xl font-black text-emerald-700 mt-1">
                   S/ {precioVigente(productoActivo).toFixed(2)}
                 </p>
-                {productoActivo.description && (
+                {productoActivo.description && productoActivo.description.replace(/\[afiliado:[^\]]*\]/gi, '').trim() && (
                   <p className="text-xs text-slate-600 mt-2 leading-relaxed whitespace-pre-line">
-                    {productoActivo.description}
+                    {productoActivo.description.replace(/\[afiliado:[^\]]*\]/gi, '').trim()}
                   </p>
                 )}
               </div>
