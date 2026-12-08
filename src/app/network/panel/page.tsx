@@ -1292,7 +1292,7 @@ function RevendedorPanelContent() {
               type="button"
               onClick={() => setPestañaActiva('inicio')}
               className={`w-full px-3 py-2.5 rounded-2xl text-xs font-bold flex items-center gap-2.5 transition-all active:scale-[0.98] cursor-pointer text-left ${pestañaActiva === 'inicio'
-                ? 'bg-emerald-600 text-white shadow-sm'
+                ? 'bg-sky-600 text-white shadow-sm'
                 : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
                 }`}
             >
@@ -1330,7 +1330,7 @@ function RevendedorPanelContent() {
                 setPestañaActiva('preview');
               }}
               className={`w-full px-3 py-2.5 rounded-2xl text-xs font-bold flex items-center gap-2.5 transition-all active:scale-[0.98] cursor-pointer text-left ${pestañaActiva === 'preview'
-                ? 'bg-emerald-600 text-white shadow-sm'
+                ? 'bg-sky-600 text-white shadow-sm'
                 : cuentaActiva
                   ? 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
                   : 'text-slate-400 opacity-75 hover:bg-slate-50 hover:opacity-100'
@@ -1384,7 +1384,7 @@ function RevendedorPanelContent() {
               type="button"
               onClick={() => setPestañaActiva('cuenta')}
               className={`w-full px-3 py-2.5 rounded-2xl text-xs font-bold flex items-center gap-2.5 transition-all active:scale-[0.98] cursor-pointer text-left ${pestañaActiva === 'cuenta'
-                ? 'bg-emerald-600 text-white shadow-sm'
+                ? 'bg-sky-600 text-white shadow-sm'
                 : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
                 }`}
             >
@@ -1438,11 +1438,11 @@ function RevendedorPanelContent() {
               style={{ scrollbarWidth: 'none' }}
             >
               {[
-                { key: 'inicio', label: 'Inicio', icon: 'home', activeClass: 'bg-emerald-100 text-emerald-700', requiresAccount: false },
+                { key: 'inicio', label: 'Inicio', icon: 'home', activeClass: 'bg-sky-100 text-sky-700', requiresAccount: false },
                 { key: 'productos', label: 'Productos', icon: 'loyalty', activeClass: 'bg-sky-100 text-sky-700', requiresAccount: false },
-                { key: 'preview', label: 'Tiendas', icon: 'store', activeClass: 'bg-emerald-100 text-emerald-700', requiresAccount: true },
+                { key: 'preview', label: 'Tiendas', icon: 'store', activeClass: 'bg-sky-100 text-sky-700', requiresAccount: true },
                 { key: 'afiliados', label: 'Bonos', icon: 'volunteer_activism', activeClass: 'bg-slate-200 text-slate-800', requiresAccount: true },
-                { key: 'cuenta', label: 'Mi Cuenta', icon: 'account_circle', activeClass: 'bg-emerald-100 text-emerald-700', requiresAccount: false },
+                { key: 'cuenta', label: 'Mi Cuenta', icon: 'account_circle', activeClass: 'bg-sky-100 text-sky-700', requiresAccount: false },
               ].map((tab) => {
                 const isActive = pestañaActiva === tab.key;
                 const locked = tab.requiresAccount && !cuentaActiva;
@@ -1489,14 +1489,14 @@ function RevendedorPanelContent() {
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 lg:gap-8 items-start w-full">
               {/* ── COLUMNA IZQUIERDA: HERO, BIENVENIDA, MÉTRICAS Y BOTONES ── */}
               <div className="lg:col-span-5 lg:sticky lg:top-20 flex flex-col items-start gap-2.5 sm:gap-4 text-left">
-                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-50 border border-sky-200 text-sky-800 text-xs font-bold">
+                  <span className="w-1.5 h-1.5 rounded-full bg-sky-500 animate-pulse" />
                   <span>{user ? `¡Hola, ${nombre || user.user_metadata?.full_name || 'Emprendedor'}! 👋` : 'Oportunidades de Ingresos · Pucallpa'}</span>
                 </div>
 
                 <h2 className="text-xl sm:text-3xl lg:text-4xl font-black text-slate-900 tracking-tight leading-tight">
                   Gana dinero desde tu celular con{' '}
-                  <span className="bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-700 bg-clip-text text-transparent">
+                  <span className="bg-gradient-to-r from-sky-600 via-sky-700 to-blue-800 bg-clip-text text-transparent">
                     Boga Network
                   </span>
                 </h2>
@@ -1557,7 +1557,7 @@ function RevendedorPanelContent() {
                     <button
                       type="button"
                       onClick={() => setPestañaActiva('productos')}
-                      className="w-full py-2.5 sm:py-3.5 px-3 sm:px-6 rounded-xl sm:rounded-2xl bg-gradient-to-r from-emerald-600 via-emerald-600 to-teal-700 hover:from-emerald-700 hover:to-teal-800 text-white font-black text-xs sm:text-sm shadow-md shadow-emerald-600/25 transition flex items-center justify-center gap-1.5 sm:gap-2 cursor-pointer active:scale-95 text-center"
+                      className="w-full py-2.5 sm:py-3.5 px-3 sm:px-6 rounded-xl sm:rounded-2xl bg-gradient-to-r from-sky-600 via-sky-700 to-blue-800 hover:from-sky-700 hover:to-blue-900 text-white font-black text-xs sm:text-sm shadow-md shadow-sky-600/25 transition flex items-center justify-center gap-1.5 sm:gap-2 cursor-pointer active:scale-95 text-center"
                     >
                       <span className="material-symbols-outlined text-[17px] sm:text-[20px]">loyalty</span>
                       <span className="sm:hidden">Productos →</span>
@@ -1570,7 +1570,7 @@ function RevendedorPanelContent() {
                         if (!user) router.push('/login?redirect=/network');
                         else { setPasoRegistro('form'); setModalRegistro(true); }
                       }}
-                      className="w-full py-2.5 sm:py-3.5 px-3 sm:px-6 rounded-xl sm:rounded-2xl bg-gradient-to-r from-emerald-600 via-emerald-600 to-teal-700 hover:from-emerald-700 hover:to-teal-800 text-white font-black text-xs sm:text-sm shadow-md shadow-emerald-600/25 transition flex items-center justify-center gap-1.5 sm:gap-2 cursor-pointer active:scale-95 text-center"
+                      className="w-full py-2.5 sm:py-3.5 px-3 sm:px-6 rounded-xl sm:rounded-2xl bg-gradient-to-r from-sky-600 via-sky-700 to-blue-800 hover:from-sky-700 hover:to-blue-900 text-white font-black text-xs sm:text-sm shadow-md shadow-sky-600/25 transition flex items-center justify-center gap-1.5 sm:gap-2 cursor-pointer active:scale-95 text-center"
                     >
                       <span className="material-symbols-outlined text-[17px] sm:text-[20px]">badge</span>
                       <span className="sm:hidden">Activar →</span>
@@ -1596,22 +1596,22 @@ function RevendedorPanelContent() {
                 {/* Tarjeta de Beneficios y Confianza (solo escritorio para ahorrar espacio en móvil) */}
                 <div className="hidden lg:flex w-full bg-white rounded-3xl p-4 sm:p-5 border border-slate-200/80 shadow-2xs flex-col gap-2.5 mt-1">
                   <div className="flex items-center gap-2 text-slate-900 font-extrabold text-xs">
-                    <span className="w-6 h-6 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center">
+                    <span className="w-6 h-6 rounded-lg bg-sky-100 text-sky-700 flex items-center justify-center">
                       <span className="material-symbols-outlined text-[15px]">verified</span>
                     </span>
                     <span>Beneficios oficiales de la red</span>
                   </div>
                   <ul className="text-xs text-slate-600 space-y-2">
                     <li className="flex items-start gap-2">
-                      <span className="material-symbols-outlined text-emerald-600 text-[16px] shrink-0 mt-0.5">check_circle</span>
+                      <span className="material-symbols-outlined text-sky-600 text-[16px] shrink-0 mt-0.5">check_circle</span>
                       <span>Proveedores con stock verificado en Pucallpa.</span>
                     </li>
                     <li className="flex items-start gap-2">
-                      <span className="material-symbols-outlined text-emerald-600 text-[16px] shrink-0 mt-0.5">check_circle</span>
+                      <span className="material-symbols-outlined text-sky-600 text-[16px] shrink-0 mt-0.5">check_circle</span>
                       <span>Cobros inmediatos por Yape o Plin al entregar.</span>
                     </li>
                     <li className="flex items-start gap-2">
-                      <span className="material-symbols-outlined text-emerald-600 text-[16px] shrink-0 mt-0.5">check_circle</span>
+                      <span className="material-symbols-outlined text-sky-600 text-[16px] shrink-0 mt-0.5">check_circle</span>
                       <span>Comunidad activa con soporte directo por WhatsApp.</span>
                     </li>
                   </ul>
@@ -1778,12 +1778,12 @@ function RevendedorPanelContent() {
             {/* 3. PARTE DE ABAJO UNIFICADA EN UN SOLO ESPACIO: PLAN DE ACCIÓN RÁPIDO */}
             <div className="bg-white rounded-3xl border border-slate-200 p-4 sm:p-5 shadow-2xs">
               <h3 className="text-xs sm:text-sm font-extrabold text-slate-900 mb-3 flex items-center gap-2">
-                <span className="material-symbols-outlined text-emerald-600 text-[18px] sm:text-xl">rocket_launch</span>
+                <span className="material-symbols-outlined text-sky-600 text-[18px] sm:text-xl">rocket_launch</span>
                 <span>Plan de Acción Rápido: Cómo hacer tus primeras ventas hoy</span>
               </h3>
               <div className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-slate-100 text-xs">
                 <div className="py-2.5 md:py-0 md:pr-4 first:pt-0 flex items-start gap-2.5">
-                  <span className="w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-emerald-600 text-white font-extrabold text-[11px] flex items-center justify-center shrink-0 mt-0.5">
+                  <span className="w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-sky-600 text-white font-extrabold text-[11px] flex items-center justify-center shrink-0 mt-0.5">
                     1
                   </span>
                   <div className="min-w-0">
@@ -1798,7 +1798,7 @@ function RevendedorPanelContent() {
                         else if (!tieneTienda) { setPasoRegistro('form'); setModalRegistro(true); }
                         else setPestañaActiva('preview');
                       }}
-                      className="mt-1 text-[11px] font-bold text-emerald-700 hover:underline text-left cursor-pointer"
+                      className="mt-1 text-[11px] font-bold text-sky-700 hover:underline text-left cursor-pointer"
                     >
                       Ir a Mis Tiendas →
                     </button>
@@ -1806,7 +1806,7 @@ function RevendedorPanelContent() {
                 </div>
 
                 <div className="py-2.5 md:py-0 md:px-4 flex items-start gap-2.5">
-                  <span className="w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-emerald-600 text-white font-extrabold text-[11px] flex items-center justify-center shrink-0 mt-0.5">
+                  <span className="w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-sky-600 text-white font-extrabold text-[11px] flex items-center justify-center shrink-0 mt-0.5">
                     2
                   </span>
                   <div className="min-w-0">
@@ -1820,7 +1820,7 @@ function RevendedorPanelContent() {
                         if (!user) router.push('/login?redirect=/network');
                         else setPestañaActiva('productos');
                       }}
-                      className="mt-1 text-[11px] font-bold text-emerald-700 hover:underline text-left cursor-pointer"
+                      className="mt-1 text-[11px] font-bold text-sky-700 hover:underline text-left cursor-pointer"
                     >
                       Compartir ahora →
                     </button>
@@ -1828,7 +1828,7 @@ function RevendedorPanelContent() {
                 </div>
 
                 <div className="py-2.5 md:py-0 md:pl-4 last:pb-0 flex items-start gap-2.5">
-                  <span className="w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-emerald-600 text-white font-extrabold text-[11px] flex items-center justify-center shrink-0 mt-0.5">
+                  <span className="w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-sky-600 text-white font-extrabold text-[11px] flex items-center justify-center shrink-0 mt-0.5">
                     3
                   </span>
                   <div className="min-w-0">
@@ -1841,7 +1841,7 @@ function RevendedorPanelContent() {
                         href={`${origin}/${slugTienda}`}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="mt-1 inline-block text-[11px] font-bold text-emerald-700 hover:underline text-left cursor-pointer"
+                        className="mt-1 inline-block text-[11px] font-bold text-sky-700 hover:underline text-left cursor-pointer"
                       >
                         Ver mi Tienda →
                       </a>
@@ -1852,7 +1852,7 @@ function RevendedorPanelContent() {
                           if (!user) router.push('/login?redirect=/network');
                           else { setPasoRegistro('form'); setModalRegistro(true); }
                         }}
-                        className="mt-1 text-[11px] font-bold text-emerald-700 hover:underline text-left cursor-pointer"
+                        className="mt-1 text-[11px] font-bold text-sky-700 hover:underline text-left cursor-pointer"
                       >
                         Crear mi Tienda →
                       </button>
@@ -1865,22 +1865,22 @@ function RevendedorPanelContent() {
             {/* Tarjeta de Beneficios oficiales en móvil (al final del Home para no empujar las opciones) */}
             <div className="flex lg:hidden w-full bg-white rounded-3xl p-4 border border-slate-200/80 shadow-2xs flex-col gap-2">
               <div className="flex items-center gap-2 text-slate-900 font-extrabold text-xs">
-                <span className="w-6 h-6 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center">
+                <span className="w-6 h-6 rounded-lg bg-sky-100 text-sky-700 flex items-center justify-center">
                   <span className="material-symbols-outlined text-[15px]">verified</span>
                 </span>
                 <span>Beneficios oficiales de la red</span>
               </div>
               <ul className="text-xs text-slate-600 space-y-1.5">
                 <li className="flex items-start gap-2">
-                  <span className="material-symbols-outlined text-emerald-600 text-[15px] shrink-0 mt-0.5">check_circle</span>
+                  <span className="material-symbols-outlined text-sky-600 text-[15px] shrink-0 mt-0.5">check_circle</span>
                   <span>Proveedores con stock verificado en Pucallpa.</span>
                 </li>
                 <li className="flex items-start gap-2">
-                  <span className="material-symbols-outlined text-emerald-600 text-[15px] shrink-0 mt-0.5">check_circle</span>
+                  <span className="material-symbols-outlined text-sky-600 text-[15px] shrink-0 mt-0.5">check_circle</span>
                   <span>Cobros inmediatos por Yape o Plin al entregar.</span>
                 </li>
                 <li className="flex items-start gap-2">
-                  <span className="material-symbols-outlined text-emerald-600 text-[15px] shrink-0 mt-0.5">check_circle</span>
+                  <span className="material-symbols-outlined text-sky-600 text-[15px] shrink-0 mt-0.5">check_circle</span>
                   <span>Comunidad activa con soporte directo por WhatsApp.</span>
                 </li>
               </ul>
@@ -2232,15 +2232,15 @@ function RevendedorPanelContent() {
                                 <button
                                   type="button"
                                   onClick={() => copiarLinkProductoReferido(prod.id)}
-                                  className={`w-full py-1.5 sm:py-2 px-2 sm:px-2.5 rounded-lg sm:rounded-xl font-black text-[11px] sm:text-xs transition flex items-center justify-center gap-1 sm:gap-1.5 cursor-pointer shadow-2xs active:scale-95 ${esCopiado
+                                  className={`w-full py-1.5 sm:py-2 px-1.5 sm:px-2.5 rounded-lg sm:rounded-xl font-black text-[10px] sm:text-xs transition flex items-center justify-center gap-1 sm:gap-1.5 cursor-pointer shadow-2xs active:scale-95 ${esCopiado
                                     ? 'bg-emerald-600 text-white'
                                     : 'bg-sky-600 hover:bg-sky-700 text-white'
                                     }`}
                                 >
-                                  <span className="material-symbols-outlined text-[14px] sm:text-[15px]">
+                                  <span className="material-symbols-outlined text-[13px] sm:text-[15px]">
                                     {esCopiado ? 'check_circle' : 'content_copy'}
                                   </span>
-                                  <span className="truncate sm:hidden">{esCopiado ? '¡Listo!' : 'Copiar'}</span>
+                                  <span className="sm:hidden">{esCopiado ? 'Listo' : 'Copiar'}</span>
                                   <span className="truncate hidden sm:inline">{esCopiado ? '¡Copiado!' : 'Copiar Link'}</span>
                                 </button>
 
