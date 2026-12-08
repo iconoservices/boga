@@ -113,26 +113,110 @@ export default function MenuDirectoTemplate({ store, initialProductId, initialTa
               )}
             </div>
 
-            {/* El nombre y el lema ya salen en el encabezado (StoreHeader, que trae el h1): aquí no se repiten.
-                Solo queda la ubicación y el horario, si la tienda los cargó. */}
-            {(store.zona || store.horario) && (
-              <section className="px-5 md:px-6">
-                <div className={`pt-4 px-1 flex items-center gap-4 ${TXT.micro} font-semibold`} style={{ color: t.onSurfaceVariant }}>
-                  {store.zona && (
-                    <span className="flex items-center gap-1">
-                      <span className={`material-symbols-outlined ${ICON.xs}`}>location_on</span>
-                      {store.zona}
-                    </span>
-                  )}
-                  {store.horario && (
-                    <span className="flex items-center gap-1">
-                      <span className={`material-symbols-outlined ${ICON.xs}`}>schedule</span>
-                      {store.horario}
-                    </span>
-                  )}
-                </div>
-              </section>
-            )}
+            {/* Tarjeta compacta de información rápida y acciones (estilo ficha de local, sin ocupar mucho espacio) */}
+            {(() => {
+              const wspLimpio = (store.whatsapp || '').replace(/\D/g, '');
+              const wspHref = wspLimpio ? `https://wa.me/${wspLimpio.length === 9 ? `51${wspLimpio}` : wspLimpio}` : '';
+              const mapsHref =
+                store.mostrarUbicacion && store.latitud != null && store.longitud != null
+                  ? `https://www.google.com/maps?q=${store.latitud},${store.longitud}`
+                  : undefined;
+
+              return (
+                <section className="px-4 md:px-6 pt-3">
+                  <div
+                    className="rounded-2xl p-3 sm:px-4 sm:py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 shadow-2xs"
+                    style={{ background: t.surface, border: `1px solid ${t.outlineVariant}40` }}
+                  >
+                    {/* Info rápida en pastillas compactas */}
+                    <div className="flex flex-wrap items-center gap-1.5 min-w-0">
+                      {store.horario && (
+                        <span
+                          className="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-bold"
+                          style={{ background: '#10b98118', color: '#047857' }}
+                        >
+                          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0" />
+                          <span className="truncate max-w-[170px] sm:max-w-none">{store.horario}</span>
+                        </span>
+                      )}
+                      {(store.zona || store.direccion) && (
+                        <span
+                          className="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-semibold"
+                          style={{ background: `${t.outlineVariant}22`, color: t.onSurface }}
+                        >
+                          <span className="material-symbols-outlined text-[13px]" style={{ color: t.primary }}>location_on</span>
+                          <span className="truncate max-w-[160px] sm:max-w-[240px]">{store.direccion || store.zona}</span>
+                        </span>
+                      )}
+                      <span
+                        className="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-semibold"
+                        style={{ background: `${t.outlineVariant}22`, color: t.onSurface }}
+                      >
+                        <span className="material-symbols-outlined text-[13px]" style={{ color: t.primary }}>delivery_dining</span>
+                        <span>Delivery</span>
+                      </span>
+                    </div>
+
+                    {/* Acciones rápidas compactas */}
+                    <div className="flex items-center justify-around sm:justify-end gap-1.5 pt-2 sm:pt-0 border-t sm:border-t-0" style={{ borderColor: `${t.outlineVariant}30` }}>
+                      {wspHref && (
+                        <a
+                          href={wspHref}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-[11px] font-bold transition active:scale-95"
+                          style={{ background: '#25D3661A', color: '#128C7E' }}
+                        >
+                          <span className="material-symbols-outlined text-[15px]">chat</span>
+                          <span>WhatsApp</span>
+                        </a>
+                      )}
+                      {wspLimpio && (
+                        <a
+                          href={`tel:${store.whatsapp}`}
+                          className="flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-[11px] font-bold transition active:scale-95"
+                          style={{ background: `${t.outlineVariant}22`, color: t.onSurface }}
+                        >
+                          <span className="material-symbols-outlined text-[15px]" style={{ color: t.primary }}>call</span>
+                          <span>Llamar</span>
+                        </a>
+                      )}
+                      {mapsHref ? (
+                        <a
+                          href={mapsHref}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-[11px] font-bold transition active:scale-95"
+                          style={{ background: `${t.outlineVariant}22`, color: t.onSurface }}
+                        >
+                          <span className="material-symbols-outlined text-[15px]" style={{ color: t.primary }}>directions</span>
+                          <span>Llegar</span>
+                        </a>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => setActiveTab('contacto')}
+                          className="flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-[11px] font-bold transition active:scale-95 cursor-pointer"
+                          style={{ background: `${t.outlineVariant}22`, color: t.onSurface }}
+                        >
+                          <span className="material-symbols-outlined text-[15px]" style={{ color: t.primary }}>info</span>
+                          <span>Info</span>
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        onClick={compartir}
+                        className="flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-[11px] font-bold transition active:scale-95 cursor-pointer"
+                        style={{ background: `${t.outlineVariant}22`, color: t.onSurface }}
+                      >
+                        <span className="material-symbols-outlined text-[15px]" style={{ color: t.primary }}>share</span>
+                        <span className="hidden xs:inline sm:inline">Compartir</span>
+                      </button>
+                    </div>
+                  </div>
+                </section>
+              );
+            })()}
 
             <CategoryChips
               t={t}
