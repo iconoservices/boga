@@ -271,6 +271,7 @@ function AdminDashboard({ user }: { user: User }) {
 
   // Estados y acciones para el Programa de Afiliados (Boga Network)
   const [busquedaAfiliados, setBusquedaAfiliados] = useState('');
+  const [filtroAfiliados, setFiltroAfiliados] = useState<'todos' | 'activos' | 'inactivos'>('todos');
   const [modalAgregarAfiliados, setModalAgregarAfiliados] = useState(false);
   const [busquedaModalAfiliados, setBusquedaModalAfiliados] = useState('');
   const [afiliadosDraft, setAfiliadosDraft] = useState<Record<string, { activo: boolean; comision: number }>>({});
@@ -595,11 +596,16 @@ function AdminDashboard({ user }: { user: User }) {
   }, [productosAfiliadosActivos, getAfiliadoEstado]);
 
   const productosAfiliadosFiltrados = React.useMemo(() => {
-    return productosAfiliadosActivos.filter((p) => {
-      if (!busquedaAfiliados.trim()) return true;
-      const b = busquedaAfiliados.toLowerCase();
-      return p.name.toLowerCase().includes(b) || (p.category || '').toLowerCase().includes(b);
-    });
+    return productosTiendaActual.filter((p) => {
+      const st = getAfiliadoEstado(p);
+      if (filtroAfiliados === 'activos' && !st.activo) return false;
+      if (filtroAfiliados === 'inactivos' && st.activo) return false;
+      return productosAfiliadosActivos.filter((p) => {
+        if (!busquedaAfiliados.trim()) return true;
+        const b = busquedaAfiliados.toLowerCase();
+        return p.name.toLowerCase().includes(b) || (p.category || '').toLowerCase().includes(b);
+      });
+    }, [productosTiendaActual, filtroAfiliados, busquedaAfiliados, getAfiliadoEstado]);
   }, [productosAfiliadosActivos, busquedaAfiliados]);
 
   const productosParaAgregarAfiliados = React.useMemo(() => {
@@ -2550,14 +2556,14 @@ function AdminDashboard({ user }: { user: User }) {
                       }
                     }}
                     className={`flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-md font-bold text-xs border transition-all cursor-pointer ${(dbStores.find((s: any) => s.slug === selectedStore)?.permite_revendedores === true || selectedStore === 'delva')
-                        ? 'bg-emerald-50 text-emerald-800 border-emerald-300 hover:bg-emerald-100'
-                        : 'bg-white text-gray-600 border-gray-200 hover:bg-gray-50'
+                      ? 'bg-emerald-50 text-emerald-800 border-emerald-300 hover:bg-emerald-100'
+                      : 'bg-white text-gray-600 border-gray-200 hover:bg-gray-50'
                       }`}
                     title="Permitir que revendedores de BogaHub vendan los productos de esta tienda"
                   >
                     <span className={`w-2 h-2 rounded-full ${(dbStores.find((s: any) => s.slug === selectedStore)?.permite_revendedores === true || selectedStore === 'delva')
-                        ? 'bg-emerald-500 animate-pulse'
-                        : 'bg-gray-400'
+                      ? 'bg-emerald-500 animate-pulse'
+                      : 'bg-gray-400'
                       }`} />
                     <span>
                       {(dbStores.find((s: any) => s.slug === selectedStore)?.permite_revendedores === true || selectedStore === 'delva')
@@ -2874,8 +2880,8 @@ function AdminDashboard({ user }: { user: User }) {
                 <button
                   onClick={() => setSelectedStore('all')}
                   className={`px-4 py-2 rounded-md text-sm font-bold whitespace-nowrap transition-colors flex items-center gap-2 ${selectedStore === 'all'
-                      ? 'bg-[var(--tienda-color)] text-white shadow-md'
-                      : 'bg-white text-gray-600 hover:bg-gray-50 border border-gray-200'
+                    ? 'bg-[var(--tienda-color)] text-white shadow-md'
+                    : 'bg-white text-gray-600 hover:bg-gray-50 border border-gray-200'
                     }`}
                 >
                   <span className="material-symbols-outlined text-[18px]">grid_view</span>
@@ -2886,8 +2892,8 @@ function AdminDashboard({ user }: { user: User }) {
                     key={store.slug}
                     onClick={() => setSelectedStore(store.slug)}
                     className={`px-4 py-2 rounded-md text-sm font-bold whitespace-nowrap transition-colors flex items-center gap-2 border ${selectedStore === store.slug
-                        ? 'bg-[var(--tienda-color)] text-white border-[var(--tienda-color)] shadow-md'
-                        : 'bg-white text-gray-600 hover:bg-gray-50 border-gray-200'
+                      ? 'bg-[var(--tienda-color)] text-white border-[var(--tienda-color)] shadow-md'
+                      : 'bg-white text-gray-600 hover:bg-gray-50 border-gray-200'
                       }`}
                   >
                     {store.name}
@@ -3037,8 +3043,8 @@ function AdminDashboard({ user }: { user: User }) {
                           <button
                             onClick={() => setSelectedFilterCategory('all')}
                             className={`px-4 py-1.5 rounded-full text-[11px] font-bold whitespace-nowrap transition-colors uppercase tracking-wider border ${selectedFilterCategory === 'all'
-                                ? 'bg-[var(--tienda-color)] text-white border-transparent'
-                                : 'bg-transparent text-gray-600 border-gray-200 hover:bg-gray-50'
+                              ? 'bg-[var(--tienda-color)] text-white border-transparent'
+                              : 'bg-transparent text-gray-600 border-gray-200 hover:bg-gray-50'
                               }`}
                           >
                             Todos
@@ -3047,8 +3053,8 @@ function AdminDashboard({ user }: { user: User }) {
                             <button
                               onClick={() => setSelectedFilterCategory('__sin__')}
                               className={`px-4 py-1.5 rounded-full text-[11px] font-bold whitespace-nowrap uppercase tracking-wider transition-colors border flex items-center gap-1 ${selectedFilterCategory === '__sin__'
-                                  ? 'bg-amber-500 text-white border-transparent'
-                                  : 'bg-amber-50 text-amber-800 border-amber-200 hover:bg-amber-100'
+                                ? 'bg-amber-500 text-white border-transparent'
+                                : 'bg-amber-50 text-amber-800 border-amber-200 hover:bg-amber-100'
                                 }`}
                             >
                               <span className="material-symbols-outlined text-[14px]">warning</span>
@@ -3060,8 +3066,8 @@ function AdminDashboard({ user }: { user: User }) {
                               key={cat}
                               onClick={() => setSelectedFilterCategory(cat)}
                               className={`px-4 py-1.5 rounded-full text-[11px] font-bold whitespace-nowrap uppercase tracking-wider transition-colors border ${selectedFilterCategory === cat
-                                  ? 'bg-[var(--tienda-color)] text-white border-transparent'
-                                  : 'bg-transparent text-gray-600 border-gray-200 hover:bg-gray-50'
+                                ? 'bg-[var(--tienda-color)] text-white border-transparent'
+                                : 'bg-transparent text-gray-600 border-gray-200 hover:bg-gray-50'
                                 }`}
                             >
                               {cat}
@@ -3441,49 +3447,52 @@ function AdminDashboard({ user }: { user: User }) {
         )}
 
         {activeTab === 'afiliados' && (
-          <div className="flex flex-col gap-6">
+          <div className="flex flex-col gap-3.5 sm:gap-5">
             {pestanasCatalogo}
 
-            {/* Banner Informativo */}
-            <div className="bg-gradient-to-r from-teal-900 via-emerald-900 to-slate-900 rounded-3xl p-6 sm:p-8 text-white shadow-lg relative overflow-hidden flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+            {/* Banner Informativo — compacto en celular, equilibrado en PC */}
+            <div className="bg-gradient-to-r from-teal-900 via-emerald-900 to-slate-900 rounded-2xl sm:rounded-3xl p-3.5 sm:p-5 lg:p-6 text-white shadow-md relative overflow-hidden flex flex-col lg:flex-row lg:items-center justify-between gap-3 sm:gap-5">
               <div className="relative z-10 max-w-2xl">
-                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/30 text-emerald-300 text-xs font-bold mb-3">
-                  <span className="material-symbols-outlined text-[15px]">verified</span>
-                  <span>Red de Promotores de Pucallpa · Boga Network</span>
+                <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/30 text-emerald-300 text-[10px] sm:text-xs font-bold mb-1.5 sm:mb-2">
+                  <span className="material-symbols-outlined text-[13px] sm:text-[15px]">verified</span>
+                  <span>Boga Network · Red de Promotores</span>
                 </div>
-                <h2 className="text-xl sm:text-2xl font-black tracking-tight leading-tight">
+                <h2 className="text-base sm:text-xl font-black tracking-tight leading-snug">
                   Vende más con promotores de Boga Network
                 </h2>
-                <p className="text-xs sm:text-sm text-slate-300 mt-2 leading-relaxed">
+                <p className="text-[11px] sm:text-xs text-slate-300 mt-1 leading-relaxed sm:hidden">
+                  Activa productos y define tu comisión (desde 10%). Solo pagas cuando se concreta la venta.
+                </p>
+                <p className="hidden sm:block text-xs sm:text-sm text-slate-300 mt-1.5 leading-relaxed">
                   Activa los productos que deseas promocionar y elige la comisión que pagas por cada venta concretada (desde 10%). Los promotores afiliados compartirán tus productos en sus estados de WhatsApp y redes. Solo pagas comisión cuando el cliente compra.
                 </p>
               </div>
 
-              {/* Métricas rápidas de la tienda */}
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 shrink-0 relative z-10">
-                <div className="bg-white/10 backdrop-blur-md rounded-2xl p-3 border border-white/10 text-center min-w-[100px]">
-                  <span className="text-[10px] uppercase font-bold text-slate-300 block">En Catálogo</span>
-                  <span className="text-lg font-black text-white mt-0.5 block">{productosTiendaActual.length}</span>
-                  <span className="text-[10px] text-slate-400">productos</span>
+              {/* Métricas rápidas en tira compacta de 3 columnas */}
+              <div className="grid grid-cols-3 gap-1.5 sm:gap-2.5 shrink-0 relative z-10">
+                <div className="bg-white/10 backdrop-blur-md rounded-xl sm:rounded-2xl px-2 py-2 sm:px-3.5 sm:py-2.5 border border-white/10 text-center sm:min-w-[96px]">
+                  <span className="text-[9px] sm:text-[10px] uppercase font-bold text-slate-300 block truncate">Catálogo</span>
+                  <span className="text-base sm:text-lg font-black text-white leading-tight block mt-0.5">{productosTiendaActual.length}</span>
+                  <span className="hidden sm:block text-[10px] text-slate-400">productos</span>
                 </div>
-                <div className="bg-emerald-500/20 backdrop-blur-md rounded-2xl p-3 border border-emerald-400/30 text-center min-w-[100px]">
-                  <span className="text-[10px] uppercase font-bold text-emerald-300 block">Activos en Red</span>
-                  <span className="text-lg font-black text-emerald-300 mt-0.5 block">{productosAfiliadosActivos.length}</span>
-                  <span className="text-[10px] text-emerald-200/80">con comisión</span>
+                <div className="bg-emerald-500/20 backdrop-blur-md rounded-xl sm:rounded-2xl px-2 py-2 sm:px-3.5 sm:py-2.5 border border-emerald-400/30 text-center sm:min-w-[96px]">
+                  <span className="text-[9px] sm:text-[10px] uppercase font-bold text-emerald-300 block truncate">En Red</span>
+                  <span className="text-base sm:text-lg font-black text-emerald-300 leading-tight block mt-0.5">{productosAfiliadosActivos.length}</span>
+                  <span className="hidden sm:block text-[10px] text-emerald-200/80">con comisión</span>
                 </div>
-                <div className="bg-white/10 backdrop-blur-md rounded-2xl p-3 border border-white/10 text-center min-w-[100px] col-span-2 sm:col-span-1">
-                  <span className="text-[10px] uppercase font-bold text-slate-300 block">Comisión Prom.</span>
-                  <span className="text-lg font-black text-white mt-0.5 block">
+                <div className="bg-white/10 backdrop-blur-md rounded-xl sm:rounded-2xl px-2 py-2 sm:px-3.5 sm:py-2.5 border border-white/10 text-center sm:min-w-[96px]">
+                  <span className="text-[9px] sm:text-[10px] uppercase font-bold text-slate-300 block truncate">Com. Prom.</span>
+                  <span className="text-base sm:text-lg font-black text-white leading-tight block mt-0.5">
                     {comisionPromedio > 0 ? `${comisionPromedio}%` : '15%'}
                   </span>
-                  <span className="text-[10px] text-slate-400">por venta</span>
+                  <span className="hidden sm:block text-[10px] text-slate-400">por venta</span>
                 </div>
               </div>
             </div>
 
             {/* Barra de Filtros, Búsqueda y Guardar Cambios en Lote */}
-            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 bg-white p-3.5 sm:p-4 rounded-2xl border border-gray-200 shadow-2xs">
-              <div className="relative flex-1 max-w-md">
+            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 sm:gap-3 bg-white p-2.5 sm:p-3.5 rounded-2xl border border-gray-200 shadow-2xs">
+              <div className="relative flex-1 lg:max-w-md">
                 <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-[18px]">
                   search
                 </span>
@@ -3497,7 +3506,40 @@ function AdminDashboard({ user }: { user: User }) {
               </div>
 
               <div className="flex flex-wrap items-center gap-2">
-                <span className="px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-200/80 flex items-center gap-1.5">
+                <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0 [scrollbar-width:none]">
+                  <button
+                    type="button"
+                    onClick={() => setFiltroAfiliados('todos')}
+                    className={`px-3 py-1.5 rounded-xl text-xs font-bold transition whitespace-nowrap ${filtroAfiliados === 'todos'
+                      ? 'bg-gray-900 text-white shadow-2xs'
+                      : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                      }`}
+                  >
+                    Todos ({productosTiendaActual.length})
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setFiltroAfiliados('activos')}
+                    className={`px-3 py-1.5 rounded-xl text-xs font-bold transition whitespace-nowrap flex items-center gap-1 ${filtroAfiliados === 'activos'
+                      ? 'bg-emerald-600 text-white shadow-2xs'
+                      : 'bg-emerald-50 text-emerald-800 hover:bg-emerald-100'
+                      }`}
+                  >
+                    <span className="material-symbols-outlined text-[14px]">loyalty</span>
+                    <span>Activos en Red ({productosAfiliadosActivos.length})</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setFiltroAfiliados('inactivos')}
+                    className={`px-3 py-1.5 rounded-xl text-xs font-bold transition whitespace-nowrap ${filtroAfiliados === 'inactivos'
+                      ? 'bg-gray-900 text-white shadow-2xs'
+                      : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                      }`}
+                  >
+                    Sin Comisión ({productosTiendaActual.length - productosAfiliadosActivos.length})
+                  </button>
+                </div>
+                <span className="hidden sm:inline-flex px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-200/80 items-center gap-1.5">
                   <span className="material-symbols-outlined text-[15px]">loyalty</span>
                   <span>Activos en Red ({productosAfiliadosActivos.length})</span>
                 </span>
@@ -3508,20 +3550,20 @@ function AdminDashboard({ user }: { user: User }) {
                     setBusquedaModalAfiliados('');
                     setModalAgregarAfiliados(true);
                   }}
-                  className="px-3.5 py-2 rounded-xl text-xs font-black bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs transition flex items-center gap-1.5 cursor-pointer active:scale-95"
+                  className="flex-1 sm:flex-none justify-center px-3.5 py-2 rounded-xl text-xs font-black bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs transition flex items-center gap-1.5 cursor-pointer active:scale-95"
                 >
                   <span className="material-symbols-outlined text-[16px]">add</span>
                   <span>Agregar Productos</span>
                 </button>
 
                 {/* Botón Guardar Cambios en Lote */}
-                <div className="flex items-center gap-2 ml-auto">
+                <div className="flex items-center gap-2 flex-1 sm:flex-none sm:ml-auto">
                   {hayCambiosAfiliados && (
                     <button
                       type="button"
                       disabled={guardandoTodosAfiliados}
                       onClick={descartarCambiosAfiliados}
-                      className="px-3 py-1.5 rounded-xl text-xs font-bold text-gray-500 hover:text-gray-800 hover:bg-gray-100 transition cursor-pointer"
+                      className="px-3 py-2 rounded-xl text-xs font-bold text-gray-500 hover:text-gray-800 hover:bg-gray-100 transition cursor-pointer"
                     >
                       Descartar
                     </button>
@@ -3530,11 +3572,10 @@ function AdminDashboard({ user }: { user: User }) {
                     type="button"
                     disabled={!hayCambiosAfiliados || guardandoTodosAfiliados}
                     onClick={guardarCambiosAfiliados}
-                    className={`px-4 py-2 rounded-xl text-xs font-black transition flex items-center gap-1.5 shadow-xs cursor-pointer ${
-                      hayCambiosAfiliados
-                        ? 'bg-emerald-600 hover:bg-emerald-700 text-white active:scale-95'
-                        : 'bg-gray-100 text-gray-400 cursor-not-allowed'
-                    }`}
+                    className={`w-full sm:w-auto justify-center px-3.5 sm:px-4 py-2 rounded-xl text-xs font-black transition flex items-center gap-1.5 shadow-xs cursor-pointer ${hayCambiosAfiliados
+                      ? 'bg-emerald-600 hover:bg-emerald-700 text-white active:scale-95'
+                      : 'bg-gray-100 text-gray-400 cursor-not-allowed'
+                      }`}
                   >
                     {guardandoTodosAfiliados ? (
                       <>
@@ -3544,7 +3585,7 @@ function AdminDashboard({ user }: { user: User }) {
                     ) : (
                       <>
                         <span className="material-symbols-outlined text-[16px]">save</span>
-                        <span>Guardar Cambios {hayCambiosAfiliados ? `(${cambiosPendientesAfiliados.length})` : ''}</span>
+                        <span>Guardar {hayCambiosAfiliados ? `(${cambiosPendientesAfiliados.length})` : 'Cambios'}</span>
                       </>
                     )}
                   </button>
@@ -3552,9 +3593,13 @@ function AdminDashboard({ user }: { user: User }) {
               </div>
             </div>
 
+            {/* Listado de Productos */}
             {/* Listado de Productos Activos en Afiliados */}
             {productosAfiliadosFiltrados.length === 0 ? (
               <div className="bg-white rounded-3xl border border-gray-200 p-8 sm:p-12 text-center flex flex-col items-center justify-center max-w-md mx-auto">
+                <span className="material-symbols-outlined text-4xl text-gray-300 mb-2">inventory_2</span>
+                <p className="text-sm font-bold text-gray-700">No se encontraron productos</p>
+                <p className="text-xs text-gray-400 mt-1">Prueba cambiando el filtro o agrega productos a tu catálogo.</p>
                 <span className="material-symbols-outlined text-4xl text-emerald-300 mb-2">loyalty</span>
                 <p className="text-sm font-bold text-gray-800">
                   {busquedaAfiliados.trim()
@@ -3594,13 +3639,12 @@ function AdminDashboard({ user }: { user: User }) {
                   return (
                     <div
                       key={prod.id}
-                      className={`bg-white rounded-2xl border p-4 sm:p-5 flex flex-col justify-between gap-4 transition shadow-2xs relative ${
-                        esModificado
-                          ? 'border-amber-400 ring-2 ring-amber-100'
-                          : estaActivo
+                      className={`bg-white rounded-2xl border p-4 sm:p-5 flex flex-col justify-between gap-4 transition shadow-2xs relative ${esModificado
+                        ? 'border-amber-400 ring-2 ring-amber-100'
+                        : estaActivo
                           ? 'border-emerald-300 ring-2 ring-emerald-100/80'
                           : 'border-gray-200 hover:border-gray-300'
-                      }`}
+                        }`}
                     >
                       {/* Badge si fue modificado en borrador */}
                       {esModificado && (
@@ -3679,8 +3723,8 @@ function AdminDashboard({ user }: { user: User }) {
                                   disabled={guardandoTodosAfiliados}
                                   onClick={() => setComisionDraftAfiliado(prod, pct)}
                                   className={`py-1.5 rounded-lg text-xs font-black transition cursor-pointer ${pctSeleccionado === pct
-                                      ? 'bg-emerald-600 text-white shadow-2xs'
-                                      : 'bg-gray-100 hover:bg-gray-200 text-gray-700'
+                                    ? 'bg-emerald-600 text-white shadow-2xs'
+                                    : 'bg-gray-100 hover:bg-gray-200 text-gray-700'
                                     }`}
                                 >
                                   {pct}%
@@ -4175,8 +4219,8 @@ function AdminDashboard({ user }: { user: User }) {
                   <button
                     onClick={() => setPosProductCategory('all')}
                     className={`px-2.5 py-1 rounded-lg text-[10px] font-bold whitespace-nowrap transition-all border ${posProductCategory === 'all'
-                        ? 'bg-[var(--tienda-color)] text-white border-transparent shadow-sm'
-                        : 'bg-transparent text-gray-600 border-gray-100 hover:bg-gray-50'
+                      ? 'bg-[var(--tienda-color)] text-white border-transparent shadow-sm'
+                      : 'bg-transparent text-gray-600 border-gray-100 hover:bg-gray-50'
                       }`}
                   >
                     Todos
@@ -4186,8 +4230,8 @@ function AdminDashboard({ user }: { user: User }) {
                       key={cat}
                       onClick={() => setPosProductCategory(cat)}
                       className={`px-2.5 py-1 rounded-lg text-[10px] font-bold whitespace-nowrap transition-all border ${posProductCategory === cat
-                          ? 'bg-[var(--tienda-color)] text-white border-transparent shadow-sm'
-                          : 'bg-transparent text-gray-600 border-gray-100 hover:bg-gray-50'
+                        ? 'bg-[var(--tienda-color)] text-white border-transparent shadow-sm'
+                        : 'bg-transparent text-gray-600 border-gray-100 hover:bg-gray-50'
                         }`}
                     >
                       {cat}
@@ -5019,8 +5063,8 @@ function AdminDashboard({ user }: { user: User }) {
                               type="button"
                               onClick={() => setNewProduct({ ...newProduct, afiliadoComision: pct })}
                               className={`py-2 px-2.5 rounded-xl text-xs font-black transition border text-center cursor-pointer ${newProduct.afiliadoComision === pct
-                                  ? 'bg-sky-600 text-white border-sky-600 shadow-xs'
-                                  : 'bg-white text-slate-700 border-slate-200 hover:bg-sky-50'
+                                ? 'bg-sky-600 text-white border-sky-600 shadow-xs'
+                                : 'bg-white text-slate-700 border-slate-200 hover:bg-sky-50'
                                 }`}
                             >
                               {pct}%
@@ -5077,10 +5121,10 @@ function AdminDashboard({ user }: { user: User }) {
                                 disabled={sugerido === null || String(sugerido) === valor}
                                 onClick={() => sugerido !== null && setNewProduct({ ...newProduct, preciosMoneda: { ...newProduct.preciosMoneda, [m.codigo]: String(sugerido) } })}
                                 className={`px-3 py-2 rounded-full border text-xs font-bold transition-colors ${sugerido !== null && String(sugerido) === valor
-                                    ? 'border-green-300 bg-green-50 text-green-700'
-                                    : sugerido !== null
-                                      ? 'border-gray-300 bg-white text-gray-700 hover:border-black'
-                                      : 'border-gray-200 bg-gray-100 text-gray-400'
+                                  ? 'border-green-300 bg-green-50 text-green-700'
+                                  : sugerido !== null
+                                    ? 'border-gray-300 bg-white text-gray-700 hover:border-black'
+                                    : 'border-gray-200 bg-gray-100 text-gray-400'
                                   } disabled:cursor-default`}
                                 title={sugerido === null
                                   ? 'Escribe el precio en soles y el tipo de cambio de esta moneda para calcularlo'

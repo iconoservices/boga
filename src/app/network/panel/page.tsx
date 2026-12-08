@@ -1415,445 +1415,163 @@ function RevendedorPanelContent() {
           </aside>
         )}
 
-      {/* ── Tarjeta Flotante de Tip Pro encima del menú en móvil (con botón X para cerrar) ── */}
-      {user && pestañaActiva === 'productos' && mostrarTipFlotante && (
-        <div className="fixed inset-x-3 bottom-[calc(max(20px,calc(env(safe-area-inset-bottom)+12px))+72px)] z-40 flex justify-center pointer-events-none lg:hidden animate-in fade-in slide-in-from-bottom-2">
-          <div className="w-full max-w-[400px] bg-amber-50/95 backdrop-blur-md border border-amber-200 shadow-[0_6px_20px_rgba(0,0,0,0.10)] rounded-2xl px-3 py-2.5 flex items-start gap-2 pointer-events-auto">
-            <span className="material-symbols-outlined text-amber-600 text-[18px] shrink-0 mt-0.5">lightbulb</span>
-            <p className="flex-1 text-[11px] text-amber-950 leading-snug">
-              <b>Tip pro:</b> Publica 1 producto en tus Estados de WhatsApp en la mañana y otro en la tarde para multiplicar tus ventas.
-            </p>
-            <button
-              type="button"
-              onClick={() => setMostrarTipFlotante(false)}
-              aria-label="Cerrar tip"
-              className="w-6 h-6 rounded-full bg-amber-200/70 hover:bg-amber-300 text-amber-900 flex items-center justify-center shrink-0 transition active:scale-90 cursor-pointer"
-            >
-              <span className="material-symbols-outlined text-[15px]">close</span>
-            </button>
-          </div>
-        </div>
-      )}
-
-      {/* ── Barra Inferior Flotante en Móvil (estilo BottomNav de BogaHub) ── */}
-      {user && (
-        <nav
-          aria-label="Navegación Boga Network"
-          className="fixed inset-x-3 bottom-[max(20px,calc(env(safe-area-inset-bottom)+12px))] z-50 flex items-center justify-center pointer-events-none lg:hidden"
-        >
-          <div className="flex items-stretch flex-1 min-w-0 max-w-[400px] rounded-full overflow-hidden bg-white/95 backdrop-blur-md border border-slate-200 shadow-[0_8px_28px_rgba(0,0,0,0.14)] p-1.5 pointer-events-auto">
-            <div
-              className="flex-1 flex items-center gap-1 overflow-x-auto no-scrollbar px-1 snap-x"
-              style={{ scrollbarWidth: 'none' }}
-            >
-              {[
-                { key: 'inicio', label: 'Inicio', icon: 'home', activeClass: 'bg-sky-100 text-sky-700', requiresAccount: false },
-                { key: 'productos', label: 'Productos', icon: 'loyalty', activeClass: 'bg-sky-100 text-sky-700', requiresAccount: false },
-                { key: 'preview', label: 'Tiendas', icon: 'store', activeClass: 'bg-sky-100 text-sky-700', requiresAccount: true },
-                { key: 'afiliados', label: 'Bonos', icon: 'volunteer_activism', activeClass: 'bg-slate-200 text-slate-800', requiresAccount: true },
-                { key: 'cuenta', label: 'Mi Cuenta', icon: 'account_circle', activeClass: 'bg-sky-100 text-sky-700', requiresAccount: false },
-              ].map((tab) => {
-                const isActive = pestañaActiva === tab.key;
-                const locked = tab.requiresAccount && !cuentaActiva;
-                return (
-                  <button
-                    key={tab.key}
-                    type="button"
-                    onClick={() => {
-                      if (locked) {
-                        setPasoRegistro('form');
-                        setModalRegistro(true);
-                        return;
-                      }
-                      setPestañaActiva(tab.key as any);
-                    }}
-                    className={`snap-start shrink-0 min-w-[58px] flex-1 flex flex-col items-center justify-center rounded-full px-2.5 py-1.5 transition-transform duration-150 active:scale-90 cursor-pointer ${isActive
-                      ? tab.activeClass
-                      : locked
-                        ? 'text-slate-400 opacity-65'
-                        : 'text-slate-500 hover:bg-slate-100'
-                      }`}
-                  >
-                    <span
-                      className="material-symbols-outlined text-[22px] leading-none"
-                      style={isActive ? { fontVariationSettings: "'FILL' 1" } : {}}
-                    >
-                      {tab.icon}
-                    </span>
-                    <span className="text-[10px] font-bold mt-0.5 leading-none whitespace-nowrap">{tab.label}</span>
-                  </button>
-                );
-              })}
+        {/* ── Tarjeta Flotante de Tip Pro encima del menú en móvil (con botón X para cerrar) ── */}
+        {user && pestañaActiva === 'productos' && mostrarTipFlotante && (
+          <div className="fixed inset-x-3 bottom-[calc(max(20px,calc(env(safe-area-inset-bottom)+12px))+72px)] z-40 flex justify-center pointer-events-none lg:hidden animate-in fade-in slide-in-from-bottom-2">
+            <div className="w-full max-w-[400px] bg-amber-50/95 backdrop-blur-md border border-amber-200 shadow-[0_6px_20px_rgba(0,0,0,0.10)] rounded-2xl px-3 py-2.5 flex items-start gap-2 pointer-events-auto">
+              <span className="material-symbols-outlined text-amber-600 text-[18px] shrink-0 mt-0.5">lightbulb</span>
+              <p className="flex-1 text-[11px] text-amber-950 leading-snug">
+                <b>Tip pro:</b> Publica 1 producto en tus Estados de WhatsApp en la mañana y otro en la tarde para multiplicar tus ventas.
+              </p>
+              <button
+                type="button"
+                onClick={() => setMostrarTipFlotante(false)}
+                aria-label="Cerrar tip"
+                className="w-6 h-6 rounded-full bg-amber-200/70 hover:bg-amber-300 text-amber-900 flex items-center justify-center shrink-0 transition active:scale-90 cursor-pointer"
+              >
+                <span className="material-symbols-outlined text-[15px]">close</span>
+              </button>
             </div>
           </div>
-        </nav>
-      )}
+        )}
 
-      {/* ── Contenido Principal a Pantalla Completa ── */}
-      <main className="flex-1 min-w-0 px-3 sm:px-6 xl:px-8 pt-4 sm:pt-6 pb-28 lg:pb-8">
-        {/* ══ PESTAÑA 1: INICIO (HOME PRINCIPAL UNIFICADO) ══ */}
-        {pestañaActiva === 'inicio' && (
-          <div className="max-w-7xl mx-auto flex flex-col gap-6 animate-in fade-in">
-            {/* DISEÑO PRINCIPAL DEL HOME: 2 COLUMNAS (IZQUIERDA PRESENTACIÓN Y MÉTRICAS, DERECHA LAS OPCIONES) */}
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 lg:gap-8 items-start w-full">
-              {/* ── COLUMNA IZQUIERDA: HERO, BIENVENIDA, MÉTRICAS Y BOTONES ── */}
-              <div className="lg:col-span-5 lg:sticky lg:top-20 flex flex-col items-start gap-2.5 sm:gap-4 text-left">
-                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-50 border border-sky-200 text-sky-800 text-xs font-bold">
-                  <span className="w-1.5 h-1.5 rounded-full bg-sky-500 animate-pulse" />
-                  <span>{user ? `¡Hola, ${nombre || user.user_metadata?.full_name || 'Emprendedor'}! 👋` : 'Oportunidades de Ingresos · Pucallpa'}</span>
-                </div>
-
-                <h2 className="text-xl sm:text-3xl lg:text-4xl font-black text-slate-900 tracking-tight leading-tight">
-                  Gana dinero desde tu celular con{' '}
-                  <span className="bg-gradient-to-r from-sky-600 via-sky-700 to-blue-800 bg-clip-text text-transparent">
-                    Boga Network
-                  </span>
-                </h2>
-
-                <p className="text-[11px] sm:text-sm text-slate-600 leading-snug sm:leading-relaxed line-clamp-2 sm:line-clamp-none">
-                  {user && cuentaActiva
-                    ? 'Bienvenido a tu centro de ingresos. Genera ganancias recomendando productos o con tu propia tienda virtual, sin invertir en mercadería.'
-                    : 'Descubre las formas oficiales de generar ingresos hoy mismo sin jefes ni horarios. Elige la que mejor se adapte a ti o combínalas.'}
-                </p>
-
-                {/* Métricas rápidas integradas si el usuario tiene tienda */}
-                {user && tieneTienda && (
-                  <div className="grid grid-cols-2 gap-1.5 sm:gap-2 w-full">
-                    <div className="bg-slate-50 border border-slate-200/90 rounded-xl sm:rounded-2xl p-2 sm:p-2.5">
-                      <span className="text-[8px] sm:text-[9px] text-slate-400 font-bold block uppercase">Tu Tienda:</span>
-                      <div className="flex items-center justify-between gap-1 mt-0.5">
-                        <span className="text-[11px] sm:text-xs font-black text-slate-900 truncate" title={nombreTienda}>
-                          {nombreTienda || 'Mi Tienda'}
-                        </span>
-                        <span className={`w-2 h-2 rounded-full shrink-0 sm:hidden ${estadoTienda === 'activa' ? 'bg-emerald-500 animate-pulse' : 'bg-amber-500'}`} />
-                      </div>
-                      {estadoTienda === 'activa' ? (
-                        <span className="hidden sm:flex text-[10px] text-emerald-600 font-bold items-center gap-1 mt-0.5">
-                          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                          Activa en internet
-                        </span>
-                      ) : (
-                        <span className="hidden sm:flex text-[10px] text-amber-700 font-bold items-center gap-1 mt-0.5">
-                          <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
-                          En Borrador (Gris)
-                        </span>
-                      )}
-                    </div>
-
-                    <div className="bg-slate-50 border border-slate-200/90 rounded-xl sm:rounded-2xl p-2 sm:p-2.5">
-                      <span className="text-[8px] sm:text-[9px] text-slate-400 font-bold block uppercase">Tu Margen:</span>
-                      <span className="text-[11px] sm:text-xs font-black text-emerald-700 block mt-0.5">+{margenPorcentaje}%</span>
-                      <span className="hidden sm:block text-[10px] text-slate-500">Ganancia neta</span>
-                    </div>
-
-                    <div className="bg-slate-50 border border-slate-200/90 rounded-xl sm:rounded-2xl p-2 sm:p-2.5">
-                      <span className="text-[8px] sm:text-[9px] text-slate-400 font-bold block uppercase">Catálogo:</span>
-                      <span className="text-[11px] sm:text-xs font-black text-slate-900 block mt-0.5">{productosSeleccionados.size || 42} productos</span>
-                      <span className="hidden sm:block text-[10px] text-slate-500">Listos para vender</span>
-                    </div>
-
-                    <div className="bg-slate-50 border border-slate-200/90 rounded-xl sm:rounded-2xl p-2 sm:p-2.5">
-                      <span className="text-[8px] sm:text-[9px] text-slate-400 font-bold block uppercase">Proveedor:</span>
-                      <span className="text-[11px] sm:text-xs font-black text-slate-900 block mt-0.5 capitalize">{tiendaSeleccionada}</span>
-                      <span className="hidden sm:block text-[10px] text-emerald-600 font-semibold">Stock en Pucallpa</span>
-                    </div>
-                  </div>
-                )}
-
-                {/* Botones de acción principales (lado a lado en móvil, apilados en PC) */}
-                <div className="grid grid-cols-2 sm:flex sm:flex-col gap-2 sm:gap-2.5 w-full mt-0.5">
-                  {user && cuentaActiva ? (
+        {/* ── Barra Inferior Flotante en Móvil (estilo BottomNav de BogaHub) ── */}
+        {user && (
+          <nav
+            aria-label="Navegación Boga Network"
+            className="fixed inset-x-3 bottom-[max(20px,calc(env(safe-area-inset-bottom)+12px))] z-50 flex items-center justify-center pointer-events-none lg:hidden"
+          >
+            <div className="flex items-stretch flex-1 min-w-0 max-w-[400px] rounded-full overflow-hidden bg-white/95 backdrop-blur-md border border-slate-200 shadow-[0_8px_28px_rgba(0,0,0,0.14)] p-1.5 pointer-events-auto">
+              <div
+                className="flex-1 flex items-center gap-1 overflow-x-auto no-scrollbar px-1 snap-x"
+                style={{ scrollbarWidth: 'none' }}
+              >
+                {[
+                  { key: 'inicio', label: 'Inicio', icon: 'home', activeClass: 'bg-sky-100 text-sky-700', requiresAccount: false },
+                  { key: 'productos', label: 'Productos', icon: 'loyalty', activeClass: 'bg-sky-100 text-sky-700', requiresAccount: false },
+                  { key: 'preview', label: 'Tiendas', icon: 'store', activeClass: 'bg-sky-100 text-sky-700', requiresAccount: true },
+                  { key: 'afiliados', label: 'Bonos', icon: 'volunteer_activism', activeClass: 'bg-slate-200 text-slate-800', requiresAccount: true },
+                  { key: 'cuenta', label: 'Mi Cuenta', icon: 'account_circle', activeClass: 'bg-sky-100 text-sky-700', requiresAccount: false },
+                ].map((tab) => {
+                  const isActive = pestañaActiva === tab.key;
+                  const locked = tab.requiresAccount && !cuentaActiva;
+                  return (
                     <button
-                      type="button"
-                      onClick={() => setPestañaActiva('productos')}
-                      className="w-full py-2.5 sm:py-3.5 px-3 sm:px-6 rounded-xl sm:rounded-2xl bg-gradient-to-r from-sky-600 via-sky-700 to-blue-800 hover:from-sky-700 hover:to-blue-900 text-white font-black text-xs sm:text-sm shadow-md shadow-sky-600/25 transition flex items-center justify-center gap-1.5 sm:gap-2 cursor-pointer active:scale-95 text-center"
-                    >
-                      <span className="material-symbols-outlined text-[17px] sm:text-[20px]">loyalty</span>
-                      <span className="sm:hidden">Productos →</span>
-                      <span className="hidden sm:inline">Ver Productos de Afiliado →</span>
-                    </button>
-                  ) : (
-                    <button
+                      key={tab.key}
                       type="button"
                       onClick={() => {
-                        if (!user) router.push('/login?redirect=/network');
-                        else { setPasoRegistro('form'); setModalRegistro(true); }
+                        if (locked) {
+                          setPasoRegistro('form');
+                          setModalRegistro(true);
+                          return;
+                        }
+                        setPestañaActiva(tab.key as any);
                       }}
-                      className="w-full py-2.5 sm:py-3.5 px-3 sm:px-6 rounded-xl sm:rounded-2xl bg-gradient-to-r from-sky-600 via-sky-700 to-blue-800 hover:from-sky-700 hover:to-blue-900 text-white font-black text-xs sm:text-sm shadow-md shadow-sky-600/25 transition flex items-center justify-center gap-1.5 sm:gap-2 cursor-pointer active:scale-95 text-center"
+                      className={`snap-start shrink-0 min-w-[58px] flex-1 flex flex-col items-center justify-center rounded-full px-2.5 py-1.5 transition-transform duration-150 active:scale-90 cursor-pointer ${isActive
+                        ? tab.activeClass
+                        : locked
+                          ? 'text-slate-400 opacity-65'
+                          : 'text-slate-500 hover:bg-slate-100'
+                        }`}
                     >
-                      <span className="material-symbols-outlined text-[17px] sm:text-[20px]">badge</span>
-                      <span className="sm:hidden">Activar →</span>
-                      <span className="hidden sm:inline">Activar Mi Cuenta Network →</span>
+                      <span
+                        className="material-symbols-outlined text-[22px] leading-none"
+                        style={isActive ? { fontVariationSettings: "'FILL' 1" } : {}}
+                      >
+                        {tab.icon}
+                      </span>
+                      <span className="text-[10px] font-bold mt-0.5 leading-none whitespace-nowrap">{tab.label}</span>
                     </button>
+                  );
+                })}
+              </div>
+            </div>
+          </nav>
+        )}
+
+        {/* ── Contenido Principal a Pantalla Completa ── */}
+        <main className="flex-1 min-w-0 px-3 sm:px-6 xl:px-8 pt-4 sm:pt-6 pb-28 lg:pb-8">
+          {/* ══ PESTAÑA 1: INICIO (HOME PRINCIPAL UNIFICADO) ══ */}
+          {pestañaActiva === 'inicio' && (
+            <div className="max-w-7xl mx-auto flex flex-col gap-6 animate-in fade-in">
+              {/* DISEÑO PRINCIPAL DEL HOME: 2 COLUMNAS (IZQUIERDA PRESENTACIÓN Y MÉTRICAS, DERECHA LAS OPCIONES) */}
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 lg:gap-8 items-start w-full">
+                {/* ── COLUMNA IZQUIERDA: HERO, BIENVENIDA, MÉTRICAS Y BOTONES ── */}
+                <div className="lg:col-span-5 lg:sticky lg:top-20 flex flex-col items-start gap-2.5 sm:gap-4 text-left">
+                  <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-50 border border-sky-200 text-sky-800 text-xs font-bold">
+                    <span className="w-1.5 h-1.5 rounded-full bg-sky-500 animate-pulse" />
+                    <span>{user ? `¡Hola, ${nombre || user.user_metadata?.full_name || 'Emprendedor'}! 👋` : 'Oportunidades de Ingresos · Pucallpa'}</span>
+                  </div>
+
+                  <h2 className="text-xl sm:text-3xl lg:text-4xl font-black text-slate-900 tracking-tight leading-tight">
+                    Gana dinero desde tu celular con{' '}
+                    <span className="bg-gradient-to-r from-sky-600 via-sky-700 to-blue-800 bg-clip-text text-transparent">
+                      Boga Network
+                    </span>
+                  </h2>
+
+                  <p className="text-[11px] sm:text-sm text-slate-600 leading-snug sm:leading-relaxed line-clamp-2 sm:line-clamp-none">
+                    {user && cuentaActiva
+                      ? 'Bienvenido a tu centro de ingresos. Genera ganancias recomendando productos o con tu propia tienda virtual, sin invertir en mercadería.'
+                      : 'Descubre las formas oficiales de generar ingresos hoy mismo sin jefes ni horarios. Elige la que mejor se adapte a ti o combínalas.'}
+                  </p>
+
+                  {/* Métricas rápidas integradas si el usuario tiene tienda */}
+                  {user && tieneTienda && (
+                    <div className="grid grid-cols-2 gap-1.5 sm:gap-2 w-full">
+                      <div className="bg-slate-50 border border-slate-200/90 rounded-xl sm:rounded-2xl p-2 sm:p-2.5">
+                        <span className="text-[8px] sm:text-[9px] text-slate-400 font-bold block uppercase">Tu Tienda:</span>
+                        <div className="flex items-center justify-between gap-1 mt-0.5">
+                          <span className="text-[11px] sm:text-xs font-black text-slate-900 truncate" title={nombreTienda}>
+                            {nombreTienda || 'Mi Tienda'}
+                          </span>
+                          <span className={`w-2 h-2 rounded-full shrink-0 sm:hidden ${estadoTienda === 'activa' ? 'bg-emerald-500 animate-pulse' : 'bg-amber-500'}`} />
+                        </div>
+                        {estadoTienda === 'activa' ? (
+                          <span className="hidden sm:flex text-[10px] text-emerald-600 font-bold items-center gap-1 mt-0.5">
+                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                            Activa en internet
+                          </span>
+                        ) : (
+                          <span className="hidden sm:flex text-[10px] text-amber-700 font-bold items-center gap-1 mt-0.5">
+                            <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
+                            En Borrador (Gris)
+                          </span>
+                        )}
+                      </div>
+
+                      <div className="bg-slate-50 border border-slate-200/90 rounded-xl sm:rounded-2xl p-2 sm:p-2.5">
+                        <span className="text-[8px] sm:text-[9px] text-slate-400 font-bold block uppercase">Tu Margen:</span>
+                        <span className="text-[11px] sm:text-xs font-black text-emerald-700 block mt-0.5">+{margenPorcentaje}%</span>
+                        <span className="hidden sm:block text-[10px] text-slate-500">Ganancia neta</span>
+                      </div>
+
+                      <div className="bg-slate-50 border border-slate-200/90 rounded-xl sm:rounded-2xl p-2 sm:p-2.5">
+                        <span className="text-[8px] sm:text-[9px] text-slate-400 font-bold block uppercase">Catálogo:</span>
+                        <span className="text-[11px] sm:text-xs font-black text-slate-900 block mt-0.5">{productosSeleccionados.size || 42} productos</span>
+                        <span className="hidden sm:block text-[10px] text-slate-500">Listos para vender</span>
+                      </div>
+
+                      <div className="bg-slate-50 border border-slate-200/90 rounded-xl sm:rounded-2xl p-2 sm:p-2.5">
+                        <span className="text-[8px] sm:text-[9px] text-slate-400 font-bold block uppercase">Proveedor:</span>
+                        <span className="text-[11px] sm:text-xs font-black text-slate-900 block mt-0.5 capitalize">{tiendaSeleccionada}</span>
+                        <span className="hidden sm:block text-[10px] text-emerald-600 font-semibold">Stock en Pucallpa</span>
+                      </div>
+                    </div>
                   )}
 
-                  <button
-                    type="button"
-                    onClick={() => setModalGrupoWsp(true)}
-                    className="w-full py-2.5 sm:py-3 px-3 sm:px-5 rounded-xl sm:rounded-2xl bg-[#25D366]/15 hover:bg-[#25D366]/25 text-[#128C7E] font-black text-xs sm:text-sm border border-[#25D366]/30 transition flex items-center justify-center gap-1.5 sm:gap-2 cursor-pointer active:scale-95 text-center"
-                  >
-                    <IconoWhatsApp className="w-4 h-4 shrink-0" />
-                    <span className="sm:hidden">Grupo Wsp</span>
-                    <span className="hidden sm:inline">Únete al Grupo WhatsApp</span>
-                  </button>
-                </div>
-
-                <p className="hidden sm:block text-[11px] text-slate-400 font-medium">
-                  🔒 Sin costos ocultos · Cero inversión en mercadería · Pagos directos
-                </p>
-
-                {/* Tarjeta de Beneficios y Confianza (solo escritorio para ahorrar espacio en móvil) */}
-                <div className="hidden lg:flex w-full bg-white rounded-3xl p-4 sm:p-5 border border-slate-200/80 shadow-2xs flex-col gap-2.5 mt-1">
-                  <div className="flex items-center gap-2 text-slate-900 font-extrabold text-xs">
-                    <span className="w-6 h-6 rounded-lg bg-sky-100 text-sky-700 flex items-center justify-center">
-                      <span className="material-symbols-outlined text-[15px]">verified</span>
-                    </span>
-                    <span>Beneficios oficiales de la red</span>
-                  </div>
-                  <ul className="text-xs text-slate-600 space-y-2">
-                    <li className="flex items-start gap-2">
-                      <span className="material-symbols-outlined text-sky-600 text-[16px] shrink-0 mt-0.5">check_circle</span>
-                      <span>Proveedores con stock verificado en Pucallpa.</span>
-                    </li>
-                    <li className="flex items-start gap-2">
-                      <span className="material-symbols-outlined text-sky-600 text-[16px] shrink-0 mt-0.5">check_circle</span>
-                      <span>Cobros inmediatos por Yape o Plin al entregar.</span>
-                    </li>
-                    <li className="flex items-start gap-2">
-                      <span className="material-symbols-outlined text-sky-600 text-[16px] shrink-0 mt-0.5">check_circle</span>
-                      <span>Comunidad activa con soporte directo por WhatsApp.</span>
-                    </li>
-                  </ul>
-                </div>
-              </div>
-
-              {/* ── COLUMNA DERECHA: LAS 3 OPCIONES LADO A LADO (RESUMIDAS COMO BOTONES) ── */}
-              <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-3 gap-3.5 items-stretch">
-                {/* TARJETA 1: AFILIADO */}
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (!user) {
-                      router.push('/login?redirect=/network');
-                    } else {
-                      setPestañaActiva('productos');
-                    }
-                  }}
-                  className="group text-left bg-white rounded-3xl p-4 sm:p-5 border border-slate-200/90 shadow-xs flex flex-col justify-between gap-4 hover:border-sky-400 hover:shadow-md hover:-translate-y-0.5 transition-all cursor-pointer active:scale-[0.98]"
-                >
-                  <div className="flex flex-col gap-3">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="w-7 h-7 rounded-xl bg-sky-100 text-sky-800 flex items-center justify-center text-xs font-black shrink-0">
-                        1
-                      </span>
-                      <span className="bg-sky-100 text-sky-800 text-[9px] font-black px-2 py-0.5 rounded-full uppercase tracking-wider shrink-0">
-                        Rápido
-                      </span>
-                    </div>
-
-                    <div>
-                      <h3 className="text-sm font-black text-slate-900 tracking-tight leading-snug">
-                        Afiliado
-                      </h3>
-                      <p className="text-[11px] text-slate-500 mt-0.5 leading-snug">
-                        Recomienda productos o negocios en WhatsApp y redes.
-                      </p>
-                    </div>
-
-                    <div className="bg-gradient-to-r from-sky-500/10 to-blue-500/10 border border-sky-500/20 rounded-2xl p-3">
-                      <span className="text-[9px] font-extrabold text-slate-500 uppercase tracking-wider block">
-                        Comisión directa
-                      </span>
-                      <span className="text-lg font-black text-sky-800 block leading-tight mt-0.5">
-                        +10% a +30%
-                      </span>
-                      <span className="text-[10px] text-slate-500">por cada venta</span>
-                    </div>
-                  </div>
-
-                  <div className="w-full py-2.5 px-3 rounded-xl bg-sky-600 group-hover:bg-sky-700 text-white font-black text-xs shadow-xs transition flex items-center justify-center gap-1.5">
-                    <span className="material-symbols-outlined text-[16px]">open_in_new</span>
-                    <span>{user ? 'Ver Productos →' : 'Empezar →'}</span>
-                  </div>
-                </button>
-
-                {/* TARJETA 2: TIENDA VIRTUAL PROPIA */}
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (!user) {
-                      router.push('/login?redirect=/network');
-                    } else if (!cuentaActiva) {
-                      setPasoRegistro('form');
-                      setModalRegistro(true);
-                    } else if (!tieneTienda) {
-                      setPestañaActiva('preview');
-                      setModalCrearTienda(true);
-                    } else {
-                      setPestañaActiva('preview');
-                    }
-                  }}
-                  className="group text-left bg-white rounded-3xl p-4 sm:p-5 border border-slate-200/90 shadow-xs flex flex-col justify-between gap-4 hover:border-sky-400 hover:shadow-md hover:-translate-y-0.5 transition-all cursor-pointer active:scale-[0.98]"
-                >
-                  <div className="flex flex-col gap-3">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="w-7 h-7 rounded-xl bg-sky-100 text-sky-800 flex items-center justify-center text-xs font-black shrink-0">
-                        2
-                      </span>
-                      <span className="bg-sky-100 text-sky-800 text-[9px] font-black px-2 py-0.5 rounded-full uppercase tracking-wider shrink-0">
-                        Tu Marca
-                      </span>
-                    </div>
-
-                    <div>
-                      <h3 className="text-sm font-black text-slate-900 tracking-tight leading-snug">
-                        Tienda Virtual
-                      </h3>
-                      <p className="text-[11px] text-slate-500 mt-0.5 leading-snug">
-                        Tu catálogo online con precios propios y cero inversión.
-                      </p>
-                    </div>
-
-                    <div className="bg-gradient-to-r from-sky-500/10 to-blue-500/10 border border-sky-500/20 rounded-2xl p-3">
-                      <span className="text-[9px] font-extrabold text-slate-500 uppercase tracking-wider block">
-                        Tu margen
-                      </span>
-                      <span className="text-lg font-black text-sky-800 block leading-tight mt-0.5">
-                        +15% a +25%
-                      </span>
-                      <span className="text-[10px] text-slate-500">S/ 600 - 1,200 / mes</span>
-                    </div>
-                  </div>
-
-                  <div className="w-full py-2.5 px-3 rounded-xl bg-sky-600 group-hover:bg-sky-700 text-white font-black text-xs shadow-xs transition flex items-center justify-center gap-1.5">
-                    <span className="material-symbols-outlined text-[16px]">store</span>
-                    <span>{tieneTienda ? 'Mi Tienda →' : 'Crear Tienda →'}</span>
-                  </div>
-                </button>
-
-                {/* TARJETA 3: BONOS POR RECOMENDACIÓN */}
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (!user) {
-                      router.push('/login?redirect=/network');
-                    } else if (!cuentaActiva) {
-                      setPasoRegistro('form');
-                      setModalRegistro(true);
-                    } else {
-                      setPestañaActiva('afiliados');
-                    }
-                  }}
-                  className="group text-left bg-slate-50/90 rounded-3xl p-4 sm:p-5 border border-slate-200 shadow-2xs flex flex-col justify-between gap-4 hover:border-slate-300 hover:bg-slate-100/70 transition-all cursor-pointer active:scale-[0.98] opacity-90"
-                >
-                  <div className="flex flex-col gap-3">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="w-7 h-7 rounded-xl bg-slate-200 text-slate-600 flex items-center justify-center text-xs font-black shrink-0">
-                        3
-                      </span>
-                      <span className="bg-slate-200 text-slate-600 text-[9px] font-black px-2 py-0.5 rounded-full uppercase tracking-wider shrink-0">
-                        Pronto
-                      </span>
-                    </div>
-
-                    <div>
-                      <h3 className="text-sm font-black text-slate-700 tracking-tight leading-snug">
-                        Bonos
-                      </h3>
-                      <p className="text-[11px] text-slate-500 mt-0.5 leading-snug">
-                        Recomienda comercios, choferes y contactos en Pucallpa.
-                      </p>
-                    </div>
-
-                    <div className="bg-slate-100/90 border border-slate-200 rounded-2xl p-3">
-                      <span className="text-[9px] font-extrabold text-slate-400 uppercase tracking-wider block">
-                        Bono por referido
-                      </span>
-                      <span className="text-lg font-black text-slate-600 block leading-tight mt-0.5">
-                        +S/ 20 a S/ 50
-                      </span>
-                      <span className="text-[10px] text-slate-400">por referido activo</span>
-                    </div>
-                  </div>
-
-                  <div className="w-full py-2.5 px-3 rounded-xl bg-slate-200 group-hover:bg-slate-300 text-slate-600 font-bold text-xs transition flex items-center justify-center gap-1.5">
-                    <span className="material-symbols-outlined text-[16px]">lock</span>
-                    <span>Próximamente →</span>
-                  </div>
-                </button>
-              </div>
-            </div>
-
-            {/* 3. PARTE DE ABAJO UNIFICADA EN UN SOLO ESPACIO: PLAN DE ACCIÓN RÁPIDO */}
-            <div className="bg-white rounded-3xl border border-slate-200 p-4 sm:p-5 shadow-2xs">
-              <h3 className="text-xs sm:text-sm font-extrabold text-slate-900 mb-3 flex items-center gap-2">
-                <span className="material-symbols-outlined text-sky-600 text-[18px] sm:text-xl">rocket_launch</span>
-                <span>Plan de Acción Rápido: Cómo hacer tus primeras ventas hoy</span>
-              </h3>
-              <div className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-slate-100 text-xs">
-                <div className="py-2.5 md:py-0 md:pr-4 first:pt-0 flex items-start gap-2.5">
-                  <span className="w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-sky-600 text-white font-extrabold text-[11px] flex items-center justify-center shrink-0 mt-0.5">
-                    1
-                  </span>
-                  <div className="min-w-0">
-                    <h4 className="font-extrabold text-slate-900 text-xs sm:text-sm leading-snug">Ajusta tu Margen & Catálogo</h4>
-                    <p className="text-slate-600 text-[11px] sm:text-xs mt-0.5 leading-snug">
-                      Elige productos y define tu ganancia (15% recomendado).
-                    </p>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        if (!user) router.push('/login?redirect=/network');
-                        else if (!tieneTienda) { setPasoRegistro('form'); setModalRegistro(true); }
-                        else setPestañaActiva('preview');
-                      }}
-                      className="mt-1 text-[11px] font-bold text-sky-700 hover:underline text-left cursor-pointer"
-                    >
-                      Ir a Mis Tiendas →
-                    </button>
-                  </div>
-                </div>
-
-                <div className="py-2.5 md:py-0 md:px-4 flex items-start gap-2.5">
-                  <span className="w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-sky-600 text-white font-extrabold text-[11px] flex items-center justify-center shrink-0 mt-0.5">
-                    2
-                  </span>
-                  <div className="min-w-0">
-                    <h4 className="font-extrabold text-slate-900 text-xs sm:text-sm leading-snug">Publica en Estados de WhatsApp</h4>
-                    <p className="text-slate-600 text-[11px] sm:text-xs mt-0.5 leading-snug">
-                      Comparte tu enlace de tienda o producto en Pucallpa.
-                    </p>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        if (!user) router.push('/login?redirect=/network');
-                        else setPestañaActiva('productos');
-                      }}
-                      className="mt-1 text-[11px] font-bold text-sky-700 hover:underline text-left cursor-pointer"
-                    >
-                      Compartir ahora →
-                    </button>
-                  </div>
-                </div>
-
-                <div className="py-2.5 md:py-0 md:pl-4 last:pb-0 flex items-start gap-2.5">
-                  <span className="w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-sky-600 text-white font-extrabold text-[11px] flex items-center justify-center shrink-0 mt-0.5">
-                    3
-                  </span>
-                  <div className="min-w-0">
-                    <h4 className="font-extrabold text-slate-900 text-xs sm:text-sm leading-snug">Recibe Pedidos y Cobra Ganancia</h4>
-                    <p className="text-slate-600 text-[11px] sm:text-xs mt-0.5 leading-snug">
-                      Te piden al WhatsApp, el proveedor entrega y tú cobras tu margen.
-                    </p>
-                    {tieneTienda ? (
-                      <a
-                        href={`${origin}/${slugTienda}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="mt-1 inline-block text-[11px] font-bold text-sky-700 hover:underline text-left cursor-pointer"
+                  {/* Botones de acción principales (lado a lado en móvil, apilados en PC) */}
+                  <div className="grid grid-cols-2 sm:flex sm:flex-col gap-2 sm:gap-2.5 w-full mt-0.5">
+                    {user && cuentaActiva ? (
+                      <button
+                        type="button"
+                        onClick={() => setPestañaActiva('productos')}
+                        className="w-full py-2.5 sm:py-3.5 px-3 sm:px-6 rounded-xl sm:rounded-2xl bg-gradient-to-r from-sky-600 via-sky-700 to-blue-800 hover:from-sky-700 hover:to-blue-900 text-white font-black text-xs sm:text-sm shadow-md shadow-sky-600/25 transition flex items-center justify-center gap-1.5 sm:gap-2 cursor-pointer active:scale-95 text-center"
                       >
-                        Ver mi Tienda →
-                      </a>
+                        <span className="material-symbols-outlined text-[17px] sm:text-[20px]">loyalty</span>
+                        <span className="sm:hidden">Productos →</span>
+                        <span className="hidden sm:inline">Ver Productos de Afiliado →</span>
+                      </button>
                     ) : (
                       <button
                         type="button"
@@ -1861,433 +1579,630 @@ function RevendedorPanelContent() {
                           if (!user) router.push('/login?redirect=/network');
                           else { setPasoRegistro('form'); setModalRegistro(true); }
                         }}
-                        className="mt-1 text-[11px] font-bold text-sky-700 hover:underline text-left cursor-pointer"
+                        className="w-full py-2.5 sm:py-3.5 px-3 sm:px-6 rounded-xl sm:rounded-2xl bg-gradient-to-r from-sky-600 via-sky-700 to-blue-800 hover:from-sky-700 hover:to-blue-900 text-white font-black text-xs sm:text-sm shadow-md shadow-sky-600/25 transition flex items-center justify-center gap-1.5 sm:gap-2 cursor-pointer active:scale-95 text-center"
                       >
-                        Crear mi Tienda →
+                        <span className="material-symbols-outlined text-[17px] sm:text-[20px]">badge</span>
+                        <span className="sm:hidden">Activar →</span>
+                        <span className="hidden sm:inline">Activar Mi Cuenta Network →</span>
+                      </button>
+                    )}
+
+                    <button
+                      type="button"
+                      onClick={() => setModalGrupoWsp(true)}
+                      className="w-full py-2.5 sm:py-3 px-3 sm:px-5 rounded-xl sm:rounded-2xl bg-[#25D366]/15 hover:bg-[#25D366]/25 text-[#128C7E] font-black text-xs sm:text-sm border border-[#25D366]/30 transition flex items-center justify-center gap-1.5 sm:gap-2 cursor-pointer active:scale-95 text-center"
+                    >
+                      <IconoWhatsApp className="w-4 h-4 shrink-0" />
+                      <span className="sm:hidden">Grupo Wsp</span>
+                      <span className="hidden sm:inline">Únete al Grupo WhatsApp</span>
+                    </button>
+                  </div>
+
+                  <p className="hidden sm:block text-[11px] text-slate-400 font-medium">
+                    🔒 Sin costos ocultos · Cero inversión en mercadería · Pagos directos
+                  </p>
+
+                  {/* Tarjeta de Beneficios y Confianza (solo escritorio para ahorrar espacio en móvil) */}
+                  <div className="hidden lg:flex w-full bg-white rounded-3xl p-4 sm:p-5 border border-slate-200/80 shadow-2xs flex-col gap-2.5 mt-1">
+                    <div className="flex items-center gap-2 text-slate-900 font-extrabold text-xs">
+                      <span className="w-6 h-6 rounded-lg bg-sky-100 text-sky-700 flex items-center justify-center">
+                        <span className="material-symbols-outlined text-[15px]">verified</span>
+                      </span>
+                      <span>Beneficios oficiales de la red</span>
+                    </div>
+                    <ul className="text-xs text-slate-600 space-y-2">
+                      <li className="flex items-start gap-2">
+                        <span className="material-symbols-outlined text-sky-600 text-[16px] shrink-0 mt-0.5">check_circle</span>
+                        <span>Proveedores con stock verificado en Pucallpa.</span>
+                      </li>
+                      <li className="flex items-start gap-2">
+                        <span className="material-symbols-outlined text-sky-600 text-[16px] shrink-0 mt-0.5">check_circle</span>
+                        <span>Cobros inmediatos por Yape o Plin al entregar.</span>
+                      </li>
+                      <li className="flex items-start gap-2">
+                        <span className="material-symbols-outlined text-sky-600 text-[16px] shrink-0 mt-0.5">check_circle</span>
+                        <span>Comunidad activa con soporte directo por WhatsApp.</span>
+                      </li>
+                    </ul>
+                  </div>
+                </div>
+
+                {/* ── COLUMNA DERECHA: LAS 3 OPCIONES LADO A LADO (RESUMIDAS COMO BOTONES) ── */}
+                <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-3 gap-3.5 items-stretch">
+                  {/* TARJETA 1: AFILIADO */}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (!user) {
+                        router.push('/login?redirect=/network');
+                      } else {
+                        setPestañaActiva('productos');
+                      }
+                    }}
+                    className="group text-left bg-white rounded-3xl p-4 sm:p-5 border border-slate-200/90 shadow-xs flex flex-col justify-between gap-4 hover:border-sky-400 hover:shadow-md hover:-translate-y-0.5 transition-all cursor-pointer active:scale-[0.98]"
+                  >
+                    <div className="flex flex-col gap-3">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="w-7 h-7 rounded-xl bg-sky-100 text-sky-800 flex items-center justify-center text-xs font-black shrink-0">
+                          1
+                        </span>
+                        <span className="bg-sky-100 text-sky-800 text-[9px] font-black px-2 py-0.5 rounded-full uppercase tracking-wider shrink-0">
+                          Rápido
+                        </span>
+                      </div>
+
+                      <div>
+                        <h3 className="text-sm font-black text-slate-900 tracking-tight leading-snug">
+                          Afiliado
+                        </h3>
+                        <p className="text-[11px] text-slate-500 mt-0.5 leading-snug">
+                          Recomienda productos o negocios en WhatsApp y redes.
+                        </p>
+                      </div>
+
+                      <div className="bg-gradient-to-r from-sky-500/10 to-blue-500/10 border border-sky-500/20 rounded-2xl p-3">
+                        <span className="text-[9px] font-extrabold text-slate-500 uppercase tracking-wider block">
+                          Comisión directa
+                        </span>
+                        <span className="text-lg font-black text-sky-800 block leading-tight mt-0.5">
+                          +10% a +30%
+                        </span>
+                        <span className="text-[10px] text-slate-500">por cada venta</span>
+                      </div>
+                    </div>
+
+                    <div className="w-full py-2.5 px-3 rounded-xl bg-sky-600 group-hover:bg-sky-700 text-white font-black text-xs shadow-xs transition flex items-center justify-center gap-1.5">
+                      <span className="material-symbols-outlined text-[16px]">open_in_new</span>
+                      <span>{user ? 'Ver Productos →' : 'Empezar →'}</span>
+                    </div>
+                  </button>
+
+                  {/* TARJETA 2: TIENDA VIRTUAL PROPIA */}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (!user) {
+                        router.push('/login?redirect=/network');
+                      } else if (!cuentaActiva) {
+                        setPasoRegistro('form');
+                        setModalRegistro(true);
+                      } else if (!tieneTienda) {
+                        setPestañaActiva('preview');
+                        setModalCrearTienda(true);
+                      } else {
+                        setPestañaActiva('preview');
+                      }
+                    }}
+                    className="group text-left bg-white rounded-3xl p-4 sm:p-5 border border-slate-200/90 shadow-xs flex flex-col justify-between gap-4 hover:border-emerald-400 hover:shadow-md hover:-translate-y-0.5 transition-all cursor-pointer active:scale-[0.98]"
+                  >
+                    <div className="flex flex-col gap-3">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="w-7 h-7 rounded-xl bg-emerald-100 text-emerald-800 flex items-center justify-center text-xs font-black shrink-0">
+                          2
+                        </span>
+                        <span className="bg-emerald-100 text-emerald-800 text-[9px] font-black px-2 py-0.5 rounded-full uppercase tracking-wider shrink-0">
+                          Tu Marca
+                        </span>
+                      </div>
+
+                      <div>
+                        <h3 className="text-sm font-black text-slate-900 tracking-tight leading-snug">
+                          Tienda Virtual
+                        </h3>
+                        <p className="text-[11px] text-slate-500 mt-0.5 leading-snug">
+                          Tu catálogo online con precios propios y cero inversión.
+                        </p>
+                      </div>
+
+                      <div className="bg-gradient-to-r from-emerald-500/10 to-teal-500/10 border border-emerald-500/20 rounded-2xl p-3">
+                        <span className="text-[9px] font-extrabold text-slate-500 uppercase tracking-wider block">
+                          Tu margen
+                        </span>
+                        <span className="text-lg font-black text-emerald-700 block leading-tight mt-0.5">
+                          +15% a +25%
+                        </span>
+                        <span className="text-[10px] text-slate-500">S/ 600 - 1,200 / mes</span>
+                      </div>
+                    </div>
+
+                    <div className="w-full py-2.5 px-3 rounded-xl bg-emerald-600 group-hover:bg-emerald-700 text-white font-black text-xs shadow-xs transition flex items-center justify-center gap-1.5">
+                      <span className="material-symbols-outlined text-[16px]">store</span>
+                      <span>{tieneTienda ? 'Mi Tienda →' : 'Crear Tienda →'}</span>
+                    </div>
+                  </button>
+
+                  {/* TARJETA 3: BONOS POR RECOMENDACIÓN */}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (!user) {
+                        router.push('/login?redirect=/network');
+                      } else if (!cuentaActiva) {
+                        setPasoRegistro('form');
+                        setModalRegistro(true);
+                      } else {
+                        setPestañaActiva('afiliados');
+                      }
+                    }}
+                    className="group text-left bg-slate-50/90 rounded-3xl p-4 sm:p-5 border border-slate-200 shadow-2xs flex flex-col justify-between gap-4 hover:border-slate-300 hover:bg-slate-100/70 transition-all cursor-pointer active:scale-[0.98] opacity-90"
+                  >
+                    <div className="flex flex-col gap-3">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="w-7 h-7 rounded-xl bg-slate-200 text-slate-600 flex items-center justify-center text-xs font-black shrink-0">
+                          3
+                        </span>
+                        <span className="bg-slate-200 text-slate-600 text-[9px] font-black px-2 py-0.5 rounded-full uppercase tracking-wider shrink-0">
+                          Pronto
+                        </span>
+                      </div>
+
+                      <div>
+                        <h3 className="text-sm font-black text-slate-700 tracking-tight leading-snug">
+                          Bonos
+                        </h3>
+                        <p className="text-[11px] text-slate-500 mt-0.5 leading-snug">
+                          Recomienda comercios, choferes y contactos en Pucallpa.
+                        </p>
+                      </div>
+
+                      <div className="bg-slate-100/90 border border-slate-200 rounded-2xl p-3">
+                        <span className="text-[9px] font-extrabold text-slate-400 uppercase tracking-wider block">
+                          Bono por referido
+                        </span>
+                        <span className="text-lg font-black text-slate-600 block leading-tight mt-0.5">
+                          +S/ 20 a S/ 50
+                        </span>
+                        <span className="text-[10px] text-slate-400">por referido activo</span>
+                      </div>
+                    </div>
+
+                    <div className="w-full py-2.5 px-3 rounded-xl bg-slate-200 group-hover:bg-slate-300 text-slate-600 font-bold text-xs transition flex items-center justify-center gap-1.5">
+                      <span className="material-symbols-outlined text-[16px]">lock</span>
+                      <span>Próximamente →</span>
+                    </div>
+                  </button>
+                </div>
+              </div>
+
+              {/* Tarjeta de Beneficios oficiales en móvil (al final del Home para no empujar las opciones) */}
+              <div className="flex lg:hidden w-full bg-white rounded-3xl p-4 border border-slate-200/80 shadow-2xs flex-col gap-2">
+                <div className="flex items-center gap-2 text-slate-900 font-extrabold text-xs">
+                  <span className="w-6 h-6 rounded-lg bg-sky-100 text-sky-700 flex items-center justify-center">
+                    <span className="material-symbols-outlined text-[15px]">verified</span>
+                  </span>
+                  <span>Beneficios oficiales de la red</span>
+                </div>
+                <ul className="text-xs text-slate-600 space-y-1.5">
+                  <li className="flex items-start gap-2">
+                    <span className="material-symbols-outlined text-sky-600 text-[15px] shrink-0 mt-0.5">check_circle</span>
+                    <span>Proveedores con stock verificado en Pucallpa.</span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <span className="material-symbols-outlined text-sky-600 text-[15px] shrink-0 mt-0.5">check_circle</span>
+                    <span>Cobros inmediatos por Yape o Plin al entregar.</span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <span className="material-symbols-outlined text-sky-600 text-[15px] shrink-0 mt-0.5">check_circle</span>
+                    <span>Comunidad activa con soporte directo por WhatsApp.</span>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          )}
+
+          {/* ══ PESTAÑA 2: PRODUCTOS DE AFILIADO (COMISIÓN POR VENTA) ══ */}
+          {
+            pestañaActiva === 'productos' && (
+              <div className="w-full flex flex-col lg:flex-row gap-3.5 sm:gap-6 items-start animate-in fade-in">
+                {/* Columna Izquierda: Información, Búsqueda y Filtro de Categorías */}
+                <div className="w-full lg:w-72 xl:w-80 shrink-0 flex flex-col gap-2.5 sm:gap-4 lg:sticky lg:top-20">
+                  {/* Tarjeta Informativa / Banner Lateral (compacta y desplegable en móvil) */}
+                  <div className="bg-gradient-to-br from-sky-600 via-sky-700 to-blue-800 rounded-2xl sm:rounded-3xl p-3.5 sm:p-5 text-white shadow-md sm:shadow-lg relative overflow-hidden">
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-2 min-w-0">
+                        <span className="inline-flex items-center gap-1 bg-white/20 backdrop-blur-xs text-white text-[10px] sm:text-[11px] font-black px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-full shadow-2xs shrink-0">
+                          <span className="material-symbols-outlined text-[14px]">loyalty</span>
+                          <span>Afiliado</span>
+                        </span>
+                        <span className="text-xs font-extrabold text-white/95 truncate lg:hidden">
+                          {productosConBono.length} ítems · 10%-30%
+                        </span>
+                      </div>
+
+                      {/* Botón desplegable solo en móvil */}
+                      <button
+                        type="button"
+                        onClick={() => setMostrarInfoAfiliado((v) => !v)}
+                        className="lg:hidden inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/15 hover:bg-white/25 text-white text-[10px] font-bold transition cursor-pointer shrink-0 active:scale-95"
+                      >
+                        <span>{mostrarInfoAfiliado ? 'Ocultar' : 'Ver info'}</span>
+                        <span className="material-symbols-outlined text-[14px]">
+                          {mostrarInfoAfiliado ? 'expand_less' : 'expand_more'}
+                        </span>
+                      </button>
+                    </div>
+
+                    <div className={`${mostrarInfoAfiliado ? 'block mt-3' : 'hidden lg:block lg:mt-2.5'}`}>
+                      <h2 className="text-base sm:text-lg font-black tracking-tight leading-tight">
+                        Productos Disponibles para Recomendar
+                      </h2>
+                      <p className="mt-1.5 text-white/90 text-xs leading-relaxed">
+                        Copia tu enlace exclusivo o compártelo directo a WhatsApp. Al venderse, recibes tu ganancia neta en soles sin invertir en mercadería.
+                      </p>
+
+                      {/* Resumen métricas */}
+                      <div className="grid grid-cols-3 gap-2 mt-3.5 pt-3 border-t border-white/20">
+                        <div className="bg-white/10 rounded-xl p-2 text-center">
+                          <span className="text-[9px] text-sky-200 font-bold block uppercase">Catálogo</span>
+                          <span className="text-xs font-black text-white mt-0.5 block">{productosConBono.length}</span>
+                          <span className="text-[9px] text-white/70">ítems</span>
+                        </div>
+                        <div className="bg-white/10 rounded-xl p-2 text-center">
+                          <span className="text-[9px] text-emerald-200 font-bold block uppercase">Comisión</span>
+                          <span className="text-xs font-black text-emerald-300 mt-0.5 block">10% - 30%</span>
+                          <span className="text-[9px] text-white/70">directa</span>
+                        </div>
+                        <div className="bg-white/10 rounded-xl p-2 text-center">
+                          <span className="text-[9px] text-sky-200 font-bold block uppercase">Cobro</span>
+                          <span className="text-xs font-black text-white mt-0.5 block">Yape/Plin</span>
+                          <span className="text-[9px] text-white/70">al instante</span>
+                        </div>
+                      </div>
+
+                      {/* Detalles de cómo funciona */}
+                      <ul className="mt-3 pt-2.5 border-t border-white/15 space-y-1.5 text-[11px] text-white/90">
+                        <li className="flex items-start gap-1.5">
+                          <span className="material-symbols-outlined text-[14px] text-sky-200 shrink-0 mt-0.5">check_circle</span>
+                          <span>Ideal para publicar en <b>Estados de WhatsApp</b> e historias.</span>
+                        </li>
+                        <li className="flex items-start gap-1.5">
+                          <span className="material-symbols-outlined text-[14px] text-sky-200 shrink-0 mt-0.5">check_circle</span>
+                          <span>Comparte links directos a productos y tiendas en 1 clic.</span>
+                        </li>
+                      </ul>
+                    </div>
+                  </div>
+
+                  {/* Buscador */}
+                  <div className="bg-white rounded-2xl border border-slate-200 p-3 shadow-xs">
+                    <div className="relative">
+                      <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-[18px]">
+                        search
+                      </span>
+                      <input
+                        type="text"
+                        placeholder="Buscar producto..."
+                        value={busquedaReferidos}
+                        onChange={(e) => setBusquedaReferidos(e.target.value)}
+                        className="w-full pl-9 pr-8 py-2 bg-slate-50 hover:bg-slate-100/60 focus:bg-white rounded-xl border border-slate-200 text-xs text-slate-800 placeholder-slate-400 focus:outline-hidden focus:border-sky-500 shadow-2xs transition"
+                      />
+                      {busquedaReferidos && (
+                        <button
+                          type="button"
+                          onClick={() => setBusquedaReferidos('')}
+                          className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+                        >
+                          <span className="material-symbols-outlined text-[16px]">close</span>
+                        </button>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Categorías (horizontal en móvil, vertical en PC) */}
+                  <div className="bg-white rounded-2xl border border-slate-200 p-2 sm:p-3.5 shadow-xs flex flex-col gap-1.5">
+                    <span className="hidden lg:block text-[10px] font-extrabold text-slate-400 uppercase tracking-wider px-1">
+                      Categorías
+                    </span>
+                    <div className="flex flex-nowrap overflow-x-auto lg:flex-col lg:overflow-x-visible gap-1.5 lg:max-h-[45vh] lg:overflow-y-auto no-scrollbar [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
+                      <button
+                        type="button"
+                        onClick={() => setFiltroCatReferidos('todas')}
+                        className={`px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer flex items-center justify-between text-left whitespace-nowrap shrink-0 ${filtroCatReferidos === 'todas'
+                          ? 'bg-sky-600 text-white shadow-xs'
+                          : 'bg-slate-50 text-slate-700 hover:bg-slate-100'
+                          }`}
+                      >
+                        <span>Todas</span>
+                        <span className="text-[10px] opacity-80 ml-1">({productosConBono.length})</span>
+                      </button>
+                      {categoriasAfiliados.map((cat) => (
+                        <button
+                          key={cat.name}
+                          type="button"
+                          onClick={() => setFiltroCatReferidos(cat.name)}
+                          className={`px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer flex items-center justify-between text-left whitespace-nowrap shrink-0 ${filtroCatReferidos.toLowerCase() === cat.name.toLowerCase()
+                            ? 'bg-sky-600 text-white shadow-xs'
+                            : 'bg-slate-50 text-slate-700 hover:bg-slate-100'
+                            }`}
+                        >
+                          <span className="truncate mr-1">{cat.name}</span>
+                          <span className="text-[10px] opacity-80 shrink-0">({cat.count})</span>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Tip Pro (visible en PC o si despliegan info en móvil) */}
+                  <div className={`${mostrarInfoAfiliado ? 'flex' : 'hidden lg:flex'} bg-amber-50 border border-amber-200/80 rounded-2xl p-3.5 text-xs text-amber-900 items-start gap-2.5`}>
+                    <span className="material-symbols-outlined text-amber-600 text-[20px] shrink-0 mt-0.5">lightbulb</span>
+                    <p className="text-[11px] leading-relaxed">
+                      <b>Tip pro:</b> Publica 1 producto en tus Estados de WhatsApp en la mañana y otro en la tarde para multiplicar tus ventas.
+                    </p>
+                  </div>
+                </div>
+
+                {/* Columna Derecha: Listado de Productos */}
+                <div className="flex-1 min-w-0 flex flex-col gap-4">
+                  {!cuentaActiva && (
+                    <div className="bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-200/90 rounded-3xl p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3.5 shadow-2xs">
+                      <div className="flex items-start sm:items-center gap-3">
+                        <div className="w-10 h-10 rounded-2xl bg-amber-500 text-white flex items-center justify-center shrink-0 shadow-xs">
+                          <span className="material-symbols-outlined text-[22px]">lock</span>
+                        </div>
+                        <div>
+                          <h4 className="text-xs sm:text-sm font-black text-amber-950">
+                            Catálogo en modo vista previa (Cuenta no activada)
+                          </h4>
+                          <p className="text-[11px] text-amber-900 mt-0.5 leading-relaxed">
+                            Explora los productos y ganancias estimadas. Para generar tus links de afiliado exclusivos, compartirlos a WhatsApp y cobrar comisiones directas, activa tu cuenta.
+                          </p>
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (!user) router.push('/login?redirect=/network');
+                          else {
+                            setPasoRegistro('form');
+                            setModalRegistro(true);
+                          }
+                        }}
+                        className="px-4 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-black text-xs transition shrink-0 cursor-pointer shadow-xs active:scale-95 flex items-center gap-1.5"
+                      >
+                        <span className="material-symbols-outlined text-[16px]">how_to_reg</span>
+                        <span>Activar Cuenta Network →</span>
+                      </button>
+                    </div>
+                  )}
+
+                  <div className="flex items-center justify-between px-1">
+                    <span className="text-xs font-bold text-slate-600">
+                      Mostrando <strong className="text-slate-900">{productosReferidosFiltrados.length}</strong> productos listos para compartir
+                    </span>
+                    {(busquedaReferidos || filtroCatReferidos !== 'todas') && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setBusquedaReferidos('');
+                          setFiltroCatReferidos('todas');
+                        }}
+                        className="text-xs font-bold text-sky-600 hover:underline cursor-pointer"
+                      >
+                        Limpiar filtros
                       </button>
                     )}
                   </div>
-                </div>
-              </div>
-            </div>
 
-            {/* Tarjeta de Beneficios oficiales en móvil (al final del Home para no empujar las opciones) */}
-            <div className="flex lg:hidden w-full bg-white rounded-3xl p-4 border border-slate-200/80 shadow-2xs flex-col gap-2">
-              <div className="flex items-center gap-2 text-slate-900 font-extrabold text-xs">
-                <span className="w-6 h-6 rounded-lg bg-sky-100 text-sky-700 flex items-center justify-center">
-                  <span className="material-symbols-outlined text-[15px]">verified</span>
-                </span>
-                <span>Beneficios oficiales de la red</span>
-              </div>
-              <ul className="text-xs text-slate-600 space-y-1.5">
-                <li className="flex items-start gap-2">
-                  <span className="material-symbols-outlined text-sky-600 text-[15px] shrink-0 mt-0.5">check_circle</span>
-                  <span>Proveedores con stock verificado en Pucallpa.</span>
-                </li>
-                <li className="flex items-start gap-2">
-                  <span className="material-symbols-outlined text-sky-600 text-[15px] shrink-0 mt-0.5">check_circle</span>
-                  <span>Cobros inmediatos por Yape o Plin al entregar.</span>
-                </li>
-                <li className="flex items-start gap-2">
-                  <span className="material-symbols-outlined text-sky-600 text-[15px] shrink-0 mt-0.5">check_circle</span>
-                  <span>Comunidad activa con soporte directo por WhatsApp.</span>
-                </li>
-              </ul>
-            </div>
-          </div>
-        )}
-
-        {/* ══ PESTAÑA 2: PRODUCTOS DE AFILIADO (COMISIÓN POR VENTA) ══ */}
-        {pestañaActiva === 'productos' && (
-          <div className="w-full flex flex-col lg:flex-row gap-3.5 sm:gap-6 items-start animate-in fade-in">
-            {/* Columna Izquierda: Información, Búsqueda y Filtro de Categorías */}
-            <div className="w-full lg:w-72 xl:w-80 shrink-0 flex flex-col gap-2.5 sm:gap-4 lg:sticky lg:top-20">
-              {/* Tarjeta Informativa / Banner Lateral (compacta y desplegable en móvil) */}
-              <div className="bg-gradient-to-br from-sky-600 via-sky-700 to-blue-800 rounded-2xl sm:rounded-3xl p-3.5 sm:p-5 text-white shadow-md sm:shadow-lg relative overflow-hidden">
-                <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2 min-w-0">
-                    <span className="inline-flex items-center gap-1 bg-white/20 backdrop-blur-xs text-white text-[10px] sm:text-[11px] font-black px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-full shadow-2xs shrink-0">
-                      <span className="material-symbols-outlined text-[14px]">loyalty</span>
-                      <span>Afiliado</span>
-                    </span>
-                    <span className="text-xs font-extrabold text-white/95 truncate lg:hidden">
-                      {productosConBono.length} ítems · 10%-30%
-                    </span>
-                  </div>
-
-                  {/* Botón desplegable solo en móvil */}
-                  <button
-                    type="button"
-                    onClick={() => setMostrarInfoAfiliado((v) => !v)}
-                    className="lg:hidden inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/15 hover:bg-white/25 text-white text-[10px] font-bold transition cursor-pointer shrink-0 active:scale-95"
-                  >
-                    <span>{mostrarInfoAfiliado ? 'Ocultar' : 'Ver info'}</span>
-                    <span className="material-symbols-outlined text-[14px]">
-                      {mostrarInfoAfiliado ? 'expand_less' : 'expand_more'}
-                    </span>
-                  </button>
-                </div>
-
-                <div className={`${mostrarInfoAfiliado ? 'block mt-3' : 'hidden lg:block lg:mt-2.5'}`}>
-                  <h2 className="text-base sm:text-lg font-black tracking-tight leading-tight">
-                    Productos Disponibles para Recomendar
-                  </h2>
-                  <p className="mt-1.5 text-white/90 text-xs leading-relaxed">
-                    Copia tu enlace exclusivo o compártelo directo a WhatsApp. Al venderse, recibes tu ganancia neta en soles sin invertir en mercadería.
-                  </p>
-
-                  {/* Resumen métricas */}
-                  <div className="grid grid-cols-3 gap-2 mt-3.5 pt-3 border-t border-white/20">
-                    <div className="bg-white/10 rounded-xl p-2 text-center">
-                      <span className="text-[9px] text-sky-200 font-bold block uppercase">Catálogo</span>
-                      <span className="text-xs font-black text-white mt-0.5 block">{productosConBono.length}</span>
-                      <span className="text-[9px] text-white/70">ítems</span>
+                  {cargandoProductos ? (
+                    <div className="py-20 text-center text-slate-500 bg-white rounded-3xl border border-slate-200">
+                      <span className="material-symbols-outlined text-4xl animate-spin text-sky-600">progress_activity</span>
+                      <p className="text-xs font-bold mt-2">Cargando catálogo de productos...</p>
                     </div>
-                    <div className="bg-white/10 rounded-xl p-2 text-center">
-                      <span className="text-[9px] text-emerald-200 font-bold block uppercase">Comisión</span>
-                      <span className="text-xs font-black text-emerald-300 mt-0.5 block">10% - 30%</span>
-                      <span className="text-[9px] text-white/70">directa</span>
+                  ) : productosReferidosFiltrados.length === 0 ? (
+                    <div className="py-20 text-center text-slate-400 bg-white rounded-3xl border border-slate-200">
+                      <span className="material-symbols-outlined text-5xl text-slate-300">search_off</span>
+                      <p className="text-sm font-bold text-slate-700 mt-2">No se encontraron productos</p>
+                      <p className="text-xs text-slate-500 mt-1">Prueba con otra palabra o categoría.</p>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setBusquedaReferidos('');
+                          setFiltroCatReferidos('todas');
+                        }}
+                        className="mt-4 px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold rounded-xl transition cursor-pointer"
+                      >
+                        Limpiar filtros
+                      </button>
                     </div>
-                    <div className="bg-white/10 rounded-xl p-2 text-center">
-                      <span className="text-[9px] text-sky-200 font-bold block uppercase">Cobro</span>
-                      <span className="text-xs font-black text-white mt-0.5 block">Yape/Plin</span>
-                      <span className="text-[9px] text-white/70">al instante</span>
+                  ) : (
+                    <div className="grid grid-cols-2 md:grid-cols-2 xl:grid-cols-3 gap-2.5 sm:gap-4">
+                      {productosReferidosFiltrados.map((prod) => {
+                        const precioCliente = calcularPrecio(prod.price, prod.id);
+                        const ganancia = calcularGanancia(prod.price, prod.id);
+                        const storeSlug = prod.store || slugTienda;
+                        const linkProd = `${origin}/${storeSlug}/producto/${prod.id}`;
+                        const esCopiado = prodReferidoCopiadoId === prod.id;
+                        const textoWsp = `¡Hola! Te recomiendo este producto en Pucallpa con entrega inmediata:\n\n*${prod.name}*\n💰 Precio: S/ ${precioCliente}\n\n👉 Pídelo directo aquí:\n${linkProd}`;
+
+                        return (
+                          <div
+                            key={prod.id}
+                            className={`rounded-2xl sm:rounded-3xl border shadow-xs hover:shadow-md transition p-2.5 sm:p-4 lg:p-5 flex flex-col justify-between gap-2 sm:gap-3 group ${prod.agotado
+                              ? 'bg-slate-50/70 border-slate-200 opacity-65'
+                              : 'bg-white border-slate-200/90'
+                              }`}
+                          >
+                            {/* En móvil: imagen arriba y texto abajo; en PC: texto izquierda y foto derecha */}
+                            <div className="flex flex-col-reverse sm:flex-row items-stretch sm:items-start justify-between gap-2 sm:gap-3">
+                              {/* Texto, badges y precios */}
+                              <div className="flex-1 min-w-0 flex flex-col justify-between">
+                                <div className="flex items-center gap-1 flex-wrap mb-1">
+                                  <span className="hidden sm:inline-block bg-slate-100 text-slate-700 text-[10px] font-bold px-2 py-0.5 rounded-lg truncate max-w-[120px]">
+                                    {prod.category || 'Producto'}
+                                  </span>
+                                  {prod.store && (
+                                    <span className="hidden sm:flex bg-slate-50 text-slate-600 border border-slate-200/80 text-[10px] font-bold px-2 py-0.5 rounded-lg truncate max-w-[130px] items-center gap-0.5" title={`Tienda: ${prod.store}`}>
+                                      <span className="material-symbols-outlined text-[11px] text-slate-500">storefront</span>
+                                      <span>{prod.store}</span>
+                                    </span>
+                                  )}
+                                  {prod.agotado ? (
+                                    <span className="bg-rose-600 text-white text-[9px] sm:text-[10px] font-black px-1.5 sm:px-2 py-0.5 rounded-full flex items-center gap-0.5 shadow-2xs">
+                                      <span className="material-symbols-outlined text-[11px] sm:text-[13px]">block</span>
+                                      <span>Agotado</span>
+                                    </span>
+                                  ) : prod.afiliadoComision ? (
+                                    <span className="bg-amber-500 text-white text-[9px] sm:text-[10px] font-black px-1.5 sm:px-2 py-0.5 rounded-full flex items-center gap-0.5 shadow-2xs">
+                                      <span className="material-symbols-outlined text-[11px] sm:text-[13px]">verified</span>
+                                      <span>Bono {prod.afiliadoComision}%</span>
+                                    </span>
+                                  ) : (
+                                    <span className="bg-emerald-600 text-white text-[9px] sm:text-[10px] font-black px-1.5 sm:px-2 py-0.5 rounded-full flex items-center gap-0.5 shadow-2xs">
+                                      <span className="material-symbols-outlined text-[11px] sm:text-[13px]">monetization_on</span>
+                                      <span>+S/ {ganancia}</span>
+                                    </span>
+                                  )}
+                                </div>
+
+                                <h4 className="text-[11px] sm:text-sm font-black text-slate-900 line-clamp-2 leading-snug" title={prod.name}>
+                                  {prod.name}
+                                </h4>
+
+                                {/* Precios y Ganancia */}
+                                <div className="mt-1.5 sm:mt-2.5 p-1.5 sm:p-2 bg-emerald-50/70 rounded-lg sm:rounded-xl border border-emerald-100/80 flex items-center justify-between sm:justify-start gap-2 sm:gap-3">
+                                  <div>
+                                    <span className="text-[8px] sm:text-[9px] uppercase font-bold text-slate-500 block">Precio</span>
+                                    <span className="text-[11px] sm:text-xs font-black text-slate-900">S/ {precioCliente}</span>
+                                  </div>
+                                  <div className="border-l border-emerald-200/80 pl-2 sm:pl-3 text-right sm:text-left">
+                                    <span className="text-[8px] sm:text-[9px] uppercase font-extrabold text-emerald-700 block">
+                                      {prod.afiliadoComision ? `Bono (${prod.afiliadoComision}%)` : 'Ganas'}
+                                    </span>
+                                    <span className="text-[11px] sm:text-xs font-black text-emerald-700">+S/ {ganancia}</span>
+                                  </div>
+                                </div>
+                              </div>
+
+                              {/* Imagen */}
+                              <div className="w-full h-28 sm:w-24 sm:h-24 lg:w-28 lg:h-28 rounded-xl sm:rounded-2xl bg-slate-100 overflow-hidden shrink-0 relative border border-slate-100 shadow-2xs">
+                                {prod.agotado && (
+                                  <div className="absolute top-1.5 left-1.5 z-10 bg-rose-600 text-white text-[8px] sm:text-[9px] font-black px-1.5 py-0.5 rounded-md uppercase tracking-wider flex items-center gap-1 shadow-xs">
+                                    Agotado
+                                  </div>
+                                )}
+                                {prod.image ? (
+                                  <img
+                                    src={prod.image}
+                                    alt={prod.name}
+                                    className="w-full h-full object-cover group-hover:scale-105 transition duration-300"
+                                    onError={(e) => {
+                                      (e.currentTarget as HTMLImageElement).src =
+                                        'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=400&q=80';
+                                    }}
+                                  />
+                                ) : (
+                                  <div className="w-full h-full flex items-center justify-center text-slate-300">
+                                    <span className="material-symbols-outlined text-3xl">image</span>
+                                  </div>
+                                )}
+                              </div>
+                            </div>
+
+                            {/* Fila inferior: Link y Botones de acción */}
+                            <div className="pt-1.5 sm:pt-2 border-t border-slate-100 flex flex-col gap-1.5 sm:gap-2">
+                              {prod.agotado ? (
+                                <div className="bg-rose-50 border border-rose-200/80 rounded-lg sm:rounded-xl p-1.5 sm:p-2.5 text-center text-[10px] sm:text-xs text-rose-700 font-bold flex items-center justify-center gap-1">
+                                  <span className="material-symbols-outlined text-[14px] sm:text-[16px] text-rose-600">inventory_2</span>
+                                  <span className="truncate">Sin stock</span>
+                                </div>
+                              ) : cuentaActiva ? (
+                                <>
+                                  <div className="hidden sm:block bg-slate-50 rounded-xl px-2.5 py-1.5 border border-slate-200/80">
+                                    <span className="text-[9px] font-bold text-slate-400 uppercase tracking-wider block mb-0.5">
+                                      Link de Afiliado Personalizado
+                                    </span>
+                                    <p className="text-[11px] text-sky-700 font-mono truncate select-all">
+                                      {linkProd}
+                                    </p>
+                                  </div>
+
+                                  <div className="grid grid-cols-2 gap-1.5 sm:gap-2">
+                                    <button
+                                      type="button"
+                                      onClick={() => copiarLinkProductoReferido(prod.id)}
+                                      className={`w-full py-1.5 sm:py-2 px-1.5 sm:px-2.5 rounded-lg sm:rounded-xl font-black text-[10px] sm:text-xs transition flex items-center justify-center gap-1 sm:gap-1.5 cursor-pointer shadow-2xs active:scale-95 ${esCopiado
+                                        ? 'bg-emerald-600 text-white'
+                                        : 'bg-sky-600 hover:bg-sky-700 text-white'
+                                        }`}
+                                    >
+                                      <span className="material-symbols-outlined text-[13px] sm:text-[15px]">
+                                        {esCopiado ? 'check_circle' : 'content_copy'}
+                                      </span>
+                                      <span className="sm:hidden">{esCopiado ? 'Listo' : 'Copiar'}</span>
+                                      <span className="truncate hidden sm:inline">{esCopiado ? '¡Copiado!' : 'Copiar Link'}</span>
+                                    </button>
+
+                                    <a
+                                      href={`https://wa.me/?text=${encodeURIComponent(textoWsp)}`}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      className="w-full py-1.5 sm:py-2 px-2 sm:px-2.5 rounded-lg sm:rounded-xl bg-[#25D366]/10 hover:bg-[#25D366]/20 text-[#128C7E] font-bold text-[11px] sm:text-xs transition flex items-center justify-center gap-1 sm:gap-1.5 cursor-pointer text-center"
+                                    >
+                                      <IconoWhatsApp className="w-3.5 h-3.5 shrink-0" />
+                                      <span className="truncate sm:hidden">Wsp</span>
+                                      <span className="truncate hidden sm:inline">WhatsApp</span>
+                                    </a>
+                                  </div>
+                                </>
+                              ) : (
+                                <>
+                                  <div className="hidden sm:block bg-slate-100/70 rounded-xl px-2.5 py-2 border border-slate-200/80 text-center">
+                                    <span className="text-[9px] font-bold text-slate-400 uppercase tracking-wider block mb-0.5">
+                                      Link de Afiliado Exclusivo
+                                    </span>
+                                    <p className="text-[11px] text-slate-400 font-medium italic flex items-center justify-center gap-1">
+                                      <span className="material-symbols-outlined text-[13px]">lock</span>
+                                      Bloqueado · Requiere activar cuenta Network
+                                    </p>
+                                  </div>
+
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      if (!user) router.push('/login?redirect=/network');
+                                      else {
+                                        setPasoRegistro('form');
+                                        setModalRegistro(true);
+                                      }
+                                    }}
+                                    className="w-full py-1.5 sm:py-2 px-2 sm:px-2.5 rounded-lg sm:rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-[10px] sm:text-xs transition flex items-center justify-center gap-1 cursor-pointer border border-slate-200/80 active:scale-95 shadow-2xs"
+                                  >
+                                    <span className="material-symbols-outlined text-[14px] sm:text-[15px] text-slate-500">lock</span>
+                                    <span className="truncate sm:hidden">Activar</span>
+                                    <span className="truncate hidden sm:inline">Activar cuenta para compartir enlace</span>
+                                  </button>
+                                </>
+                              )}
+                            </div>
+                          </div>
+                        );
+                      })}
                     </div>
-                  </div>
-
-                  {/* Detalles de cómo funciona */}
-                  <ul className="mt-3 pt-2.5 border-t border-white/15 space-y-1.5 text-[11px] text-white/90">
-                    <li className="flex items-start gap-1.5">
-                      <span className="material-symbols-outlined text-[14px] text-sky-200 shrink-0 mt-0.5">check_circle</span>
-                      <span>Ideal para publicar en <b>Estados de WhatsApp</b> e historias.</span>
-                    </li>
-                    <li className="flex items-start gap-1.5">
-                      <span className="material-symbols-outlined text-[14px] text-sky-200 shrink-0 mt-0.5">check_circle</span>
-                      <span>Comparte links directos a productos y tiendas en 1 clic.</span>
-                    </li>
-                  </ul>
-                </div>
-              </div>
-
-              {/* Buscador */}
-              <div className="bg-white rounded-2xl border border-slate-200 p-3 shadow-xs">
-                <div className="relative">
-                  <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-[18px]">
-                    search
-                  </span>
-                  <input
-                    type="text"
-                    placeholder="Buscar producto..."
-                    value={busquedaReferidos}
-                    onChange={(e) => setBusquedaReferidos(e.target.value)}
-                    className="w-full pl-9 pr-8 py-2 bg-slate-50 hover:bg-slate-100/60 focus:bg-white rounded-xl border border-slate-200 text-xs text-slate-800 placeholder-slate-400 focus:outline-hidden focus:border-sky-500 shadow-2xs transition"
-                  />
-                  {busquedaReferidos && (
-                    <button
-                      type="button"
-                      onClick={() => setBusquedaReferidos('')}
-                      className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
-                    >
-                      <span className="material-symbols-outlined text-[16px]">close</span>
-                    </button>
                   )}
                 </div>
               </div>
-
-              {/* Categorías (horizontal en móvil, vertical en PC) */}
-              <div className="bg-white rounded-2xl border border-slate-200 p-2 sm:p-3.5 shadow-xs flex flex-col gap-1.5">
-                <span className="hidden lg:block text-[10px] font-extrabold text-slate-400 uppercase tracking-wider px-1">
-                  Categorías
-                </span>
-                <div className="flex flex-nowrap overflow-x-auto lg:flex-col lg:overflow-x-visible gap-1.5 lg:max-h-[45vh] lg:overflow-y-auto no-scrollbar [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
-                  <button
-                    type="button"
-                    onClick={() => setFiltroCatReferidos('todas')}
-                    className={`px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer flex items-center justify-between text-left whitespace-nowrap shrink-0 ${filtroCatReferidos === 'todas'
-                      ? 'bg-sky-600 text-white shadow-xs'
-                      : 'bg-slate-50 text-slate-700 hover:bg-slate-100'
-                      }`}
-                  >
-                    <span>Todas</span>
-                    <span className="text-[10px] opacity-80 ml-1">({productosConBono.length})</span>
-                  </button>
-                  {categoriasAfiliados.map((cat) => (
-                    <button
-                      key={cat.name}
-                      type="button"
-                      onClick={() => setFiltroCatReferidos(cat.name)}
-                      className={`px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer flex items-center justify-between text-left whitespace-nowrap shrink-0 ${filtroCatReferidos.toLowerCase() === cat.name.toLowerCase()
-                        ? 'bg-sky-600 text-white shadow-xs'
-                        : 'bg-slate-50 text-slate-700 hover:bg-slate-100'
-                        }`}
-                    >
-                      <span className="truncate mr-1">{cat.name}</span>
-                      <span className="text-[10px] opacity-80 shrink-0">({cat.count})</span>
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              {/* Tip Pro (visible en PC o si despliegan info en móvil) */}
-              <div className={`${mostrarInfoAfiliado ? 'flex' : 'hidden lg:flex'} bg-amber-50 border border-amber-200/80 rounded-2xl p-3.5 text-xs text-amber-900 items-start gap-2.5`}>
-                <span className="material-symbols-outlined text-amber-600 text-[20px] shrink-0 mt-0.5">lightbulb</span>
-                <p className="text-[11px] leading-relaxed">
-                  <b>Tip pro:</b> Publica 1 producto en tus Estados de WhatsApp en la mañana y otro en la tarde para multiplicar tus ventas.
-                </p>
-              </div>
-            </div>
-
-            {/* Columna Derecha: Listado de Productos */}
-            <div className="flex-1 min-w-0 flex flex-col gap-4">
-              {!cuentaActiva && (
-                <div className="bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-200/90 rounded-3xl p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3.5 shadow-2xs">
-                  <div className="flex items-start sm:items-center gap-3">
-                    <div className="w-10 h-10 rounded-2xl bg-amber-500 text-white flex items-center justify-center shrink-0 shadow-xs">
-                      <span className="material-symbols-outlined text-[22px]">lock</span>
-                    </div>
-                    <div>
-                      <h4 className="text-xs sm:text-sm font-black text-amber-950">
-                        Catálogo en modo vista previa (Cuenta no activada)
-                      </h4>
-                      <p className="text-[11px] text-amber-900 mt-0.5 leading-relaxed">
-                        Explora los productos y ganancias estimadas. Para generar tus links de afiliado exclusivos, compartirlos a WhatsApp y cobrar comisiones directas, activa tu cuenta.
-                      </p>
-                    </div>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      if (!user) router.push('/login?redirect=/network');
-                      else {
-                        setPasoRegistro('form');
-                        setModalRegistro(true);
-                      }
-                    }}
-                    className="px-4 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-black text-xs transition shrink-0 cursor-pointer shadow-xs active:scale-95 flex items-center gap-1.5"
-                  >
-                    <span className="material-symbols-outlined text-[16px]">how_to_reg</span>
-                    <span>Activar Cuenta Network →</span>
-                  </button>
-                </div>
-              )}
-
-              <div className="flex items-center justify-between px-1">
-                <span className="text-xs font-bold text-slate-600">
-                  Mostrando <strong className="text-slate-900">{productosReferidosFiltrados.length}</strong> productos listos para compartir
-                </span>
-                {(busquedaReferidos || filtroCatReferidos !== 'todas') && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setBusquedaReferidos('');
-                      setFiltroCatReferidos('todas');
-                    }}
-                    className="text-xs font-bold text-sky-600 hover:underline cursor-pointer"
-                  >
-                    Limpiar filtros
-                  </button>
-                )}
-              </div>
-
-              {cargandoProductos ? (
-                <div className="py-20 text-center text-slate-500 bg-white rounded-3xl border border-slate-200">
-                  <span className="material-symbols-outlined text-4xl animate-spin text-sky-600">progress_activity</span>
-                  <p className="text-xs font-bold mt-2">Cargando catálogo de productos...</p>
-                </div>
-              ) : productosReferidosFiltrados.length === 0 ? (
-                <div className="py-20 text-center text-slate-400 bg-white rounded-3xl border border-slate-200">
-                  <span className="material-symbols-outlined text-5xl text-slate-300">search_off</span>
-                  <p className="text-sm font-bold text-slate-700 mt-2">No se encontraron productos</p>
-                  <p className="text-xs text-slate-500 mt-1">Prueba con otra palabra o categoría.</p>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setBusquedaReferidos('');
-                      setFiltroCatReferidos('todas');
-                    }}
-                    className="mt-4 px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold rounded-xl transition cursor-pointer"
-                  >
-                    Limpiar filtros
-                  </button>
-                </div>
-              ) : (
-                <div className="grid grid-cols-2 md:grid-cols-2 xl:grid-cols-3 gap-2.5 sm:gap-4">
-                  {productosReferidosFiltrados.map((prod) => {
-                    const precioCliente = calcularPrecio(prod.price, prod.id);
-                    const ganancia = calcularGanancia(prod.price, prod.id);
-                    const storeSlug = prod.store || slugTienda;
-                    const linkProd = `${origin}/${storeSlug}/producto/${prod.id}`;
-                    const esCopiado = prodReferidoCopiadoId === prod.id;
-                    const textoWsp = `¡Hola! Te recomiendo este producto en Pucallpa con entrega inmediata:\n\n*${prod.name}*\n💰 Precio: S/ ${precioCliente}\n\n👉 Pídelo directo aquí:\n${linkProd}`;
-
-                    return (
-                      <div
-                        key={prod.id}
-                        className={`rounded-2xl sm:rounded-3xl border shadow-xs hover:shadow-md transition p-2.5 sm:p-4 lg:p-5 flex flex-col justify-between gap-2 sm:gap-3 group ${prod.agotado
-                          ? 'bg-slate-50/70 border-slate-200 opacity-65'
-                          : 'bg-white border-slate-200/90'
-                          }`}
-                      >
-                        {/* En móvil: imagen arriba y texto abajo; en PC: texto izquierda y foto derecha */}
-                        <div className="flex flex-col-reverse sm:flex-row items-stretch sm:items-start justify-between gap-2 sm:gap-3">
-                          {/* Texto, badges y precios */}
-                          <div className="flex-1 min-w-0 flex flex-col justify-between">
-                            <div className="flex items-center gap-1 flex-wrap mb-1">
-                              <span className="hidden sm:inline-block bg-slate-100 text-slate-700 text-[10px] font-bold px-2 py-0.5 rounded-lg truncate max-w-[120px]">
-                                {prod.category || 'Producto'}
-                              </span>
-                              {prod.store && (
-                                <span className="hidden sm:flex bg-slate-50 text-slate-600 border border-slate-200/80 text-[10px] font-bold px-2 py-0.5 rounded-lg truncate max-w-[130px] items-center gap-0.5" title={`Tienda: ${prod.store}`}>
-                                  <span className="material-symbols-outlined text-[11px] text-slate-500">storefront</span>
-                                  <span>{prod.store}</span>
-                                </span>
-                              )}
-                              {prod.agotado ? (
-                                <span className="bg-rose-600 text-white text-[9px] sm:text-[10px] font-black px-1.5 sm:px-2 py-0.5 rounded-full flex items-center gap-0.5 shadow-2xs">
-                                  <span className="material-symbols-outlined text-[11px] sm:text-[13px]">block</span>
-                                  <span>Agotado</span>
-                                </span>
-                              ) : prod.afiliadoComision ? (
-                                <span className="bg-amber-500 text-white text-[9px] sm:text-[10px] font-black px-1.5 sm:px-2 py-0.5 rounded-full flex items-center gap-0.5 shadow-2xs">
-                                  <span className="material-symbols-outlined text-[11px] sm:text-[13px]">verified</span>
-                                  <span>Bono {prod.afiliadoComision}%</span>
-                                </span>
-                              ) : (
-                                <span className="bg-emerald-600 text-white text-[9px] sm:text-[10px] font-black px-1.5 sm:px-2 py-0.5 rounded-full flex items-center gap-0.5 shadow-2xs">
-                                  <span className="material-symbols-outlined text-[11px] sm:text-[13px]">monetization_on</span>
-                                  <span>+S/ {ganancia}</span>
-                                </span>
-                              )}
-                            </div>
-
-                            <h4 className="text-[11px] sm:text-sm font-black text-slate-900 line-clamp-2 leading-snug" title={prod.name}>
-                              {prod.name}
-                            </h4>
-
-                            {/* Precios y Ganancia */}
-                            <div className="mt-1.5 sm:mt-2.5 p-1.5 sm:p-2 bg-emerald-50/70 rounded-lg sm:rounded-xl border border-emerald-100/80 flex items-center justify-between sm:justify-start gap-2 sm:gap-3">
-                              <div>
-                                <span className="text-[8px] sm:text-[9px] uppercase font-bold text-slate-500 block">Precio</span>
-                                <span className="text-[11px] sm:text-xs font-black text-slate-900">S/ {precioCliente}</span>
-                              </div>
-                              <div className="border-l border-emerald-200/80 pl-2 sm:pl-3 text-right sm:text-left">
-                                <span className="text-[8px] sm:text-[9px] uppercase font-extrabold text-emerald-700 block">
-                                  {prod.afiliadoComision ? `Bono (${prod.afiliadoComision}%)` : 'Ganas'}
-                                </span>
-                                <span className="text-[11px] sm:text-xs font-black text-emerald-700">+S/ {ganancia}</span>
-                              </div>
-                            </div>
-                          </div>
-
-                          {/* Imagen */}
-                          <div className="w-full h-28 sm:w-24 sm:h-24 lg:w-28 lg:h-28 rounded-xl sm:rounded-2xl bg-slate-100 overflow-hidden shrink-0 relative border border-slate-100 shadow-2xs">
-                            {prod.agotado && (
-                              <div className="absolute top-1.5 left-1.5 z-10 bg-rose-600 text-white text-[8px] sm:text-[9px] font-black px-1.5 py-0.5 rounded-md uppercase tracking-wider flex items-center gap-1 shadow-xs">
-                                Agotado
-                              </div>
-                            )}
-                            {prod.image ? (
-                              <img
-                                src={prod.image}
-                                alt={prod.name}
-                                className="w-full h-full object-cover group-hover:scale-105 transition duration-300"
-                                onError={(e) => {
-                                  (e.currentTarget as HTMLImageElement).src =
-                                    'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=400&q=80';
-                                }}
-                              />
-                            ) : (
-                              <div className="w-full h-full flex items-center justify-center text-slate-300">
-                                <span className="material-symbols-outlined text-3xl">image</span>
-                              </div>
-                            )}
-                          </div>
-                        </div>
-
-                        {/* Fila inferior: Link y Botones de acción */}
-                        <div className="pt-1.5 sm:pt-2 border-t border-slate-100 flex flex-col gap-1.5 sm:gap-2">
-                          {prod.agotado ? (
-                            <div className="bg-rose-50 border border-rose-200/80 rounded-lg sm:rounded-xl p-1.5 sm:p-2.5 text-center text-[10px] sm:text-xs text-rose-700 font-bold flex items-center justify-center gap-1">
-                              <span className="material-symbols-outlined text-[14px] sm:text-[16px] text-rose-600">inventory_2</span>
-                              <span className="truncate">Sin stock</span>
-                            </div>
-                          ) : cuentaActiva ? (
-                            <>
-                              <div className="hidden sm:block bg-slate-50 rounded-xl px-2.5 py-1.5 border border-slate-200/80">
-                                <span className="text-[9px] font-bold text-slate-400 uppercase tracking-wider block mb-0.5">
-                                  Link de Afiliado Personalizado
-                                </span>
-                                <p className="text-[11px] text-sky-700 font-mono truncate select-all">
-                                  {linkProd}
-                                </p>
-                              </div>
-
-                              <div className="grid grid-cols-2 gap-1.5 sm:gap-2">
-                                <button
-                                  type="button"
-                                  onClick={() => copiarLinkProductoReferido(prod.id)}
-                                  className={`w-full py-1.5 sm:py-2 px-1.5 sm:px-2.5 rounded-lg sm:rounded-xl font-black text-[10px] sm:text-xs transition flex items-center justify-center gap-1 sm:gap-1.5 cursor-pointer shadow-2xs active:scale-95 ${esCopiado
-                                    ? 'bg-emerald-600 text-white'
-                                    : 'bg-sky-600 hover:bg-sky-700 text-white'
-                                    }`}
-                                >
-                                  <span className="material-symbols-outlined text-[13px] sm:text-[15px]">
-                                    {esCopiado ? 'check_circle' : 'content_copy'}
-                                  </span>
-                                  <span className="sm:hidden">{esCopiado ? 'Listo' : 'Copiar'}</span>
-                                  <span className="truncate hidden sm:inline">{esCopiado ? '¡Copiado!' : 'Copiar Link'}</span>
-                                </button>
-
-                                <a
-                                  href={`https://wa.me/?text=${encodeURIComponent(textoWsp)}`}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  className="w-full py-1.5 sm:py-2 px-2 sm:px-2.5 rounded-lg sm:rounded-xl bg-[#25D366]/10 hover:bg-[#25D366]/20 text-[#128C7E] font-bold text-[11px] sm:text-xs transition flex items-center justify-center gap-1 sm:gap-1.5 cursor-pointer text-center"
-                                >
-                                  <IconoWhatsApp className="w-3.5 h-3.5 shrink-0" />
-                                  <span className="truncate sm:hidden">Wsp</span>
-                                  <span className="truncate hidden sm:inline">WhatsApp</span>
-                                </a>
-                              </div>
-                            </>
-                          ) : (
-                            <>
-                              <div className="hidden sm:block bg-slate-100/70 rounded-xl px-2.5 py-2 border border-slate-200/80 text-center">
-                                <span className="text-[9px] font-bold text-slate-400 uppercase tracking-wider block mb-0.5">
-                                  Link de Afiliado Exclusivo
-                                </span>
-                                <p className="text-[11px] text-slate-400 font-medium italic flex items-center justify-center gap-1">
-                                  <span className="material-symbols-outlined text-[13px]">lock</span>
-                                  Bloqueado · Requiere activar cuenta Network
-                                </p>
-                              </div>
-
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  if (!user) router.push('/login?redirect=/network');
-                                  else {
-                                    setPasoRegistro('form');
-                                    setModalRegistro(true);
-                                  }
-                                }}
-                                className="w-full py-1.5 sm:py-2 px-2 sm:px-2.5 rounded-lg sm:rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-[10px] sm:text-xs transition flex items-center justify-center gap-1 cursor-pointer border border-slate-200/80 active:scale-95 shadow-2xs"
-                              >
-                                <span className="material-symbols-outlined text-[14px] sm:text-[15px] text-slate-500">lock</span>
-                                <span className="truncate sm:hidden">Activar</span>
-                                <span className="truncate hidden sm:inline">Activar cuenta para compartir enlace</span>
-                              </button>
-                            </>
-                          )}
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
-            </div>
-          </div>
-        )}
+            )
+          }
 
         {/* ══ PESTAÑA 3: MIS TIENDAS (LISTA DE TIENDAS VINCULADAS) ══ */}
         {pestañaActiva === 'preview' && (
@@ -3396,1029 +3311,1043 @@ function RevendedorPanelContent() {
             )}
           </div>
         )}
-      </main>
-      </div>
+                      </main>
+                    </div >
 
-      {/* ── Ventana Flotante: Tarjeta de Invitación al Grupo Oficial de WhatsApp ── */}
-      {modalGrupoWsp && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in"
-          onClick={() => setModalGrupoWsp(false)}
-        >
-          <div
-            className="bg-white rounded-3xl p-6 sm:p-7 max-w-sm w-full shadow-2xl relative border border-slate-100 flex flex-col text-slate-900 animate-in zoom-in-95"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <button
-              type="button"
-              onClick={() => setModalGrupoWsp(false)}
-              aria-label="Cerrar"
-              className="absolute top-4 right-4 text-slate-400 hover:text-slate-600 cursor-pointer"
-            >
-              <span className="material-symbols-outlined">close</span>
-            </button>
-
-            <div className="w-14 h-14 rounded-2xl bg-[#25D366]/15 text-[#128C7E] flex items-center justify-center mb-4">
-              <IconoWhatsApp className="w-8 h-8" />
-            </div>
-
-            <span className="inline-block w-fit bg-[#25D366]/15 text-[#128C7E] text-[10px] font-black px-2.5 py-0.5 rounded-full uppercase tracking-wider mb-2">
-              Comunidad Oficial
-            </span>
-
-            <h3 className="text-lg font-black text-slate-900 tracking-tight">
-              Únete al Grupo de WhatsApp
-            </h3>
-
-            <p className="text-xs text-slate-600 mt-2 leading-relaxed">
-              Conéctate con el equipo de <b>Boga Network</b> y otros emprendedores para recibir avisos de stock en Pucallpa, productos con mejores comisiones y soporte directo.
-            </p>
-
-            <div className="mt-5 flex flex-col gap-2">
-              <a
-                href="https://chat.whatsapp.com/ClozDTrFdhH8cqJPziBYKQ"
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={() => setModalGrupoWsp(false)}
-                className="w-full py-3 px-4 rounded-xl bg-[#25D366] hover:bg-[#20ba5a] text-white font-black text-xs shadow-md transition flex items-center justify-center gap-2 cursor-pointer active:scale-95"
-              >
-                <IconoWhatsApp className="w-4 h-4 text-white" />
-                <span>Ir al Grupo de WhatsApp →</span>
-              </a>
-
-              <button
-                type="button"
-                onClick={() => setModalGrupoWsp(false)}
-                className="w-full py-2.5 px-4 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-600 font-bold text-xs transition cursor-pointer"
-              >
-                Ahora no
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* ── Ventana Flotante: Aviso al Asesor ── */}
-      {modalAvisoAsesor && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in"
-          onClick={() => setModalAvisoAsesor(false)}
-        >
-          <div
-            className="bg-white rounded-3xl p-6 sm:p-7 max-w-md w-full shadow-2xl relative border border-slate-100 flex flex-col gap-4 text-slate-900"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <button
-              type="button"
-              onClick={() => setModalAvisoAsesor(false)}
-              className="absolute top-4 right-4 w-8 h-8 rounded-full bg-slate-100 text-slate-400 hover:text-slate-800 flex items-center justify-center transition cursor-pointer"
-            >
-              <span className="material-symbols-outlined text-lg">close</span>
-            </button>
-
-            <div className="flex items-center gap-3">
-              <div className="w-12 h-12 rounded-2xl bg-[#25D366]/15 text-[#25D366] flex items-center justify-center shrink-0">
-                <span className="material-symbols-outlined text-2xl">support_agent</span>
-              </div>
-              <div>
-                <h3 className="text-base font-extrabold text-slate-900">Asegura la activación de tu tienda</h3>
-                <p className="text-xs text-slate-500 font-medium">Avisar al equipo de Boga Network por WhatsApp</p>
-              </div>
-            </div>
-
-            <div className="bg-slate-50 rounded-2xl p-3.5 border border-slate-200/80 text-xs flex flex-col gap-1.5">
-              <div className="flex justify-between">
-                <span className="text-slate-500">Tienda:</span>
-                <span className="font-bold text-slate-900">{nombreTienda}</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-slate-500">Responsable:</span>
-                <span className="font-bold text-slate-900">{nombre}</span>
-              </div>
-              {user?.email && (
-                <div className="flex justify-between">
-                  <span className="text-slate-500">Cuenta / Correo:</span>
-                  <span className="font-bold text-emerald-700">{user.email}</span>
-                </div>
-              )}
-              <div className="flex justify-between">
-                <span className="text-slate-500">WhatsApp de ventas:</span>
-                <span className="font-bold text-slate-900">{whatsapp}</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-slate-500">Ciudad:</span>
-                <span className="font-bold text-slate-900 capitalize">{ciudad}</span>
-              </div>
-            </div>
-
-            <p className="text-xs text-slate-600 leading-relaxed">
-              Al enviar este mensaje, el asesor validará tu cuenta en la base de datos y activará tu catálogo para que tu tienda pase de <b>gris a verde</b> y puedas recibir pedidos sin trabas.
-            </p>
-
-            <div className="flex flex-col gap-2 pt-1">
-              <a
-                href={waLink(
-                  wspBoga,
-                  `Hola Boga Network! Acabo de crear mi tienda de reventa "${nombreTienda}" a nombre de ${nombre} (Correo: ${user?.email || 'N/A'}, WhatsApp: ${whatsapp}, Ciudad: ${ciudad}). Quiero asegurar la activación de mi tienda para que pase de gris a activa y empezar a vender.`
-                )}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={() => setModalAvisoAsesor(false)}
-                className="w-full inline-flex items-center justify-center gap-2 bg-[#25D366] hover:bg-[#20ba5a] text-white font-extrabold py-3 px-4 rounded-xl text-sm shadow-md transition"
-              >
-                <span className="material-symbols-outlined text-lg">chat</span>
-                Enviar Mensaje por WhatsApp
-              </a>
-              <button
-                type="button"
-                onClick={() => setModalAvisoAsesor(false)}
-                className="text-center text-xs text-slate-500 hover:text-slate-800 font-semibold py-1.5 transition cursor-pointer"
-              >
-                Cerrar ventana y continuar en mi panel
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-      {/* ── MODAL CENTRADO: Crear / Nueva Tienda de Reventa (Dentro del Panel) ── */}
-      {modalCrearTienda && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in"
-          onClick={() => setModalCrearTienda(false)}
-        >
-          <div
-            className="bg-white rounded-3xl p-6 sm:p-7 max-w-md w-full shadow-2xl relative border border-slate-100 flex flex-col gap-4 text-slate-900"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <button
-              type="button"
-              onClick={() => setModalCrearTienda(false)}
-              className="absolute top-4 right-4 w-8 h-8 rounded-full bg-slate-100 text-slate-400 hover:text-slate-800 flex items-center justify-center transition cursor-pointer"
-            >
-              <span className="material-symbols-outlined text-lg">close</span>
-            </button>
-
-            <div className="flex items-center gap-3">
-              <div className="w-11 h-11 rounded-2xl bg-emerald-100 text-emerald-800 flex items-center justify-center shrink-0">
-                <span className="material-symbols-outlined text-2xl">storefront</span>
-              </div>
-              <div>
-                <h3 className="text-base font-extrabold text-slate-900">Crear Nueva Tienda Virtual</h3>
-                <p className="text-xs text-slate-500 font-medium">Asigna un nombre a tu nuevo catálogo de ventas</p>
-              </div>
-            </div>
-
-            {errorTiendaModal && (
-              <div className="p-3 bg-red-50 border border-red-200 rounded-xl text-red-700 text-xs font-semibold flex items-center gap-2">
-                <span className="material-symbols-outlined text-[16px] text-red-600 shrink-0">error</span>
-                <span>{errorTiendaModal}</span>
-              </div>
-            )}
-
-            <form onSubmit={handleGuardarNuevaTienda} className="flex flex-col gap-3">
-              <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">
-                  Nombre para tu tienda <span className="text-red-500">*</span>
-                </label>
-                <div className="relative flex items-center">
-                  <input
-                    type="text"
-                    required
-                    placeholder="Ej: Camila Store, Moda Express"
-                    value={nuevoNombreTienda}
-                    onChange={(e) => setNuevoNombreTienda(e.target.value)}
-                    className="w-full px-3 py-2 pr-12 rounded-xl border border-slate-200 text-xs sm:text-sm focus:outline-none focus:border-emerald-500 bg-slate-50"
-                  />
-                  <span className="absolute right-3 text-xs font-bold text-slate-400 select-none pointer-events-none">
-                    bm
-                  </span>
-                </div>
-                <p className="text-[10px] text-slate-500 mt-1">
-                  Se añade &ldquo;bm&rdquo; al final para identificar que es catálogo oficial.
-                </p>
-              </div>
-
-              <div className="pt-2 flex items-center justify-end gap-2">
-                <button
-                  type="button"
-                  onClick={() => setModalCrearTienda(false)}
-                  className="px-4 py-2 rounded-xl text-slate-600 hover:bg-slate-100 text-xs font-bold transition cursor-pointer"
-                >
-                  Cancelar
-                </button>
-                <button
-                  type="submit"
-                  disabled={guardandoTienda}
-                  className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs transition cursor-pointer disabled:opacity-60 flex items-center gap-1.5"
-                >
-                  <span className="material-symbols-outlined text-[16px]">check</span>
-                  <span>{guardandoTienda ? 'Creando...' : 'Crear Tienda'}</span>
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
-      {/* ── MODAL: ADMINISTRAR PRODUCTOS Y PRECIOS DE UNA TIENDA ESPECÍFICA ── */}
-      {modalAdminTiendaCatalogo && tiendaSeleccionadaParaEditar && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-black/60 backdrop-blur-xs animate-in fade-in"
-          onClick={() => setModalAdminTiendaCatalogo(false)}
-        >
-          <div
-            className="bg-white rounded-3xl max-w-5xl w-full max-h-[92vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden text-slate-900 animate-in zoom-in-95"
-            onClick={(e) => e.stopPropagation()}
-          >
-            {/* Header del Modal */}
-            <div className="p-4 sm:p-5 border-b border-slate-200 bg-slate-50/80 flex items-center justify-between gap-3 shrink-0">
-              <div className="flex items-center gap-3 min-w-0">
-                <div className="w-10 h-10 rounded-2xl bg-emerald-600 text-white font-black text-lg flex items-center justify-center shrink-0 shadow-sm">
-                  {(tiendaSeleccionadaParaEditar.business_name || 'T').charAt(0).toUpperCase()}
-                </div>
-                <div className="min-w-0">
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <h3 className="text-base sm:text-lg font-black text-slate-900 truncate">
-                      {tiendaSeleccionadaParaEditar.business_name || tiendaSeleccionadaParaEditar.name}
-                    </h3>
-                    <span className="bg-emerald-100 text-emerald-800 text-[10px] font-black px-2 py-0.5 rounded-full shrink-0">
-                      Editando Catálogo & Precios
-                    </span>
-                  </div>
-                  <p className="text-xs text-slate-500">
-                    Marca qué productos vender en esta tienda y ajusta sus precios finales.
-                  </p>
-                </div>
-              </div>
-
-              <button
-                type="button"
-                onClick={() => setModalAdminTiendaCatalogo(false)}
-                className="w-8 h-8 rounded-full bg-slate-200 hover:bg-slate-300 text-slate-600 flex items-center justify-center cursor-pointer transition shrink-0"
-              >
-                <span className="material-symbols-outlined text-lg">close</span>
-              </button>
-            </div>
-
-            {/* 1. Proveedor Aliado */}
-            <div className="px-4 py-3 bg-slate-50 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shrink-0">
-              <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
-                  <span className="material-symbols-outlined text-[19px]">storefront</span>
-                </div>
-                <div>
-                  <div className="flex items-center gap-2">
-                    <label className="text-xs font-bold text-slate-800">
-                      Tienda Proveedora en Pucallpa:
-                    </label>
-                    <span className="text-[10px] font-bold text-slate-500 bg-white px-2 py-0.5 rounded-md border border-slate-200">
-                      {tiendasAliadas.length} aliada{tiendasAliadas.length === 1 ? '' : 's'}
-                    </span>
-                  </div>
-                  <span className="text-[11px] text-slate-500 block leading-tight mt-0.5">
-                    Los productos de esta tienda saldrán del inventario de este comercio local.
-                  </span>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-2 shrink-0">
-                <select
-                  value={tiendaProveedoraModal}
-                  onChange={(e) => handleCambiarProveedorModal(e.target.value)}
-                  disabled={cargandoProductosModal}
-                  className="w-full sm:w-auto px-3.5 py-1.5 rounded-xl border border-slate-300 text-xs font-bold bg-white focus:outline-none focus:border-emerald-500 shadow-2xs text-slate-800 cursor-pointer"
-                >
-                  {tiendasAliadas.map((aliada) => (
-                    <option key={aliada.slug} value={aliada.slug}>
-                      {aliada.name} ({aliada.category || 'Aliada'})
-                    </option>
-                  ))}
-                </select>
-              </div>
-            </div>
-
-            {/* 2. Categorías de la Tienda Proveedora (Chips Horizontales) */}
-            <div className="px-4 py-2.5 bg-white border-b border-slate-200 flex items-center gap-2 overflow-x-auto no-scrollbar shrink-0">
-              <div className="flex items-center gap-1 text-[11px] font-bold text-slate-500 shrink-0 mr-1">
-                <span className="material-symbols-outlined text-[15px] text-emerald-600">category</span>
-                <span>Categorías de {tiendasAliadas.find((t) => t.slug === tiendaProveedoraModal)?.name || tiendaProveedoraModal}:</span>
-              </div>
-              <button
-                type="button"
-                onClick={() => setFiltroCatModal('todas')}
-                className={`px-3 py-1 rounded-xl text-xs font-bold shrink-0 transition flex items-center gap-1.5 cursor-pointer ${filtroCatModal === 'todas'
-                  ? 'bg-emerald-600 text-white shadow-xs'
-                  : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-                  }`}
-              >
-                <span>Todas las categorías</span>
-                <span
-                  className={`text-[10px] px-1.5 py-0.2 rounded-full font-black ${filtroCatModal === 'todas' ? 'bg-emerald-800 text-white' : 'bg-slate-200 text-slate-700'
-                    }`}
-                >
-                  {productosModalDisponibles.length}
-                </span>
-              </button>
-              {categoriasModal.map((cat) => {
-                const isSelected = filtroCatModal.toLowerCase() === cat.name.toLowerCase();
-                return (
-                  <button
-                    key={cat.name}
-                    type="button"
-                    onClick={() => setFiltroCatModal(cat.name)}
-                    className={`px-3 py-1 rounded-xl text-xs font-bold shrink-0 transition flex items-center gap-1.5 cursor-pointer ${isSelected
-                      ? 'bg-emerald-600 text-white shadow-xs'
-                      : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-                      }`}
-                  >
-                    <span>{cat.name}</span>
-                    <span
-                      className={`text-[10px] px-1.5 py-0.2 rounded-full font-black ${isSelected ? 'bg-emerald-800 text-white' : 'bg-slate-200 text-slate-700'
-                        }`}
-                    >
-                      {cat.count}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-
-            {/* 3. Barra de Controles Rápidos (Margen general + Búsqueda + Filtros) */}
-            <div className="p-3 sm:p-4 bg-slate-50/70 border-b border-slate-200 flex flex-col md:flex-row items-center justify-between gap-3 shrink-0">
-              {/* Margen general */}
-              <div className="flex items-center gap-2 w-full md:w-auto">
-                <span className="text-xs font-bold text-slate-700 shrink-0">Margen base:</span>
-                <div className="grid grid-cols-5 gap-1">
-                  {[0, 10, 15, 20, 25].map((m) => (
-                    <button
-                      key={m}
-                      type="button"
-                      onClick={() => setMargenModal(m)}
-                      className={`px-2 py-1 rounded-lg text-xs font-black transition cursor-pointer ${margenModal === m
-                        ? 'bg-emerald-600 text-white shadow-xs'
-                        : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
-                        }`}
-                    >
-                      +{m}%
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              {/* Búsqueda */}
-              <div className="relative w-full md:w-64">
-                <span className="material-symbols-outlined text-slate-400 absolute left-2.5 top-2 text-[17px]">search</span>
-                <input
-                  type="text"
-                  placeholder="Buscar en catálogo..."
-                  value={busquedaModal}
-                  onChange={(e) => setBusquedaModal(e.target.value)}
-                  className="w-full pl-8 pr-3 py-1.5 rounded-xl border border-slate-200 text-xs focus:outline-none focus:border-emerald-500 bg-white"
-                />
-              </div>
-
-              {/* Acciones de selección */}
-              <div className="flex items-center gap-2 text-xs font-bold shrink-0">
-                <button
-                  type="button"
-                  onClick={() => setProdsElegidosModal(new Set(productosModalDisponibles.map((p) => p.id)))}
-                  className="text-emerald-700 hover:underline cursor-pointer"
-                >
-                  Marcar todos ({productosModalDisponibles.length})
-                </button>
-                <span className="text-slate-300">|</span>
-                <button
-                  type="button"
-                  onClick={() => setProdsElegidosModal(new Set())}
-                  className="text-slate-500 hover:underline cursor-pointer"
-                >
-                  Desmarcar
-                </button>
-                <span className="bg-emerald-50 text-emerald-900 px-2 py-0.5 rounded-full text-[11px] font-black border border-emerald-200">
-                  {prodsElegidosModal.size} elegidos
-                </span>
-              </div>
-            </div>
-
-            {/* Grilla de Productos con Edición de Precio */}
-            <div className="overflow-y-auto p-4 sm:p-6 flex-1 bg-slate-50">
-              {cargandoProductosModal ? (
-                <div className="py-20 flex flex-col items-center justify-center gap-3 text-slate-400">
-                  <span className="material-symbols-outlined text-3xl animate-spin text-emerald-600">progress_activity</span>
-                  <span className="text-xs font-bold">Cargando catálogo del proveedor...</span>
-                </div>
-              ) : productosModalFiltrados.length === 0 ? (
-                <div className="py-20 text-center text-slate-400">
-                  <span className="material-symbols-outlined text-4xl mb-2 text-slate-300">inventory_2</span>
-                  <p className="text-xs font-bold">No se encontraron productos en esta categoría o búsqueda.</p>
-                </div>
-              ) : (
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
-                  {productosModalFiltrados.map((prod) => {
-                    const isSelected = prodsElegidosModal.has(prod.id);
-                    const precioPersonalizado = preciosModal[String(prod.id)];
-                    const esPersonalizado = precioPersonalizado !== undefined && precioPersonalizado > 0;
-                    const precioCalculado = calcularPrecioModal(prod.price, prod.id);
-                    const ganancia = calcularGananciaModal(prod.price, prod.id);
-
-                    return (
-                      <div
-                        key={prod.id}
-                        onClick={() => toggleProductoModal(prod.id)}
-                        className={`rounded-2xl border p-3 flex flex-col justify-between transition cursor-pointer bg-white relative select-none ${isSelected
-                          ? 'border-emerald-500 shadow-sm ring-1 ring-emerald-500'
-                          : 'border-slate-200 opacity-60 hover:opacity-90'
-                          }`}
-                      >
-                        <div className="flex items-start justify-between gap-2 mb-2">
-                          <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider truncate">
-                            {prod.category || 'General'}
-                          </span>
+                    {/* ── Ventana Flotante: Tarjeta de Invitación al Grupo Oficial de WhatsApp ── */}
+                    {
+                      modalGrupoWsp && (
+                        <div
+                          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in"
+                          onClick={() => setModalGrupoWsp(false)}
+                        >
                           <div
-                            className={`w-5 h-5 rounded-md flex items-center justify-center shrink-0 transition ${isSelected ? 'bg-emerald-600 text-white' : 'border border-slate-300 bg-white'
-                              }`}
-                          >
-                            {isSelected && (
-                              <span className="material-symbols-outlined text-[15px] font-bold">check</span>
-                            )}
-                          </div>
-                        </div>
-
-                        <div className="flex items-center gap-2.5 mb-2.5">
-                          {prod.image ? (
-                            <img
-                              src={prod.image}
-                              alt={prod.name}
-                              className="w-12 h-12 object-cover rounded-xl bg-slate-100 shrink-0 border border-slate-100"
-                            />
-                          ) : (
-                            <div className="w-12 h-12 rounded-xl bg-slate-100 flex items-center justify-center text-slate-400 shrink-0">
-                              <span className="material-symbols-outlined text-xl">image</span>
-                            </div>
-                          )}
-                          <h4 className="text-xs font-bold text-slate-900 line-clamp-2 leading-snug">
-                            {prod.name}
-                          </h4>
-                        </div>
-
-                        {/* Espacio para editar los precios de los productos */}
-                        <div className="bg-slate-50 rounded-xl p-2.5 border border-slate-100 text-xs flex flex-col gap-1.5 mt-auto">
-                          <div className="flex items-center justify-between text-slate-500 text-[11px]">
-                            <span>Costo proveedor:</span>
-                            <span className="font-semibold">S/ {prod.price.toFixed(2)}</span>
-                          </div>
-
-                          <div
-                            className="flex items-center justify-between gap-2 pt-1.5 border-t border-slate-200/60"
+                            className="bg-white rounded-3xl p-6 sm:p-7 max-w-sm w-full shadow-2xl relative border border-slate-100 flex flex-col text-slate-900 animate-in zoom-in-95"
                             onClick={(e) => e.stopPropagation()}
                           >
-                            <label className="text-slate-800 font-bold text-xs flex items-center gap-1">
-                              <span>Precio cliente:</span>
-                              {esPersonalizado && (
-                                <span className="text-[9px] bg-emerald-100 text-emerald-800 font-black px-1 rounded">
-                                  Manual
-                                </span>
-                              )}
-                            </label>
-                            <div className="flex items-center gap-1">
-                              <span className="text-xs text-slate-400 font-bold">S/</span>
-                              <input
-                                type="number"
-                                step="0.5"
-                                min={prod.price}
-                                value={precioPersonalizado !== undefined ? precioPersonalizado : precioCalculado}
-                                onChange={(e) => {
-                                  const val = parseFloat(e.target.value);
-                                  handleCambiarPrecioModal(prod.id, isNaN(val) ? 0 : val);
-                                }}
-                                className="w-20 px-2 py-0.5 text-right font-black text-xs rounded-lg border border-emerald-300 focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-white text-emerald-950 shadow-2xs"
-                              />
-                              {esPersonalizado && (
-                                <button
-                                  type="button"
-                                  onClick={() => handleResetPrecioModal(prod.id)}
-                                  title="Restablecer al margen porcentual"
-                                  className="text-slate-400 hover:text-red-500 p-0.5 cursor-pointer"
-                                >
-                                  <span className="material-symbols-outlined text-[14px]">close</span>
-                                </button>
-                              )}
-                            </div>
-                          </div>
+                            <button
+                              type="button"
+                              onClick={() => setModalGrupoWsp(false)}
+                              aria-label="Cerrar"
+                              className="absolute top-4 right-4 text-slate-400 hover:text-slate-600 cursor-pointer"
+                            >
+                              <span className="material-symbols-outlined">close</span>
+                            </button>
 
-                          <div className="flex items-center justify-between text-[11px] text-emerald-800 font-bold pt-1 border-t border-slate-200/60">
-                            <span>Tu ganancia:</span>
-                            <span className="bg-emerald-100 text-emerald-900 px-1.5 py-0.2 rounded font-black">
-                              +S/ {ganancia}
+                            <div className="w-14 h-14 rounded-2xl bg-[#25D366]/15 text-[#128C7E] flex items-center justify-center mb-4">
+                              <IconoWhatsApp className="w-8 h-8" />
+                            </div>
+
+                            <span className="inline-block w-fit bg-[#25D366]/15 text-[#128C7E] text-[10px] font-black px-2.5 py-0.5 rounded-full uppercase tracking-wider mb-2">
+                              Comunidad Oficial
                             </span>
+
+                            <h3 className="text-lg font-black text-slate-900 tracking-tight">
+                              Únete al Grupo de WhatsApp
+                            </h3>
+
+                            <p className="text-xs text-slate-600 mt-2 leading-relaxed">
+                              Conéctate con el equipo de <b>Boga Network</b> y otros emprendedores para recibir avisos de stock en Pucallpa, productos con mejores comisiones y soporte directo.
+                            </p>
+
+                            <div className="mt-5 flex flex-col gap-2">
+                              <a
+                                href="https://chat.whatsapp.com/ClozDTrFdhH8cqJPziBYKQ"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                onClick={() => setModalGrupoWsp(false)}
+                                className="w-full py-3 px-4 rounded-xl bg-[#25D366] hover:bg-[#20ba5a] text-white font-black text-xs shadow-md transition flex items-center justify-center gap-2 cursor-pointer active:scale-95"
+                              >
+                                <IconoWhatsApp className="w-4 h-4 text-white" />
+                                <span>Ir al Grupo de WhatsApp →</span>
+                              </a>
+
+                              <button
+                                type="button"
+                                onClick={() => setModalGrupoWsp(false)}
+                                className="w-full py-2.5 px-4 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-600 font-bold text-xs transition cursor-pointer"
+                              >
+                                Ahora no
+                              </button>
+                            </div>
                           </div>
                         </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
-            </div>
+                      )
+                    }
 
-            {/* Footer con Botón de Guardado */}
-            <div className="p-4 border-t border-slate-200 bg-white flex items-center justify-between gap-3 shrink-0">
-              <span className="text-xs text-slate-500 hidden sm:inline">
-                {prodsElegidosModal.size} productos activos para esta tienda
-              </span>
+                    {/* ── Ventana Flotante: Aviso al Asesor ── */}
+                    {
+                      modalAvisoAsesor && (
+                        <div
+                          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in"
+                          onClick={() => setModalAvisoAsesor(false)}
+                        >
+                          <div
+                            className="bg-white rounded-3xl p-6 sm:p-7 max-w-md w-full shadow-2xl relative border border-slate-100 flex flex-col gap-4 text-slate-900"
+                            onClick={(e) => e.stopPropagation()}
+                          >
+                            <button
+                              type="button"
+                              onClick={() => setModalAvisoAsesor(false)}
+                              className="absolute top-4 right-4 w-8 h-8 rounded-full bg-slate-100 text-slate-400 hover:text-slate-800 flex items-center justify-center transition cursor-pointer"
+                            >
+                              <span className="material-symbols-outlined text-lg">close</span>
+                            </button>
 
-              <div className="flex items-center gap-2 ml-auto">
-                <button
-                  type="button"
-                  onClick={() => setModalAdminTiendaCatalogo(false)}
-                  className="px-4 py-2 rounded-xl text-slate-600 hover:bg-slate-100 text-xs font-bold transition cursor-pointer"
-                >
-                  Cerrar
-                </button>
-                <button
-                  type="button"
-                  onClick={handleGuardarCatalogoModal}
-                  disabled={guardandoCatalogoModal}
-                  className="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs shadow-md transition cursor-pointer flex items-center gap-2 active:scale-95 disabled:opacity-60"
-                >
-                  <span className="material-symbols-outlined text-[18px]">
-                    {guardandoCatalogoModal ? 'progress_activity' : 'save'}
-                  </span>
-                  <span>
-                    {guardandoCatalogoModal
-                      ? 'Guardando...'
-                      : `Guardar Catálogo & Precios`}
-                  </span>
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
+                            <div className="flex items-center gap-3">
+                              <div className="w-12 h-12 rounded-2xl bg-[#25D366]/15 text-[#25D366] flex items-center justify-center shrink-0">
+                                <span className="material-symbols-outlined text-2xl">support_agent</span>
+                              </div>
+                              <div>
+                                <h3 className="text-base font-extrabold text-slate-900">Asegura la activación de tu tienda</h3>
+                                <p className="text-xs text-slate-500 font-medium">Avisar al equipo de Boga Network por WhatsApp</p>
+                              </div>
+                            </div>
 
-      {/* ══ MODAL DE PRODUCTOS CON LINKS DE REFERIDOS Y GANANCIA CLARA ══ */}
-      {modalProductosReferidos && (
-        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5 overflow-y-auto animate-in fade-in">
-          <div className="bg-white w-full max-w-5xl max-h-[92vh] rounded-3xl shadow-2xl border border-slate-100 flex flex-col overflow-hidden my-auto">
-            {/* Cabecera del Modal */}
-            <div className="p-4 sm:p-5 border-b border-slate-100 bg-gradient-to-r from-sky-50 via-white to-sky-50 flex items-start justify-between gap-3 shrink-0">
-              <div>
-                <div className="flex items-center gap-2 mb-1">
-                  <span className="w-8 h-8 rounded-xl bg-sky-600 text-white flex items-center justify-center shadow-xs">
-                    <span className="material-symbols-outlined text-[20px]">loyalty</span>
-                  </span>
-                  <span className="bg-sky-100 text-sky-800 text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full">
-                    Links de Afiliado & Comisión por Venta
-                  </span>
-                </div>
-                <h3 className="text-base sm:text-lg font-black text-slate-900">
-                  Recomienda Productos y Gana Dinero en Efectivo
-                </h3>
-                <p className="text-xs text-slate-500 mt-0.5 max-w-2xl">
-                  Copia el enlace de cualquier producto o compártelo directo a WhatsApp. Al venderse desde tu link, recibes la ganancia neta en efectivo.
-                </p>
-              </div>
-
-              <button
-                type="button"
-                onClick={() => setModalProductosReferidos(false)}
-                className="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition cursor-pointer shrink-0"
-              >
-                <span className="material-symbols-outlined text-[20px]">close</span>
-              </button>
-            </div>
-
-            {/* Buscador y Filtro de Categorías */}
-            <div className="p-4 border-b border-slate-100 bg-slate-50/60 flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between shrink-0">
-              <div className="relative flex-1">
-                <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-[18px]">
-                  search
-                </span>
-                <input
-                  type="text"
-                  placeholder="Buscar producto por nombre..."
-                  value={busquedaReferidos}
-                  onChange={(e) => setBusquedaReferidos(e.target.value)}
-                  className="w-full pl-9 pr-8 py-2 bg-white rounded-xl border border-slate-200 text-xs text-slate-800 placeholder-slate-400 focus:outline-hidden focus:border-sky-500 shadow-2xs"
-                />
-                {busquedaReferidos && (
-                  <button
-                    type="button"
-                    onClick={() => setBusquedaReferidos('')}
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
-                  >
-                    <span className="material-symbols-outlined text-[16px]">close</span>
-                  </button>
-                )}
-              </div>
-
-              {/* Categorías chips */}
-              <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0 scrollbar-none">
-                <button
-                  type="button"
-                  onClick={() => setFiltroCatReferidos('todas')}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition cursor-pointer ${filtroCatReferidos === 'todas'
-                    ? 'bg-sky-600 text-white shadow-xs'
-                    : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-100'
-                    }`}
-                >
-                  Todas ({productosDisponibles.length})
-                </button>
-                {categoriasDisponibles.map((cat) => (
-                  <button
-                    key={cat.name}
-                    type="button"
-                    onClick={() => setFiltroCatReferidos(cat.name)}
-                    className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition cursor-pointer ${filtroCatReferidos.toLowerCase() === cat.name.toLowerCase()
-                      ? 'bg-sky-600 text-white shadow-xs'
-                      : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-100'
-                      }`}
-                  >
-                    {cat.name} ({cat.count})
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {/* Listado de Productos Grid */}
-            <div className="p-4 sm:p-5 overflow-y-auto max-h-[60vh] bg-slate-50/50">
-              {cargandoProductos ? (
-                <div className="py-16 text-center text-slate-500">
-                  <span className="material-symbols-outlined text-4xl animate-spin text-sky-600">progress_activity</span>
-                  <p className="text-xs font-bold mt-2">Cargando productos de afiliados...</p>
-                </div>
-              ) : productosReferidosFiltrados.length === 0 ? (
-                <div className="py-16 text-center text-slate-400">
-                  <span className="material-symbols-outlined text-5xl text-slate-300">search_off</span>
-                  <p className="text-sm font-bold text-slate-700 mt-2">No se encontraron productos</p>
-                  <p className="text-xs text-slate-500 mt-1">Prueba con otra palabra o categoría.</p>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setBusquedaReferidos('');
-                      setFiltroCatReferidos('todas');
-                    }}
-                    className="mt-4 px-4 py-1.5 bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold rounded-xl transition cursor-pointer"
-                  >
-                    Limpiar filtros
-                  </button>
-                </div>
-              ) : (
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  {productosReferidosFiltrados.map((prod) => {
-                    const precioCliente = calcularPrecio(prod.price, prod.id);
-                    const ganancia = calcularGanancia(prod.price, prod.id);
-                    const storeSlug = prod.store || slugTienda;
-                    const linkProd = `${origin}/${storeSlug}/producto/${prod.id}`;
-                    const esCopiado = prodReferidoCopiadoId === prod.id;
-                    const textoWsp = `¡Hola! Te recomiendo este producto en Pucallpa con entrega inmediata:\n\n*${prod.name}*\n💰 Precio: S/ ${precioCliente}\n\n👉 Pídelo directo aquí:\n${linkProd}`;
-
-                    return (
-                      <div
-                        key={prod.id}
-                        className="bg-white rounded-2xl border border-slate-200/90 shadow-xs hover:shadow-md transition p-3.5 sm:p-4 flex flex-col justify-between gap-3 group"
-                      >
-                        {/* Fila superior: Texto a la izquierda y Foto a la derecha */}
-                        <div className="flex items-start justify-between gap-3">
-                          {/* Izquierda: Texto, badges y precios */}
-                          <div className="flex-1 min-w-0 flex flex-col justify-between">
-                            <div className="flex items-center gap-1.5 flex-wrap mb-1">
-                              <span className="bg-slate-100 text-slate-700 text-[10px] font-bold px-2 py-0.5 rounded-lg truncate max-w-[120px]">
-                                {prod.category || 'Producto'}
-                              </span>
-                              {prod.store && (
-                                <span className="bg-slate-50 text-slate-600 border border-slate-200/80 text-[10px] font-bold px-2 py-0.5 rounded-lg truncate max-w-[120px] flex items-center gap-0.5" title={`Tienda: ${prod.store}`}>
-                                  <span className="material-symbols-outlined text-[11px] text-slate-500">storefront</span>
-                                  <span>{prod.store}</span>
-                                </span>
+                            <div className="bg-slate-50 rounded-2xl p-3.5 border border-slate-200/80 text-xs flex flex-col gap-1.5">
+                              <div className="flex justify-between">
+                                <span className="text-slate-500">Tienda:</span>
+                                <span className="font-bold text-slate-900">{nombreTienda}</span>
+                              </div>
+                              <div className="flex justify-between">
+                                <span className="text-slate-500">Responsable:</span>
+                                <span className="font-bold text-slate-900">{nombre}</span>
+                              </div>
+                              {user?.email && (
+                                <div className="flex justify-between">
+                                  <span className="text-slate-500">Cuenta / Correo:</span>
+                                  <span className="font-bold text-emerald-700">{user.email}</span>
+                                </div>
                               )}
-                              {prod.afiliadoComision ? (
-                                <span className="bg-amber-500 text-white text-[10px] font-black px-2 py-0.5 rounded-full flex items-center gap-0.5 shadow-2xs">
-                                  <span className="material-symbols-outlined text-[13px]">verified</span>
-                                  <span>Bono {prod.afiliadoComision}% (+S/ {ganancia})</span>
+                              <div className="flex justify-between">
+                                <span className="text-slate-500">WhatsApp de ventas:</span>
+                                <span className="font-bold text-slate-900">{whatsapp}</span>
+                              </div>
+                              <div className="flex justify-between">
+                                <span className="text-slate-500">Ciudad:</span>
+                                <span className="font-bold text-slate-900 capitalize">{ciudad}</span>
+                              </div>
+                            </div>
+
+                            <p className="text-xs text-slate-600 leading-relaxed">
+                              Al enviar este mensaje, el asesor validará tu cuenta en la base de datos y activará tu catálogo para que tu tienda pase de <b>gris a verde</b> y puedas recibir pedidos sin trabas.
+                            </p>
+
+                            <div className="flex flex-col gap-2 pt-1">
+                              <a
+                                href={waLink(
+                                  wspBoga,
+                                  `Hola Boga Network! Acabo de crear mi tienda de reventa "${nombreTienda}" a nombre de ${nombre} (Correo: ${user?.email || 'N/A'}, WhatsApp: ${whatsapp}, Ciudad: ${ciudad}). Quiero asegurar la activación de mi tienda para que pase de gris a activa y empezar a vender.`
+                                )}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                onClick={() => setModalAvisoAsesor(false)}
+                                className="w-full inline-flex items-center justify-center gap-2 bg-[#25D366] hover:bg-[#20ba5a] text-white font-extrabold py-3 px-4 rounded-xl text-sm shadow-md transition"
+                              >
+                                <span className="material-symbols-outlined text-lg">chat</span>
+                                Enviar Mensaje por WhatsApp
+                              </a>
+                              <button
+                                type="button"
+                                onClick={() => setModalAvisoAsesor(false)}
+                                className="text-center text-xs text-slate-500 hover:text-slate-800 font-semibold py-1.5 transition cursor-pointer"
+                              >
+                                Cerrar ventana y continuar en mi panel
+                              </button>
+                            </div>
+                          </div>
+                        </div>
+                      )
+                    }
+                    {/* ── MODAL CENTRADO: Crear / Nueva Tienda de Reventa (Dentro del Panel) ── */}
+                    {
+                      modalCrearTienda && (
+                        <div
+                          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in"
+                          onClick={() => setModalCrearTienda(false)}
+                        >
+                          <div
+                            className="bg-white rounded-3xl p-6 sm:p-7 max-w-md w-full shadow-2xl relative border border-slate-100 flex flex-col gap-4 text-slate-900"
+                            onClick={(e) => e.stopPropagation()}
+                          >
+                            <button
+                              type="button"
+                              onClick={() => setModalCrearTienda(false)}
+                              className="absolute top-4 right-4 w-8 h-8 rounded-full bg-slate-100 text-slate-400 hover:text-slate-800 flex items-center justify-center transition cursor-pointer"
+                            >
+                              <span className="material-symbols-outlined text-lg">close</span>
+                            </button>
+
+                            <div className="flex items-center gap-3">
+                              <div className="w-11 h-11 rounded-2xl bg-emerald-100 text-emerald-800 flex items-center justify-center shrink-0">
+                                <span className="material-symbols-outlined text-2xl">storefront</span>
+                              </div>
+                              <div>
+                                <h3 className="text-base font-extrabold text-slate-900">Crear Nueva Tienda Virtual</h3>
+                                <p className="text-xs text-slate-500 font-medium">Asigna un nombre a tu nuevo catálogo de ventas</p>
+                              </div>
+                            </div>
+
+                            {errorTiendaModal && (
+                              <div className="p-3 bg-red-50 border border-red-200 rounded-xl text-red-700 text-xs font-semibold flex items-center gap-2">
+                                <span className="material-symbols-outlined text-[16px] text-red-600 shrink-0">error</span>
+                                <span>{errorTiendaModal}</span>
+                              </div>
+                            )}
+
+                            <form onSubmit={handleGuardarNuevaTienda} className="flex flex-col gap-3">
+                              <div>
+                                <label className="block text-xs font-bold text-slate-700 mb-1">
+                                  Nombre para tu tienda <span className="text-red-500">*</span>
+                                </label>
+                                <div className="relative flex items-center">
+                                  <input
+                                    type="text"
+                                    required
+                                    placeholder="Ej: Camila Store, Moda Express"
+                                    value={nuevoNombreTienda}
+                                    onChange={(e) => setNuevoNombreTienda(e.target.value)}
+                                    className="w-full px-3 py-2 pr-12 rounded-xl border border-slate-200 text-xs sm:text-sm focus:outline-none focus:border-emerald-500 bg-slate-50"
+                                  />
+                                  <span className="absolute right-3 text-xs font-bold text-slate-400 select-none pointer-events-none">
+                                    bm
+                                  </span>
+                                </div>
+                                <p className="text-[10px] text-slate-500 mt-1">
+                                  Se añade &ldquo;bm&rdquo; al final para identificar que es catálogo oficial.
+                                </p>
+                              </div>
+
+                              <div className="pt-2 flex items-center justify-end gap-2">
+                                <button
+                                  type="button"
+                                  onClick={() => setModalCrearTienda(false)}
+                                  className="px-4 py-2 rounded-xl text-slate-600 hover:bg-slate-100 text-xs font-bold transition cursor-pointer"
+                                >
+                                  Cancelar
+                                </button>
+                                <button
+                                  type="submit"
+                                  disabled={guardandoTienda}
+                                  className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs transition cursor-pointer disabled:opacity-60 flex items-center gap-1.5"
+                                >
+                                  <span className="material-symbols-outlined text-[16px]">check</span>
+                                  <span>{guardandoTienda ? 'Creando...' : 'Crear Tienda'}</span>
+                                </button>
+                              </div>
+                            </form>
+                          </div>
+                        </div>
+                      )
+                    }
+                    {/* ── MODAL: ADMINISTRAR PRODUCTOS Y PRECIOS DE UNA TIENDA ESPECÍFICA ── */}
+                    {
+                      modalAdminTiendaCatalogo && tiendaSeleccionadaParaEditar && (
+                        <div
+                          className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-black/60 backdrop-blur-xs animate-in fade-in"
+                          onClick={() => setModalAdminTiendaCatalogo(false)}
+                        >
+                          <div
+                            className="bg-white rounded-3xl max-w-5xl w-full max-h-[92vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden text-slate-900 animate-in zoom-in-95"
+                            onClick={(e) => e.stopPropagation()}
+                          >
+                            {/* Header del Modal */}
+                            <div className="p-4 sm:p-5 border-b border-slate-200 bg-slate-50/80 flex items-center justify-between gap-3 shrink-0">
+                              <div className="flex items-center gap-3 min-w-0">
+                                <div className="w-10 h-10 rounded-2xl bg-emerald-600 text-white font-black text-lg flex items-center justify-center shrink-0 shadow-sm">
+                                  {(tiendaSeleccionadaParaEditar.business_name || 'T').charAt(0).toUpperCase()}
+                                </div>
+                                <div className="min-w-0">
+                                  <div className="flex items-center gap-2 flex-wrap">
+                                    <h3 className="text-base sm:text-lg font-black text-slate-900 truncate">
+                                      {tiendaSeleccionadaParaEditar.business_name || tiendaSeleccionadaParaEditar.name}
+                                    </h3>
+                                    <span className="bg-emerald-100 text-emerald-800 text-[10px] font-black px-2 py-0.5 rounded-full shrink-0">
+                                      Editando Catálogo & Precios
+                                    </span>
+                                  </div>
+                                  <p className="text-xs text-slate-500">
+                                    Marca qué productos vender en esta tienda y ajusta sus precios finales.
+                                  </p>
+                                </div>
+                              </div>
+
+                              <button
+                                type="button"
+                                onClick={() => setModalAdminTiendaCatalogo(false)}
+                                className="w-8 h-8 rounded-full bg-slate-200 hover:bg-slate-300 text-slate-600 flex items-center justify-center cursor-pointer transition shrink-0"
+                              >
+                                <span className="material-symbols-outlined text-lg">close</span>
+                              </button>
+                            </div>
+
+                            {/* 1. Proveedor Aliado */}
+                            <div className="px-4 py-3 bg-slate-50 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shrink-0">
+                              <div className="flex items-center gap-2.5">
+                                <div className="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
+                                  <span className="material-symbols-outlined text-[19px]">storefront</span>
+                                </div>
+                                <div>
+                                  <div className="flex items-center gap-2">
+                                    <label className="text-xs font-bold text-slate-800">
+                                      Tienda Proveedora en Pucallpa:
+                                    </label>
+                                    <span className="text-[10px] font-bold text-slate-500 bg-white px-2 py-0.5 rounded-md border border-slate-200">
+                                      {tiendasAliadas.length} aliada{tiendasAliadas.length === 1 ? '' : 's'}
+                                    </span>
+                                  </div>
+                                  <span className="text-[11px] text-slate-500 block leading-tight mt-0.5">
+                                    Los productos de esta tienda saldrán del inventario de este comercio local.
+                                  </span>
+                                </div>
+                              </div>
+
+                              <div className="flex items-center gap-2 shrink-0">
+                                <select
+                                  value={tiendaProveedoraModal}
+                                  onChange={(e) => handleCambiarProveedorModal(e.target.value)}
+                                  disabled={cargandoProductosModal}
+                                  className="w-full sm:w-auto px-3.5 py-1.5 rounded-xl border border-slate-300 text-xs font-bold bg-white focus:outline-none focus:border-emerald-500 shadow-2xs text-slate-800 cursor-pointer"
+                                >
+                                  {tiendasAliadas.map((aliada) => (
+                                    <option key={aliada.slug} value={aliada.slug}>
+                                      {aliada.name} ({aliada.category || 'Aliada'})
+                                    </option>
+                                  ))}
+                                </select>
+                              </div>
+                            </div>
+
+                            {/* 2. Categorías de la Tienda Proveedora (Chips Horizontales) */}
+                            <div className="px-4 py-2.5 bg-white border-b border-slate-200 flex items-center gap-2 overflow-x-auto no-scrollbar shrink-0">
+                              <div className="flex items-center gap-1 text-[11px] font-bold text-slate-500 shrink-0 mr-1">
+                                <span className="material-symbols-outlined text-[15px] text-emerald-600">category</span>
+                                <span>Categorías de {tiendasAliadas.find((t) => t.slug === tiendaProveedoraModal)?.name || tiendaProveedoraModal}:</span>
+                              </div>
+                              <button
+                                type="button"
+                                onClick={() => setFiltroCatModal('todas')}
+                                className={`px-3 py-1 rounded-xl text-xs font-bold shrink-0 transition flex items-center gap-1.5 cursor-pointer ${filtroCatModal === 'todas'
+                                  ? 'bg-emerald-600 text-white shadow-xs'
+                                  : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                                  }`}
+                              >
+                                <span>Todas las categorías</span>
+                                <span
+                                  className={`text-[10px] px-1.5 py-0.2 rounded-full font-black ${filtroCatModal === 'todas' ? 'bg-emerald-800 text-white' : 'bg-slate-200 text-slate-700'
+                                    }`}
+                                >
+                                  {productosModalDisponibles.length}
                                 </span>
+                              </button>
+                              {categoriasModal.map((cat) => {
+                                const isSelected = filtroCatModal.toLowerCase() === cat.name.toLowerCase();
+                                return (
+                                  <button
+                                    key={cat.name}
+                                    type="button"
+                                    onClick={() => setFiltroCatModal(cat.name)}
+                                    className={`px-3 py-1 rounded-xl text-xs font-bold shrink-0 transition flex items-center gap-1.5 cursor-pointer ${isSelected
+                                      ? 'bg-emerald-600 text-white shadow-xs'
+                                      : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                                      }`}
+                                  >
+                                    <span>{cat.name}</span>
+                                    <span
+                                      className={`text-[10px] px-1.5 py-0.2 rounded-full font-black ${isSelected ? 'bg-emerald-800 text-white' : 'bg-slate-200 text-slate-700'
+                                        }`}
+                                    >
+                                      {cat.count}
+                                    </span>
+                                  </button>
+                                );
+                              })}
+                            </div>
+
+                            {/* 3. Barra de Controles Rápidos (Margen general + Búsqueda + Filtros) */}
+                            <div className="p-3 sm:p-4 bg-slate-50/70 border-b border-slate-200 flex flex-col md:flex-row items-center justify-between gap-3 shrink-0">
+                              {/* Margen general */}
+                              <div className="flex items-center gap-2 w-full md:w-auto">
+                                <span className="text-xs font-bold text-slate-700 shrink-0">Margen base:</span>
+                                <div className="grid grid-cols-5 gap-1">
+                                  {[0, 10, 15, 20, 25].map((m) => (
+                                    <button
+                                      key={m}
+                                      type="button"
+                                      onClick={() => setMargenModal(m)}
+                                      className={`px-2 py-1 rounded-lg text-xs font-black transition cursor-pointer ${margenModal === m
+                                        ? 'bg-emerald-600 text-white shadow-xs'
+                                        : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                                        }`}
+                                    >
+                                      +{m}%
+                                    </button>
+                                  ))}
+                                </div>
+                              </div>
+
+                              {/* Búsqueda */}
+                              <div className="relative w-full md:w-64">
+                                <span className="material-symbols-outlined text-slate-400 absolute left-2.5 top-2 text-[17px]">search</span>
+                                <input
+                                  type="text"
+                                  placeholder="Buscar en catálogo..."
+                                  value={busquedaModal}
+                                  onChange={(e) => setBusquedaModal(e.target.value)}
+                                  className="w-full pl-8 pr-3 py-1.5 rounded-xl border border-slate-200 text-xs focus:outline-none focus:border-emerald-500 bg-white"
+                                />
+                              </div>
+
+                              {/* Acciones de selección */}
+                              <div className="flex items-center gap-2 text-xs font-bold shrink-0">
+                                <button
+                                  type="button"
+                                  onClick={() => setProdsElegidosModal(new Set(productosModalDisponibles.map((p) => p.id)))}
+                                  className="text-emerald-700 hover:underline cursor-pointer"
+                                >
+                                  Marcar todos ({productosModalDisponibles.length})
+                                </button>
+                                <span className="text-slate-300">|</span>
+                                <button
+                                  type="button"
+                                  onClick={() => setProdsElegidosModal(new Set())}
+                                  className="text-slate-500 hover:underline cursor-pointer"
+                                >
+                                  Desmarcar
+                                </button>
+                                <span className="bg-emerald-50 text-emerald-900 px-2 py-0.5 rounded-full text-[11px] font-black border border-emerald-200">
+                                  {prodsElegidosModal.size} elegidos
+                                </span>
+                              </div>
+                            </div>
+
+                            {/* Grilla de Productos con Edición de Precio */}
+                            <div className="overflow-y-auto p-4 sm:p-6 flex-1 bg-slate-50">
+                              {cargandoProductosModal ? (
+                                <div className="py-20 flex flex-col items-center justify-center gap-3 text-slate-400">
+                                  <span className="material-symbols-outlined text-3xl animate-spin text-emerald-600">progress_activity</span>
+                                  <span className="text-xs font-bold">Cargando catálogo del proveedor...</span>
+                                </div>
+                              ) : productosModalFiltrados.length === 0 ? (
+                                <div className="py-20 text-center text-slate-400">
+                                  <span className="material-symbols-outlined text-4xl mb-2 text-slate-300">inventory_2</span>
+                                  <p className="text-xs font-bold">No se encontraron productos en esta categoría o búsqueda.</p>
+                                </div>
                               ) : (
-                                <span className="bg-emerald-600 text-white text-[10px] font-black px-2 py-0.5 rounded-full flex items-center gap-0.5 shadow-2xs">
-                                  <span className="material-symbols-outlined text-[13px]">monetization_on</span>
-                                  <span>+S/ {ganancia}</span>
-                                </span>
+                                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+                                  {productosModalFiltrados.map((prod) => {
+                                    const isSelected = prodsElegidosModal.has(prod.id);
+                                    const precioPersonalizado = preciosModal[String(prod.id)];
+                                    const esPersonalizado = precioPersonalizado !== undefined && precioPersonalizado > 0;
+                                    const precioCalculado = calcularPrecioModal(prod.price, prod.id);
+                                    const ganancia = calcularGananciaModal(prod.price, prod.id);
+
+                                    return (
+                                      <div
+                                        key={prod.id}
+                                        onClick={() => toggleProductoModal(prod.id)}
+                                        className={`rounded-2xl border p-3 flex flex-col justify-between transition cursor-pointer bg-white relative select-none ${isSelected
+                                          ? 'border-emerald-500 shadow-sm ring-1 ring-emerald-500'
+                                          : 'border-slate-200 opacity-60 hover:opacity-90'
+                                          }`}
+                                      >
+                                        <div className="flex items-start justify-between gap-2 mb-2">
+                                          <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider truncate">
+                                            {prod.category || 'General'}
+                                          </span>
+                                          <div
+                                            className={`w-5 h-5 rounded-md flex items-center justify-center shrink-0 transition ${isSelected ? 'bg-emerald-600 text-white' : 'border border-slate-300 bg-white'
+                                              }`}
+                                          >
+                                            {isSelected && (
+                                              <span className="material-symbols-outlined text-[15px] font-bold">check</span>
+                                            )}
+                                          </div>
+                                        </div>
+
+                                        <div className="flex items-center gap-2.5 mb-2.5">
+                                          {prod.image ? (
+                                            <img
+                                              src={prod.image}
+                                              alt={prod.name}
+                                              className="w-12 h-12 object-cover rounded-xl bg-slate-100 shrink-0 border border-slate-100"
+                                            />
+                                          ) : (
+                                            <div className="w-12 h-12 rounded-xl bg-slate-100 flex items-center justify-center text-slate-400 shrink-0">
+                                              <span className="material-symbols-outlined text-xl">image</span>
+                                            </div>
+                                          )}
+                                          <h4 className="text-xs font-bold text-slate-900 line-clamp-2 leading-snug">
+                                            {prod.name}
+                                          </h4>
+                                        </div>
+
+                                        {/* Espacio para editar los precios de los productos */}
+                                        <div className="bg-slate-50 rounded-xl p-2.5 border border-slate-100 text-xs flex flex-col gap-1.5 mt-auto">
+                                          <div className="flex items-center justify-between text-slate-500 text-[11px]">
+                                            <span>Costo proveedor:</span>
+                                            <span className="font-semibold">S/ {prod.price.toFixed(2)}</span>
+                                          </div>
+
+                                          <div
+                                            className="flex items-center justify-between gap-2 pt-1.5 border-t border-slate-200/60"
+                                            onClick={(e) => e.stopPropagation()}
+                                          >
+                                            <label className="text-slate-800 font-bold text-xs flex items-center gap-1">
+                                              <span>Precio cliente:</span>
+                                              {esPersonalizado && (
+                                                <span className="text-[9px] bg-emerald-100 text-emerald-800 font-black px-1 rounded">
+                                                  Manual
+                                                </span>
+                                              )}
+                                            </label>
+                                            <div className="flex items-center gap-1">
+                                              <span className="text-xs text-slate-400 font-bold">S/</span>
+                                              <input
+                                                type="number"
+                                                step="0.5"
+                                                min={prod.price}
+                                                value={precioPersonalizado !== undefined ? precioPersonalizado : precioCalculado}
+                                                onChange={(e) => {
+                                                  const val = parseFloat(e.target.value);
+                                                  handleCambiarPrecioModal(prod.id, isNaN(val) ? 0 : val);
+                                                }}
+                                                className="w-20 px-2 py-0.5 text-right font-black text-xs rounded-lg border border-emerald-300 focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-white text-emerald-950 shadow-2xs"
+                                              />
+                                              {esPersonalizado && (
+                                                <button
+                                                  type="button"
+                                                  onClick={() => handleResetPrecioModal(prod.id)}
+                                                  title="Restablecer al margen porcentual"
+                                                  className="text-slate-400 hover:text-red-500 p-0.5 cursor-pointer"
+                                                >
+                                                  <span className="material-symbols-outlined text-[14px]">close</span>
+                                                </button>
+                                              )}
+                                            </div>
+                                          </div>
+
+                                          <div className="flex items-center justify-between text-[11px] text-emerald-800 font-bold pt-1 border-t border-slate-200/60">
+                                            <span>Tu ganancia:</span>
+                                            <span className="bg-emerald-100 text-emerald-900 px-1.5 py-0.2 rounded font-black">
+                                              +S/ {ganancia}
+                                            </span>
+                                          </div>
+                                        </div>
+                                      </div>
+                                    );
+                                  })}
+                                </div>
                               )}
                             </div>
 
-                            <h4 className="text-xs font-black text-slate-900 line-clamp-2 leading-snug" title={prod.name}>
-                              {prod.name}
-                            </h4>
+                            {/* Footer con Botón de Guardado */}
+                            <div className="p-4 border-t border-slate-200 bg-white flex items-center justify-between gap-3 shrink-0">
+                              <span className="text-xs text-slate-500 hidden sm:inline">
+                                {prodsElegidosModal.size} productos activos para esta tienda
+                              </span>
 
-                            {/* Precios y Ganancia */}
-                            <div className="mt-2 p-1.5 bg-emerald-50/70 rounded-xl border border-emerald-100/80 flex items-center gap-2.5">
-                              <div>
-                                <span className="text-[9px] uppercase font-bold text-slate-500 block">Precio</span>
-                                <span className="text-xs font-black text-slate-900">S/ {precioCliente}</span>
-                              </div>
-                              <div className="border-l border-emerald-200/80 pl-2.5">
-                                <span className="text-[9px] uppercase font-extrabold text-emerald-700 block">Tu Ganancia</span>
-                                <span className="text-xs font-black text-emerald-700">+S/ {ganancia}</span>
+                              <div className="flex items-center gap-2 ml-auto">
+                                <button
+                                  type="button"
+                                  onClick={() => setModalAdminTiendaCatalogo(false)}
+                                  className="px-4 py-2 rounded-xl text-slate-600 hover:bg-slate-100 text-xs font-bold transition cursor-pointer"
+                                >
+                                  Cerrar
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={handleGuardarCatalogoModal}
+                                  disabled={guardandoCatalogoModal}
+                                  className="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs shadow-md transition cursor-pointer flex items-center gap-2 active:scale-95 disabled:opacity-60"
+                                >
+                                  <span className="material-symbols-outlined text-[18px]">
+                                    {guardandoCatalogoModal ? 'progress_activity' : 'save'}
+                                  </span>
+                                  <span>
+                                    {guardandoCatalogoModal
+                                      ? 'Guardando...'
+                                      : `Guardar Catálogo & Precios`}
+                                  </span>
+                                </button>
                               </div>
                             </div>
                           </div>
+                        </div>
+                      )
+                    }
 
-                          {/* Derecha: Imagen más chica */}
-                          <div className="w-22 h-22 sm:w-24 sm:h-24 rounded-xl bg-slate-100 overflow-hidden shrink-0 relative border border-slate-100 shadow-2xs">
-                            {prod.image ? (
-                              <img
-                                src={prod.image}
-                                alt={prod.name}
-                                className="w-full h-full object-cover group-hover:scale-105 transition duration-300"
-                                onError={(e) => {
-                                  (e.currentTarget as HTMLImageElement).src =
-                                    'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=400&q=80';
-                                }}
-                              />
+                    {/* ══ MODAL DE PRODUCTOS CON LINKS DE REFERIDOS Y GANANCIA CLARA ══ */}
+                    {
+                      modalProductosReferidos && (
+                        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5 overflow-y-auto animate-in fade-in">
+                          <div className="bg-white w-full max-w-5xl max-h-[92vh] rounded-3xl shadow-2xl border border-slate-100 flex flex-col overflow-hidden my-auto">
+                            {/* Cabecera del Modal */}
+                            <div className="p-4 sm:p-5 border-b border-slate-100 bg-gradient-to-r from-sky-50 via-white to-sky-50 flex items-start justify-between gap-3 shrink-0">
+                              <div>
+                                <div className="flex items-center gap-2 mb-1">
+                                  <span className="w-8 h-8 rounded-xl bg-sky-600 text-white flex items-center justify-center shadow-xs">
+                                    <span className="material-symbols-outlined text-[20px]">loyalty</span>
+                                  </span>
+                                  <span className="bg-sky-100 text-sky-800 text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full">
+                                    Links de Afiliado & Comisión por Venta
+                                  </span>
+                                </div>
+                                <h3 className="text-base sm:text-lg font-black text-slate-900">
+                                  Recomienda Productos y Gana Dinero en Efectivo
+                                </h3>
+                                <p className="text-xs text-slate-500 mt-0.5 max-w-2xl">
+                                  Copia el enlace de cualquier producto o compártelo directo a WhatsApp. Al venderse desde tu link, recibes la ganancia neta en efectivo.
+                                </p>
+                              </div>
+
+                              <button
+                                type="button"
+                                onClick={() => setModalProductosReferidos(false)}
+                                className="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition cursor-pointer shrink-0"
+                              >
+                                <span className="material-symbols-outlined text-[20px]">close</span>
+                              </button>
+                            </div>
+
+                            {/* Buscador y Filtro de Categorías */}
+                            <div className="p-4 border-b border-slate-100 bg-slate-50/60 flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between shrink-0">
+                              <div className="relative flex-1">
+                                <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-[18px]">
+                                  search
+                                </span>
+                                <input
+                                  type="text"
+                                  placeholder="Buscar producto por nombre..."
+                                  value={busquedaReferidos}
+                                  onChange={(e) => setBusquedaReferidos(e.target.value)}
+                                  className="w-full pl-9 pr-8 py-2 bg-white rounded-xl border border-slate-200 text-xs text-slate-800 placeholder-slate-400 focus:outline-hidden focus:border-sky-500 shadow-2xs"
+                                />
+                                {busquedaReferidos && (
+                                  <button
+                                    type="button"
+                                    onClick={() => setBusquedaReferidos('')}
+                                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+                                  >
+                                    <span className="material-symbols-outlined text-[16px]">close</span>
+                                  </button>
+                                )}
+                              </div>
+
+                              {/* Categorías chips */}
+                              <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0 scrollbar-none">
+                                <button
+                                  type="button"
+                                  onClick={() => setFiltroCatReferidos('todas')}
+                                  className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition cursor-pointer ${filtroCatReferidos === 'todas'
+                                    ? 'bg-sky-600 text-white shadow-xs'
+                                    : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-100'
+                                    }`}
+                                >
+                                  Todas ({productosDisponibles.length})
+                                </button>
+                                {categoriasDisponibles.map((cat) => (
+                                  <button
+                                    key={cat.name}
+                                    type="button"
+                                    onClick={() => setFiltroCatReferidos(cat.name)}
+                                    className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition cursor-pointer ${filtroCatReferidos.toLowerCase() === cat.name.toLowerCase()
+                                      ? 'bg-sky-600 text-white shadow-xs'
+                                      : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-100'
+                                      }`}
+                                  >
+                                    {cat.name} ({cat.count})
+                                  </button>
+                                ))}
+                              </div>
+                            </div>
+
+                            {/* Listado de Productos Grid */}
+                            <div className="p-4 sm:p-5 overflow-y-auto max-h-[60vh] bg-slate-50/50">
+                              {cargandoProductos ? (
+                                <div className="py-16 text-center text-slate-500">
+                                  <span className="material-symbols-outlined text-4xl animate-spin text-sky-600">progress_activity</span>
+                                  <p className="text-xs font-bold mt-2">Cargando productos de afiliados...</p>
+                                </div>
+                              ) : productosReferidosFiltrados.length === 0 ? (
+                                <div className="py-16 text-center text-slate-400">
+                                  <span className="material-symbols-outlined text-5xl text-slate-300">search_off</span>
+                                  <p className="text-sm font-bold text-slate-700 mt-2">No se encontraron productos</p>
+                                  <p className="text-xs text-slate-500 mt-1">Prueba con otra palabra o categoría.</p>
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      setBusquedaReferidos('');
+                                      setFiltroCatReferidos('todas');
+                                    }}
+                                    className="mt-4 px-4 py-1.5 bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold rounded-xl transition cursor-pointer"
+                                  >
+                                    Limpiar filtros
+                                  </button>
+                                </div>
+                              ) : (
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                  {productosReferidosFiltrados.map((prod) => {
+                                    const precioCliente = calcularPrecio(prod.price, prod.id);
+                                    const ganancia = calcularGanancia(prod.price, prod.id);
+                                    const storeSlug = prod.store || slugTienda;
+                                    const linkProd = `${origin}/${storeSlug}/producto/${prod.id}`;
+                                    const esCopiado = prodReferidoCopiadoId === prod.id;
+                                    const textoWsp = `¡Hola! Te recomiendo este producto en Pucallpa con entrega inmediata:\n\n*${prod.name}*\n💰 Precio: S/ ${precioCliente}\n\n👉 Pídelo directo aquí:\n${linkProd}`;
+
+                                    return (
+                                      <div
+                                        key={prod.id}
+                                        className="bg-white rounded-2xl border border-slate-200/90 shadow-xs hover:shadow-md transition p-3.5 sm:p-4 flex flex-col justify-between gap-3 group"
+                                      >
+                                        {/* Fila superior: Texto a la izquierda y Foto a la derecha */}
+                                        <div className="flex items-start justify-between gap-3">
+                                          {/* Izquierda: Texto, badges y precios */}
+                                          <div className="flex-1 min-w-0 flex flex-col justify-between">
+                                            <div className="flex items-center gap-1.5 flex-wrap mb-1">
+                                              <span className="bg-slate-100 text-slate-700 text-[10px] font-bold px-2 py-0.5 rounded-lg truncate max-w-[120px]">
+                                                {prod.category || 'Producto'}
+                                              </span>
+                                              {prod.store && (
+                                                <span className="bg-slate-50 text-slate-600 border border-slate-200/80 text-[10px] font-bold px-2 py-0.5 rounded-lg truncate max-w-[120px] flex items-center gap-0.5" title={`Tienda: ${prod.store}`}>
+                                                  <span className="material-symbols-outlined text-[11px] text-slate-500">storefront</span>
+                                                  <span>{prod.store}</span>
+                                                </span>
+                                              )}
+                                              {prod.afiliadoComision ? (
+                                                <span className="bg-amber-500 text-white text-[10px] font-black px-2 py-0.5 rounded-full flex items-center gap-0.5 shadow-2xs">
+                                                  <span className="material-symbols-outlined text-[13px]">verified</span>
+                                                  <span>Bono {prod.afiliadoComision}% (+S/ {ganancia})</span>
+                                                </span>
+                                              ) : (
+                                                <span className="bg-emerald-600 text-white text-[10px] font-black px-2 py-0.5 rounded-full flex items-center gap-0.5 shadow-2xs">
+                                                  <span className="material-symbols-outlined text-[13px]">monetization_on</span>
+                                                  <span>+S/ {ganancia}</span>
+                                                </span>
+                                              )}
+                                            </div>
+
+                                            <h4 className="text-xs font-black text-slate-900 line-clamp-2 leading-snug" title={prod.name}>
+                                              {prod.name}
+                                            </h4>
+
+                                            {/* Precios y Ganancia */}
+                                            <div className="mt-2 p-1.5 bg-emerald-50/70 rounded-xl border border-emerald-100/80 flex items-center gap-2.5">
+                                              <div>
+                                                <span className="text-[9px] uppercase font-bold text-slate-500 block">Precio</span>
+                                                <span className="text-xs font-black text-slate-900">S/ {precioCliente}</span>
+                                              </div>
+                                              <div className="border-l border-emerald-200/80 pl-2.5">
+                                                <span className="text-[9px] uppercase font-extrabold text-emerald-700 block">Tu Ganancia</span>
+                                                <span className="text-xs font-black text-emerald-700">+S/ {ganancia}</span>
+                                              </div>
+                                            </div>
+                                          </div>
+
+                                          {/* Derecha: Imagen más chica */}
+                                          <div className="w-22 h-22 sm:w-24 sm:h-24 rounded-xl bg-slate-100 overflow-hidden shrink-0 relative border border-slate-100 shadow-2xs">
+                                            {prod.image ? (
+                                              <img
+                                                src={prod.image}
+                                                alt={prod.name}
+                                                className="w-full h-full object-cover group-hover:scale-105 transition duration-300"
+                                                onError={(e) => {
+                                                  (e.currentTarget as HTMLImageElement).src =
+                                                    'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=400&q=80';
+                                                }}
+                                              />
+                                            ) : (
+                                              <div className="w-full h-full flex items-center justify-center text-slate-300">
+                                                <span className="material-symbols-outlined text-3xl">image</span>
+                                              </div>
+                                            )}
+                                          </div>
+                                        </div>
+
+                                        {/* Fila inferior: Link y Botones de acción */}
+                                        <div className="pt-2 border-t border-slate-100 flex flex-col gap-1.5">
+                                          <div className="bg-slate-50 rounded-lg px-2 py-1 border border-slate-200/80">
+                                            <p className="text-[10px] text-sky-700 font-mono truncate select-all">
+                                              {linkProd}
+                                            </p>
+                                          </div>
+
+                                          <div className="grid grid-cols-2 gap-2">
+                                            <button
+                                              type="button"
+                                              onClick={() => copiarLinkProductoReferido(prod.id)}
+                                              className={`w-full py-1.5 px-2 rounded-lg font-black text-xs transition flex items-center justify-center gap-1 cursor-pointer shadow-2xs active:scale-95 ${esCopiado
+                                                ? 'bg-emerald-600 text-white'
+                                                : 'bg-sky-600 hover:bg-sky-700 text-white'
+                                                }`}
+                                            >
+                                              <span className="material-symbols-outlined text-[14px]">
+                                                {esCopiado ? 'check_circle' : 'content_copy'}
+                                              </span>
+                                              <span className="truncate">{esCopiado ? '¡Copiado!' : 'Copiar'}</span>
+                                            </button>
+
+                                            <a
+                                              href={`https://wa.me/?text=${encodeURIComponent(textoWsp)}`}
+                                              target="_blank"
+                                              rel="noopener noreferrer"
+                                              className="w-full py-1.5 px-2 rounded-lg bg-[#25D366]/10 hover:bg-[#25D366]/20 text-[#128C7E] font-bold text-xs transition flex items-center justify-center gap-1 cursor-pointer text-center"
+                                            >
+                                              <IconoWhatsApp className="w-3.5 h-3.5 shrink-0" />
+                                              <span className="truncate">WhatsApp</span>
+                                            </a>
+                                          </div>
+                                        </div>
+                                      </div>
+                                    );
+                                  })}
+                                </div>
+                              )}
+                            </div>
+
+                            {/* Footer con tip y botón de cerrar */}
+                            <div className="p-4 border-t border-slate-200 bg-white flex flex-col sm:flex-row items-center justify-between gap-3 shrink-0">
+                              <div className="flex items-center gap-2 text-slate-600 text-xs">
+                                <span className="material-symbols-outlined text-amber-500 text-[18px]">lightbulb</span>
+                                <span>
+                                  <b>Tip pro:</b> Publica 1 producto diario en tus Estados de WhatsApp. Con solo 2 ventas al día puedes generar más de <b>S/ 600 al mes</b>.
+                                </span>
+                              </div>
+
+                              <button
+                                type="button"
+                                onClick={() => setModalProductosReferidos(false)}
+                                className="w-full sm:w-auto px-5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition cursor-pointer"
+                              >
+                                Cerrar
+                              </button>
+                            </div>
+                          </div>
+                        </div>
+                      )
+                    }
+
+                    {
+                      hayCambiosSinGuardar && (
+                        <div className="fixed bottom-4 inset-x-4 max-w-lg mx-auto z-40 bg-slate-900 text-white p-3.5 sm:p-4 rounded-2xl shadow-2xl border border-slate-700 flex items-center justify-between gap-3 animate-in slide-in-from-bottom-5">
+                          <div className="flex items-center gap-2.5 min-w-0">
+                            <span className="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse shrink-0" />
+                            <div className="min-w-0">
+                              <p className="text-xs font-black text-white truncate">
+                                Tienes cambios sin guardar
+                              </p>
+                              <p className="text-[11px] text-slate-400 truncate">
+                                {productosSeleccionados.size} productos · Margen +{margenPorcentaje}%
+                              </p>
+                            </div>
+                          </div>
+
+                          <button
+                            type="button"
+                            onClick={guardarEnServidor}
+                            disabled={guardandoEnNube}
+                            className="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs transition cursor-pointer shrink-0 shadow-md flex items-center gap-1.5 active:scale-95"
+                          >
+                            <span className="material-symbols-outlined text-[16px]">
+                              {guardandoEnNube ? 'progress_activity' : 'cloud_upload'}
+                            </span>
+                            <span>{guardandoEnNube ? 'Guardando...' : 'Guardar Cambios'}</span>
+                          </button>
+                        </div>
+                      )
+                    }
+
+                    {/* ── MODAL: Activación de Cuenta y Confirmación con Grupo de WhatsApp ── */}
+                    {
+                      modalRegistro && (
+                        <div
+                          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in"
+                          onClick={() => setModalRegistro(false)}
+                        >
+                          <div
+                            className="bg-white rounded-3xl p-6 sm:p-7 max-w-lg w-full shadow-2xl relative border border-slate-100 flex flex-col gap-4 text-slate-900 animate-in zoom-in-95"
+                            onClick={(e) => e.stopPropagation()}
+                          >
+                            <button
+                              type="button"
+                              onClick={() => setModalRegistro(false)}
+                              className="absolute top-4 right-4 w-8 h-8 rounded-full bg-slate-100 text-slate-400 hover:text-slate-800 flex items-center justify-center transition cursor-pointer"
+                            >
+                              <span className="material-symbols-outlined text-lg">close</span>
+                            </button>
+
+                            {pasoRegistro === 'form' ? (
+                              <>
+                                <div className="flex items-center gap-3">
+                                  <div className="w-11 h-11 rounded-2xl bg-emerald-100 text-emerald-800 flex items-center justify-center shrink-0">
+                                    <span className="material-symbols-outlined text-2xl">badge</span>
+                                  </div>
+                                  <div>
+                                    <h3 className="text-base font-extrabold text-slate-900">Activar Mi Cuenta Network</h3>
+                                    <p className="text-xs text-slate-500 font-medium">Completa tus datos para ingresar al panel y unirte a la red</p>
+                                  </div>
+                                </div>
+
+                                <div className="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200/80 text-[11px] text-emerald-950 flex items-center gap-2">
+                                  <span className="material-symbols-outlined text-[16px] text-emerald-600 shrink-0">contact_phone</span>
+                                  <span><b>Contacto directo:</b> Revisaremos tu solicitud y usaremos tu WhatsApp para validar tu cuenta.</span>
+                                </div>
+
+                                {errorMsgActivacion && (
+                                  <div className="p-3 bg-red-50 border border-red-200 rounded-xl text-red-700 text-xs font-semibold flex items-center gap-2">
+                                    <span className="material-symbols-outlined text-[16px] text-red-600 shrink-0">error</span>
+                                    <span>{errorMsgActivacion}</span>
+                                  </div>
+                                )}
+
+                                <form onSubmit={handleActivarCuenta} className="flex flex-col gap-3">
+                                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                    <div>
+                                      <label className="block text-xs font-bold text-slate-700 mb-1">
+                                        Tu nombre completo <span className="text-red-500">*</span>
+                                      </label>
+                                      <input
+                                        type="text"
+                                        required
+                                        placeholder="Ej: Camila Salazar"
+                                        value={nombre}
+                                        onChange={(e) => setNombre(e.target.value)}
+                                        className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm focus:outline-none focus:border-emerald-500 bg-slate-50"
+                                      />
+                                    </div>
+                                    <div>
+                                      <label className="block text-xs font-bold text-slate-700 mb-1">
+                                        Tu WhatsApp de contacto <span className="text-red-500">*</span>
+                                      </label>
+                                      <input
+                                        type="tel"
+                                        required
+                                        placeholder="Ej: 987 654 321"
+                                        value={whatsapp}
+                                        onChange={(e) => setWhatsapp(e.target.value)}
+                                        className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm focus:outline-none focus:border-emerald-500 bg-slate-50"
+                                      />
+                                      <p className="text-[10px] text-emerald-700 font-bold mt-1">
+                                        Número de 9 dígitos de celular
+                                      </p>
+                                    </div>
+                                  </div>
+
+                                  <div>
+                                    <div className="flex items-center justify-between mb-1">
+                                      <label className="text-xs font-bold text-slate-700">Tu ciudad / distrito</label>
+                                      <button
+                                        type="button"
+                                        onClick={handleDetectarCiudad}
+                                        disabled={detectando}
+                                        className="text-[10px] font-bold text-emerald-600 hover:text-emerald-700 flex items-center gap-0.5 cursor-pointer"
+                                      >
+                                        <span className="material-symbols-outlined text-[12px]">my_location</span>
+                                        {detectando ? 'Ubicando...' : 'Ubicar GPS'}
+                                      </button>
+                                    </div>
+                                    <select
+                                      value={ciudad}
+                                      onChange={(e) => setCiudad(e.target.value)}
+                                      className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm focus:outline-none focus:border-emerald-500 bg-slate-50"
+                                    >
+                                      {CIUDADES.map((c) => (
+                                        <option key={c.slug} value={c.slug}>
+                                          {c.nombre} ({c.region})
+                                        </option>
+                                      ))}
+                                    </select>
+                                    {geoAviso && <p className="text-[10px] text-amber-600 mt-1">{geoAviso}</p>}
+                                  </div>
+
+                                  <div className="pt-2">
+                                    <button
+                                      type="submit"
+                                      disabled={isActivating}
+                                      className="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-emerald-600 via-emerald-600 to-teal-700 hover:from-emerald-700 hover:to-teal-800 text-white font-black text-sm shadow-md shadow-emerald-600/20 active:scale-[0.99] transition flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
+                                    >
+                                      {isActivating ? (
+                                        <span>Activando tu cuenta...</span>
+                                      ) : (
+                                        <>
+                                          <span>Activar Cuenta y Continuar</span>
+                                          <span className="material-symbols-outlined text-base">arrow_forward</span>
+                                        </>
+                                      )}
+                                    </button>
+                                    <p className="text-center text-[10px] text-slate-400 mt-2">
+                                      🔒 Sin costos ocultos · Al activar podrás ingresar a tu panel
+                                    </p>
+                                  </div>
+                                </form>
+                              </>
                             ) : (
-                              <div className="w-full h-full flex items-center justify-center text-slate-300">
-                                <span className="material-symbols-outlined text-3xl">image</span>
+                              /* PANTALLA DE ÉXITO */
+                              <div className="flex flex-col items-center text-center gap-4 py-2 animate-in fade-in">
+                                <div className="w-16 h-16 rounded-3xl bg-[#25D366]/15 text-[#25D366] flex items-center justify-center shadow-xs">
+                                  <span className="material-symbols-outlined text-4xl">check_circle</span>
+                                </div>
+
+                                <div>
+                                  <h3 className="text-xl font-black text-slate-900 tracking-tight">
+                                    ¡Solicitud Recibida con Éxito! 🚀
+                                  </h3>
+                                  <p className="text-xs sm:text-sm text-slate-600 mt-2 max-w-sm leading-relaxed">
+                                    Revisaremos tu solicitud y usaremos tu número de WhatsApp (<b>{whatsapp}</b>) para comunicarnos contigo y validar tu cuenta.
+                                  </p>
+                                </div>
+
+                                <div className="w-full bg-emerald-50 border border-emerald-200/80 rounded-2xl p-4 text-xs text-emerald-950 flex flex-col gap-2.5">
+                                  <div className="flex items-center gap-2 text-emerald-800 font-extrabold text-sm justify-center">
+                                    <span className="material-symbols-outlined text-[#25D366]">groups</span>
+                                    <span>Grupo Oficial de Emprendedores</span>
+                                  </div>
+                                  <p className="text-slate-600 text-xs">
+                                    Únete a nuestra comunidad oficial en WhatsApp para novedades de productos, tips de venta y soporte directo:
+                                  </p>
+                                  <a
+                                    href="https://chat.whatsapp.com/ClozDTrFdhH8cqJPziBYKQ"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="w-full py-3 px-4 rounded-xl bg-[#25D366] hover:bg-[#20ba5a] text-white font-black text-xs sm:text-sm shadow-md transition flex items-center justify-center gap-2 cursor-pointer active:scale-95"
+                                  >
+                                    <IconoWhatsApp className="w-4 h-4 shrink-0" />
+                                    <span>Unirme al Grupo Oficial de WhatsApp</span>
+                                  </a>
+                                </div>
+
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setModalRegistro(false);
+                                    setPestañaActiva('inicio');
+                                  }}
+                                  className="w-full py-3 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-black text-xs sm:text-sm transition flex items-center justify-center gap-2 cursor-pointer active:scale-95"
+                                >
+                                  <span>Continuar a Mi Panel de Control</span>
+                                  <span className="material-symbols-outlined text-base">arrow_forward</span>
+                                </button>
                               </div>
                             )}
                           </div>
                         </div>
-
-                        {/* Fila inferior: Link y Botones de acción */}
-                        <div className="pt-2 border-t border-slate-100 flex flex-col gap-1.5">
-                          <div className="bg-slate-50 rounded-lg px-2 py-1 border border-slate-200/80">
-                            <p className="text-[10px] text-sky-700 font-mono truncate select-all">
-                              {linkProd}
-                            </p>
-                          </div>
-
-                          <div className="grid grid-cols-2 gap-2">
-                            <button
-                              type="button"
-                              onClick={() => copiarLinkProductoReferido(prod.id)}
-                              className={`w-full py-1.5 px-2 rounded-lg font-black text-xs transition flex items-center justify-center gap-1 cursor-pointer shadow-2xs active:scale-95 ${esCopiado
-                                ? 'bg-emerald-600 text-white'
-                                : 'bg-sky-600 hover:bg-sky-700 text-white'
-                                }`}
-                            >
-                              <span className="material-symbols-outlined text-[14px]">
-                                {esCopiado ? 'check_circle' : 'content_copy'}
-                              </span>
-                              <span className="truncate">{esCopiado ? '¡Copiado!' : 'Copiar'}</span>
-                            </button>
-
-                            <a
-                              href={`https://wa.me/?text=${encodeURIComponent(textoWsp)}`}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="w-full py-1.5 px-2 rounded-lg bg-[#25D366]/10 hover:bg-[#25D366]/20 text-[#128C7E] font-bold text-xs transition flex items-center justify-center gap-1 cursor-pointer text-center"
-                            >
-                              <IconoWhatsApp className="w-3.5 h-3.5 shrink-0" />
-                              <span className="truncate">WhatsApp</span>
-                            </a>
-                          </div>
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
-            </div>
-
-            {/* Footer con tip y botón de cerrar */}
-            <div className="p-4 border-t border-slate-200 bg-white flex flex-col sm:flex-row items-center justify-between gap-3 shrink-0">
-              <div className="flex items-center gap-2 text-slate-600 text-xs">
-                <span className="material-symbols-outlined text-amber-500 text-[18px]">lightbulb</span>
-                <span>
-                  <b>Tip pro:</b> Publica 1 producto diario en tus Estados de WhatsApp. Con solo 2 ventas al día puedes generar más de <b>S/ 600 al mes</b>.
-                </span>
-              </div>
-
-              <button
-                type="button"
-                onClick={() => setModalProductosReferidos(false)}
-                className="w-full sm:w-auto px-5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition cursor-pointer"
-              >
-                Cerrar
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {hayCambiosSinGuardar && (
-        <div className="fixed bottom-4 inset-x-4 max-w-lg mx-auto z-40 bg-slate-900 text-white p-3.5 sm:p-4 rounded-2xl shadow-2xl border border-slate-700 flex items-center justify-between gap-3 animate-in slide-in-from-bottom-5">
-          <div className="flex items-center gap-2.5 min-w-0">
-            <span className="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse shrink-0" />
-            <div className="min-w-0">
-              <p className="text-xs font-black text-white truncate">
-                Tienes cambios sin guardar
-              </p>
-              <p className="text-[11px] text-slate-400 truncate">
-                {productosSeleccionados.size} productos · Margen +{margenPorcentaje}%
-              </p>
-            </div>
-          </div>
-
-          <button
-            type="button"
-            onClick={guardarEnServidor}
-            disabled={guardandoEnNube}
-            className="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs transition cursor-pointer shrink-0 shadow-md flex items-center gap-1.5 active:scale-95"
-          >
-            <span className="material-symbols-outlined text-[16px]">
-              {guardandoEnNube ? 'progress_activity' : 'cloud_upload'}
-            </span>
-            <span>{guardandoEnNube ? 'Guardando...' : 'Guardar Cambios'}</span>
-          </button>
-        </div>
-      )}
-
-      {/* ── MODAL: Activación de Cuenta y Confirmación con Grupo de WhatsApp ── */}
-      {modalRegistro && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in"
-          onClick={() => setModalRegistro(false)}
-        >
-          <div
-            className="bg-white rounded-3xl p-6 sm:p-7 max-w-lg w-full shadow-2xl relative border border-slate-100 flex flex-col gap-4 text-slate-900 animate-in zoom-in-95"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <button
-              type="button"
-              onClick={() => setModalRegistro(false)}
-              className="absolute top-4 right-4 w-8 h-8 rounded-full bg-slate-100 text-slate-400 hover:text-slate-800 flex items-center justify-center transition cursor-pointer"
-            >
-              <span className="material-symbols-outlined text-lg">close</span>
-            </button>
-
-            {pasoRegistro === 'form' ? (
-              <>
-                <div className="flex items-center gap-3">
-                  <div className="w-11 h-11 rounded-2xl bg-emerald-100 text-emerald-800 flex items-center justify-center shrink-0">
-                    <span className="material-symbols-outlined text-2xl">badge</span>
-                  </div>
-                  <div>
-                    <h3 className="text-base font-extrabold text-slate-900">Activar Mi Cuenta Network</h3>
-                    <p className="text-xs text-slate-500 font-medium">Completa tus datos para ingresar al panel y unirte a la red</p>
-                  </div>
-                </div>
-
-                <div className="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200/80 text-[11px] text-emerald-950 flex items-center gap-2">
-                  <span className="material-symbols-outlined text-[16px] text-emerald-600 shrink-0">contact_phone</span>
-                  <span><b>Contacto directo:</b> Revisaremos tu solicitud y usaremos tu WhatsApp para validar tu cuenta.</span>
-                </div>
-
-                {errorMsgActivacion && (
-                  <div className="p-3 bg-red-50 border border-red-200 rounded-xl text-red-700 text-xs font-semibold flex items-center gap-2">
-                    <span className="material-symbols-outlined text-[16px] text-red-600 shrink-0">error</span>
-                    <span>{errorMsgActivacion}</span>
-                  </div>
-                )}
-
-                <form onSubmit={handleActivarCuenta} className="flex flex-col gap-3">
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div>
-                      <label className="block text-xs font-bold text-slate-700 mb-1">
-                        Tu nombre completo <span className="text-red-500">*</span>
-                      </label>
-                      <input
-                        type="text"
-                        required
-                        placeholder="Ej: Camila Salazar"
-                        value={nombre}
-                        onChange={(e) => setNombre(e.target.value)}
-                        className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm focus:outline-none focus:border-emerald-500 bg-slate-50"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-xs font-bold text-slate-700 mb-1">
-                        Tu WhatsApp de contacto <span className="text-red-500">*</span>
-                      </label>
-                      <input
-                        type="tel"
-                        required
-                        placeholder="Ej: 987 654 321"
-                        value={whatsapp}
-                        onChange={(e) => setWhatsapp(e.target.value)}
-                        className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm focus:outline-none focus:border-emerald-500 bg-slate-50"
-                      />
-                      <p className="text-[10px] text-emerald-700 font-bold mt-1">
-                        Número de 9 dígitos de celular
-                      </p>
-                    </div>
-                  </div>
-
-                  <div>
-                    <div className="flex items-center justify-between mb-1">
-                      <label className="text-xs font-bold text-slate-700">Tu ciudad / distrito</label>
-                      <button
-                        type="button"
-                        onClick={handleDetectarCiudad}
-                        disabled={detectando}
-                        className="text-[10px] font-bold text-emerald-600 hover:text-emerald-700 flex items-center gap-0.5 cursor-pointer"
-                      >
-                        <span className="material-symbols-outlined text-[12px]">my_location</span>
-                        {detectando ? 'Ubicando...' : 'Ubicar GPS'}
-                      </button>
-                    </div>
-                    <select
-                      value={ciudad}
-                      onChange={(e) => setCiudad(e.target.value)}
-                      className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm focus:outline-none focus:border-emerald-500 bg-slate-50"
-                    >
-                      {CIUDADES.map((c) => (
-                        <option key={c.slug} value={c.slug}>
-                          {c.nombre} ({c.region})
-                        </option>
-                      ))}
-                    </select>
-                    {geoAviso && <p className="text-[10px] text-amber-600 mt-1">{geoAviso}</p>}
-                  </div>
-
-                  <div className="pt-2">
-                    <button
-                      type="submit"
-                      disabled={isActivating}
-                      className="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-emerald-600 via-emerald-600 to-teal-700 hover:from-emerald-700 hover:to-teal-800 text-white font-black text-sm shadow-md shadow-emerald-600/20 active:scale-[0.99] transition flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
-                    >
-                      {isActivating ? (
-                        <span>Activando tu cuenta...</span>
-                      ) : (
-                        <>
-                          <span>Activar Cuenta y Continuar</span>
-                          <span className="material-symbols-outlined text-base">arrow_forward</span>
-                        </>
-                      )}
-                    </button>
-                    <p className="text-center text-[10px] text-slate-400 mt-2">
-                      🔒 Sin costos ocultos · Al activar podrás ingresar a tu panel
-                    </p>
-                  </div>
-                </form>
-              </>
-            ) : (
-              /* PANTALLA DE ÉXITO */
-              <div className="flex flex-col items-center text-center gap-4 py-2 animate-in fade-in">
-                <div className="w-16 h-16 rounded-3xl bg-[#25D366]/15 text-[#25D366] flex items-center justify-center shadow-xs">
-                  <span className="material-symbols-outlined text-4xl">check_circle</span>
-                </div>
-
-                <div>
-                  <h3 className="text-xl font-black text-slate-900 tracking-tight">
-                    ¡Solicitud Recibida con Éxito! 🚀
-                  </h3>
-                  <p className="text-xs sm:text-sm text-slate-600 mt-2 max-w-sm leading-relaxed">
-                    Revisaremos tu solicitud y usaremos tu número de WhatsApp (<b>{whatsapp}</b>) para comunicarnos contigo y validar tu cuenta.
-                  </p>
-                </div>
-
-                <div className="w-full bg-emerald-50 border border-emerald-200/80 rounded-2xl p-4 text-xs text-emerald-950 flex flex-col gap-2.5">
-                  <div className="flex items-center gap-2 text-emerald-800 font-extrabold text-sm justify-center">
-                    <span className="material-symbols-outlined text-[#25D366]">groups</span>
-                    <span>Grupo Oficial de Emprendedores</span>
-                  </div>
-                  <p className="text-slate-600 text-xs">
-                    Únete a nuestra comunidad oficial en WhatsApp para novedades de productos, tips de venta y soporte directo:
-                  </p>
-                  <a
-                    href="https://chat.whatsapp.com/ClozDTrFdhH8cqJPziBYKQ"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="w-full py-3 px-4 rounded-xl bg-[#25D366] hover:bg-[#20ba5a] text-white font-black text-xs sm:text-sm shadow-md transition flex items-center justify-center gap-2 cursor-pointer active:scale-95"
-                  >
-                    <IconoWhatsApp className="w-4 h-4 shrink-0" />
-                    <span>Unirme al Grupo Oficial de WhatsApp</span>
-                  </a>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    setModalRegistro(false);
-                    setPestañaActiva('inicio');
-                  }}
-                  className="w-full py-3 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-black text-xs sm:text-sm transition flex items-center justify-center gap-2 cursor-pointer active:scale-95"
-                >
-                  <span>Continuar a Mi Panel de Control</span>
-                  <span className="material-symbols-outlined text-base">arrow_forward</span>
-                </button>
-              </div>
-            )}
-          </div>
-        </div>
-      )}
-    </div>
-  );
+                      )
+                    }
+                  </div >
+                  );
 }
 
-export default function RevendedorPanelPage() {
+                  export default function RevendedorPanelPage() {
   return (
-    <Suspense
-      fallback={
-        <div className="min-h-screen bg-slate-50 flex flex-col items-center justify-center p-4">
-          <span className="w-10 h-10 border-4 border-emerald-600 border-t-transparent rounded-full animate-spin mb-3" />
-          <p className="text-xs font-bold text-slate-700">Cargando Panel...</p>
-        </div>
-      }
-    >
-      <RevendedorPanelContent />
-    </Suspense>
-  );
+                  <Suspense
+                    fallback={
+                      <div className="min-h-screen bg-slate-50 flex flex-col items-center justify-center p-4">
+                        <span className="w-10 h-10 border-4 border-emerald-600 border-t-transparent rounded-full animate-spin mb-3" />
+                        <p className="text-xs font-bold text-slate-700">Cargando Panel...</p>
+                      </div>
+                    }
+                  >
+                    <RevendedorPanelContent />
+                  </Suspense>
+                  );
 }

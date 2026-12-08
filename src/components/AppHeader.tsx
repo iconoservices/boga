@@ -295,6 +295,30 @@ export default function AppHeader({
                 </Link>
               );
             })()}
+
+            {/* Acceso directo a BogaNetwork arriba de las categorías */}
+            <Link
+              href="/network"
+              onClick={() => setMobileMenuOpen(false)}
+              className="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-2xl bg-gradient-to-r from-emerald-50 to-teal-50 hover:from-emerald-100 hover:to-teal-100 border border-emerald-200/80 shadow-xs transition-all active:scale-[0.98]"
+            >
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="w-9 h-9 rounded-full bg-gradient-to-br from-emerald-600 to-teal-700 text-white flex items-center justify-center shrink-0 shadow-xs">
+                  <span className="material-symbols-outlined text-[19px]">payments</span>
+                </div>
+                <div className="min-w-0">
+                  <p className="font-bold text-sm text-emerald-950 truncate">BogaNetwork</p>
+                  <p className="text-[11px] font-medium text-emerald-700 truncate">Reventa &amp; Afiliados</p>
+                </div>
+              </div>
+              <div className="flex items-center gap-1.5 shrink-0">
+                <span className="px-2 py-0.5 rounded-full bg-emerald-600 text-white text-[10px] font-bold">Entrar</span>
+                <span className="w-7 h-7 rounded-full bg-white/80 border border-emerald-200/70 flex items-center justify-center text-emerald-800">
+                  <span className="material-symbols-outlined text-[18px]">chevron_right</span>
+                </span>
+              </div>
+            </Link>
+
             <div className="flex flex-col gap-1">
               {HUBS.map((h) => (
                 <Link

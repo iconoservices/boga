@@ -121,13 +121,11 @@ export default function BottomNav() {
         <Link
           href={user ? '/profile' : '/login'}
           aria-label={user ? 'Mi Perfil' : 'Iniciar sesión'}
-          className={`shrink-0 w-11 h-11 rounded-full flex items-center justify-center overflow-hidden bg-surface-container-lowest/95 dark:bg-inverse-surface/95 backdrop-blur-md shadow-[0_8px_28px_rgba(0,0,0,0.14)] transition-transform duration-150 active:scale-90 ${
-            esconder ? 'pointer-events-none' : 'pointer-events-auto'
-          } ${
-            isProfileActive
+          className={`shrink-0 w-11 h-11 rounded-full flex items-center justify-center overflow-hidden bg-surface-container-lowest/95 dark:bg-inverse-surface/95 backdrop-blur-md shadow-[0_8px_28px_rgba(0,0,0,0.14)] transition-transform duration-150 active:scale-90 ${esconder ? 'pointer-events-none' : 'pointer-events-auto'
+            } ${isProfileActive
               ? 'ring-2 ring-primary border-2 border-white'
               : 'border border-surface-container-highest'
-          }`}
+            }`}
         >
           {avatarUrl ? (
             <img
@@ -169,6 +167,29 @@ export default function BottomNav() {
             >
               <span className="material-symbols-outlined text-[20px]">close</span>
             </button>
+          </div>
+          <div className="px-4 pb-2">
+            <Link
+              href="/network"
+              onClick={() => setSheetOpen(false)}
+              className="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-2xl bg-gradient-to-r from-emerald-50 to-teal-50 hover:from-emerald-100 hover:to-teal-100 border border-emerald-200/80 shadow-xs transition-all active:scale-[0.98]"
+            >
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="w-9 h-9 rounded-full bg-gradient-to-br from-emerald-600 to-teal-700 text-white flex items-center justify-center shrink-0 shadow-xs">
+                  <span className="material-symbols-outlined text-[19px]">payments</span>
+                </div>
+                <div className="min-w-0">
+                  <p className="font-bold text-sm text-emerald-950 truncate">BogaNetwork</p>
+                  <p className="text-[11px] font-medium text-emerald-700 truncate">Reventa &amp; Afiliados</p>
+                </div>
+              </div>
+              <div className="flex items-center gap-1.5 shrink-0">
+                <span className="px-2 py-0.5 rounded-full bg-emerald-600 text-white text-[10px] font-bold">Entrar</span>
+                <span className="w-7 h-7 rounded-full bg-white/80 border border-emerald-200/70 flex items-center justify-center text-emerald-800">
+                  <span className="material-symbols-outlined text-[18px]">chevron_right</span>
+                </span>
+              </div>
+            </Link>
           </div>
           <div className="px-4 pb-5 grid grid-cols-3 gap-2">
             {ALL.map((item) => {
