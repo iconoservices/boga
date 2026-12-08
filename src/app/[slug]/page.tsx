@@ -150,9 +150,9 @@ export default async function StorePage({ params, searchParams }: Props) {
       );
     }
 
-    // Para el público general: pantalla limpia de tienda en pausa
+    // Para el público general: pantalla limpia de tienda aún no activada
     const cleanWsp = store.whatsapp?.replace(/\D/g, '') || '';
-    const numWsp = cleanWsp.length === 9 ? `51${cleanWsp}` : cleanWsp;
+    const numWsp = cleanWsp ? (cleanWsp.length === 9 ? `51${cleanWsp}` : cleanWsp) : '51987911213';
 
     return (
       <div className="min-h-screen bg-[#f9f9ff] flex flex-col items-center justify-center p-3 sm:p-6 text-center font-sans">
@@ -162,7 +162,7 @@ export default async function StorePage({ params, searchParams }: Props) {
           </div>
 
           <span className="bg-amber-100 text-amber-800 text-[10px] font-black px-2.5 py-1 rounded-full uppercase tracking-wider mb-2">
-            Tienda en Pausa / Borrador
+            Tienda aún no activada
           </span>
 
           <h1 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
@@ -170,23 +170,23 @@ export default async function StorePage({ params, searchParams }: Props) {
           </h1>
 
           <p className="text-xs text-slate-500 mt-2 leading-relaxed">
-            Esta tienda virtual se encuentra temporalmente en modo borrador o en pausa. En este momento no está recibiendo pedidos directos.
+            Esta tienda virtual aún no está activada o se encuentra en modo borrador. Contáctanos por WhatsApp si deseas comunicarte o activar tu tienda.
           </p>
 
           <div className="mt-6 flex flex-col gap-2.5 w-full">
-            {store.whatsapp && (
-              <a
-                href={`https://wa.me/${numWsp}?text=${encodeURIComponent(
-                  `¡Hola! Estuve visitando tu tienda "${store.name}". ¿Tienes productos disponibles para entrega?`
-                )}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-full py-3 px-4 rounded-xl bg-[#25D366] hover:bg-[#20ba5a] text-white font-bold text-xs flex items-center justify-center gap-2 shadow-xs transition cursor-pointer"
-              >
-                <span className="material-symbols-outlined text-[18px]">chat</span>
-                <span>Consultar por WhatsApp</span>
-              </a>
-            )}
+            <a
+              href={`https://wa.me/${numWsp}?text=${encodeURIComponent(
+                store.whatsapp
+                  ? `¡Hola! Estuve visitando tu tienda "${store.name}". ¿Tienes productos disponibles para entrega?`
+                  : `¡Hola! Quiero activar o consultar sobre la tienda "${store.name}" en Boga Network.`
+              )}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="w-full py-3 px-4 rounded-xl bg-[#25D366] hover:bg-[#20ba5a] text-white font-bold text-xs flex items-center justify-center gap-2 shadow-xs transition cursor-pointer"
+            >
+              <span className="material-symbols-outlined text-[18px]">chat</span>
+              <span>Contactar por WhatsApp</span>
+            </a>
 
             <Link
               href="/market"

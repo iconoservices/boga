@@ -55,7 +55,6 @@ function RevendedorPanelContent() {
 
   // Estado del panel (Pestañas limpias por tienda)
   const [pestañaActiva, setPestañaActiva] = useState<'inicio' | 'productos' | 'preview' | 'afiliados' | 'cuenta'>('inicio');
-  const [subTabCuenta, setSubTabCuenta] = useState<'ventas' | 'ajustes'>('ventas');
   const [modalAvisoAsesor, setModalAvisoAsesor] = useState(false);
   const [modalCrearTienda, setModalCrearTienda] = useState(false);
   const [nuevoNombreTienda, setNuevoNombreTienda] = useState('');
@@ -77,13 +76,9 @@ function RevendedorPanelContent() {
   // Leer pestaña desde query parameter (ej: ?tab=ventas, ?tab=preview, ?tab=cuenta, etc.)
   useEffect(() => {
     const tabParam = searchParams?.get('tab');
-    if (tabParam === 'ventas') {
+    if (tabParam === 'ventas' || tabParam === 'ajustes' || tabParam === 'cuenta') {
       setPestañaActiva('cuenta');
-      setSubTabCuenta('ventas');
-    } else if (tabParam === 'ajustes') {
-      setPestañaActiva('cuenta');
-      setSubTabCuenta('ajustes');
-    } else if (tabParam && ['inicio', 'productos', 'preview', 'afiliados', 'cuenta'].includes(tabParam)) {
+    } else if (tabParam && ['inicio', 'productos', 'preview', 'afiliados'].includes(tabParam)) {
       setPestañaActiva(tabParam as any);
     }
   }, [searchParams]);
@@ -1228,10 +1223,7 @@ function RevendedorPanelContent() {
             {user && tieneTienda && (
               <button
                 type="button"
-                onClick={() => {
-                  setPestañaActiva('cuenta');
-                  setSubTabCuenta('ventas');
-                }}
+                onClick={() => setPestañaActiva('cuenta')}
                 className="h-8 sm:h-9 flex items-center gap-1 px-2.5 sm:px-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 text-xs font-black transition cursor-pointer shadow-2xs shrink-0 whitespace-nowrap"
                 title="Ver mis ventas y dinero recaudado"
               >
@@ -2531,42 +2523,10 @@ function RevendedorPanelContent() {
           </div>
         )}
 
-        {/* ══ PESTAÑA 4: MI CUENTA (MIS VENTAS & AJUSTES) ══ */}
+        {/* ══ PESTAÑA 4: MI CUENTA (MIS VENTAS, CÓMO COBRAR & AJUSTES EN EL MISMO APARTADO) ══ */}
         {pestañaActiva === 'cuenta' && (
-          <div className="w-full flex flex-col gap-5 animate-in fade-in">
-            {/* Selector interno de Mi Cuenta: Mis Ventas (diseño principal) | Ajustes */}
-            <div className="flex items-center gap-1.5 bg-slate-100 p-1 rounded-2xl w-full sm:w-fit border border-slate-200/80">
-              <button
-                type="button"
-                onClick={() => setSubTabCuenta('ventas')}
-                className={`flex-1 sm:flex-initial px-4 py-2 rounded-xl text-xs font-black flex items-center justify-center gap-1.5 transition cursor-pointer ${subTabCuenta === 'ventas'
-                  ? 'bg-white text-emerald-700 shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900'
-                  }`}
-              >
-                <span className="material-symbols-outlined text-[16px]">account_balance_wallet</span>
-                <span>Mis Ventas</span>
-                {cuentaActiva && (
-                  <span className="bg-emerald-100 text-emerald-800 text-[10px] px-1.5 py-0.5 rounded-full font-black">
-                    S/ {resumenVentas.gananciasCobradas.toFixed(2)}
-                  </span>
-                )}
-              </button>
-              <button
-                type="button"
-                onClick={() => setSubTabCuenta('ajustes')}
-                className={`flex-1 sm:flex-initial px-4 py-2 rounded-xl text-xs font-black flex items-center justify-center gap-1.5 transition cursor-pointer ${subTabCuenta === 'ajustes'
-                  ? 'bg-white text-slate-900 shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900'
-                  }`}
-              >
-                <span className="material-symbols-outlined text-[16px]">settings</span>
-                <span>Ajustes de Cuenta</span>
-              </button>
-            </div>
-
-            {subTabCuenta === 'ventas' && (
-              <div className="w-full flex flex-col gap-6 animate-in fade-in">
+          <div className="w-full flex flex-col gap-6 animate-in fade-in">
+            <div className="w-full flex flex-col gap-6">
             {!cuentaActiva ? (
               <div className="bg-white rounded-3xl border border-slate-200/90 p-8 sm:p-12 text-center flex flex-col items-center justify-center max-w-lg mx-auto shadow-xs">
                 <div className="w-16 h-16 rounded-2xl bg-sky-50 text-sky-600 flex items-center justify-center mb-4">
@@ -2969,8 +2929,25 @@ function RevendedorPanelContent() {
                 )}
               </>
             )}
+            </div>
+
+            {/* Tarjeta informativa de cómo cobrar ganancias y bonos (en Mi Cuenta) */}
+            <div className="bg-slate-100 border border-slate-200/80 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-4">
+              <div className="flex items-center gap-3">
+                <span className="material-symbols-outlined text-emerald-600 text-3xl shrink-0">currency_exchange</span>
+                <div className="text-xs">
+                  <p className="font-extrabold text-slate-900">¿Cómo cobro mis ganancias y bonos?</p>
+                  <p className="text-slate-600 mt-0.5">Se abonan directamente a tu Yape, Plin o cuenta bancaria sin demoras tras concretar la entrega o activación.</p>
+                </div>
               </div>
-            )}
+              <button
+                type="button"
+                onClick={() => setModalAvisoAsesor(true)}
+                className="w-full sm:w-auto bg-white border border-slate-300 hover:border-slate-400 text-slate-800 text-xs font-bold px-4 py-2.5 rounded-xl transition shrink-0 cursor-pointer"
+              >
+                Consultar con Asesor
+              </button>
+            </div>
           </div>
         )}
 
@@ -3168,31 +3145,14 @@ function RevendedorPanelContent() {
                     </button>
                   </div>
                 </div>
-
-                <div className="bg-slate-100 border border-slate-200/80 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-4">
-                  <div className="flex items-center gap-3">
-                    <span className="material-symbols-outlined text-emerald-600 text-3xl">currency_exchange</span>
-                    <div className="text-xs">
-                      <p className="font-extrabold text-slate-900">¿Cómo cobro mis bonos?</p>
-                      <p className="text-slate-600">Se abonan directamente a tu Yape, Plin o cuenta bancaria sin demoras tras la activación del comercio o chofer.</p>
-                    </div>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => setModalAvisoAsesor(true)}
-                    className="bg-white border border-slate-300 hover:border-slate-400 text-slate-800 text-xs font-bold px-4 py-2 rounded-xl transition shrink-0 cursor-pointer"
-                  >
-                    Consultar con Asesor
-                  </button>
-                </div>
               </>
             )}
           </div>
         )}
 
-        {/* ══ SUB-PESTAÑA DE MI CUENTA: AJUSTES & ESTADO ══ */}
-        {pestañaActiva === 'cuenta' && subTabCuenta === 'ajustes' && (
-          <div className="max-w-2xl w-full mx-auto flex flex-col gap-6 animate-in fade-in mt-5">
+        {/* ══ SECCIÓN DE AJUSTES DENTRO DE MI CUENTA (MISMO APARTADO) ══ */}
+        {pestañaActiva === 'cuenta' && (
+          <div className="max-w-2xl w-full mx-auto flex flex-col gap-6 animate-in fade-in mt-6 pt-6 border-t border-slate-200">
             {!user ? (
               <div className="bg-white rounded-3xl border border-slate-200/90 p-8 sm:p-12 text-center flex flex-col items-center justify-center max-w-lg mx-auto shadow-xs">
                 <div className="w-16 h-16 rounded-2xl bg-sky-50 text-sky-600 flex items-center justify-center mb-4">
