@@ -2193,8 +2193,10 @@ function RevendedorPanelContent() {
                   ) : (
                     <div className="grid grid-cols-2 md:grid-cols-2 xl:grid-cols-3 gap-2.5 sm:gap-4">
                       {productosReferidosFiltrados.map((prod) => {
-                        const precioCliente = calcularPrecio(prod.price, prod.id);
-                        const ganancia = calcularGanancia(prod.price, prod.id);
+                        const precioBase = Number(prod.price) || 0;
+                        const pctAfiliado = Number(prod.afiliadoComision) || 15;
+                        const precioCliente = precioBase.toFixed(2);
+                        const ganancia = (precioBase * (pctAfiliado / 100)).toFixed(2);
                         const linkProd = getLinkAfiliadoProducto(prod);
                         const esCopiado = prodReferidoCopiadoId === prod.id;
                         const textoWsp = `¡Hola! Te recomiendo este producto en Pucallpa con entrega inmediata:\n\n*${prod.name}*\n💰 Precio: S/ ${precioCliente}\n\n👉 Pídelo directo aquí:\n${linkProd}`;
@@ -4153,8 +4155,10 @@ function RevendedorPanelContent() {
                               ) : (
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                   {productosReferidosFiltrados.map((prod) => {
-                                    const precioCliente = calcularPrecio(prod.price, prod.id);
-                                    const ganancia = calcularGanancia(prod.price, prod.id);
+                                    const precioBase = Number(prod.price) || 0;
+                                    const pctAfiliado = Number(prod.afiliadoComision) || 15;
+                                    const precioCliente = precioBase.toFixed(2);
+                                    const ganancia = (precioBase * (pctAfiliado / 100)).toFixed(2);
                                     const linkProd = getLinkAfiliadoProducto(prod);
                                     const esCopiado = prodReferidoCopiadoId === prod.id;
                                     const textoWsp = `¡Hola! Te recomiendo este producto en Pucallpa con entrega inmediata:\n\n*${prod.name}*\n💰 Precio: S/ ${precioCliente}\n\n👉 Pídelo directo aquí:\n${linkProd}`;
