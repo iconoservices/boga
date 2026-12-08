@@ -71,7 +71,7 @@ export default function NetworkTemplate({ store, initialProductId }: Props) {
   const [productosFiltradosIds, setProductosFiltradosIds] = useState<Set<string>>(
     new Set(
       Array.isArray((store.modulos as any)?.productosSeleccionados)
-        ? (store.modulos as any).productosSeleccionados
+        ? (store.modulos as any).productosSeleccionados.map(String)
         : []
     )
   );
@@ -92,7 +92,7 @@ export default function NetworkTemplate({ store, initialProductId }: Props) {
           if (typeof t.margenPorcentaje === 'number') setMargenPorcentaje(t.margenPorcentaje);
           if (t.tiendaProveedora) setTiendaProveedora(t.tiendaProveedora);
           if (Array.isArray(t.productosSeleccionados) && t.productosSeleccionados.length > 0) {
-            setProductosFiltradosIds(new Set(t.productosSeleccionados));
+            setProductosFiltradosIds(new Set(t.productosSeleccionados.map(String)));
           }
           if (t.preciosPersonalizados && typeof t.preciosPersonalizados === 'object') {
             setPreciosPersonalizados(t.preciosPersonalizados);
@@ -118,7 +118,7 @@ export default function NetworkTemplate({ store, initialProductId }: Props) {
         .select('id, name, price, category, image, images, description, store, status, stock, con_stock, reserva')
         .eq('store', prov)
         .order('name')
-        .limit(150),
+        .limit(500),
     ]).then(([storeRes, prodRes]) => {
       if (prodRes.error) {
         console.error('Error cargando productos de red:', prodRes.error);
@@ -438,7 +438,7 @@ export default function NetworkTemplate({ store, initialProductId }: Props) {
                   : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
               }`}
             >
-              Todos ({productosFiltradosIds.size > 0 ? productosFiltradosIds.size : productos.length})
+              Todos ({productos.filter((p) => productosFiltradosIds.size === 0 || productosFiltradosIds.has(p.id)).length})
             </button>
 
             {categorias.map((cat) => (
