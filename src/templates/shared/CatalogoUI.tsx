@@ -3,6 +3,8 @@
 import IconoWhatsApp from './IconoWhatsApp';
 import { useCicloFotos } from './useCicloFotos';
 import React, { useEffect } from 'react';
+import Link from 'next/link';
+import { useOcultarAlScroll } from '@/lib/useOcultarAlScroll';
 import { guardarCliente, leerCliente, normalizarCelular } from '@/lib/cliente';
 import type { StoreTheme } from '@/lib/templates.config';
 import { ahorroPorCantidad, type Presentacion } from '@/lib/presentaciones';
@@ -1416,37 +1418,75 @@ export function BottomNav({
   onSelect: (id: string) => void;
   cartCount: number;
 }) {
+  const oculto = useOcultarAlScroll();
+
+  useEffect(() => {
+    window.dispatchEvent(new CustomEvent('boga:bottomnav', { detail: oculto ? 'hidden' : 'shown' }));
+  }, [oculto]);
+
   return (
     <nav
-      className="md:hidden fixed bottom-0 left-0 right-0 z-50 h-16 flex justify-around items-center px-4 rounded-t-2xl shadow-lg"
-      style={{ background: `${t.surface}F8`, backdropFilter: 'blur(20px)', borderTop: `1px solid ${t.outlineVariant}25` }}
+      aria-label="Navegación de la tienda"
+      className={`md:hidden fixed inset-x-3 bottom-[max(20px,calc(env(safe-area-inset-bottom)+12px))] z-50 flex items-center justify-center gap-2 pointer-events-none transition-all duration-300 ease-out ${
+        oculto ? 'translate-y-[calc(100%+36px)] opacity-0' : 'translate-y-0 opacity-100'
+      }`}
     >
-      {tabs.map((item) => {
-        const isActive = active === item.id;
-        return (
-          <button
-            key={item.id}
-            onClick={() => { onSelect(item.id); window.scrollTo({ top: 0 }); }}
-            className="flex flex-col items-center justify-center gap-0.5 transition-all relative flex-1"
-            style={{
-              color: isActive ? t.primary : t.onSurfaceVariant,
-              fontWeight: isActive ? 700 : 400,
-              opacity: isActive ? 1 : 0.7,
-            }}
-          >
-            <span
-              className={`material-symbols-outlined ${ICON.lg} transition-all`}
-              style={{ fontVariationSettings: isActive ? "'FILL' 1" : "'FILL' 0" }}
-            >
-              {item.icon}
-            </span>
-            <span className="text-[10px] font-bold uppercase tracking-tighter">{item.label}</span>
-            {item.id === 'pedidos' && (
-              <CartBadge t={t} count={cartCount} className="absolute top-0.5 right-[15%] min-w-4 h-4 px-1 text-[9px]" />
-            )}
-          </button>
-        );
-      })}
+      <div
+        className={`flex items-stretch flex-1 min-w-0 max-w-[380px] rounded-full overflow-hidden backdrop-blur-md shadow-[0_8px_28px_rgba(0,0,0,0.14)] p-1.5 ${
+          oculto ? 'pointer-events-none' : 'pointer-events-auto'
+        }`}
+        style={{
+          background: `${t.surface}F2`,
+          border: `1px solid ${t.outlineVariant}55`,
+        }}
+      >
+        <div
+          className="flex-1 flex items-center justify-around gap-1 overflow-x-auto hide-scrollbar pl-1 pr-1"
+          style={{ scrollbarWidth: 'none' }}
+        >
+          {tabs.map((item) => {
+            const isActive = active === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => { onSelect(item.id); window.scrollTo({ top: 0 }); }}
+                className="flex-1 min-w-[58px] flex flex-col items-center justify-center rounded-full px-2.5 py-1.5 transition-transform duration-150 active:scale-90 relative"
+                style={{
+                  background: isActive ? `${t.primary}18` : 'transparent',
+                  color: isActive ? t.primary : t.onSurfaceVariant,
+                }}
+              >
+                <span
+                  className="material-symbols-outlined text-[22px] leading-none transition-all"
+                  style={{ fontVariationSettings: isActive ? "'FILL' 1" : "'FILL' 0" }}
+                >
+                  {item.icon}
+                </span>
+                <span className={`text-[10px] mt-0.5 leading-none whitespace-nowrap ${isActive ? 'font-bold' : 'font-medium'}`}>
+                  {item.label}
+                </span>
+                {item.id === 'pedidos' && (
+                  <CartBadge t={t} count={cartCount} className="absolute top-0.5 right-[18%] min-w-4 h-4 px-1 text-[9px]" />
+                )}
+              </button>
+            );
+          })}
+        </div>
+
+        <Link
+          href="/admin"
+          aria-label="Ir a Admin"
+          className="shrink-0 min-w-[54px] flex flex-col items-center justify-center gap-0.5 pl-2.5 pr-3 py-1.5 border-l transition-transform duration-150 active:scale-90"
+          style={{
+            borderColor: `${t.outlineVariant}40`,
+            color: t.onSurfaceVariant,
+          }}
+        >
+          <span className="material-symbols-outlined text-[22px] leading-none">admin_panel_settings</span>
+          <span className="text-[10px] leading-none whitespace-nowrap font-medium">Admin</span>
+        </Link>
+      </div>
     </nav>
   );
 }
