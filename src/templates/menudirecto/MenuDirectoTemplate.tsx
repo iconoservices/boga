@@ -219,14 +219,7 @@ export default function MenuDirectoTemplate({ store, initialProductId, initialTa
               );
             })()}
 
-            <CategoryChips
-              t={t}
-              tabs={c.categoryTabs}
-              active={c.activeCategory}
-              onSelect={c.setActiveCategory}
-            />
-
-            {c.activeCategory === 'all' && tienePromos && (
+            {tienePromos && (
               // En escritorio ya van a la derecha del banner: el carrusel queda solo para celular y tablet.
               <div className="lg:hidden">
                 <CombosCarrusel
@@ -235,28 +228,42 @@ export default function MenuDirectoTemplate({ store, initialProductId, initialTa
                   titulo={c.comboLabel}
                   onSelect={c.abrirProducto}
                   onAdd={c.addToCart}
-                  onVerMas={() => c.setActiveCategory('__combos__')}
+                  onVerMas={() => { c.setActiveCategory('__combos__'); setActiveTab('carta'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
                 />
               </div>
             )}
 
-            <div className="px-5 md:px-6">
-              <h2 className={`${TXT.title} font-black uppercase italic tracking-tighter mb-4`} style={{ color: t.onSurface }}>
-                {c.activeCategory === 'all'
-                  ? 'Nuestra Carta'
-                  : c.categoryTabs.find((x) => x.id === c.activeCategory)?.label}
-              </h2>
-            </div>
+            {/* Carrusel 1: Para ti */}
+            <CombosCarrusel
+              t={t}
+              titulo="Para ti"
+              icono=""
+              productos={c.products.slice(0, 10)}
+              onSelect={c.abrirProducto}
+              onAdd={c.addToCart}
+              onVerMas={() => { c.setActiveCategory('all'); setActiveTab('carta'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
+            />
 
-            <section className="px-5 md:px-6 pb-8">
-              <ProductGrid
-                t={t}
-                productos={c.filtered}
-                onSelect={c.abrirProducto}
-                onAdd={c.addToCart}
-                onVerTodo={() => c.setActiveCategory('all')}
-              />
-            </section>
+            {/* Carruseles por categoría */}
+            {c.categoriasEfectivas.map((cat) => {
+              const itemsCat = c.products.filter((p) => {
+                const pc = (p.category || '').toLowerCase().trim();
+                return pc === cat.id.toLowerCase().trim() || pc === cat.label.toLowerCase().trim();
+              });
+              if (itemsCat.length === 0) return null;
+              return (
+                <CombosCarrusel
+                  key={cat.id}
+                  t={t}
+                  titulo={cat.label}
+                  icono=""
+                  productos={itemsCat.slice(0, 10)}
+                  onSelect={c.abrirProducto}
+                  onAdd={c.addToCart}
+                  onVerMas={() => { c.setActiveCategory(cat.id); setActiveTab('carta'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
+                />
+              );
+            })}
           </div>
         )}
 
