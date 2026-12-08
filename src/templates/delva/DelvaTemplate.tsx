@@ -1,7 +1,6 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
-import Link from 'next/link';
 import { StoreConfig } from '@/lib/stores.config';
 import { enviarPedidoPorWhatsApp } from '@/lib/whatsapp';
 import StoreFloatingActions from '@/components/StoreFloatingActions';
@@ -12,7 +11,7 @@ import { useCicloFotos } from '../shared/useCicloFotos';
 import { soles, soloConsulta, type Producto } from '../shared/tokens';
 import { porcentajeOferta } from '@/lib/ofertas';
 import { AddedToast } from '../shared/AddFeedback';
-import { BotonFavorito, ProductModal, CartPanel, ContactPanel } from '../shared/CatalogoUI';
+import { BotonFavorito, ProductModal, CartPanel, ContactPanel, BottomNav } from '../shared/CatalogoUI';
 import IconoWhatsApp from '../shared/IconoWhatsApp';
 import CustomerAccountButton from '@/components/CustomerAccountButton';
 
@@ -692,32 +691,25 @@ export default function DelvaTemplate({ store, initialProductId, initialTab, ini
         <p className="dv-footer">{store.name}{store.tagline ? ` · ${store.tagline}` : ''}</p>
       </main>
 
-      {/* ─── BARRA INFERIOR (celular) ─── */}
-      <nav className="dv-bottom-nav" aria-label="Navegación principal">
-        {TABS.filter((x) => x.id !== 'contacto').map((x) => (
-          <button key={x.id} className={`dv-bn-item ${tab === x.id ? 'on' : ''}`} onClick={() => ir(x.id)}>
-            <span className="dv-bn-icon">
-              {x.icon}
-              {x.id === 'pedidos' && c.cartCount > 0 && <span key={c.cartCount} className="dv-badge cart-badge-bump">{c.cartCount}</span>}
-            </span>
-            <span>{x.label}</span>
-          </button>
-        ))}
-        {/* Contacto por WhatsApp, a un toque (sin número cargado, abre la pestaña de contacto). */}
-        <button
-          className={`dv-bn-item dv-bn-wa ${tab === 'contacto' ? 'on' : ''}`}
-          onClick={() => (c.whatsappVisible || store.demoDePlantilla ? consultarWa() : ir('contacto'))}
-        >
-          <span className="dv-bn-icon"><span className="dv-bn-wa-circle"><IconoWhatsApp className="w-[18px] h-[18px]" /></span></span>
-          <span>WhatsApp</span>
-        </button>
-        <Link href="/admin" className="dv-bn-item border-l border-[var(--dv-line)] no-underline" aria-label="Ir a Admin">
-          <span className="dv-bn-icon flex items-center justify-center">
-            <span className="material-symbols-outlined text-[20px] leading-none">admin_panel_settings</span>
-          </span>
-          <span>Admin</span>
-        </Link>
-      </nav>
+      {/* ─── BARRA INFERIOR (celular) — uniforme con el resto de tiendas y BogaHub ─── */}
+      <BottomNav
+        t={t}
+        tabs={[
+          { id: 'home', icon: 'home', label: 'Inicio' },
+          { id: 'tienda', icon: 'storefront', label: 'Tienda' },
+          { id: 'pedidos', icon: 'shopping_cart', label: 'Carrito' },
+          { id: 'contacto', icon: 'chat', label: 'Contacto' },
+        ]}
+        active={tab}
+        onSelect={(id) => {
+          if (id === 'contacto' && (c.whatsappVisible || store.demoDePlantilla)) {
+            consultarWa();
+          } else {
+            ir(id as typeof tab);
+          }
+        }}
+        cartCount={c.cartCount}
+      />
 
       {tab !== 'pedidos' && <AddedToast t={t} onVerPedido={() => ir('pedidos')} />}
 
@@ -912,20 +904,6 @@ const CSS = `
 .dv-side-wa-s { font-size: 0.78rem; color: #3b5f4b; margin: 4px 0 12px; line-height: 1.35; }
 .dv-side-wa button { width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; border: none; border-radius: 12px; background: #25D366; color: #fff; font-weight: 700; font-size: 0.88rem; padding: 11px; transition: background 0.2s; }
 .dv-side-wa button:hover { background: #1ebe5b; }
-
-/* Barra inferior flotante (celular) */
-.dv-bottom-nav { display: none; }
-@media (max-width: 767px) {
-  .dv-bottom-nav { display: flex; position: fixed; left: 10px; right: 10px; bottom: calc(14px + env(safe-area-inset-bottom)); z-index: 45; padding: 6px 8px; border-radius: 22px;
-    background: rgba(255,255,255,0.96); backdrop-filter: saturate(180%) blur(18px); -webkit-backdrop-filter: saturate(180%) blur(18px); border: 1px solid var(--dv-line); box-shadow: 0 8px 24px rgba(15,31,24,0.14); }
-  .dv-bn-item { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; background: none; border: none; padding: 6px 0; border-radius: 12px; font-size: 0.68rem; font-weight: 600; color: var(--dv-ink-soft); -webkit-tap-highlight-color: transparent; outline: none; }
-  .dv-bn-item.on { color: var(--dv-primary); }
-  .dv-bn-icon { position: relative; font-size: 1.25rem; line-height: 1; padding: 4px 16px; border-radius: 999px; transition: background 0.2s; }
-  .dv-bn-item.on .dv-bn-icon { background: var(--dv-chip); }
-  .dv-bn-wa { color: #128C7E; }
-  .dv-bn-wa .dv-bn-icon { padding: 0 16px; }
-  .dv-bn-wa-circle { width: 28px; height: 28px; border-radius: 50%; background: #25D366; color: #fff; display: inline-flex; align-items: center; justify-content: center; }
-}
 
 /* Escritorio */
 @media (min-width: 768px) {
