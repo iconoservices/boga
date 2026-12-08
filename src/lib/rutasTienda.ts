@@ -20,28 +20,29 @@ export interface RutasPlantilla {
 
 const contacto: SeccionRuta = { titulo: 'Contacto' };
 const pedidos: SeccionRuta = { titulo: 'Tu pedido', indexar: false };
+const perfil: SeccionRuta = { titulo: 'Mi perfil', indexar: false };
 
 export const RUTAS_PLANTILLA: Record<string, RutasPlantilla> = {
   empresa: {
     inicial: 'home',
-    secciones: { servicios: { titulo: 'Servicios' }, obras: { titulo: 'Obras realizadas' }, nosotros: { titulo: 'Nosotros' }, contacto },
+    secciones: { servicios: { titulo: 'Servicios' }, obras: { titulo: 'Obras realizadas' }, nosotros: { titulo: 'Nosotros' }, contacto, perfil },
   },
-  academia: { inicial: 'home', secciones: { grupos: { titulo: 'Grupos y horarios' }, alumnos: { titulo: 'Alumnos y padres', indexar: false }, contacto } },
-  gas: { inicial: 'home', secciones: { productos: { titulo: 'Productos' }, contacto } },
-  belleza: { inicial: 'home', secciones: { servicios: { titulo: 'Servicios' }, productos: { titulo: 'Productos' }, pedidos, contacto } },
-  polleria: { inicial: 'home', secciones: { menu: { titulo: 'Carta y precios' }, pedidos, contacto } },
-  fichadigital: { inicial: 'home', secciones: { menu: { titulo: 'Carta y precios' }, pedidos, contacto } },
-  fichaplana: { inicial: 'home', secciones: { menu: { titulo: 'Carta y precios' }, pedidos, contacto } },
-  iniciocatalogo: { inicial: 'home', secciones: { menu: { titulo: 'Carta y precios' }, pedidos, contacto } },
-  menudirecto: { inicial: 'menu', secciones: { pedidos, contacto } },
-  detalles: { inicial: 'menu', secciones: { pedidos, contacto } },
-  flores: { inicial: 'menu', secciones: { pedidos, contacto } },
-  bazar: { inicial: 'menu', secciones: { catalogo: { titulo: 'Catálogo' }, pedidos, contacto } },
-  tecnologia: { inicial: 'home', secciones: { catalogo: { titulo: 'Catálogo' }, pedidos, contacto } },
-  delva: { inicial: 'home', secciones: { tienda: { titulo: 'Tienda' }, pedidos, contacto } },
+  academia: { inicial: 'home', secciones: { grupos: { titulo: 'Grupos y horarios' }, alumnos: { titulo: 'Alumnos y padres', indexar: false }, contacto, perfil } },
+  gas: { inicial: 'home', secciones: { productos: { titulo: 'Productos' }, contacto, perfil } },
+  belleza: { inicial: 'home', secciones: { servicios: { titulo: 'Servicios' }, productos: { titulo: 'Productos' }, pedidos, contacto, perfil } },
+  polleria: { inicial: 'home', secciones: { menu: { titulo: 'Carta y precios' }, pedidos, contacto, perfil } },
+  fichadigital: { inicial: 'home', secciones: { menu: { titulo: 'Carta y precios' }, pedidos, contacto, perfil } },
+  fichaplana: { inicial: 'home', secciones: { menu: { titulo: 'Carta y precios' }, pedidos, contacto, perfil } },
+  iniciocatalogo: { inicial: 'home', secciones: { menu: { titulo: 'Carta y precios' }, pedidos, contacto, perfil } },
+  menudirecto: { inicial: 'menu', secciones: { pedidos, contacto, perfil } },
+  detalles: { inicial: 'menu', secciones: { pedidos, contacto, perfil } },
+  flores: { inicial: 'menu', secciones: { pedidos, contacto, perfil } },
+  bazar: { inicial: 'menu', secciones: { catalogo: { titulo: 'Catálogo' }, pedidos, contacto, perfil } },
+  tecnologia: { inicial: 'home', secciones: { catalogo: { titulo: 'Catálogo' }, pedidos, contacto, perfil } },
+  delva: { inicial: 'home', secciones: { tienda: { titulo: 'Tienda' }, pedidos, contacto, perfil } },
   veterinaria: {
     inicial: 'home',
-    secciones: { menu: { titulo: 'Tienda' }, cartilla: { titulo: 'Cartilla de mascota' }, pedidos, contacto },
+    secciones: { menu: { titulo: 'Tienda' }, cartilla: { titulo: 'Cartilla de mascota' }, pedidos, contacto, perfil },
   },
 };
 

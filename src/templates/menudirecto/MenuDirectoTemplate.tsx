@@ -9,7 +9,7 @@ import { useCatalogo } from '../shared/useCatalogo';
 import { useTabRuta } from '../shared/useTabRuta';
 import { TXT, ICON } from '../shared/tokens';
 import {
-  CategoryChips, CombosCarrusel, PromoLateral, ProductGrid, ProductModal, CartPanel, ContactPanel, BottomNav, StoreFooter,
+  CategoryChips, CombosCarrusel, PromoLateral, ProductGrid, ProductModal, CartPanel, ContactPanel, PerfilPanel, BottomNav, StoreFooter,
 } from '../shared/CatalogoUI';
 
 interface Props {
@@ -292,6 +292,9 @@ export default function MenuDirectoTemplate({ store, initialProductId, initialTa
             }
           />
         )}
+
+        {/* ─── PERFIL ─── */}
+        {activeTab === 'perfil' && <PerfilPanel storeSlug={store.slug} storeName={store.name} />}
 
         <StoreFooter
           t={t}

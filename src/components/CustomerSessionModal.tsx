@@ -15,7 +15,17 @@ interface Props {
   storeName: string;
 }
 
+export function CustomerProfilePanel({ storeSlug, storeName }: Props) {
+  return <CustomerSessionInner storeSlug={storeSlug} storeName={storeName} modo="panel" />;
+}
+
 export default function CustomerSessionModal({ storeSlug, storeName }: Props) {
+  const { modalAbierto } = useCustomerSession();
+  if (!modalAbierto) return null;
+  return <CustomerSessionInner storeSlug={storeSlug} storeName={storeName} modo="modal" />;
+}
+
+function CustomerSessionInner({ storeSlug, storeName, modo }: Props & { modo: 'modal' | 'panel' }) {
   const { cliente, guardarCliente, cerrarSesion: cerrarClienteLocal, modalAbierto, setModalAbierto } = useCustomerSession();
   const { user, signInWithGoogle, signIn, signUp, signOut } = useAuth();
 
@@ -128,7 +138,7 @@ export default function CustomerSessionModal({ storeSlug, storeName }: Props) {
   }, [user, cliente]);
 
   useEffect(() => {
-    if (modalAbierto) {
+    if (modo === 'panel' || modalAbierto) {
       const todos = leerMisPedidos();
       const deEstaTienda = todos.filter((p) => p.slug === storeSlug || !p.slug);
       setMisPedidos(deEstaTienda);
@@ -139,9 +149,7 @@ export default function CustomerSessionModal({ storeSlug, storeName }: Props) {
       setExitoAuth(null);
       setModoInvitado(false);
     }
-  }, [modalAbierto, storeSlug]);
-
-  if (!modalAbierto) return null;
+  }, [modo, modalAbierto, storeSlug]);
 
   const handleGoogleLogin = async () => {
     setErrorAuth(null);
@@ -226,7 +234,7 @@ export default function CustomerSessionModal({ storeSlug, storeName }: Props) {
     setGuardadoOk(true);
     setTimeout(() => {
       setGuardadoOk(false);
-      setModalAbierto(false);
+      if (modo === 'modal') setModalAbierto(false);
     }, 1500);
   };
 
@@ -245,31 +253,35 @@ export default function CustomerSessionModal({ storeSlug, storeName }: Props) {
   // ¿El cliente ya tiene sesión activa o eligió modo invitado?
   const sesionActiva = !!user || modoInvitado;
 
-  return (
-    <div className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/60 backdrop-blur-sm animate-fade-in font-sans">
-      <div
-        className="w-full sm:max-w-[440px] bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl flex flex-col overflow-hidden max-h-[92vh] animate-slide-up"
-        onClick={(e) => e.stopPropagation()}
-      >
-        {/* Cabecera */}
-        <div className="px-5 py-4 border-b border-gray-100 flex items-center justify-between bg-gray-50/70">
-          <div className="flex items-center gap-2.5 min-w-0">
-            {userAvatar ? (
-              <img src={userAvatar} alt="" className="w-8 h-8 rounded-full object-cover border border-gray-300 shadow-sm shrink-0" />
-            ) : (
-              <span className="material-symbols-outlined text-primary text-[26px] shrink-0">
-                {user ? 'account_circle' : 'person'}
-              </span>
-            )}
-            <div className="min-w-0">
-              <h2 className="text-sm font-extrabold text-gray-900 leading-tight truncate">
-                {user ? userName : 'Mi Cuenta en ' + storeName}
-              </h2>
-              <p className="text-[11px] text-gray-500 truncate">
-                {user ? user.email : 'Accede a tus datos y pedidos'}
-              </p>
-            </div>
+  const cuerpo = (
+    <div
+      className={
+        modo === 'modal'
+          ? 'w-full sm:max-w-[440px] bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl flex flex-col overflow-hidden max-h-[92vh] animate-slide-up'
+          : 'w-full bg-white rounded-2xl border border-gray-200/80 shadow-xs flex flex-col overflow-hidden'
+      }
+      onClick={modo === 'modal' ? (e) => e.stopPropagation() : undefined}
+    >
+      {/* Cabecera */}
+      <div className="px-5 py-4 border-b border-gray-100 flex items-center justify-between bg-gray-50/70">
+        <div className="flex items-center gap-2.5 min-w-0">
+          {userAvatar ? (
+            <img src={userAvatar} alt="" className="w-9 h-9 rounded-full object-cover border border-gray-300 shadow-sm shrink-0" />
+          ) : (
+            <span className="material-symbols-outlined text-primary text-[26px] shrink-0">
+              {user ? 'account_circle' : 'person'}
+            </span>
+          )}
+          <div className="min-w-0">
+            <h2 className="text-sm font-extrabold text-gray-900 leading-tight truncate">
+              {user ? userName : 'Mi Cuenta en ' + storeName}
+            </h2>
+            <p className="text-[11px] text-gray-500 truncate">
+              {user ? user.email : 'Accede a tus datos y pedidos'}
+            </p>
           </div>
+        </div>
+        {modo === 'modal' && (
           <button
             type="button"
             onClick={() => setModalAbierto(false)}
@@ -277,7 +289,8 @@ export default function CustomerSessionModal({ storeSlug, storeName }: Props) {
           >
             <span className="material-symbols-outlined text-[18px]">close</span>
           </button>
-        </div>
+        )}
+      </div>
 
         {/* Si YA inició sesión: Pestañas de Datos y Pedidos */}
         {sesionActiva && !mostrarStaff && (
@@ -803,6 +816,19 @@ export default function CustomerSessionModal({ storeSlug, storeName }: Props) {
           )}
         </div>
       </div>
+  );
+
+  if (modo === 'panel') {
+    return (
+      <div className="animate-fade-in px-4 py-4 md:max-w-[680px] md:mx-auto font-sans">
+        {cuerpo}
+      </div>
+    );
+  }
+
+  return (
+    <div className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/60 backdrop-blur-sm animate-fade-in font-sans">
+      {cuerpo}
     </div>
   );
 }

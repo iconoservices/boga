@@ -11,7 +11,7 @@ import { useCicloFotos } from '../shared/useCicloFotos';
 import { soles, soloConsulta, type Producto } from '../shared/tokens';
 import { porcentajeOferta } from '@/lib/ofertas';
 import { AddedToast } from '../shared/AddFeedback';
-import { BotonFavorito, ProductModal, CartPanel, ContactPanel, BottomNav } from '../shared/CatalogoUI';
+import { BotonFavorito, ProductModal, CartPanel, ContactPanel, PerfilPanel, BottomNav } from '../shared/CatalogoUI';
 import IconoWhatsApp from '../shared/IconoWhatsApp';
 import CustomerAccountButton from '@/components/CustomerAccountButton';
 
@@ -525,7 +525,9 @@ export default function DelvaTemplate({ store, initialProductId, initialTab, ini
           <button className="dv-icon-btn" aria-label="Buscar" onClick={() => setLupa((v) => !v)}>
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
           </button>
-          <CustomerAccountButton variant="encabezado" color={t.onSurface} background={t.surfaceContainer} />
+          <span className="hidden md:inline-flex">
+            <CustomerAccountButton variant="encabezado" color={t.onSurface} background={t.surfaceContainer} />
+          </span>
         </div>
       </nav>
 
@@ -687,6 +689,9 @@ export default function DelvaTemplate({ store, initialProductId, initialTab, ini
             onEnviar={(d) => enviarPedidoPorWhatsApp(store, `Hola ${store.name}, soy ${d.nombre} (${d.telefono}).\n\n${d.mensaje}`)}
           />
         )}
+
+        {/* ─── PERFIL ─── */}
+        {tab === 'perfil' && <PerfilPanel storeSlug={store.slug} storeName={store.name} />}
 
         <p className="dv-footer">{store.name}{store.tagline ? ` · ${store.tagline}` : ''}</p>
       </main>

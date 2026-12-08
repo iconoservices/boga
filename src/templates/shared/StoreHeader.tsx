@@ -181,7 +181,6 @@ export default function StoreHeader({
             </p>
           </div>
         </div>
-        <CustomerAccountButton variant="encabezado" background={`${t.primary}15`} color={t.primary} />
       </header>
 
       {/* En Pedidos el aviso sobra: ya se ve el carrito. */}

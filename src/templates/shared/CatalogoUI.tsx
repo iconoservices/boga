@@ -6,6 +6,7 @@ import React, { useEffect } from 'react';
 import { useOcultarAlScroll } from '@/lib/useOcultarAlScroll';
 import { useCustomerSession } from '@/context/CustomerSessionContext';
 import { useAuth } from '@/context/AuthContext';
+export { CustomerProfilePanel as PerfilPanel } from '@/components/CustomerSessionModal';
 import { guardarCliente, leerCliente, normalizarCelular } from '@/lib/cliente';
 import type { StoreTheme } from '@/lib/templates.config';
 import { ahorroPorCantidad, type Presentacion } from '@/lib/presentaciones';
@@ -1417,9 +1418,15 @@ export function BottomNav({
   cartCount: number;
 }) {
   const oculto = useOcultarAlScroll();
-  const { cliente, setModalAbierto } = useCustomerSession();
+  const { cliente, setCuentaEnEncabezado } = useCustomerSession();
   const { user } = useAuth();
   const avatarUrl = user?.user_metadata?.avatar_url || user?.user_metadata?.picture;
+  const isProfileActive = active === 'perfil';
+
+  useEffect(() => {
+    setCuentaEnEncabezado(true);
+    return () => setCuentaEnEncabezado(false);
+  }, [setCuentaEnEncabezado]);
 
   useEffect(() => {
     window.dispatchEvent(new CustomEvent('boga:bottomnav', { detail: oculto ? 'hidden' : 'shown' }));
@@ -1476,18 +1483,21 @@ export function BottomNav({
         </div>
       </div>
 
-      {/* Botón circular compacto de Perfil (abre la hoja de cuenta, pedidos y acceso a Admin) */}
+      {/* Botón circular compacto de Perfil integrado a la pastilla (abre su propia pestaña/ruta /perfil) */}
       <button
         type="button"
-        onClick={() => setModalAbierto(true)}
+        onClick={() => { onSelect('perfil'); window.scrollTo({ top: 0 }); }}
         aria-label="Mi Perfil"
-        className={`shrink-0 w-11 h-11 rounded-full flex items-center justify-center overflow-hidden backdrop-blur-md shadow-[0_8px_28px_rgba(0,0,0,0.14)] transition-transform duration-150 active:scale-90 ${
+        className={`shrink-0 w-12 h-12 rounded-full flex items-center justify-center overflow-hidden backdrop-blur-md transition-transform duration-150 active:scale-90 ${
           oculto ? 'pointer-events-none' : 'pointer-events-auto'
         }`}
         style={{
           background: `${t.surface}F2`,
-          border: `1px solid ${t.outlineVariant}55`,
-          color: user || cliente ? t.primary : t.onSurfaceVariant,
+          border: isProfileActive ? '2px solid #ffffff' : `1px solid ${t.outlineVariant}55`,
+          boxShadow: isProfileActive
+            ? `0 0 0 2px ${t.primary}, 0 8px 28px rgba(0,0,0,0.14)`
+            : '0 8px 28px rgba(0,0,0,0.14)',
+          color: isProfileActive || user || cliente ? t.primary : t.onSurfaceVariant,
         }}
       >
         {avatarUrl ? (
@@ -1500,7 +1510,7 @@ export function BottomNav({
         ) : (
           <span
             className="material-symbols-outlined text-[22px]"
-            style={user || cliente ? { fontVariationSettings: "'FILL' 1" } : {}}
+            style={isProfileActive || user || cliente ? { fontVariationSettings: "'FILL' 1" } : {}}
           >
             person
           </span>
