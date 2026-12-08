@@ -1220,77 +1220,83 @@ export function CartPanel({
               {pagando ? 'Abriendo pago…' : 'Pagar con tarjeta o Yape'}
             </button>
           )}
-          {confirmandoEnvio ? (
+          <button
+            onClick={() => {
+              if (faltaNombre || faltaCelular || faltaDireccion || !telefono) {
+                setEditandoDatos(true);
+                return;
+              }
+              setConfirmandoEnvio(true);
+            }}
+            className={`w-full py-4 rounded-full font-bold ${TXT.lead} shadow-md hover:brightness-110 active:scale-95 transition-all flex items-center justify-center gap-2 uppercase`}
+            style={{ backgroundColor: t.primary, color: t.onPrimary }}
+          >
+            <span className={`material-symbols-outlined ${ICON.md}`}>chat</span>
+            Confirmar por WhatsApp
+          </button>
+
+          {confirmandoEnvio && (
             <div
-              className="p-4 rounded-2xl border space-y-3 animate-fade-in"
-              style={{ background: t.surface, borderColor: `${t.primary}55` }}
+              className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/55 backdrop-blur-xs animate-fade-in"
+              onClick={() => setConfirmandoEnvio(false)}
             >
-              <div className="flex items-center justify-between border-b pb-2" style={{ borderColor: `${t.outlineVariant}40` }}>
-                <span className={`font-black ${TXT.small} uppercase`} style={{ color: t.primary }}>
-                  Así se enviará tu pedido
-                </span>
-                <span className={`font-black ${TXT.body}`} style={{ color: t.primary }}>
-                  {soles(subtotal)}
-                </span>
-              </div>
-              <div className="space-y-1">
-                {cartItems.map((l) => (
-                  <div key={l.clave ?? l.producto.id} className={`flex justify-between gap-2 ${TXT.micro}`} style={{ color: t.onSurface }}>
-                    <span className="truncate font-semibold">
-                      {l.qty}x {l.producto.name}{l.pres ? ` (${l.pres.label})` : ''}
-                    </span>
-                    <span className="shrink-0 font-bold">{soles((l.precio ?? l.producto.price) * l.qty)}</span>
-                  </div>
-                ))}
-              </div>
-              <div className={`pt-2 border-t space-y-0.5 ${TXT.micro}`} style={{ borderColor: `${t.outlineVariant}40`, color: t.onSurfaceVariant }}>
-                <p><strong style={{ color: t.onSurface }}>Cliente:</strong> {nombre.trim()} · {telefono}</p>
-                <p>
-                  <strong style={{ color: t.onSurface }}>Entrega:</strong>{' '}
-                  {entrega === 'delivery' ? `Delivery — ${direccion.trim()}` : 'Recojo en tienda'}
-                </p>
-              </div>
-              <div className="flex gap-2 pt-1">
-                <button
-                  type="button"
-                  onClick={() => setConfirmandoEnvio(false)}
-                  className={`px-4 py-3 rounded-full font-bold ${TXT.small} border active:scale-95 transition-all`}
-                  style={{ borderColor: `${t.outlineVariant}80`, color: t.onSurfaceVariant }}
-                >
-                  Volver
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (!telefono) return;
-                    guardarCliente({ nombre: nombre.trim(), telefono });
-                    guardarEnCuenta({ nombre: nombre.trim(), telefono, direccion: direccion.trim() });
-                    setConfirmandoEnvio(false);
-                    onConfirmar({ nombre: nombre.trim(), telefono, entrega, direccion: direccion.trim() });
-                  }}
-                  className={`flex-1 py-3 rounded-full font-bold ${TXT.small} shadow-md hover:brightness-110 active:scale-95 transition-all flex items-center justify-center gap-1.5 uppercase`}
-                  style={{ backgroundColor: t.primary, color: t.onPrimary }}
-                >
-                  <span className={`material-symbols-outlined ${ICON.sm}`}>send</span>
-                  Enviar por WhatsApp
-                </button>
+              <div
+                className="w-full max-w-[420px] p-5 rounded-3xl border shadow-2xl space-y-4 text-left animate-slide-up"
+                style={{ background: t.surface, borderColor: `${t.outlineVariant}55` }}
+                onClick={(e) => e.stopPropagation()}
+              >
+                <div className="flex items-center justify-between border-b pb-3" style={{ borderColor: `${t.outlineVariant}40` }}>
+                  <span className={`font-black ${TXT.body} uppercase`} style={{ color: t.primary }}>
+                    Así se enviará tu pedido
+                  </span>
+                  <span className={`font-black ${TXT.lead}`} style={{ color: t.primary }}>
+                    {soles(subtotal)}
+                  </span>
+                </div>
+                <div className="space-y-1.5 max-h-[40vh] overflow-y-auto pr-1">
+                  {cartItems.map((l) => (
+                    <div key={l.clave ?? l.producto.id} className={`flex justify-between gap-2 ${TXT.small}`} style={{ color: t.onSurface }}>
+                      <span className="truncate font-semibold">
+                        {l.qty}x {l.producto.name}{l.pres ? ` (${l.pres.label})` : ''}
+                      </span>
+                      <span className="shrink-0 font-bold">{soles((l.precio ?? l.producto.price) * l.qty)}</span>
+                    </div>
+                  ))}
+                </div>
+                <div className={`pt-3 border-t space-y-1 ${TXT.micro}`} style={{ borderColor: `${t.outlineVariant}40`, color: t.onSurfaceVariant }}>
+                  <p><strong style={{ color: t.onSurface }}>Cliente:</strong> {nombre.trim()} · {telefono}</p>
+                  <p>
+                    <strong style={{ color: t.onSurface }}>Entrega:</strong>{' '}
+                    {entrega === 'delivery' ? `Delivery — ${direccion.trim()}` : 'Recojo en tienda'}
+                  </p>
+                </div>
+                <div className="flex gap-2 pt-1">
+                  <button
+                    type="button"
+                    onClick={() => setConfirmandoEnvio(false)}
+                    className={`px-4 py-3 rounded-full font-bold ${TXT.small} border active:scale-95 transition-all`}
+                    style={{ borderColor: `${t.outlineVariant}80`, color: t.onSurfaceVariant }}
+                  >
+                    Volver
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (!telefono) return;
+                      guardarCliente({ nombre: nombre.trim(), telefono });
+                      guardarEnCuenta({ nombre: nombre.trim(), telefono, direccion: direccion.trim() });
+                      setConfirmandoEnvio(false);
+                      onConfirmar({ nombre: nombre.trim(), telefono, entrega, direccion: direccion.trim() });
+                    }}
+                    className={`flex-1 py-3 rounded-full font-bold ${TXT.small} shadow-md hover:brightness-110 active:scale-95 transition-all flex items-center justify-center gap-1.5 uppercase`}
+                    style={{ backgroundColor: t.primary, color: t.onPrimary }}
+                  >
+                    <span className={`material-symbols-outlined ${ICON.sm}`}>send</span>
+                    Enviar por WhatsApp
+                  </button>
+                </div>
               </div>
             </div>
-          ) : (
-            <button
-              onClick={() => {
-                if (faltaNombre || faltaCelular || faltaDireccion || !telefono) {
-                  setEditandoDatos(true);
-                  return;
-                }
-                setConfirmandoEnvio(true);
-              }}
-              className={`w-full py-4 rounded-full font-bold ${TXT.lead} shadow-md hover:brightness-110 active:scale-95 transition-all flex items-center justify-center gap-2 uppercase`}
-              style={{ backgroundColor: t.primary, color: t.onPrimary }}
-            >
-              <span className={`material-symbols-outlined ${ICON.md}`}>chat</span>
-              Confirmar por WhatsApp
-            </button>
           )}
           {!whatsappVisible && (
             <p className={`${TXT.micro} text-center`} style={{ color: t.onSurfaceVariant }}>
