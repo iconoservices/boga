@@ -122,7 +122,7 @@ function CustomerSessionInner({ storeSlug, storeName, modo }: Props & { modo: 'm
       const emailUser = user.email || '';
       setForm((prev) => ({
         ...prev,
-        nombre: (prev.nombre.trim() && prev.nombre !== 'Invitado') ? prev.nombre : (nombreUser || cliente?.nombre || ''),
+        nombre: (prev.nombre.trim() && prev.nombre !== 'Invitado') ? prev.nombre : (cliente?.nombre || nombreUser || ''),
         email: emailUser || prev.email || cliente?.email || '',
         telefono: prev.telefono || cliente?.telefono || '',
         direccion: prev.direccion || cliente?.direccion || '',

@@ -3,6 +3,7 @@
 import React, { createContext, useContext, useCallback, useEffect, useState } from 'react';
 import { supabase } from '@/lib/supabase';
 import { CLAVE_REABRIR_MODAL, getAuthCookie, deleteAuthCookie } from '@/lib/authCookies';
+import { guardarCliente as guardarClienteBasico } from '@/lib/cliente';
 
 export type DatosCliente = {
   nombre: string;
@@ -49,20 +50,22 @@ export function CustomerSessionProvider({ children }: { children: React.ReactNod
 
     const syncUsuario = (u: any) => {
       if (!u) return;
-      const nombreGoogle = u.user_metadata?.full_name || u.user_metadata?.name || '';
+      const nombreCuenta = u.user_metadata?.boga_nombre || u.user_metadata?.full_name || u.user_metadata?.name || '';
       const emailGoogle = u.email || '';
-      const phoneGoogle = u.user_metadata?.phone || u.phone || '';
+      const phoneCuenta = u.user_metadata?.boga_telefono || u.user_metadata?.phone || u.phone || '';
+      const dirCuenta = u.user_metadata?.boga_direccion || '';
 
       setCliente((prev) => {
-        const nombreFinal = (prev?.nombre && prev.nombre !== 'Invitado') ? prev.nombre : (nombreGoogle || prev?.nombre || '');
+        const nombreFinal = (prev?.nombre && prev.nombre !== 'Invitado') ? prev.nombre : (nombreCuenta || prev?.nombre || '');
         const nuevo: DatosCliente = {
           nombre: nombreFinal,
-          telefono: prev?.telefono || phoneGoogle,
-          direccion: prev?.direccion || '',
+          telefono: prev?.telefono || phoneCuenta,
+          direccion: prev?.direccion || dirCuenta,
           email: emailGoogle || prev?.email || '',
         };
         try {
           localStorage.setItem(CLAVE_CLIENTE_LOCAL, JSON.stringify(nuevo));
+          if (nuevo.nombre && nuevo.telefono) guardarClienteBasico({ nombre: nuevo.nombre, telefono: nuevo.telefono });
         } catch {}
         return nuevo;
       });
@@ -95,7 +98,22 @@ export function CustomerSessionProvider({ children }: { children: React.ReactNod
     setCliente(datos);
     try {
       localStorage.setItem(CLAVE_CLIENTE_LOCAL, JSON.stringify(datos));
+      if (datos.nombre && datos.telefono) {
+        guardarClienteBasico({ nombre: datos.nombre, telefono: datos.telefono });
+      }
     } catch {}
+    // Persistir también en la cuenta de Supabase para que no se pierda al recargar ni entre subdominios.
+    supabase.auth.getSession().then(({ data }) => {
+      if (data?.session?.user) {
+        supabase.auth.updateUser({
+          data: {
+            boga_nombre: datos.nombre,
+            boga_telefono: datos.telefono,
+            boga_direccion: datos.direccion,
+          },
+        }).catch(() => {});
+      }
+    }).catch(() => {});
   };
 
   const cerrarSesion = () => {
