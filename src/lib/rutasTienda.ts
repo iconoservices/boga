@@ -34,7 +34,7 @@ export const RUTAS_PLANTILLA: Record<string, RutasPlantilla> = {
   fichadigital: { inicial: 'home', secciones: { menu: { titulo: 'Carta y precios' }, pedidos, contacto, perfil } },
   fichaplana: { inicial: 'home', secciones: { menu: { titulo: 'Carta y precios' }, pedidos, contacto, perfil } },
   iniciocatalogo: { inicial: 'home', secciones: { menu: { titulo: 'Carta y precios' }, pedidos, contacto, perfil } },
-  menudirecto: { inicial: 'menu', secciones: { pedidos, contacto, perfil } },
+  menudirecto: { inicial: 'menu', secciones: { carta: { titulo: 'Carta y precios' }, pedidos, contacto, perfil } },
   detalles: { inicial: 'menu', secciones: { pedidos, contacto, perfil } },
   flores: { inicial: 'menu', secciones: { pedidos, contacto, perfil } },
   bazar: { inicial: 'menu', secciones: { catalogo: { titulo: 'Catálogo' }, pedidos, contacto, perfil } },

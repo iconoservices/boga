@@ -38,7 +38,8 @@ export default function MenuDirectoTemplate({ store, initialProductId, initialTa
   const tienePromos = !!c.combosYOfertas && c.combosYOfertas.length > 0;
 
   const TABS = [
-    { id: 'menu', label: 'Menú' },
+    { id: 'menu', label: 'Inicio' },
+    { id: 'carta', label: 'Carta' },
     { id: 'pedidos', label: 'Pedidos' },
     { id: 'contacto', label: 'Contacto' },
   ];
@@ -53,7 +54,7 @@ export default function MenuDirectoTemplate({ store, initialProductId, initialTa
   };
 
   const irAlMenu = () => {
-    setActiveTab('menu');
+    setActiveTab('carta');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -259,6 +260,36 @@ export default function MenuDirectoTemplate({ store, initialProductId, initialTa
           </div>
         )}
 
+        {/* ─── CARTA (catálogo directo, ruta /<tienda>/carta) ─── */}
+        {activeTab === 'carta' && (
+          <div className="animate-fade-in pt-3">
+            <CategoryChips
+              t={t}
+              tabs={c.categoryTabs}
+              active={c.activeCategory}
+              onSelect={c.setActiveCategory}
+            />
+
+            <div className="px-5 md:px-6 mt-2">
+              <h2 className={`${TXT.title} font-black uppercase italic tracking-tighter mb-4`} style={{ color: t.onSurface }}>
+                {c.activeCategory === 'all'
+                  ? 'Nuestra Carta'
+                  : c.categoryTabs.find((x) => x.id === c.activeCategory)?.label}
+              </h2>
+            </div>
+
+            <section className="px-5 md:px-6 pb-8">
+              <ProductGrid
+                t={t}
+                productos={c.filtered}
+                onSelect={c.abrirProducto}
+                onAdd={c.addToCart}
+                onVerTodo={() => c.setActiveCategory('all')}
+              />
+            </section>
+          </div>
+        )}
+
         {/* ─── PEDIDOS ─── */}
         {activeTab === 'pedidos' && (
           <CartPanel
@@ -310,7 +341,8 @@ export default function MenuDirectoTemplate({ store, initialProductId, initialTa
       <BottomNav
         t={t}
         tabs={[
-          { id: 'menu', icon: 'restaurant_menu', label: 'Menú' },
+          { id: 'menu', icon: 'home', label: 'Inicio' },
+          { id: 'carta', icon: 'restaurant_menu', label: 'Carta' },
           { id: 'pedidos', icon: 'shopping_cart', label: 'Pedidos' },
           { id: 'contacto', icon: 'chat', label: 'Contacto' },
         ]}
