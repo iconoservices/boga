@@ -115,7 +115,7 @@ export default function NetworkTemplate({ store, initialProductId }: Props) {
         .maybeSingle(),
       supabase
         .from('products')
-        .select('id, name, price, category, image, images, description, store, status, stock, con_stock, reserva')
+        .select('id, name, price, category, image, images, description, store, status, stock, reserva')
         .eq('store', prov)
         .order('name')
         .limit(500),
