@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
+import Link from 'next/link';
 import { StoreConfig } from '@/lib/stores.config';
 import { enviarPedidoPorWhatsApp } from '@/lib/whatsapp';
 import StoreFloatingActions from '@/components/StoreFloatingActions';
@@ -710,6 +711,12 @@ export default function DelvaTemplate({ store, initialProductId, initialTab, ini
           <span className="dv-bn-icon"><span className="dv-bn-wa-circle"><IconoWhatsApp className="w-[18px] h-[18px]" /></span></span>
           <span>WhatsApp</span>
         </button>
+        <Link href="/admin" className="dv-bn-item border-l border-[var(--dv-line)] no-underline" aria-label="Ir a Admin">
+          <span className="dv-bn-icon flex items-center justify-center">
+            <span className="material-symbols-outlined text-[20px] leading-none">admin_panel_settings</span>
+          </span>
+          <span>Admin</span>
+        </Link>
       </nav>
 
       {tab !== 'pedidos' && <AddedToast t={t} onVerPedido={() => ir('pedidos')} />}
