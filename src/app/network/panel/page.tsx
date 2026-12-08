@@ -1258,21 +1258,10 @@ function RevendedorPanelContent() {
               <span className="hidden md:inline">Grupo WhatsApp</span>
             </a>
 
-            {/* Usuario / Mi Cuenta o Ingresar */}
+            {/* Ingresar / Registrarse (solo si no hay sesión) */}
             {authLoading ? (
               <span className="w-4 h-4 border-2 border-emerald-600 border-t-transparent rounded-full animate-spin" />
-            ) : user ? (
-              <Link
-                href="/profile"
-                className="h-8 w-8 sm:w-auto sm:h-9 text-xs font-bold text-slate-700 hover:text-emerald-700 bg-slate-100 hover:bg-emerald-50 border border-slate-200 sm:px-2.5 rounded-xl transition flex items-center justify-center gap-1 shrink-0"
-                title="Mi Cuenta"
-              >
-                <span className="material-symbols-outlined text-[18px] sm:text-[16px]">account_circle</span>
-                <span className="hidden sm:inline">
-                  {user.user_metadata?.full_name?.split(' ')[0] || user.email?.split('@')[0] || 'Mi Cuenta'}
-                </span>
-              </Link>
-            ) : (
+            ) : !user ? (
               <div className="flex items-center gap-1 sm:gap-2">
                 <Link
                   href="/login?redirect=/network"
@@ -1287,7 +1276,7 @@ function RevendedorPanelContent() {
                   Registrarse
                 </Link>
               </div>
-            )}
+            ) : null}
           </div>
         </div>
       </header>
