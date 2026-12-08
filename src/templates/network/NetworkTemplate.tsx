@@ -42,6 +42,8 @@ export default function NetworkTemplate({ store, initialProductId }: Props) {
   const [categoriaSeleccionada, setCategoriaSeleccionada] = useState<string>('todas');
   const [busqueda, setBusqueda] = useState<string>('');
   const [productoModal, setProductoModal] = useState<ProductoRed | null>(null);
+  const [cantidadModal, setCantidadModal] = useState<number>(1);
+  const [entregaModal, setEntregaModal] = useState<'delivery' | 'recojo'>('delivery');
 
   // Carrito de compras
   const [carrito, setCarrito] = useState<Record<string, ItemCarrito>>({});
@@ -178,6 +180,11 @@ export default function NetworkTemplate({ store, initialProductId }: Props) {
     return final.toFixed(2);
   };
 
+  const abrirProductoModal = (prod: ProductoRed) => {
+    setCantidadModal(1);
+    setProductoModal(prod);
+  };
+
   const cerrarProductoModal = () => {
     setProductoModal(null);
     if (typeof window !== 'undefined' && window.location.pathname.includes('/producto/')) {
@@ -186,7 +193,7 @@ export default function NetworkTemplate({ store, initialProductId }: Props) {
   };
 
   // Funciones del Carrito
-  const agregarAlCarrito = (prod: ProductoRed, e?: React.MouseEvent) => {
+  const agregarAlCarrito = (prod: ProductoRed, e?: React.MouseEvent, cantidad = 1) => {
     if (e) e.stopPropagation();
     const precioFinal = Number(calcularPrecio(prod.price, prod.id));
     setCarrito((prev) => {
@@ -195,12 +202,12 @@ export default function NetworkTemplate({ store, initialProductId }: Props) {
         ...prev,
         [prod.id]: {
           producto: prod,
-          qty: (actual?.qty || 0) + 1,
+          qty: (actual?.qty || 0) + cantidad,
           precioFinal,
         },
       };
     });
-    setToastMensaje(`+1 "${prod.name}" al carrito`);
+    setToastMensaje(`+${cantidad} "${prod.name}" al carrito`);
     setTimeout(() => setToastMensaje(null), 2200);
   };
 
@@ -327,25 +334,48 @@ export default function NetworkTemplate({ store, initialProductId }: Props) {
     return Object.entries(mapa).map(([nombre, count]) => ({ nombre, count }));
   }, [productos, productosFiltradosIds]);
 
-  // Enviar mensaje directo de 1 solo producto por WhatsApp y registrar pedido
-  const pedirPorWhatsApp = (prod: ProductoRed, e?: React.MouseEvent) => {
+  // Enviar mensaje directo de producto por WhatsApp y registrar pedido
+  const pedirPorWhatsApp = (
+    prod: ProductoRed,
+    e?: React.MouseEvent,
+    opts?: { cantidad?: number; incluirDatosModal?: boolean }
+  ) => {
     if (e) e.stopPropagation();
-    const precio = calcularPrecio(prod.price, prod.id);
+    const qty = opts?.cantidad && opts.cantidad > 0 ? opts.cantidad : 1;
+    const precioUnit = Number(calcularPrecio(prod.price, prod.id));
+    const total = (precioUnit * qty).toFixed(2);
     const codigo = generarCodigoPedido();
 
     registrarPedido(
       store.slug,
       {
-        items: [{ id: String(prod.id), quantity: 1 }],
-        cliente: { entrega: 'delivery' },
+        items: [{ id: String(prod.id), quantity: qty }],
+        cliente: {
+          nombre: opts?.incluirDatosModal ? nombreCliente.trim() || undefined : undefined,
+          direccion:
+            opts?.incluirDatosModal && entregaModal === 'delivery'
+              ? direccionCliente.trim() || undefined
+              : undefined,
+          entrega: opts?.incluirDatosModal ? entregaModal : 'delivery',
+        },
       },
       codigo
     );
     guardarMiPedido({ codigo, tienda: store.name, slug: store.slug });
 
-    const texto = prod.reservable
-      ? `¡Hola ${store.name}! Quiero *reservar (a pedido)* el producto: *${prod.name}* (Precio ref.: S/ ${precio}).\n📦 *Reserva N°:* ${codigo.toUpperCase()}\n\n¿En cuánto tiempo estaría disponible para entrega en ${ciudad}?`
-      : `¡Hola ${store.name}! Quiero pedir el producto: *${prod.name}* (Precio: S/ ${precio}).\n📦 *Pedido N°:* ${codigo.toUpperCase()}\n\n¿Tienen disponibilidad para entrega en ${ciudad}?`;
+    let texto = prod.reservable
+      ? `¡Hola ${store.name}! Quiero *reservar (a pedido)*: *${qty}x ${prod.name}* (Total ref.: S/ ${total}).\n📦 *Reserva N°:* ${codigo.toUpperCase()}`
+      : `¡Hola ${store.name}! Quiero pedir: *${qty}x ${prod.name}* (Total: S/ ${total}).\n📦 *Pedido N°:* ${codigo.toUpperCase()}`;
+
+    if (opts?.incluirDatosModal) {
+      if (nombreCliente.trim()) texto += `\n👤 *Cliente:* ${nombreCliente.trim()}`;
+      texto += `\n🚚 *Entrega:* ${entregaModal === 'delivery' ? 'Delivery' : 'Recojo en tienda'}`;
+      if (entregaModal === 'delivery' && direccionCliente.trim()) {
+        texto += `\n📍 *Dirección:* ${direccionCliente.trim()}`;
+      }
+    }
+
+    texto += `\n\n¿Tienen disponibilidad para entrega en ${ciudadLabel}?`;
     enviarPorWhatsApp(texto);
   };
 
@@ -491,11 +521,15 @@ export default function NetworkTemplate({ store, initialProductId }: Props) {
 
         {/* Estado de Carga */}
         {cargando ? (
-          <div className="bg-white rounded-3xl border border-slate-200 p-16 text-center flex flex-col items-center justify-center gap-3">
-            <span className="material-symbols-outlined text-4xl text-emerald-600 animate-spin">
-              progress_activity
-            </span>
-            <p className="text-xs text-slate-500 font-bold">Cargando catálogo oficial de la tienda...</p>
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
+            {[1, 2, 3, 4, 5, 6, 7, 8].map((n) => (
+              <div key={n} className="bg-white rounded-2xl border border-slate-200 p-3 h-72 animate-pulse flex flex-col gap-3">
+                <div className="w-full aspect-square rounded-xl bg-slate-100" />
+                <div className="h-3 w-1/2 bg-slate-100 rounded" />
+                <div className="h-4 w-5/6 bg-slate-100 rounded" />
+                <div className="mt-auto h-8 w-full bg-slate-100 rounded-xl" />
+              </div>
+            ))}
           </div>
         ) : productosVisibles.length === 0 ? (
           <div className="bg-white rounded-3xl border border-slate-200 p-16 text-center flex flex-col items-center justify-center gap-2">
@@ -505,7 +539,7 @@ export default function NetworkTemplate({ store, initialProductId }: Props) {
           </div>
         ) : (
           /* Grid de Productos */
-          <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4.5">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
             {productosVisibles.map((prod) => {
               const precio = calcularPrecio(prod.price, prod.id);
               const enCarrito = carrito[prod.id];
@@ -513,22 +547,22 @@ export default function NetworkTemplate({ store, initialProductId }: Props) {
               return (
                 <div
                   key={prod.id}
-                  onClick={() => setProductoModal(prod)}
-                  className={`bg-white rounded-2xl border p-3 sm:p-3.5 flex flex-col justify-between transition-all hover:shadow-md group select-none cursor-pointer ${
-                    prod.agotado ? 'opacity-70 border-slate-200' : 'border-slate-200/90 hover:border-emerald-300'
+                  onClick={() => abrirProductoModal(prod)}
+                  className={`bg-white rounded-2xl border p-2.5 sm:p-3.5 flex flex-col justify-between gap-2.5 transition-all hover:shadow-md group select-none cursor-pointer active:scale-[0.99] ${
+                    prod.agotado ? 'opacity-70 border-slate-200' : 'border-slate-200/90 hover:border-emerald-400'
                   }`}
                 >
                   <div>
                     {/* Imagen del Producto */}
-                    <div className="w-full aspect-square rounded-xl bg-slate-50 overflow-hidden relative mb-2.5">
+                    <div className="w-full aspect-square rounded-xl bg-slate-100 overflow-hidden relative border border-slate-100">
                       {prod.reservable && (
-                        <div className="absolute top-2 left-2 z-10 bg-amber-500 text-white text-[9px] font-black px-2 py-0.5 rounded-full shadow-md uppercase tracking-wider flex items-center gap-1">
+                        <div className="absolute top-1.5 left-1.5 z-10 bg-amber-500 text-white text-[9px] font-black px-2 py-0.5 rounded-full shadow-md uppercase tracking-wider flex items-center gap-1">
                           <span className="material-symbols-outlined text-[11px]">schedule</span>
                           A pedido
                         </div>
                       )}
                       {prod.agotado && (
-                        <div className="absolute top-2 left-2 z-10 bg-rose-600 text-white text-[9px] font-black px-2 py-0.5 rounded-full shadow-md uppercase tracking-wider flex items-center gap-1">
+                        <div className="absolute top-1.5 left-1.5 z-10 bg-rose-600 text-white text-[9px] font-black px-2 py-0.5 rounded-full shadow-md uppercase tracking-wider flex items-center gap-1">
                           <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
                           Agotado
                         </div>
@@ -547,24 +581,30 @@ export default function NetworkTemplate({ store, initialProductId }: Props) {
                       )}
                     </div>
 
-                    {/* Categoría */}
-                    <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider line-clamp-1">
-                      {prod.category}
-                    </span>
-
-                    {/* Título */}
-                    <h3 className="text-xs sm:text-sm font-bold text-slate-900 line-clamp-2 leading-snug group-hover:text-emerald-700 transition mt-0.5">
-                      {prod.name}
-                    </h3>
+                    {/* Categoría & Título */}
+                    <div className="mt-2.5">
+                      <div className="flex items-center gap-1 text-[10px] font-bold text-slate-500 truncate">
+                        <span className="material-symbols-outlined text-[12px] text-emerald-600">storefront</span>
+                        <span className="truncate">{prod.category}</span>
+                      </div>
+                      <h3 className="text-xs sm:text-sm font-black text-slate-900 line-clamp-2 leading-snug group-hover:text-emerald-700 transition mt-0.5">
+                        {prod.name}
+                      </h3>
+                    </div>
                   </div>
 
                   {/* Precios & Botones: WhatsApp + Agregar Carrito */}
-                  <div className="pt-3 mt-auto">
-                    <div className="text-sm sm:text-base font-black text-emerald-700">
-                      S/ {precio}
+                  <div className="pt-2 border-t border-slate-100 flex flex-col gap-2">
+                    <div className="flex items-center justify-between gap-1">
+                      <span className="text-sm sm:text-base font-black text-emerald-700">
+                        S/ {precio}
+                      </span>
+                      <span className="text-[10px] font-bold text-slate-400 group-hover:text-emerald-600 transition">
+                        Ver detalle
+                      </span>
                     </div>
 
-                    <div className="flex items-center gap-1.5 mt-2.5">
+                    <div className="flex items-center gap-1.5">
                       {prod.agotado ? (
                         <div className="w-full py-2 px-2 rounded-xl bg-slate-100 border border-slate-200 text-slate-400 font-bold text-xs flex items-center justify-center gap-1 cursor-not-allowed">
                           <span className="material-symbols-outlined text-[15px]">block</span>
@@ -574,7 +614,7 @@ export default function NetworkTemplate({ store, initialProductId }: Props) {
                         <button
                           type="button"
                           onClick={(e) => pedirPorWhatsApp(prod, e)}
-                          className="w-full py-2 px-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-black text-xs flex items-center justify-center gap-1.5 shadow-xs transition active:scale-95 cursor-pointer truncate"
+                          className="w-full py-2 px-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-black text-xs flex items-center justify-center gap-1.5 shadow-xs transition active:scale-95 cursor-pointer truncate"
                           title="Reservar este producto a pedido por WhatsApp"
                         >
                           <IconoWhatsApp className="w-3.5 h-3.5 shrink-0 text-white" />
@@ -582,11 +622,11 @@ export default function NetworkTemplate({ store, initialProductId }: Props) {
                         </button>
                       ) : (
                         <>
-                          {/* Botón WhatsApp de Verdad */}
+                          {/* Botón WhatsApp */}
                           <button
                             type="button"
                             onClick={(e) => pedirPorWhatsApp(prod, e)}
-                            className="flex-1 py-2 px-2 rounded-xl bg-[#25D366] hover:bg-[#20ba5a] text-white font-black text-xs flex items-center justify-center gap-1.5 shadow-xs transition active:scale-95 cursor-pointer truncate"
+                            className="flex-1 py-2 px-2.5 rounded-xl bg-[#25D366] hover:bg-[#20ba5a] text-white font-black text-xs flex items-center justify-center gap-1.5 shadow-xs transition active:scale-95 cursor-pointer truncate"
                             title="Pedir este producto directo al WhatsApp"
                           >
                             <IconoWhatsApp className="w-3.5 h-3.5 shrink-0 text-white" />
@@ -604,7 +644,7 @@ export default function NetworkTemplate({ store, initialProductId }: Props) {
                             }`}
                             title="Agregar al carrito (+)"
                           >
-                            <span className="material-symbols-outlined text-[18px]">add</span>
+                            <span className="material-symbols-outlined text-[18px]">add_shopping_cart</span>
                             {enCarrito && (
                               <span className="absolute -top-1.5 -right-1.5 w-4.5 h-4.5 bg-emerald-500 text-white text-[10px] font-black rounded-full flex items-center justify-center ring-2 ring-white">
                                 {enCarrito.qty}
@@ -657,105 +697,186 @@ export default function NetworkTemplate({ store, initialProductId }: Props) {
         </div>
       )}
 
-      {/* ══ MODAL DE DETALLE DE PRODUCTO ══ */}
+      {/* ══ MODAL DE DETALLE DE PRODUCTO (estilo catálogo de referidos) ══ */}
       {productoModal && (
         <div
-          className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4 animate-in fade-in"
+          className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4 animate-in fade-in"
           onClick={cerrarProductoModal}
         >
           <div
-            className="bg-white rounded-3xl max-w-lg w-full overflow-hidden shadow-2xl border border-slate-100 flex flex-col max-h-[90vh] animate-in zoom-in-95"
+            className="bg-white w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl max-h-[92vh] overflow-y-auto shadow-2xl border border-slate-200 flex flex-col animate-in zoom-in-95"
             onClick={(e) => e.stopPropagation()}
           >
-            {/* Cabecera Modal */}
-            <div className="p-4 border-b border-slate-100 flex items-center justify-between">
-              <span className="text-xs font-bold text-emerald-700 uppercase tracking-wider">
-                {productoModal.category}
-              </span>
+            {/* Imagen superior con botón de cierre flotante */}
+            <div className="relative h-60 sm:h-72 bg-slate-100 shrink-0">
+              {productoModal.image ? (
+                <img
+                  src={productoModal.image}
+                  alt={productoModal.name}
+                  className="w-full h-full object-cover"
+                />
+              ) : (
+                <div className="w-full h-full flex items-center justify-center text-slate-300">
+                  <span className="material-symbols-outlined text-5xl">image</span>
+                </div>
+              )}
               <button
                 type="button"
                 onClick={cerrarProductoModal}
-                className="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center transition cursor-pointer"
+                aria-label="Cerrar producto"
+                className="absolute top-3 right-3 w-9 h-9 rounded-full bg-white/90 hover:bg-white text-slate-800 shadow-md flex items-center justify-center cursor-pointer transition"
               >
-                <span className="material-symbols-outlined text-lg">close</span>
+                <span className="material-symbols-outlined text-[20px]">close</span>
               </button>
             </div>
 
             {/* Contenido Modal */}
-            <div className="overflow-y-auto p-5 sm:p-6 flex flex-col gap-4">
-              <div className="w-full aspect-square rounded-2xl bg-slate-50 overflow-hidden relative border border-slate-100">
-                {productoModal.image ? (
-                  <img
-                    src={productoModal.image}
-                    alt={productoModal.name}
-                    className="w-full h-full object-cover"
-                  />
-                ) : (
-                  <div className="w-full h-full flex items-center justify-center text-slate-300">
-                    <span className="material-symbols-outlined text-5xl">image</span>
-                  </div>
-                )}
-              </div>
-
+            <div className="p-4 sm:p-6 flex flex-col gap-4">
               <div>
-                <h2 className="text-base sm:text-lg font-black text-slate-900 leading-snug">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] font-bold">
+                    <span className="material-symbols-outlined text-[13px]">storefront</span>
+                    {nombreBase}
+                  </span>
+                  <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">
+                    {productoModal.category}
+                  </span>
+                </div>
+
+                <h2 className="text-lg sm:text-xl font-black text-slate-900 mt-2 leading-snug">
                   {productoModal.name}
                 </h2>
-                <div className="text-xl sm:text-2xl font-black text-emerald-700 mt-1">
+                <p className="text-2xl font-black text-emerald-700 mt-1">
                   S/ {calcularPrecio(productoModal.price, productoModal.id)}
-                </div>
+                </p>
+
+                {productoModal.description &&
+                  productoModal.description.replace(/\[afiliado:[^\]]*\]/gi, '').trim() && (
+                    <p className="text-xs text-slate-600 mt-2 leading-relaxed whitespace-pre-line">
+                      {productoModal.description.replace(/\[afiliado:[^\]]*\]/gi, '').trim()}
+                    </p>
+                  )}
               </div>
 
-              {productoModal.description && (
-                <div className="text-xs sm:text-sm text-slate-600 leading-relaxed bg-slate-50 p-3.5 rounded-2xl border border-slate-100">
-                  {productoModal.description}
+              {/* Cantidad y datos de envío */}
+              {!productoModal.agotado && (
+                <div className="bg-slate-50 rounded-2xl p-3.5 border border-slate-200/80 flex flex-col gap-2.5">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-bold text-slate-700">Cantidad</span>
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setCantidadModal((c) => Math.max(1, c - 1))}
+                        className="w-7 h-7 rounded-lg bg-white border border-slate-200 font-black text-sm cursor-pointer hover:bg-slate-100"
+                      >
+                        -
+                      </button>
+                      <span className="text-sm font-black w-6 text-center">{cantidadModal}</span>
+                      <button
+                        type="button"
+                        onClick={() => setCantidadModal((c) => Math.min(20, c + 1))}
+                        className="w-7 h-7 rounded-lg bg-white border border-slate-200 font-black text-sm cursor-pointer hover:bg-slate-100"
+                      >
+                        +
+                      </button>
+                    </div>
+                  </div>
+
+                  <input
+                    type="text"
+                    value={nombreCliente}
+                    onChange={(e) => setNombreCliente(e.target.value)}
+                    placeholder="Tu nombre (opcional)"
+                    className="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs focus:outline-none focus:border-emerald-500"
+                  />
+
+                  <div className="grid grid-cols-2 gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setEntregaModal('delivery')}
+                      className={`py-1.5 rounded-xl text-xs font-bold border cursor-pointer transition ${
+                        entregaModal === 'delivery'
+                          ? 'bg-emerald-600 text-white border-emerald-600'
+                          : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-100'
+                      }`}
+                    >
+                      Delivery
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setEntregaModal('recojo')}
+                      className={`py-1.5 rounded-xl text-xs font-bold border cursor-pointer transition ${
+                        entregaModal === 'recojo'
+                          ? 'bg-emerald-600 text-white border-emerald-600'
+                          : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-100'
+                      }`}
+                    >
+                      Recojo en tienda
+                    </button>
+                  </div>
+
+                  {entregaModal === 'delivery' && (
+                    <input
+                      type="text"
+                      value={direccionCliente}
+                      onChange={(e) => setDireccionCliente(e.target.value)}
+                      placeholder={`Dirección o referencia en ${ciudadLabel}`}
+                      className="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs focus:outline-none focus:border-emerald-500"
+                    />
+                  )}
                 </div>
               )}
 
-              <div className="bg-emerald-50/80 rounded-2xl p-3.5 border border-emerald-100 text-xs flex flex-col gap-1.5">
-                <div className="flex items-center gap-2 text-emerald-900 font-bold">
-                  <span className="material-symbols-outlined text-[18px] text-emerald-600">verified</span>
-                  <span>Garantía y entrega local en {ciudad}</span>
-                </div>
-                <p className="text-emerald-700 text-[11px]">
-                  Coordina tu pedido directamente por WhatsApp con {store.name}. Pagos seguros contra entrega o Yape/Plin.
-                </p>
-              </div>
-
-              {/* Botones del Modal: WhatsApp Directo o Agregar al Carrito */}
-              <div className="flex flex-col sm:flex-row gap-2 pt-1">
+              {/* Botones del Modal: WhatsApp Directo arriba + Agregar al Carrito abajo (ancho completo) */}
+              <div className="flex flex-col gap-2 pt-1">
                 {productoModal.agotado ? (
-                  <div className="w-full py-3 px-4 rounded-xl bg-slate-100 border border-slate-200 text-slate-400 font-bold text-xs sm:text-sm flex items-center justify-center gap-2 cursor-not-allowed">
+                  <div className="w-full py-3.5 px-4 rounded-xl bg-slate-100 border border-slate-200 text-slate-400 font-bold text-xs sm:text-sm flex items-center justify-center gap-2 cursor-not-allowed">
                     <span className="material-symbols-outlined text-[18px]">block</span>
                     <span>Producto temporalmente sin stock (Agotado en proveedor)</span>
                   </div>
                 ) : productoModal.reservable ? (
                   <button
                     type="button"
-                    onClick={() => pedirPorWhatsApp(productoModal)}
-                    className="w-full py-3 px-4 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-extrabold text-xs sm:text-sm shadow-md transition flex items-center justify-center gap-2 cursor-pointer active:scale-95"
+                    onClick={() =>
+                      pedirPorWhatsApp(productoModal, undefined, {
+                        cantidad: cantidadModal,
+                        incluirDatosModal: true,
+                      })
+                    }
+                    className="w-full py-3.5 px-4 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-black text-xs sm:text-sm shadow-sm transition flex items-center justify-center gap-2 cursor-pointer active:scale-[0.99]"
                   >
                     <IconoWhatsApp className="w-4 h-4 text-white" />
-                    <span>Reservar a pedido por WhatsApp</span>
+                    <span>
+                      Reservar por WhatsApp · S/{' '}
+                      {(Number(calcularPrecio(productoModal.price, productoModal.id)) * cantidadModal).toFixed(2)}
+                    </span>
                   </button>
                 ) : (
                   <>
                     <button
                       type="button"
-                      onClick={() => pedirPorWhatsApp(productoModal)}
-                      className="flex-1 py-3 px-4 rounded-xl bg-[#25D366] hover:bg-[#20ba5a] text-white font-extrabold text-xs sm:text-sm shadow-md transition flex items-center justify-center gap-2 cursor-pointer active:scale-95"
+                      onClick={() =>
+                        pedirPorWhatsApp(productoModal, undefined, {
+                          cantidad: cantidadModal,
+                          incluirDatosModal: true,
+                        })
+                      }
+                      className="w-full py-3.5 px-4 rounded-xl bg-[#25D366] hover:bg-[#20ba5a] text-white font-black text-xs sm:text-sm shadow-sm transition flex items-center justify-center gap-2 cursor-pointer active:scale-[0.99]"
                     >
                       <IconoWhatsApp className="w-4 h-4 text-white" />
-                      <span>Pedir directo al WhatsApp</span>
+                      <span>
+                        Pedir directo al WhatsApp · S/{' '}
+                        {(Number(calcularPrecio(productoModal.price, productoModal.id)) * cantidadModal).toFixed(2)}
+                      </span>
                     </button>
 
                     <button
                       type="button"
                       onClick={() => {
-                        agregarAlCarrito(productoModal);
+                        agregarAlCarrito(productoModal, undefined, cantidadModal);
                         setProductoModal(null);
                       }}
-                      className="py-3 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-xs sm:text-sm shadow-sm transition flex items-center justify-center gap-2 cursor-pointer active:scale-95 shrink-0"
+                      className="w-full py-3.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-black text-xs sm:text-sm shadow-sm transition flex items-center justify-center gap-2 cursor-pointer active:scale-[0.99]"
                     >
                       <span className="material-symbols-outlined text-[18px]">add_shopping_cart</span>
                       <span>+ Agregar al Carrito</span>
