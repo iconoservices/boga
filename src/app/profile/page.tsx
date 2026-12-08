@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import AppHeader from '@/components/AppHeader';
 import { useAuth } from '@/context/AuthContext';
 import { supabase } from '@/lib/supabase';
+import { guardarCliente as guardarClienteBasico } from '@/lib/cliente';
 import { useEsSuperadmin } from '@/lib/superadmin';
 import PasswordInput from '@/components/PasswordInput';
 import PedidosPanel from '@/components/PedidosPanel';
@@ -81,11 +82,17 @@ export default function ProfilePage() {
       router.replace('/login');
       return;
     }
+    let localDatos: { nombre?: string; telefono?: string; direccion?: string } | null = null;
+    try {
+      const raw = localStorage.getItem('boga_cliente_datos');
+      if (raw) localDatos = JSON.parse(raw);
+    } catch {}
+
     const base = {
-      name: authUser.user_metadata?.name || authUser.email?.split('@')[0] || 'Usuario',
+      name: authUser.user_metadata?.boga_nombre || localDatos?.nombre || authUser.user_metadata?.name || authUser.user_metadata?.full_name || authUser.email?.split('@')[0] || 'Usuario',
       email: authUser.email || '',
-      phone: '',
-      address: '',
+      phone: authUser.user_metadata?.boga_telefono || localDatos?.telefono || authUser.user_metadata?.phone || authUser.phone || '',
+      address: authUser.user_metadata?.boga_direccion || localDatos?.direccion || '',
       avatar: authUser.user_metadata?.avatar_url || authUser.user_metadata?.picture || '',
       joinedDate: authUser.created_at
         ? new Date(authUser.created_at).toLocaleDateString('es-PE', { month: 'long', year: 'numeric' })
@@ -174,6 +181,24 @@ export default function ProfilePage() {
   const handleSave = () => {
     setUser(prev => ({ ...prev, ...editForm }));
     setIsEditing(false);
+    try {
+      localStorage.setItem('boga_cliente_datos', JSON.stringify({
+        nombre: editForm.name.trim(),
+        telefono: editForm.phone.trim(),
+        direccion: editForm.address.trim(),
+        email: user.email,
+      }));
+      if (editForm.name.trim() && editForm.phone.trim()) {
+        guardarClienteBasico({ nombre: editForm.name.trim(), telefono: editForm.phone.trim() });
+      }
+    } catch {}
+    supabase.auth.updateUser({
+      data: {
+        boga_nombre: editForm.name.trim(),
+        boga_telefono: editForm.phone.trim(),
+        boga_direccion: editForm.address.trim(),
+      },
+    }).catch(() => {});
   };
 
   if (authLoading || !authUser) {
@@ -395,7 +420,7 @@ export default function ProfilePage() {
               {[
                 { label: 'Nombre completo', value: user.name, field: 'name', icon: 'person' },
                 { label: 'Correo electrónico', value: user.email, field: 'email', icon: 'mail', readonly: true },
-                { label: 'WhatsApp', value: user.phone ? `+${user.phone}` : '—', field: 'phone', icon: 'phone' },
+                { label: 'WhatsApp', value: user.phone || '—', field: 'phone', icon: 'phone' },
                 { label: 'Dirección de entrega', value: user.address || '—', field: 'address', icon: 'location_on' },
               ].map(({ label, value, field, icon, readonly }) => (
                 <div key={field} className="flex flex-col">
