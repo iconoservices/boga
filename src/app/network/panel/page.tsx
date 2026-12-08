@@ -1486,78 +1486,82 @@ function RevendedorPanelContent() {
         {pestañaActiva === 'inicio' && (
           <div className="max-w-7xl mx-auto flex flex-col gap-6 animate-in fade-in">
             {/* DISEÑO PRINCIPAL DEL HOME: 2 COLUMNAS (IZQUIERDA PRESENTACIÓN Y MÉTRICAS, DERECHA LAS OPCIONES) */}
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start w-full">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 lg:gap-8 items-start w-full">
               {/* ── COLUMNA IZQUIERDA: HERO, BIENVENIDA, MÉTRICAS Y BOTONES ── */}
-              <div className="lg:col-span-5 lg:sticky lg:top-24 flex flex-col items-start gap-4 text-left">
+              <div className="lg:col-span-5 lg:sticky lg:top-20 flex flex-col items-start gap-2.5 sm:gap-4 text-left">
                 <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
                   <span>{user ? `¡Hola, ${nombre || user.user_metadata?.full_name || 'Emprendedor'}! 👋` : 'Oportunidades de Ingresos · Pucallpa'}</span>
                 </div>
 
-                <h2 className="text-2xl sm:text-3xl lg:text-4xl font-black text-slate-900 tracking-tight leading-tight">
+                <h2 className="text-xl sm:text-3xl lg:text-4xl font-black text-slate-900 tracking-tight leading-tight">
                   Gana dinero desde tu celular con{' '}
                   <span className="bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-700 bg-clip-text text-transparent">
                     Boga Network
                   </span>
                 </h2>
 
-                <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                <p className="text-[11px] sm:text-sm text-slate-600 leading-snug sm:leading-relaxed line-clamp-2 sm:line-clamp-none">
                   {user && cuentaActiva
-                    ? 'Bienvenido a tu centro de ingresos. Aquí tienes las formas oficiales de generar ganancias recomendando productos o con tu propia tienda virtual, sin invertir en mercadería.'
+                    ? 'Bienvenido a tu centro de ingresos. Genera ganancias recomendando productos o con tu propia tienda virtual, sin invertir en mercadería.'
                     : 'Descubre las formas oficiales de generar ingresos hoy mismo sin jefes ni horarios. Elige la que mejor se adapte a ti o combínalas.'}
                 </p>
 
                 {/* Métricas rápidas integradas si el usuario tiene tienda */}
                 {user && tieneTienda && (
-                  <div className="grid grid-cols-2 gap-2 w-full">
-                    <div className="bg-slate-50 border border-slate-200/90 rounded-2xl p-2.5">
-                      <span className="text-[9px] text-slate-400 font-bold block uppercase">Tu Tienda:</span>
-                      <span className="text-xs font-black text-slate-900 truncate block mt-0.5" title={nombreTienda}>
-                        {nombreTienda || 'Mi Tienda'}
-                      </span>
+                  <div className="grid grid-cols-2 gap-1.5 sm:gap-2 w-full">
+                    <div className="bg-slate-50 border border-slate-200/90 rounded-xl sm:rounded-2xl p-2 sm:p-2.5">
+                      <span className="text-[8px] sm:text-[9px] text-slate-400 font-bold block uppercase">Tu Tienda:</span>
+                      <div className="flex items-center justify-between gap-1 mt-0.5">
+                        <span className="text-[11px] sm:text-xs font-black text-slate-900 truncate" title={nombreTienda}>
+                          {nombreTienda || 'Mi Tienda'}
+                        </span>
+                        <span className={`w-2 h-2 rounded-full shrink-0 sm:hidden ${estadoTienda === 'activa' ? 'bg-emerald-500 animate-pulse' : 'bg-amber-500'}`} />
+                      </div>
                       {estadoTienda === 'activa' ? (
-                        <span className="text-[10px] text-emerald-600 font-bold flex items-center gap-1 mt-0.5">
+                        <span className="hidden sm:flex text-[10px] text-emerald-600 font-bold items-center gap-1 mt-0.5">
                           <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
                           Activa en internet
                         </span>
                       ) : (
-                        <span className="text-[10px] text-amber-700 font-bold flex items-center gap-1 mt-0.5">
+                        <span className="hidden sm:flex text-[10px] text-amber-700 font-bold items-center gap-1 mt-0.5">
                           <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
                           En Borrador (Gris)
                         </span>
                       )}
                     </div>
 
-                    <div className="bg-slate-50 border border-slate-200/90 rounded-2xl p-2.5">
-                      <span className="text-[9px] text-slate-400 font-bold block uppercase">Tu Margen:</span>
-                      <span className="text-xs font-black text-emerald-700 block mt-0.5">+{margenPorcentaje}%</span>
-                      <span className="text-[10px] text-slate-500">Ganancia neta</span>
+                    <div className="bg-slate-50 border border-slate-200/90 rounded-xl sm:rounded-2xl p-2 sm:p-2.5">
+                      <span className="text-[8px] sm:text-[9px] text-slate-400 font-bold block uppercase">Tu Margen:</span>
+                      <span className="text-[11px] sm:text-xs font-black text-emerald-700 block mt-0.5">+{margenPorcentaje}%</span>
+                      <span className="hidden sm:block text-[10px] text-slate-500">Ganancia neta</span>
                     </div>
 
-                    <div className="bg-slate-50 border border-slate-200/90 rounded-2xl p-2.5">
-                      <span className="text-[9px] text-slate-400 font-bold block uppercase">Catálogo:</span>
-                      <span className="text-xs font-black text-slate-900 block mt-0.5">{productosSeleccionados.size || 42} productos</span>
-                      <span className="text-[10px] text-slate-500">Listos para vender</span>
+                    <div className="bg-slate-50 border border-slate-200/90 rounded-xl sm:rounded-2xl p-2 sm:p-2.5">
+                      <span className="text-[8px] sm:text-[9px] text-slate-400 font-bold block uppercase">Catálogo:</span>
+                      <span className="text-[11px] sm:text-xs font-black text-slate-900 block mt-0.5">{productosSeleccionados.size || 42} productos</span>
+                      <span className="hidden sm:block text-[10px] text-slate-500">Listos para vender</span>
                     </div>
 
-                    <div className="bg-slate-50 border border-slate-200/90 rounded-2xl p-2.5">
-                      <span className="text-[9px] text-slate-400 font-bold block uppercase">Proveedor:</span>
-                      <span className="text-xs font-black text-slate-900 block mt-0.5 capitalize">{tiendaSeleccionada}</span>
-                      <span className="text-[10px] text-emerald-600 font-semibold">Stock en Pucallpa</span>
+                    <div className="bg-slate-50 border border-slate-200/90 rounded-xl sm:rounded-2xl p-2 sm:p-2.5">
+                      <span className="text-[8px] sm:text-[9px] text-slate-400 font-bold block uppercase">Proveedor:</span>
+                      <span className="text-[11px] sm:text-xs font-black text-slate-900 block mt-0.5 capitalize">{tiendaSeleccionada}</span>
+                      <span className="hidden sm:block text-[10px] text-emerald-600 font-semibold">Stock en Pucallpa</span>
                     </div>
                   </div>
                 )}
 
-                {/* Botones de acción principales */}
-                <div className="flex flex-col gap-2.5 w-full mt-1">
+                {/* Botones de acción principales (lado a lado en móvil, apilados en PC) */}
+                <div className="grid grid-cols-2 sm:flex sm:flex-col gap-2 sm:gap-2.5 w-full mt-0.5">
                   {user && cuentaActiva ? (
                     <button
                       type="button"
                       onClick={() => setPestañaActiva('productos')}
-                      className="w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-emerald-600 via-emerald-600 to-teal-700 hover:from-emerald-700 hover:to-teal-800 text-white font-black text-sm shadow-md shadow-emerald-600/25 transition flex items-center justify-center gap-2 cursor-pointer active:scale-95 text-center"
+                      className="w-full py-2.5 sm:py-3.5 px-3 sm:px-6 rounded-xl sm:rounded-2xl bg-gradient-to-r from-emerald-600 via-emerald-600 to-teal-700 hover:from-emerald-700 hover:to-teal-800 text-white font-black text-xs sm:text-sm shadow-md shadow-emerald-600/25 transition flex items-center justify-center gap-1.5 sm:gap-2 cursor-pointer active:scale-95 text-center"
                     >
-                      <span className="material-symbols-outlined text-[20px]">loyalty</span>
-                      <span>Ver Productos de Afiliado →</span>
+                      <span className="material-symbols-outlined text-[17px] sm:text-[20px]">loyalty</span>
+                      <span className="sm:hidden">Productos →</span>
+                      <span className="hidden sm:inline">Ver Productos de Afiliado →</span>
                     </button>
                   ) : (
                     <button
@@ -1566,30 +1570,31 @@ function RevendedorPanelContent() {
                         if (!user) router.push('/login?redirect=/network');
                         else { setPasoRegistro('form'); setModalRegistro(true); }
                       }}
-                      className="w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-emerald-600 via-emerald-600 to-teal-700 hover:from-emerald-700 hover:to-teal-800 text-white font-black text-sm shadow-md shadow-emerald-600/25 transition flex items-center justify-center gap-2 cursor-pointer active:scale-95 text-center"
+                      className="w-full py-2.5 sm:py-3.5 px-3 sm:px-6 rounded-xl sm:rounded-2xl bg-gradient-to-r from-emerald-600 via-emerald-600 to-teal-700 hover:from-emerald-700 hover:to-teal-800 text-white font-black text-xs sm:text-sm shadow-md shadow-emerald-600/25 transition flex items-center justify-center gap-1.5 sm:gap-2 cursor-pointer active:scale-95 text-center"
                     >
-                      <span className="material-symbols-outlined text-[20px]">badge</span>
-                      <span>Activar Mi Cuenta Network →</span>
+                      <span className="material-symbols-outlined text-[17px] sm:text-[20px]">badge</span>
+                      <span className="sm:hidden">Activar →</span>
+                      <span className="hidden sm:inline">Activar Mi Cuenta Network →</span>
                     </button>
                   )}
 
-                  <a
-                    href="https://chat.whatsapp.com/ClozDTrFdhH8cqJPziBYKQ"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="w-full py-3 px-5 rounded-2xl bg-[#25D366]/15 hover:bg-[#25D366]/25 text-[#128C7E] font-black text-xs sm:text-sm border border-[#25D366]/30 transition flex items-center justify-center gap-2 cursor-pointer active:scale-95 text-center"
+                  <button
+                    type="button"
+                    onClick={() => setModalGrupoWsp(true)}
+                    className="w-full py-2.5 sm:py-3 px-3 sm:px-5 rounded-xl sm:rounded-2xl bg-[#25D366]/15 hover:bg-[#25D366]/25 text-[#128C7E] font-black text-xs sm:text-sm border border-[#25D366]/30 transition flex items-center justify-center gap-1.5 sm:gap-2 cursor-pointer active:scale-95 text-center"
                   >
                     <IconoWhatsApp className="w-4 h-4 shrink-0" />
-                    <span>Únete al Grupo WhatsApp</span>
-                  </a>
+                    <span className="sm:hidden">Grupo Wsp</span>
+                    <span className="hidden sm:inline">Únete al Grupo WhatsApp</span>
+                  </button>
                 </div>
 
-                <p className="text-[11px] text-slate-400 font-medium">
+                <p className="hidden sm:block text-[11px] text-slate-400 font-medium">
                   🔒 Sin costos ocultos · Cero inversión en mercadería · Pagos directos
                 </p>
 
-                {/* Tarjeta de Beneficios y Confianza */}
-                <div className="w-full bg-white rounded-3xl p-4 sm:p-5 border border-slate-200/80 shadow-2xs flex flex-col gap-2.5 mt-1">
+                {/* Tarjeta de Beneficios y Confianza (solo escritorio para ahorrar espacio en móvil) */}
+                <div className="hidden lg:flex w-full bg-white rounded-3xl p-4 sm:p-5 border border-slate-200/80 shadow-2xs flex-col gap-2.5 mt-1">
                   <div className="flex items-center gap-2 text-slate-900 font-extrabold text-xs">
                     <span className="w-6 h-6 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center">
                       <span className="material-symbols-outlined text-[15px]">verified</span>
