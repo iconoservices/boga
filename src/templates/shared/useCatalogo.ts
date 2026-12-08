@@ -14,6 +14,7 @@ import { claveLinea, nombreConPresentacion, type Presentacion } from '@/lib/pres
 import { useDetalleProducto } from './useDetalleProducto';
 import { hoyLima } from '@/lib/fechaLima';
 import { llevaIgv } from '@/lib/igv';
+import { leerAfiliadoRef } from '@/lib/pedidos';
 
 /** AAAA-MM-DD de dentro de N días (hora de Perú). Solo para las demos de plantilla. */
 const diaDentroDe = (dias: number) => {
@@ -100,48 +101,48 @@ export function useCatalogo(store: StoreConfig, initialProductId?: string) {
 
       const deLaBase: Producto[] = data
         ? data.map((p) => ({
-            id: String(p.id),
-            name: p.name,
-            desc: p.description || '',
-            price: Number(p.price) || 0,
-            priceAnterior: Number(p.price_anterior) > 0 ? Number(p.price_anterior) : undefined,
-            category: hrefDeCategoria(p.category),
-            image: p.image || store.heroImage,
-            images: Array.isArray(p.images) && p.images.length > 1 ? p.images : undefined,
-            extra: p.subcategory ? { area: String(p.subcategory) } : undefined,
-            presentaciones: Array.isArray(p.presentaciones) && p.presentaciones.length ? p.presentaciones : undefined,
-            esServicio: p.es_servicio === true,
-            agotado: p.status === 'Agotado' ? true : undefined,
-            reservable: reservaOn && esReservable(p) ? true : undefined,
-            sinPrecio: sinPrecioTodo || !(Number(p.price) > 0),
-            esCombo: p.es_combo === true,
-            preciosMoneda: p.preciosMoneda && Object.keys(p.preciosMoneda).length ? p.preciosMoneda : undefined,
-            creado: typeof p.created_at === 'string' ? p.created_at : undefined,
-            ofertaHasta: typeof p.oferta_hasta === 'string' ? p.oferta_hasta : undefined,
-            conIgv: llevaIgv(p.igv, store.igvIncluido),
-          }))
+          id: String(p.id),
+          name: p.name,
+          desc: p.description || '',
+          price: Number(p.price) || 0,
+          priceAnterior: Number(p.price_anterior) > 0 ? Number(p.price_anterior) : undefined,
+          category: hrefDeCategoria(p.category),
+          image: p.image || store.heroImage,
+          images: Array.isArray(p.images) && p.images.length > 1 ? p.images : undefined,
+          extra: p.subcategory ? { area: String(p.subcategory) } : undefined,
+          presentaciones: Array.isArray(p.presentaciones) && p.presentaciones.length ? p.presentaciones : undefined,
+          esServicio: p.es_servicio === true,
+          agotado: p.status === 'Agotado' ? true : undefined,
+          reservable: reservaOn && esReservable(p) ? true : undefined,
+          sinPrecio: sinPrecioTodo || !(Number(p.price) > 0),
+          esCombo: p.es_combo === true,
+          preciosMoneda: p.preciosMoneda && Object.keys(p.preciosMoneda).length ? p.preciosMoneda : undefined,
+          creado: typeof p.created_at === 'string' ? p.created_at : undefined,
+          ofertaHasta: typeof p.oferta_hasta === 'string' ? p.oferta_hasta : undefined,
+          conIgv: llevaIgv(p.igv, store.igvIncluido),
+        }))
         : [];
 
       // Los demo solo entran si la tienda esta vacia: si ya cargo lo suyo, el
       // cliente final no puede terminar pidiendo un plato que no existe.
       const demo: Producto[] = debeMostrarDemo({ showDemoProducts: demoPermitido }, deLaBase.length)
         ? getDemoProducts(store.template).map((p, i) => ({
-            id: `demo-${i}`,
-            name: p.name,
-            desc: p.description || '',
-            price: p.price,
-            category: hrefDeCategoria(p.category),
-            image: p.image,
-            extra: p.subcategory ? { area: String(p.subcategory) } : undefined,
-            presentaciones: p.presentaciones,
-            esServicio: p.esServicio,
-            esCombo: p.esCombo,
-            priceAnterior: p.priceAnterior,
-            preciosMoneda: p.preciosMoneda,
-            ofertaHasta: p.ofertaDias ? diaDentroDe(p.ofertaDias) : undefined,
-            sinPrecio: sinPrecioTodo || !(p.price > 0),
-            conIgv: llevaIgv(null, store.igvIncluido),
-          }))
+          id: `demo-${i}`,
+          name: p.name,
+          desc: p.description || '',
+          price: p.price,
+          category: hrefDeCategoria(p.category),
+          image: p.image,
+          extra: p.subcategory ? { area: String(p.subcategory) } : undefined,
+          presentaciones: p.presentaciones,
+          esServicio: p.esServicio,
+          esCombo: p.esCombo,
+          priceAnterior: p.priceAnterior,
+          preciosMoneda: p.preciosMoneda,
+          ofertaHasta: p.ofertaDias ? diaDentroDe(p.ofertaDias) : undefined,
+          sinPrecio: sinPrecioTodo || !(p.price > 0),
+          conIgv: llevaIgv(null, store.igvIncluido),
+        }))
         : [];
 
       setProducts([...deLaBase, ...demo]);
@@ -206,6 +207,7 @@ export function useCatalogo(store: StoreConfig, initialProductId?: string) {
       return;
     }
     try {
+      const afiliadoRef = leerAfiliadoRef(store.slug);
       const r = await fetch('/api/pagos/crear', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -213,6 +215,7 @@ export function useCatalogo(store: StoreConfig, initialProductId?: string) {
           store: store.slug,
           items: cartItems.map((l) => ({ id: l.producto.id, quantity: l.qty, pres: l.pres?.label })),
           cliente: { nombre: datos.nombre, telefono: datos.telefono, entrega: datos.entrega, direccion: datos.direccion },
+          ...(afiliadoRef ? { afiliadoRef } : {}),
         }),
       });
       const d = await r.json().catch(() => ({} as { ok?: boolean; codigo?: string; motivo?: string; producto?: string }));
@@ -226,9 +229,9 @@ export function useCatalogo(store: StoreConfig, initialProductId?: string) {
       }
       alert(
         d.motivo === 'agotado' ? `«${d.producto}» está agotado. Quítalo del carrito para continuar.`
-        : d.motivo === 'stock' ? `No hay stock suficiente de «${d.producto}».`
-        : d.motivo === 'limite' ? 'Demasiados intentos seguidos. Espera unos minutos.'
-        : 'No se pudo abrir el pago. Intenta de nuevo o confirma tu pedido por WhatsApp.'
+          : d.motivo === 'stock' ? `No hay stock suficiente de «${d.producto}».`
+            : d.motivo === 'limite' ? 'Demasiados intentos seguidos. Espera unos minutos.'
+              : 'No se pudo abrir el pago. Intenta de nuevo o confirma tu pedido por WhatsApp.'
       );
     } catch {
       alert('No se pudo abrir el pago. Revisa tu conexión e intenta de nuevo.');
@@ -262,25 +265,25 @@ export function useCatalogo(store: StoreConfig, initialProductId?: string) {
   // en construccion (mientras carga, `cargando` ya evita este filtro raro).
   const categoriasEfectivas: Categoria[] = categorias.length
     ? categorias
-        .filter((c) =>
-          cargando ||
-          products.some((p) => {
-            const pc = (p.category || '').toLowerCase().trim();
-            const ch = (c.href || '').toLowerCase().trim();
-            const cn = (c.name || '').toLowerCase().trim();
-            return pc === ch || pc === cn;
-          })
-        )
-        .map((c) => ({
-          id: c.href,
-          label: c.name,
-          // 'category' es el icono generico que se guardaba antes por defecto
-          // para toda categoria nueva; se recalcula para no dejarlo pegado.
-          icon: iconoDeCategoria(c.name, c.icon),
-        }))
+      .filter((c) =>
+        cargando ||
+        products.some((p) => {
+          const pc = (p.category || '').toLowerCase().trim();
+          const ch = (c.href || '').toLowerCase().trim();
+          const cn = (c.name || '').toLowerCase().trim();
+          return pc === ch || pc === cn;
+        })
+      )
+      .map((c) => ({
+        id: c.href,
+        label: c.name,
+        // 'category' es el icono generico que se guardaba antes por defecto
+        // para toda categoria nueva; se recalcula para no dejarlo pegado.
+        icon: iconoDeCategoria(c.name, c.icon),
+      }))
     : [...new Set(products.map((p) => p.category))]
-        .filter(Boolean)
-        .map((c) => ({ id: c, label: c.charAt(0).toUpperCase() + c.slice(1), icon: iconForCategory(c) }));
+      .filter(Boolean)
+      .map((c) => ({ id: c, label: c.charAt(0).toUpperCase() + c.slice(1), icon: iconForCategory(c) }));
 
   const combosYOfertas = useMemo(() => {
     return products.filter((p) => p.esCombo || (Boolean(p.priceAnterior) && p.priceAnterior! > p.price));
@@ -302,11 +305,11 @@ export function useCatalogo(store: StoreConfig, initialProductId?: string) {
     : activeCategory === '__combos__'
       ? combosYOfertas
       : products.filter((p) => {
-          const pc = (p.category || '').toLowerCase().trim();
-          const cat = categoriasEfectivas.find((c) => c.id === activeCategory);
-          if (!cat) return pc === activeCategory.toLowerCase().trim();
-          return pc === cat.id.toLowerCase().trim() || pc === cat.label.toLowerCase().trim();
-        });
+        const pc = (p.category || '').toLowerCase().trim();
+        const cat = categoriasEfectivas.find((c) => c.id === activeCategory);
+        if (!cat) return pc === activeCategory.toLowerCase().trim();
+        return pc === cat.id.toLowerCase().trim() || pc === cat.label.toLowerCase().trim();
+      });
 
   /** Categorias con una foto real del catalogo, para las tarjetas del inicio. */
   const categoriasConFoto = (limite = 3) =>

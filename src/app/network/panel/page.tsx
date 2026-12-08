@@ -767,9 +767,8 @@ function RevendedorPanelContent() {
   };
 
   const getLinkAfiliadoProducto = (prod: { id: string | number; store?: string }) => {
-    const storeSlug = prod.store || 'delva';
-    const refQuery = codigoAfiliado ? `?ref=${encodeURIComponent(codigoAfiliado)}` : '';
-    return `${origin}/${storeSlug}/producto/${prod.id}${refQuery}`;
+    const code = codigoAfiliado || 'boga';
+    return `${origin}/afiliado/${encodeURIComponent(code)}?p=${prod.id}`;
   };
 
   const copiarLinkProductoReferido = (prod: { id: string | number; store?: string }) => {
@@ -2017,13 +2016,34 @@ function RevendedorPanelContent() {
                           </button>
                         </div>
                       ) : (
-                        <div className="flex items-center justify-between gap-2 bg-sky-50/80 border border-sky-100 rounded-xl px-2.5 py-1.5">
-                          <span className="font-mono text-xs font-black text-sky-800 truncate">
-                            ?ref={codigoAfiliado || '...'}
-                          </span>
-                          <span className="text-[10px] font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full shrink-0">
-                            Activo
-                          </span>
+                        <div className="flex flex-col gap-1.5">
+                          <div className="flex items-center justify-between gap-2 bg-sky-50/80 border border-sky-100 rounded-xl px-2.5 py-1.5">
+                            <span className="font-mono text-xs font-black text-sky-800 truncate">
+                              /afiliado/{codigoAfiliado || '...'}
+                            </span>
+                            <span className="text-[10px] font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full shrink-0">
+                              Activo
+                            </span>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const url = `${origin}/afiliado/${encodeURIComponent(codigoAfiliado || 'boga')}`;
+                              if (typeof navigator !== 'undefined' && navigator.clipboard) {
+                                navigator.clipboard.writeText(url);
+                                setProdReferidoCopiadoId('__catalogo__');
+                                setTimeout(() => setProdReferidoCopiadoId(null), 2500);
+                              }
+                            }}
+                            className="w-full py-1.5 px-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-[11px] font-black flex items-center justify-center gap-1 cursor-pointer transition active:scale-95"
+                          >
+                            <span className="material-symbols-outlined text-[14px]">
+                              {prodReferidoCopiadoId === '__catalogo__' ? 'check_circle' : 'content_copy'}
+                            </span>
+                            <span>
+                              {prodReferidoCopiadoId === '__catalogo__' ? '¡Link de catálogo copiado!' : 'Copiar link de mi catálogo'}
+                            </span>
+                          </button>
                         </div>
                       )}
                     </div>

@@ -87,15 +87,40 @@ export async function POST(request: Request) {
   const entrega = cliente?.entrega === 'delivery' ? 'delivery' : 'recojo';
   const direccion = texto(cliente?.direccion, 200);
 
+  // Código de afiliado (?ref=...) si el cliente vino desde un enlace de Boga Network.
+  const refCrudo = texto((body as any)?.afiliadoRef, 24).toLowerCase();
+  const afiliadoRef = /^[a-z0-9-]{3,24}$/.test(refCrudo) ? refCrudo : null;
+  let tieneProductoAfiliado = false;
+  const comisionPorId = new Map<string, number>();
+  if (afiliadoRef && ids.length > 0) {
+    const { data: afData } = await db
+      .from('products')
+      .select('id,afiliado_activo,afiliado_comision')
+      .eq('store', slug)
+      .in('id', ids);
+    (afData ?? []).forEach((p: any) => {
+      if (p.afiliado_activo === true) {
+        tieneProductoAfiliado = true;
+        comisionPorId.set(String(p.id), Number(p.afiliado_comision) || 15);
+      }
+    });
+  }
+
   const fila = {
     store: slug,
     customer_name: texto(cliente?.nombre, 80) || 'Cliente de la carta',
     customer_phone: texto(cliente?.telefono, 30).replace(/\D/g, '') || null,
     customer_address: entrega === 'delivery' ? (direccion || 'Delivery (sin dirección)') : 'Recojo en tienda',
-    items: lineas.map(({ id, name, price, quantity }) => ({ id, name, price, quantity })),
+    items: lineas.map(({ id, name, price, quantity }) => ({
+      id,
+      name,
+      price,
+      quantity,
+      ...(comisionPorId.has(id) ? { afiliado_pct: comisionPorId.get(id) } : {}),
+    })),
     total_amount: total,
     status: 'Pendiente',
-    order_source: 'Carta',
+    order_source: afiliadoRef && tieneProductoAfiliado ? `Afiliado · ${afiliadoRef}` : 'Carta',
     pago_estado: 'pendiente',
   };
 
