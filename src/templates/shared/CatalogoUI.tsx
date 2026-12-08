@@ -3,8 +3,9 @@
 import IconoWhatsApp from './IconoWhatsApp';
 import { useCicloFotos } from './useCicloFotos';
 import React, { useEffect } from 'react';
-import Link from 'next/link';
 import { useOcultarAlScroll } from '@/lib/useOcultarAlScroll';
+import { useCustomerSession } from '@/context/CustomerSessionContext';
+import { useAuth } from '@/context/AuthContext';
 import { guardarCliente, leerCliente, normalizarCelular } from '@/lib/cliente';
 import type { StoreTheme } from '@/lib/templates.config';
 import { ahorroPorCantidad, type Presentacion } from '@/lib/presentaciones';
@@ -1416,6 +1417,9 @@ export function BottomNav({
   cartCount: number;
 }) {
   const oculto = useOcultarAlScroll();
+  const { cliente, setModalAbierto } = useCustomerSession();
+  const { user } = useAuth();
+  const avatarUrl = user?.user_metadata?.avatar_url || user?.user_metadata?.picture;
 
   useEffect(() => {
     window.dispatchEvent(new CustomEvent('boga:bottomnav', { detail: oculto ? 'hidden' : 'shown' }));
@@ -1438,7 +1442,7 @@ export function BottomNav({
         }}
       >
         <div
-          className="flex-1 flex items-center justify-around gap-1 overflow-x-auto hide-scrollbar pl-1 pr-1"
+          className="flex-1 flex items-center justify-around gap-1 overflow-x-auto hide-scrollbar px-1"
           style={{ scrollbarWidth: 'none' }}
         >
           {tabs.map((item) => {
@@ -1470,20 +1474,38 @@ export function BottomNav({
             );
           })}
         </div>
-
-        <Link
-          href="/admin"
-          aria-label="Ir a Admin"
-          className="shrink-0 min-w-[54px] flex flex-col items-center justify-center gap-0.5 pl-2.5 pr-3 py-1.5 border-l transition-transform duration-150 active:scale-90"
-          style={{
-            borderColor: `${t.outlineVariant}40`,
-            color: t.onSurfaceVariant,
-          }}
-        >
-          <span className="material-symbols-outlined text-[22px] leading-none">admin_panel_settings</span>
-          <span className="text-[10px] leading-none whitespace-nowrap font-medium">Admin</span>
-        </Link>
       </div>
+
+      {/* Botón circular compacto de Perfil (abre la hoja de cuenta, pedidos y acceso a Admin) */}
+      <button
+        type="button"
+        onClick={() => setModalAbierto(true)}
+        aria-label="Mi Perfil"
+        className={`shrink-0 w-11 h-11 rounded-full flex items-center justify-center overflow-hidden backdrop-blur-md shadow-[0_8px_28px_rgba(0,0,0,0.14)] transition-transform duration-150 active:scale-90 ${
+          oculto ? 'pointer-events-none' : 'pointer-events-auto'
+        }`}
+        style={{
+          background: `${t.surface}F2`,
+          border: `1px solid ${t.outlineVariant}55`,
+          color: user || cliente ? t.primary : t.onSurfaceVariant,
+        }}
+      >
+        {avatarUrl ? (
+          <img
+            src={avatarUrl}
+            alt="Perfil"
+            className="w-full h-full object-cover"
+            referrerPolicy="no-referrer"
+          />
+        ) : (
+          <span
+            className="material-symbols-outlined text-[22px]"
+            style={user || cliente ? { fontVariationSettings: "'FILL' 1" } : {}}
+          >
+            person
+          </span>
+        )}
+      </button>
     </nav>
   );
 }
