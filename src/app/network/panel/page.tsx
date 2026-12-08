@@ -56,6 +56,7 @@ function RevendedorPanelContent() {
   // Estado del panel (Pestañas limpias por tienda)
   const [pestañaActiva, setPestañaActiva] = useState<'inicio' | 'productos' | 'preview' | 'afiliados' | 'cuenta'>('inicio');
   const [modalAvisoAsesor, setModalAvisoAsesor] = useState(false);
+  const [modalGrupoWsp, setModalGrupoWsp] = useState(false);
   const [modalCrearTienda, setModalCrearTienda] = useState(false);
   const [nuevoNombreTienda, setNuevoNombreTienda] = useState('');
   const [guardandoTienda, setGuardandoTienda] = useState(false);
@@ -1224,31 +1225,32 @@ function RevendedorPanelContent() {
               <button
                 type="button"
                 onClick={() => setPestañaActiva('cuenta')}
-                className="h-8 sm:h-9 flex items-center gap-1 px-2.5 sm:px-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 text-xs font-black transition cursor-pointer shadow-2xs shrink-0 whitespace-nowrap"
+                className="h-8 sm:h-9 flex items-center gap-1.5 pl-1.5 pr-2.5 sm:pr-3 rounded-full bg-gradient-to-r from-emerald-50 to-teal-50 hover:from-emerald-100 hover:to-teal-100 border border-emerald-200/90 text-emerald-900 text-xs font-black transition cursor-pointer shadow-2xs shrink-0 whitespace-nowrap active:scale-95"
                 title="Ver mis ventas y dinero recaudado"
               >
-                <span className="material-symbols-outlined text-[15px] text-emerald-600">payments</span>
-                <span className="hidden sm:inline">Ganancias: </span>
+                <span className="w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-emerald-600 text-white flex items-center justify-center shrink-0 shadow-2xs">
+                  <span className="material-symbols-outlined text-[13px] sm:text-[14px]">account_balance_wallet</span>
+                </span>
+                <span className="hidden sm:inline text-emerald-700 font-bold">Ganancias:</span>
                 <span>S/ {resumenVentas.gananciasCobradas.toFixed(2)}</span>
                 {resumenVentas.pedidosPendientes > 0 && (
-                  <span className="bg-amber-500 text-white text-[9px] px-1.5 py-0.5 rounded-full font-bold ml-0.5">
+                  <span className="bg-amber-500 text-white text-[9px] px-1.5 py-0.5 rounded-full font-black animate-pulse">
                     {resumenVentas.pedidosPendientes}
                   </span>
                 )}
               </button>
             )}
 
-            {/* Botón WhatsApp Oficial */}
-            <a
-              href="https://chat.whatsapp.com/ClozDTrFdhH8cqJPziBYKQ"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="h-8 w-8 sm:w-auto sm:h-9 inline-flex items-center justify-center gap-1.5 bg-[#25D366]/15 hover:bg-[#25D366]/25 text-[#128C7E] font-bold text-xs sm:px-3 rounded-xl border border-[#25D366]/30 transition shrink-0"
+            {/* Botón WhatsApp Oficial (abre tarjetita de invitación) */}
+            <button
+              type="button"
+              onClick={() => setModalGrupoWsp(true)}
+              className="h-8 w-8 sm:w-auto sm:h-9 inline-flex items-center justify-center gap-1.5 bg-[#25D366]/15 hover:bg-[#25D366]/25 text-[#128C7E] font-bold text-xs sm:px-3 rounded-full border border-[#25D366]/30 transition shrink-0 cursor-pointer active:scale-95"
               title="Unirte al grupo oficial de WhatsApp"
             >
               <IconoWhatsApp className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
               <span className="hidden md:inline">Grupo WhatsApp</span>
-            </a>
+            </button>
 
             {/* Ingresar / Registrarse (solo si no hay sesión) */}
             {authLoading ? (
@@ -3373,6 +3375,65 @@ function RevendedorPanelContent() {
         )}
       </main>
       </div>
+
+      {/* ── Ventana Flotante: Tarjeta de Invitación al Grupo Oficial de WhatsApp ── */}
+      {modalGrupoWsp && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in"
+          onClick={() => setModalGrupoWsp(false)}
+        >
+          <div
+            className="bg-white rounded-3xl p-6 sm:p-7 max-w-sm w-full shadow-2xl relative border border-slate-100 flex flex-col text-slate-900 animate-in zoom-in-95"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              type="button"
+              onClick={() => setModalGrupoWsp(false)}
+              aria-label="Cerrar"
+              className="absolute top-4 right-4 text-slate-400 hover:text-slate-600 cursor-pointer"
+            >
+              <span className="material-symbols-outlined">close</span>
+            </button>
+
+            <div className="w-14 h-14 rounded-2xl bg-[#25D366]/15 text-[#128C7E] flex items-center justify-center mb-4">
+              <IconoWhatsApp className="w-8 h-8" />
+            </div>
+
+            <span className="inline-block w-fit bg-[#25D366]/15 text-[#128C7E] text-[10px] font-black px-2.5 py-0.5 rounded-full uppercase tracking-wider mb-2">
+              Comunidad Oficial
+            </span>
+
+            <h3 className="text-lg font-black text-slate-900 tracking-tight">
+              Únete al Grupo de WhatsApp
+            </h3>
+
+            <p className="text-xs text-slate-600 mt-2 leading-relaxed">
+              Conéctate con el equipo de <b>Boga Network</b> y otros emprendedores para recibir avisos de stock en Pucallpa, productos con mejores comisiones y soporte directo.
+            </p>
+
+            <div className="mt-5 flex flex-col gap-2">
+              <a
+                href="https://chat.whatsapp.com/ClozDTrFdhH8cqJPziBYKQ"
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => setModalGrupoWsp(false)}
+                className="w-full py-3 px-4 rounded-xl bg-[#25D366] hover:bg-[#20ba5a] text-white font-black text-xs shadow-md transition flex items-center justify-center gap-2 cursor-pointer active:scale-95"
+              >
+                <IconoWhatsApp className="w-4 h-4 text-white" />
+                <span>Ir al Grupo de WhatsApp →</span>
+              </a>
+
+              <button
+                type="button"
+                onClick={() => setModalGrupoWsp(false)}
+                className="w-full py-2.5 px-4 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-600 font-bold text-xs transition cursor-pointer"
+              >
+                Ahora no
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* ── Ventana Flotante: Aviso al Asesor ── */}
       {modalAvisoAsesor && (
