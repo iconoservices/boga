@@ -916,7 +916,7 @@ export function CartPanel({
   ].filter(Boolean) as string[];
 
   return (
-    <div className={`animate-fade-in px-5 ${cartItems.length === 0 ? 'py-8' : 'py-5'} max-w-[600px] mx-auto text-center space-y-6`}>
+    <div className={`animate-fade-in ${cartItems.length === 0 ? 'px-5 py-8 max-w-[600px] mx-auto text-center space-y-6' : 'px-4 py-4 md:max-w-[680px] md:mx-auto text-center space-y-5'}`}>
       {/* El círculo grande solo acompaña al carrito vacío: con productos ocupaba el primer pantallazo sin aportar nada. */}
       {cartItems.length === 0 && (
         <div
@@ -944,10 +944,7 @@ export function CartPanel({
           </button>
         </div>
       ) : (
-        <div
-          className="space-y-5 text-left p-6 rounded-3xl border shadow-sm"
-          style={{ background: t.surface, borderColor: `${t.outlineVariant}40` }}
-        >
+        <div className="space-y-5 text-left">
           <h3
             className="font-black text-xl uppercase italic border-b pb-3"
             style={{ color: t.primary, borderColor: `${t.outlineVariant}60` }}

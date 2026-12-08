@@ -5,6 +5,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { useRouter, usePathname } from 'next/navigation';
 import { RUTA_DE_TAB, TAB_DE_RUTA } from '@/lib/adminRutas';
+import { useOcultarAlScroll } from '@/lib/useOcultarAlScroll';
 import { supabase } from '@/lib/supabase';
 import { type StoreConfig } from '@/lib/stores.config';
 import { jsPDF } from 'jspdf';
@@ -465,6 +466,8 @@ function AdminDashboard({ user }: { user: User }) {
   const esAcademia = stores[focusedStore]?.template === 'academia';
   // Categorías ya no tiene pestaña propia: se abre desde Productos (y desde el Inicio), y mientras tanto Productos queda resaltado.
   const navActivo = activeTab === 'categories' ? 'products' : activeTab;
+  const ocultoScroll = useOcultarAlScroll();
+  const esconderNavMovil = ocultoScroll && !isMobileMenuOpen;
   // Pestañitas arriba de Productos / Categorías / Afiliados: son la misma sección de catálogo.
   const pestanasCatalogo = (
     <div className="flex gap-2 mb-4 overflow-x-auto pb-1 [scrollbar-width:none]">
@@ -6687,30 +6690,81 @@ function AdminDashboard({ user }: { user: User }) {
         </div>
       )}
 
-      {/* Mobile Bottom Navigation — en todas las pantallas, Inicio incluido (antes se ocultaba ahí porque el Inicio era
-          un menú de tarjetas; ahora es un panel de trabajo y la barra tiene que estar a mano). */}
-      <div className="md:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-gray-100 px-2 py-3 flex justify-around items-center z-50 rounded-t-2xl shadow-[0_-4px_20px_-10px_rgba(0,0,0,0.1)]">
-        {navTabs.filter(t => t.inBottomBar).map(t => (
-          <button
-            key={t.id}
-            onClick={() => setActiveTab(t.id)}
-            className={`relative flex flex-col items-center gap-1 w-16 py-2 rounded-[20px] transition-all ${navActivo === t.id ? 'bg-[var(--tienda-color)] text-white' : 'text-gray-500 hover:bg-gray-50'}`}
-          >
-            {t.id === 'orders' && pedidosPendientes > 0 && (
-              <span className="absolute top-0.5 right-2 min-w-[18px] h-[18px] px-1 rounded-full bg-orange-500 text-white text-[10px] font-black flex items-center justify-center">{pedidosPendientes}</span>
-            )}
-            <span className="material-symbols-outlined text-[22px]">{t.icon}</span>
-            <span className="text-[10px] font-bold">{t.id === 'pos' ? 'Vender' : t.id === 'products' && esEmpresa ? 'Servicios' : t.id === 'products' && esAcademia ? 'Grupos' : t.label}</span>
-          </button>
-        ))}
-        <button
-          onClick={() => setIsMobileMenuOpen(true)}
-          className="flex flex-col items-center gap-1 w-16 py-2 transition-all text-gray-500 hover:bg-gray-50 rounded-[20px]"
+      {/* Mobile Bottom Navigation — estilo pastilla flotante BogaHub */}
+      <nav
+        aria-label="Navegación de administración"
+        className={`md:hidden fixed inset-x-3 bottom-[max(20px,calc(env(safe-area-inset-bottom)+12px))] z-50 flex items-center justify-center gap-2 pointer-events-none transition-all duration-300 ease-out ${
+          esconderNavMovil ? 'translate-y-[calc(100%+36px)] opacity-0' : 'translate-y-0 opacity-100'
+        }`}
+      >
+        <div
+          className={`flex items-stretch flex-1 min-w-0 max-w-[380px] rounded-full overflow-hidden bg-white/95 backdrop-blur-md border border-gray-200/80 shadow-[0_8px_28px_rgba(0,0,0,0.14)] p-1.5 ${
+            esconderNavMovil ? 'pointer-events-none' : 'pointer-events-auto'
+          }`}
         >
-          <span className="material-symbols-outlined text-[22px]">apps</span>
-          <span className="text-[10px] font-bold">Más</span>
-        </button>
-      </div>
+          <div
+            className="flex-1 flex items-center justify-around gap-1 overflow-x-auto hide-scrollbar pl-1 pr-1"
+            style={{ scrollbarWidth: 'none' }}
+          >
+            {navTabs.filter(t => t.inBottomBar).map(t => {
+              const isActive = navActivo === t.id;
+              return (
+                <button
+                  key={t.id}
+                  type="button"
+                  onClick={() => setActiveTab(t.id)}
+                  className={`relative flex-1 min-w-[54px] flex flex-col items-center justify-center rounded-full px-2 py-1.5 transition-transform duration-150 active:scale-90 ${
+                    isActive
+                      ? 'bg-[var(--tienda-color)]/15 text-[var(--tienda-color)]'
+                      : 'text-gray-500 hover:bg-gray-100/70'
+                  }`}
+                >
+                  {t.id === 'orders' && pedidosPendientes > 0 && (
+                    <span className="absolute top-0.5 right-[18%] min-w-4 h-4 px-1 rounded-full bg-orange-500 text-white text-[9px] font-black flex items-center justify-center">
+                      {pedidosPendientes}
+                    </span>
+                  )}
+                  <span
+                    className="material-symbols-outlined text-[22px] leading-none"
+                    style={isActive ? { fontVariationSettings: "'FILL' 1" } : {}}
+                  >
+                    {t.icon}
+                  </span>
+                  <span className={`text-[10px] mt-0.5 leading-none whitespace-nowrap ${isActive ? 'font-bold' : 'font-medium'}`}>
+                    {t.id === 'pos' ? 'Vender' : t.id === 'products' && esEmpresa ? 'Servicios' : t.id === 'products' && esAcademia ? 'Grupos' : t.label}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setIsMobileMenuOpen(true)}
+            aria-label="Ver todas las secciones"
+            className="shrink-0 min-w-[52px] flex flex-col items-center justify-center gap-0.5 pl-2.5 pr-3 py-1.5 border-l border-gray-200/80 text-gray-500 active:scale-90 transition-transform"
+          >
+            <span className="material-symbols-outlined text-[22px] leading-none">apps</span>
+            <span className="text-[10px] leading-none whitespace-nowrap font-medium">Más</span>
+          </button>
+        </div>
+
+        {inicioUrl && (
+          <a
+            href={inicioUrl}
+            aria-label={esEmpresa ? 'Volver a mi página' : 'Volver a mi tienda'}
+            className={`shrink-0 w-11 h-11 rounded-full flex items-center justify-center overflow-hidden bg-white/95 backdrop-blur-md border border-gray-200/80 shadow-[0_8px_28px_rgba(0,0,0,0.14)] text-[var(--tienda-color)] transition-transform duration-150 active:scale-90 ${
+              esconderNavMovil ? 'pointer-events-none' : 'pointer-events-auto'
+            }`}
+          >
+            {inicioStore?.logoImage ? (
+              <img src={inicioStore.logoImage} alt={inicioStore.name} className="w-full h-full object-cover" />
+            ) : (
+              <span className="material-symbols-outlined text-[22px]">storefront</span>
+            )}
+          </a>
+        )}
+      </nav>
 
 
       {isHistorialOpen && (
