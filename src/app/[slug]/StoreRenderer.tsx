@@ -78,6 +78,17 @@ export default function StoreRenderer({ store: initialStore, initialProductId, i
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // Capturar código de afiliado (?ref=...) cuando un cliente llega desde un enlace de Boga Network
+  useEffect(() => {
+    if (typeof window === 'undefined' || store.demoDePlantilla) return;
+    try {
+      const ref = new URLSearchParams(window.location.search).get('ref')?.trim();
+      if (ref && ref !== 'menu' && ref !== 'consola') {
+        localStorage.setItem('boga_afiliado_ref', JSON.stringify({ code: ref, store: store.slug, ts: Date.now() }));
+      }
+    } catch {}
+  }, [store.slug, store.demoDePlantilla]);
+
   // Asegurar que dentro de una tienda o preview no se muestre el marco/chat de BogaHub
   useLayoutEffect(() => {
     document.documentElement.dataset.tienda = '1';

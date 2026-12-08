@@ -132,6 +132,12 @@ function RevendedorPanelContent() {
   const [mostrarInfoAfiliado, setMostrarInfoAfiliado] = useState(false);
   const [mostrarTipFlotante, setMostrarTipFlotante] = useState(true);
 
+  // Código de afiliado personalizado por perfil (ej. "tiri-4a2b" o personalizado)
+  const [codigoAfiliado, setCodigoAfiliado] = useState('');
+  const [editandoCodigoAfiliado, setEditandoCodigoAfiliado] = useState(false);
+  const [codigoAfiliadoInput, setCodigoAfiliadoInput] = useState('');
+  const [guardandoCodigoAfiliado, setGuardandoCodigoAfiliado] = useState(false);
+
   // Link público y slug de la tienda
   const slugTienda = (nombreTienda || 'tienda')
     .toLowerCase()
@@ -689,11 +695,88 @@ function RevendedorPanelContent() {
     });
   }, [productosConBono, busquedaReferidos, filtroCatReferidos]);
 
-  const copiarLinkProductoReferido = (prodId: string | number) => {
-    const link = `${origin}/${slugTienda}/producto/${prodId}`;
+  // Inicializar código de afiliado único por perfil
+  useEffect(() => {
+    if (authLoading) return;
+    const limpiar = (val: string) =>
+      val
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^a-z0-9-]+/g, '-')
+        .replace(/^-+|-+$/g, '')
+        .slice(0, 24);
+
+    const metaCode = typeof user?.user_metadata?.boga_ref_code === 'string'
+      ? limpiar(user.user_metadata.boga_ref_code)
+      : '';
+    const lsKey = user ? `boga_network_ref_code_${user.id}` : 'boga_network_ref_code';
+    const lsCode = typeof window !== 'undefined' ? limpiar(localStorage.getItem(lsKey) || '') : '';
+
+    if (metaCode && metaCode.length >= 3) {
+      setCodigoAfiliado(metaCode);
+      setCodigoAfiliadoInput(metaCode);
+      if (typeof window !== 'undefined') localStorage.setItem(lsKey, metaCode);
+      return;
+    }
+
+    if (lsCode && lsCode.length >= 3) {
+      setCodigoAfiliado(lsCode);
+      setCodigoAfiliadoInput(lsCode);
+      return;
+    }
+
+    const baseRaw = nombre || user?.user_metadata?.full_name || user?.user_metadata?.name || user?.email?.split('@')[0] || 'boga';
+    const baseSlug = limpiar(baseRaw).split('-')[0] || 'boga';
+    const sufijo = user?.id ? user.id.replace(/[^a-z0-9]/gi, '').slice(0, 4).toLowerCase() : 'net';
+    const generado = `${baseSlug}-${sufijo}`;
+    setCodigoAfiliado(generado);
+    setCodigoAfiliadoInput(generado);
+    if (typeof window !== 'undefined') localStorage.setItem(lsKey, generado);
+  }, [authLoading, user, nombre]);
+
+  const guardarCodigoAfiliado = async () => {
+    const limpio = codigoAfiliadoInput
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/[^a-z0-9-]+/g, '-')
+      .replace(/^-+|-+$/g, '')
+      .slice(0, 24);
+
+    if (limpio.length < 3) {
+      alert('Tu código de afiliado debe tener al menos 3 caracteres (letras o números).');
+      return;
+    }
+
+    setGuardandoCodigoAfiliado(true);
+    try {
+      const lsKey = user ? `boga_network_ref_code_${user.id}` : 'boga_network_ref_code';
+      if (typeof window !== 'undefined') localStorage.setItem(lsKey, limpio);
+      if (user) {
+        await supabase.auth.updateUser({ data: { boga_ref_code: limpio } });
+      }
+      setCodigoAfiliado(limpio);
+      setCodigoAfiliadoInput(limpio);
+      setEditandoCodigoAfiliado(false);
+    } catch (err) {
+      console.error('Error guardando código de afiliado:', err);
+    } finally {
+      setGuardandoCodigoAfiliado(false);
+    }
+  };
+
+  const getLinkAfiliadoProducto = (prod: { id: string | number; store?: string }) => {
+    const storeSlug = prod.store || 'delva';
+    const refQuery = codigoAfiliado ? `?ref=${encodeURIComponent(codigoAfiliado)}` : '';
+    return `${origin}/${storeSlug}/producto/${prod.id}${refQuery}`;
+  };
+
+  const copiarLinkProductoReferido = (prod: { id: string | number; store?: string }) => {
+    const link = getLinkAfiliadoProducto(prod);
     if (typeof navigator !== 'undefined' && navigator.clipboard) {
       navigator.clipboard.writeText(link);
-      setProdReferidoCopiadoId(prodId);
+      setProdReferidoCopiadoId(prod.id);
       setTimeout(() => setProdReferidoCopiadoId(null), 2500);
     }
   };
@@ -1883,6 +1966,69 @@ function RevendedorPanelContent() {
                     </div>
                   </div>
 
+                  {/* Código Personalizado de Afiliado */}
+                  {cuentaActiva && (
+                    <div className="bg-white rounded-2xl border border-sky-200/90 p-3 shadow-xs flex flex-col gap-2">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-[10px] font-extrabold text-slate-500 uppercase tracking-wider flex items-center gap-1">
+                          <span className="material-symbols-outlined text-[14px] text-sky-600">badge</span>
+                          Tu Código de Afiliado
+                        </span>
+                        {!editandoCodigoAfiliado && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setCodigoAfiliadoInput(codigoAfiliado);
+                              setEditandoCodigoAfiliado(true);
+                            }}
+                            className="text-[11px] font-bold text-sky-700 hover:text-sky-900 cursor-pointer flex items-center gap-0.5"
+                          >
+                            <span className="material-symbols-outlined text-[13px]">edit</span>
+                            <span>Personalizar</span>
+                          </button>
+                        )}
+                      </div>
+
+                      {editandoCodigoAfiliado ? (
+                        <div className="flex items-center gap-1.5">
+                          <input
+                            type="text"
+                            value={codigoAfiliadoInput}
+                            onChange={(e) => setCodigoAfiliadoInput(e.target.value)}
+                            placeholder="ej. tiri-vip"
+                            maxLength={24}
+                            className="flex-1 min-w-0 px-2.5 py-1.5 rounded-xl border border-sky-300 text-xs font-mono font-bold text-slate-900 focus:outline-hidden focus:border-sky-500 bg-sky-50/40"
+                          />
+                          <button
+                            type="button"
+                            disabled={guardandoCodigoAfiliado}
+                            onClick={guardarCodigoAfiliado}
+                            className="px-2.5 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-black cursor-pointer shrink-0 disabled:opacity-50"
+                          >
+                            {guardandoCodigoAfiliado ? '...' : 'Guardar'}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setEditandoCodigoAfiliado(false)}
+                            className="p-1.5 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 cursor-pointer shrink-0"
+                            aria-label="Cancelar"
+                          >
+                            <span className="material-symbols-outlined text-[15px]">close</span>
+                          </button>
+                        </div>
+                      ) : (
+                        <div className="flex items-center justify-between gap-2 bg-sky-50/80 border border-sky-100 rounded-xl px-2.5 py-1.5">
+                          <span className="font-mono text-xs font-black text-sky-800 truncate">
+                            ?ref={codigoAfiliado || '...'}
+                          </span>
+                          <span className="text-[10px] font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full shrink-0">
+                            Activo
+                          </span>
+                        </div>
+                      )}
+                    </div>
+                  )}
+
                   {/* Buscador */}
                   <div className="bg-white rounded-2xl border border-slate-200 p-3 shadow-xs">
                     <div className="relative">
@@ -2029,8 +2175,7 @@ function RevendedorPanelContent() {
                       {productosReferidosFiltrados.map((prod) => {
                         const precioCliente = calcularPrecio(prod.price, prod.id);
                         const ganancia = calcularGanancia(prod.price, prod.id);
-                        const storeSlug = prod.store || slugTienda;
-                        const linkProd = `${origin}/${storeSlug}/producto/${prod.id}`;
+                        const linkProd = getLinkAfiliadoProducto(prod);
                         const esCopiado = prodReferidoCopiadoId === prod.id;
                         const textoWsp = `¡Hola! Te recomiendo este producto en Pucallpa con entrega inmediata:\n\n*${prod.name}*\n💰 Precio: S/ ${precioCliente}\n\n👉 Pídelo directo aquí:\n${linkProd}`;
 
@@ -2139,7 +2284,7 @@ function RevendedorPanelContent() {
                                   <div className="grid grid-cols-2 gap-1.5 sm:gap-2">
                                     <button
                                       type="button"
-                                      onClick={() => copiarLinkProductoReferido(prod.id)}
+                                      onClick={() => copiarLinkProductoReferido(prod)}
                                       className={`w-full py-1.5 sm:py-2 px-1.5 sm:px-2.5 rounded-lg sm:rounded-xl font-black text-[10px] sm:text-xs transition flex items-center justify-center gap-1 sm:gap-1.5 cursor-pointer shadow-2xs active:scale-95 ${esCopiado
                                         ? 'bg-emerald-600 text-white'
                                         : 'bg-sky-600 hover:bg-sky-700 text-white'
@@ -3990,8 +4135,7 @@ function RevendedorPanelContent() {
                                   {productosReferidosFiltrados.map((prod) => {
                                     const precioCliente = calcularPrecio(prod.price, prod.id);
                                     const ganancia = calcularGanancia(prod.price, prod.id);
-                                    const storeSlug = prod.store || slugTienda;
-                                    const linkProd = `${origin}/${storeSlug}/producto/${prod.id}`;
+                                    const linkProd = getLinkAfiliadoProducto(prod);
                                     const esCopiado = prodReferidoCopiadoId === prod.id;
                                     const textoWsp = `¡Hola! Te recomiendo este producto en Pucallpa con entrega inmediata:\n\n*${prod.name}*\n💰 Precio: S/ ${precioCliente}\n\n👉 Pídelo directo aquí:\n${linkProd}`;
 
@@ -4075,7 +4219,7 @@ function RevendedorPanelContent() {
                                           <div className="grid grid-cols-2 gap-2">
                                             <button
                                               type="button"
-                                              onClick={() => copiarLinkProductoReferido(prod.id)}
+                                              onClick={() => copiarLinkProductoReferido(prod)}
                                               className={`w-full py-1.5 px-2 rounded-lg font-black text-xs transition flex items-center justify-center gap-1 cursor-pointer shadow-2xs active:scale-95 ${esCopiado
                                                 ? 'bg-emerald-600 text-white'
                                                 : 'bg-sky-600 hover:bg-sky-700 text-white'
