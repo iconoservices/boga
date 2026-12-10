@@ -8,6 +8,7 @@ import type { StoreConfig } from '@/lib/stores.config';
 
 interface StoreFloatingActionsProps {
   store: Pick<StoreConfig, 'slug' | 'name' | 'tagline' | 'theme' | 'pushActivo' | 'latitud' | 'longitud' | 'mostrarUbicacion' | 'appPropia'>;
+  variant?: 'flotante' | 'encabezado';
 }
 
 /**
@@ -27,7 +28,7 @@ interface StoreFloatingActionsProps {
  * ser `relative`), asi que se va con el banner al hacer scroll en vez de
  * quedar flotando encima de toda la pagina.
  */
-export default function StoreFloatingActions({ store }: StoreFloatingActionsProps) {
+export default function StoreFloatingActions({ store, variant = 'flotante' }: StoreFloatingActionsProps) {
   const [deferredPrompt, setDeferredPrompt] = useState<any>(null);
   // null = todavía no se sabe: el botón no se dibuja hasta comprobarlo (evita el parpadeo)
   const [isInstalled, setIsInstalled] = useState<boolean | null>(null);
@@ -157,15 +158,22 @@ export default function StoreFloatingActions({ store }: StoreFloatingActionsProp
   // navegador integrado de otras apps lo tienen ABAJO. La guía apunta al lado que corresponde.
   const compartirArriba = typeof navigator !== 'undefined' && /CriOS|FxiOS/i.test(navigator.userAgent);
 
+  const enEncabezado = variant === 'encabezado';
+  const btnSize = enEncabezado ? 'w-9 h-9' : 'w-10 h-10';
+
   return (
-    <div className="absolute top-3 right-3 z-30 flex flex-col gap-2">
+    <div className={enEncabezado ? 'flex items-center gap-1.5' : 'absolute top-3 right-3 z-30 flex flex-col gap-2'}>
       <button
         onClick={compartir}
-        className="w-10 h-10 rounded-full flex items-center justify-center bg-white/90 backdrop-blur-md border border-black/10 shadow-lg active:scale-90 hover:bg-white transition-all text-neutral-800 cursor-pointer"
+        className={`${btnSize} rounded-full flex items-center justify-center active:scale-90 transition-all cursor-pointer ${
+          enEncabezado
+            ? 'border border-white/20 text-white hover:bg-white/10'
+            : 'bg-white/90 backdrop-blur-md border border-black/10 shadow-lg hover:bg-white text-neutral-800'
+        }`}
         aria-label="Compartir"
         title="Compartir"
       >
-        <span className="material-symbols-outlined text-[20px] text-neutral-800">share</span>
+        <span className={`material-symbols-outlined ${enEncabezado ? 'text-[18px] text-white' : 'text-[20px] text-neutral-800'}`}>share</span>
       </button>
       {store.pushActivo && <StorePushBell slug={store.slug} nombre={store.name} color={t.primary} />}
       {store.mostrarUbicacion && store.latitud != null && store.longitud != null && (
@@ -173,24 +181,36 @@ export default function StoreFloatingActions({ store }: StoreFloatingActionsProp
           href={`https://www.google.com/maps/dir/?api=1&destination=${store.latitud},${store.longitud}`}
           target="_blank"
           rel="noopener noreferrer"
-          className="w-10 h-10 rounded-full flex items-center justify-center bg-white/40 backdrop-blur-md border border-white/50 shadow-lg active:scale-90 hover:bg-white/60 transition-all"
-          style={{ color: t.primary }}
+          className={`${btnSize} rounded-full flex items-center justify-center active:scale-90 transition-all ${
+            enEncabezado
+              ? 'border border-white/20 text-white hover:bg-white/10'
+              : 'bg-white/40 backdrop-blur-md border border-white/50 shadow-lg hover:bg-white/60'
+          }`}
+          style={enEncabezado ? undefined : { color: t.primary }}
           aria-label="Cómo llegar"
           title="Cómo llegar"
         >
-          <span className="material-symbols-outlined text-[20px]">directions</span>
+          <span className="material-symbols-outlined text-[19px]">directions</span>
         </a>
       )}
       {isInstalled === false && (
         <button
           onClick={instalar}
-          className="relative w-10 h-10 rounded-full flex items-center justify-center border border-white/60 shadow-lg active:scale-90 hover:brightness-110 transition-all"
-          style={{ backgroundColor: t.primary, color: '#fff' }}
+          className={`relative ${btnSize} rounded-full flex items-center justify-center active:scale-90 transition-all ${
+            enEncabezado
+              ? 'border border-white/30 bg-white/15 text-white hover:bg-white/25'
+              : 'border border-white/60 shadow-lg hover:brightness-110'
+          }`}
+          style={enEncabezado ? undefined : { backgroundColor: t.primary, color: '#fff' }}
           aria-label={store.appPropia ? 'Instalar aplicación' : 'Instalar BogaHub'}
           title={store.appPropia ? 'Instalar app' : 'Instalar BogaHub'}
         >
-          <span className="absolute inset-0 rounded-full animate-ping opacity-30" style={{ backgroundColor: t.primary }} aria-hidden />
-          <span className="material-symbols-outlined relative text-[22px]">download</span>
+          <span
+            className="absolute inset-0 rounded-full animate-ping opacity-30"
+            style={{ backgroundColor: enEncabezado ? '#ffffff' : t.primary }}
+            aria-hidden
+          />
+          <span className={`material-symbols-outlined relative ${enEncabezado ? 'text-[19px]' : 'text-[22px]'}`}>download</span>
         </button>
       )}
       {guiaIOS && typeof document !== 'undefined' && createPortal(

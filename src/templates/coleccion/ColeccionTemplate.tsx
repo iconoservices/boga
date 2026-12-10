@@ -150,8 +150,11 @@ export default function ColeccionTemplate({ store, initialProductId, initialTab 
     const esConsulta = soloConsulta(p);
 
     return (
-      <li key={p.id} className="flex flex-col h-full">
-        {/* Imagen en escenario estudio */}
+      <li
+        key={p.id}
+        className="flex flex-col h-full rounded-2xl bg-white border border-black/[0.06] shadow-[0_2px_12px_rgba(0,0,0,0.03)] overflow-hidden transition-shadow hover:shadow-[0_6px_20px_rgba(0,0,0,0.07)]"
+      >
+        {/* Imagen del producto */}
         <div
           role="button"
           tabIndex={0}
@@ -162,21 +165,16 @@ export default function ColeccionTemplate({ store, initialProductId, initialTab 
               c.abrirProducto(p);
             }
           }}
-          className="group relative w-full aspect-[4/3] rounded-[14px] overflow-hidden grid place-items-center p-3 sm:p-5 cursor-pointer text-left transition-transform duration-200 focus-visible:outline-2 focus-visible:outline-offset-2"
+          className="group relative w-full aspect-square overflow-hidden cursor-pointer text-left focus-visible:outline-2 focus-visible:outline-offset-2"
           style={{
-            background: escenario,
-            isolation: 'isolate',
+            background: '#f6f7f8',
             outlineColor: petroleo,
           }}
         >
-          <div
-            className="absolute inset-0 pointer-events-none -z-10"
-            style={{ background: 'radial-gradient(70% 60% at 50% 40%, #fbfbfa, transparent 75%)' }}
-          />
           <FotoCiclica
             fotos={p.images && p.images.length > 0 ? p.images : [p.image]}
             alt={p.name}
-            className={`w-full h-full object-contain mix-blend-multiply transition-transform duration-500 ease-out group-hover:scale-105 ${agotado && !reservable ? 'opacity-45 grayscale' : ''}`}
+            className={`w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-105 ${agotado && !reservable ? 'opacity-45 grayscale' : ''}`}
           />
 
           {/* Etiqueta superior izquierda (Nuevo / -XX% / Agotado / Reserva) */}
@@ -214,40 +212,32 @@ export default function ColeccionTemplate({ store, initialProductId, initialTab 
           <div className="absolute top-2 right-2 z-10">
             <BotonFavorito producto={p} />
           </div>
-
-          {/* Ver detalle (hover escritorio) */}
-          <span
-            className="hidden sm:inline-flex absolute left-3 bottom-3 px-3 py-1 rounded-full text-[12px] font-medium bg-white/95 shadow-sm opacity-0 translate-y-1 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-200"
-            style={{ color: petroleo }}
-          >
-            Ver detalle
-          </span>
         </div>
 
-        {/* Info del producto */}
-        <div
-          onClick={() => c.abrirProducto(p)}
-          className="pt-3 flex-1 flex flex-col cursor-pointer"
-        >
-          <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-0.5 sm:gap-3">
+        {/* Info + botón */}
+        <div className="p-3 sm:p-3.5 flex-1 flex flex-col">
+          <div
+            onClick={() => c.abrirProducto(p)}
+            className="flex-1 flex flex-col cursor-pointer"
+          >
+            <span className="text-[11px] uppercase tracking-wider truncate" style={{ color: tintaSuave }}>
+              {nombreCategoriaDe(p)}
+            </span>
             <h3
-              className="text-[15px] sm:text-[17px] font-medium leading-snug tracking-[-0.01em] line-clamp-2"
+              className="mt-0.5 text-[14.5px] sm:text-[15.5px] font-medium leading-snug tracking-[-0.01em] line-clamp-2"
               style={{ color: tinta }}
             >
               {p.name}
             </h3>
-            <div className="hidden sm:block text-right shrink-0">
+
+            <div className="mt-1.5 flex items-baseline gap-2 flex-wrap">
               {soloConsulta(p) ? (
-                <span className="text-[14.5px] font-medium whitespace-nowrap" style={{ color: tinta }}>
+                <span className="text-[14px] font-semibold" style={{ color: petroleo }}>
                   Consultar
                 </span>
-              ) : activeTab === 'perfil' ? (
-          <div className="max-w-3xl mx-auto px-4 sm:px-6 py-8">
-            <PerfilPanel storeSlug={store.slug} storeName={store.name} />
-          </div>
-        ) : (
-                <div className="flex flex-col items-end">
-                  <span className="text-[15px] font-medium whitespace-nowrap tabular-nums" style={{ color: tinta }}>
+              ) : (
+                <>
+                  <span className="text-[15px] sm:text-[16px] font-semibold tabular-nums" style={{ color: tinta }}>
                     {masBarata ? `Desde ${soles(precioMostrado)}` : soles(precioMostrado)}
                   </span>
                   {p.priceAnterior && p.priceAnterior > precioMostrado && (
@@ -255,92 +245,63 @@ export default function ColeccionTemplate({ store, initialProductId, initialTab 
                       {soles(p.priceAnterior)}
                     </span>
                   )}
-                </div>
+                </>
               )}
             </div>
-          </div>
 
-          <p className="text-[12.5px] sm:text-[13.5px] mt-0.5 truncate" style={{ color: tintaSuave }}>
-            {nombreCategoriaDe(p)}
-            {p.presentaciones && p.presentaciones.length > 0 && ` · ${p.presentaciones.length} opciones`}
-          </p>
-
-          {/* Precio en móvil (apilado debajo del meta, igual que la captura) */}
-          <div className="sm:hidden mt-1 flex items-baseline gap-2">
-            {soloConsulta(p) ? (
-              <span className="text-[14px] font-medium" style={{ color: tinta }}>
-                Consultar
+            {otrosPreciosTexto && (
+              <span className="text-[11px] font-medium mt-0.5" style={{ color: tintaSuave }}>
+                {otrosPreciosTexto}
               </span>
-            ) : activeTab === 'perfil' ? (
-          <div className="max-w-3xl mx-auto px-4 sm:px-6 py-8">
-            <PerfilPanel storeSlug={store.slug} storeName={store.name} />
+            )}
+            <IgvTag t={t} p={p} className="mt-0.5" />
           </div>
-        ) : (
+
+          {/* Botón píldora Agregar / Consultar */}
+          <button
+            type="button"
+            disabled={agotado && !reservable}
+            onClick={(e) => manejarPedirTarjeta(e, p)}
+            className="mt-3 w-full min-h-[38px] px-3.5 rounded-full border active:scale-[0.97] transition-all flex items-center justify-center gap-1.5 text-[13.5px] font-medium disabled:opacity-45 disabled:cursor-not-allowed"
+            style={
+              recienAgregado
+                ? { background: '#16a34a', borderColor: '#16a34a', color: '#ffffff' }
+                : { background: '#ffffff', borderColor: 'rgba(0, 31, 46, 0.14)', color: tinta }
+            }
+          >
+            {agotado && !reservable ? (
+              <span>Agotado</span>
+            ) : reservable ? (
               <>
-                <span className="text-[14.5px] font-medium tabular-nums" style={{ color: tinta }}>
-                  {masBarata ? `Desde ${soles(precioMostrado)}` : soles(precioMostrado)}
+                <span className="material-symbols-outlined text-[17px]" style={{ color: petroleo }}>event_available</span>
+                <span>Reservar</span>
+              </>
+            ) : recienAgregado ? (
+              <>
+                <span className="material-symbols-outlined text-[17px]">check</span>
+                <span>¡Agregado!</span>
+              </>
+            ) : esConsulta ? (
+              <>
+                <IconoWhatsApp className="w-[16px] h-[16px] text-[#128c4b] shrink-0" />
+                <span>Consultar</span>
+              </>
+            ) : (
+              <>
+                <span className="material-symbols-outlined text-[17px]" style={{ color: petroleo }}>
+                  {p.presentaciones && p.presentaciones.length > 0 ? 'tune' : 'add_shopping_cart'}
                 </span>
-                {p.priceAnterior && p.priceAnterior > precioMostrado && (
-                  <span className="text-[12px] line-through tabular-nums" style={{ color: tintaSuave }}>
-                    {soles(p.priceAnterior)}
-                  </span>
-                )}
+                <span>
+                  {p.presentaciones && p.presentaciones.length > 0
+                    ? 'Elegir opción'
+                    : enCarrito > 0
+                      ? `Agregar (${enCarrito})`
+                      : 'Agregar'}
+                </span>
               </>
             )}
-          </div>
-
-          {otrosPreciosTexto && (
-            <span className="text-[11.5px] font-medium mt-0.5" style={{ color: tintaSuave }}>
-              {otrosPreciosTexto}
-            </span>
-          )}
-          <IgvTag t={t} p={p} className="mt-0.5" />
+          </button>
         </div>
-
-        {/* Botón píldora Agregar / Consultar */}
-        <button
-          type="button"
-          disabled={agotado && !reservable}
-          onClick={(e) => manejarPedirTarjeta(e, p)}
-          className="mt-3 w-full sm:w-auto sm:self-start min-h-[40px] px-4 rounded-full border active:scale-[0.97] transition-all flex items-center justify-center gap-2 text-[14px] font-medium disabled:opacity-45 disabled:cursor-not-allowed"
-          style={
-            recienAgregado
-              ? { background: '#16a34a', borderColor: '#16a34a', color: '#ffffff' }
-              : { background: '#ffffff', borderColor: 'rgba(0, 31, 46, 0.14)', color: tinta }
-          }
-        >
-          {agotado && !reservable ? (
-            <span>Agotado</span>
-          ) : reservable ? (
-            <>
-              <span className="material-symbols-outlined text-[18px]" style={{ color: petroleo }}>event_available</span>
-              <span>Reservar</span>
-            </>
-          ) : recienAgregado ? (
-            <>
-              <span className="material-symbols-outlined text-[18px]">check</span>
-              <span>¡Agregado!</span>
-            </>
-          ) : esConsulta ? (
-            <>
-              <IconoWhatsApp className="w-[17px] h-[17px] text-[#128c4b] shrink-0" />
-              <span>Consultar</span>
-            </>
-          ) : (
-            <>
-              <span className="material-symbols-outlined text-[18px]" style={{ color: petroleo }}>
-                {p.presentaciones && p.presentaciones.length > 0 ? 'tune' : 'add_shopping_cart'}
-              </span>
-              <span>
-                {p.presentaciones && p.presentaciones.length > 0
-                  ? 'Elegir opción'
-                  : enCarrito > 0
-                    ? `Agregar (${enCarrito})`
-                    : 'Agregar'}
-              </span>
-            </>
-          )}
-        </button>
       </li>
     );
   };
@@ -454,7 +415,8 @@ export default function ColeccionTemplate({ store, initialProductId, initialTab 
           </nav>
 
           {/* Acciones derecha */}
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            <StoreFloatingActions store={store} variant="encabezado" />
             <button
               type="button"
               onClick={() => {
@@ -661,27 +623,112 @@ export default function ColeccionTemplate({ store, initialProductId, initialTab 
               </section>
             )}
 
-            {/* ─── LA COLECCIÓN ─── */}
-            <section id="coleccion" className="py-8 sm:py-16 lg:py-20">
+            {/* ─── CARRUSELES POR CATEGORÍA EN INICIO ─── */}
+            {activeTab === 'inicio' && (
+              <section id="coleccion" className="py-8 sm:py-12 space-y-10">
+                <div className="max-w-[1240px] mx-auto px-4 sm:px-8 space-y-10">
+                  {c.cargando ? (
+                    <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                      {[1, 2, 3, 4].map((n) => (
+                        <div key={n} className="animate-pulse rounded-2xl bg-white p-3">
+                          <div className="aspect-square rounded-xl" style={{ background: escenario }} />
+                          <div className="h-4 w-3/4 rounded mt-3" style={{ background: escenario }} />
+                          <div className="h-9 w-full rounded-full mt-3" style={{ background: escenario }} />
+                        </div>
+                      ))}
+                    </div>
+                  ) : c.categoriasEfectivas.length > 0 ? (
+                    c.categoriasEfectivas.map((cat) => {
+                      const ch = cat.id.toLowerCase().trim();
+                      const cn = cat.label.toLowerCase().trim();
+                      const prodsCat = c.products.filter((p) => {
+                        const pc = (p.category || '').toLowerCase().trim();
+                        return pc === ch || pc === cn;
+                      });
+                      if (prodsCat.length === 0) return null;
+                      return (
+                        <div key={cat.id}>
+                          <div className="flex items-center justify-between gap-3 mb-4">
+                            <h2
+                              className="text-[1.35rem] sm:text-[1.75rem] font-medium tracking-[-0.02em]"
+                              style={{ color: tinta }}
+                            >
+                              {cat.label}
+                            </h2>
+                            <button
+                              type="button"
+                              onClick={() => irAColeccion(cat.id)}
+                              className="text-[13.5px] font-medium inline-flex items-center gap-1 hover:underline"
+                              style={{ color: petroleo }}
+                            >
+                              <span>Ver todo</span>
+                              <span className="material-symbols-outlined text-[16px]">arrow_forward</span>
+                            </button>
+                          </div>
+                          <ul className="hide-scrollbar flex gap-3.5 sm:gap-5 overflow-x-auto snap-x snap-mandatory pb-2 list-none p-0 m-0">
+                            {prodsCat.slice(0, 10).map((p, idx) => (
+                              <div key={p.id} className="w-[172px] sm:w-[230px] shrink-0 snap-start">
+                                {renderTarjeta(p, idx)}
+                              </div>
+                            ))}
+                          </ul>
+                        </div>
+                      );
+                    })
+                  ) : (
+                    <div>
+                      <div className="flex items-center justify-between gap-3 mb-4">
+                        <h2
+                          className="text-[1.35rem] sm:text-[1.75rem] font-medium tracking-[-0.02em]"
+                          style={{ color: tinta }}
+                        >
+                          La colección
+                        </h2>
+                        <button
+                          type="button"
+                          onClick={() => irAColeccion()}
+                          className="text-[13.5px] font-medium inline-flex items-center gap-1 hover:underline"
+                          style={{ color: petroleo }}
+                        >
+                          <span>Ver todo</span>
+                          <span className="material-symbols-outlined text-[16px]">arrow_forward</span>
+                        </button>
+                      </div>
+                      <ul className="hide-scrollbar flex gap-3.5 sm:gap-5 overflow-x-auto snap-x snap-mandatory pb-2 list-none p-0 m-0">
+                        {productosVisibles.slice(0, 10).map((p, idx) => (
+                          <div key={p.id} className="w-[172px] sm:w-[230px] shrink-0 snap-start">
+                            {renderTarjeta(p, idx)}
+                          </div>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+                </div>
+              </section>
+            )}
+
+            {/* ─── CATÁLOGO COMPLETO (PESTAÑA COLECCIÓN) ─── */}
+            {activeTab === 'catalogo' && (
+            <section id="coleccion" className="py-5 sm:py-10">
               <div className="max-w-[1240px] mx-auto px-4 sm:px-8">
                 {/* Cabecera de sección */}
-                <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-3 mb-6 sm:mb-8">
+                <div className="flex items-baseline justify-between gap-3 mb-4 sm:mb-6">
                   <h2
-                    className="text-[1.85rem] sm:text-[2.75rem] font-medium tracking-[-0.03em] leading-[1.08]"
+                    className="text-[1.5rem] sm:text-[2.25rem] font-medium tracking-[-0.025em] leading-[1.1]"
                     style={{ color: tinta }}
                   >
-                    La colección
+                    Catálogo
                   </h2>
-                  <p className="text-[14.5px] sm:text-[15.5px] max-w-[44ch]" style={{ color: tintaSuave }}>
-                    Toca un modelo para verlo de cerca. Si te gusta, lo pides directo por WhatsApp.
-                  </p>
+                  <span className="text-[13px] font-medium tabular-nums" style={{ color: tintaSuave }}>
+                    {productosVisibles.length} {productosVisibles.length === 1 ? 'producto' : 'productos'}
+                  </span>
                 </div>
 
-                {/* Filtros tipo píldora horizontales con conteo (estilo móvil de la captura) */}
+                {/* Filtros tipo píldora horizontales con conteo */}
                 <div
                   role="group"
                   aria-label="Filtrar por categoría"
-                  className="hide-scrollbar flex gap-2 overflow-x-auto pb-1 mb-6 sm:mb-8 -mx-1 px-1"
+                  className="hide-scrollbar flex gap-2 overflow-x-auto pb-1 mb-5 sm:mb-7 -mx-1 px-1"
                 >
                   {c.categoryTabs.map((tab) => {
                     const activo = c.activeCategory === tab.id;
@@ -692,7 +739,7 @@ export default function ColeccionTemplate({ store, initialProductId, initialTab 
                         type="button"
                         aria-pressed={activo}
                         onClick={() => c.setActiveCategory(tab.id)}
-                        className="flex-none inline-flex items-center gap-2 min-h-[40px] sm:min-h-[44px] px-4 rounded-full border text-[14px] sm:text-[15px] transition-all active:scale-[0.97]"
+                        className="flex-none inline-flex items-center gap-2 min-h-[38px] sm:min-h-[42px] px-4 rounded-full border text-[13.5px] sm:text-[14.5px] transition-all active:scale-[0.97]"
                         style={
                           activo
                             ? { background: petroleo, borderColor: petroleo, color: '#ffffff' }
@@ -700,7 +747,7 @@ export default function ColeccionTemplate({ store, initialProductId, initialTab 
                         }
                       >
                         <span>{tab.label}</span>
-                        <small className="text-[12.5px] opacity-60 tabular-nums">{count}</small>
+                        <small className="text-[12px] opacity-60 tabular-nums">{count}</small>
                       </button>
                     );
                   })}
@@ -708,19 +755,19 @@ export default function ColeccionTemplate({ store, initialProductId, initialTab 
 
                 {/* Grilla de productos */}
                 {c.cargando ? (
-                  <div className="grid grid-cols-2 lg:grid-cols-3 gap-x-3.5 gap-y-7 sm:gap-x-7 sm:gap-y-10">
-                    {[1, 2, 3, 4, 5, 6].map((n) => (
-                      <div key={n} className="animate-pulse">
-                        <div className="aspect-[4/3] rounded-[14px]" style={{ background: escenario }} />
+                  <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3.5 sm:gap-5">
+                    {[1, 2, 3, 4, 5, 6, 7, 8].map((n) => (
+                      <div key={n} className="animate-pulse rounded-2xl bg-white p-3">
+                        <div className="aspect-square rounded-xl" style={{ background: escenario }} />
                         <div className="h-4 w-3/4 rounded mt-3" style={{ background: escenario }} />
                         <div className="h-3 w-1/2 rounded mt-2" style={{ background: escenario }} />
-                        <div className="h-10 w-full rounded-full mt-3" style={{ background: escenario }} />
+                        <div className="h-9 w-full rounded-full mt-3" style={{ background: escenario }} />
                       </div>
                     ))}
                   </div>
                 ) : productosVisibles.length === 0 ? (
                   <div
-                    className="py-12 px-6 text-center rounded-[14px] border border-dashed flex flex-col items-center gap-4"
+                    className="py-12 px-6 text-center rounded-2xl border border-dashed flex flex-col items-center gap-4 bg-white/60"
                     style={{ borderColor: 'rgba(0, 31, 46, 0.18)' }}
                   >
                     <span className="material-symbols-outlined text-[40px]" style={{ color: 'rgba(0,31,46,0.35)' }}>
@@ -728,7 +775,7 @@ export default function ColeccionTemplate({ store, initialProductId, initialTab 
                     </span>
                     <p className="text-[15px]" style={{ color: tintaSuave }}>
                       <strong className="font-medium" style={{ color: tinta }}>
-                        No encontramos modelos aquí.
+                        No encontramos productos aquí.
                       </strong>
                       <br />
                       Prueba con otra categoría o escríbenos para ver más opciones.
@@ -740,7 +787,7 @@ export default function ColeccionTemplate({ store, initialProductId, initialTab 
                         className="min-h-[42px] px-5 rounded-full text-white text-[14px] font-medium"
                         style={{ background: petroleo }}
                       >
-                        Ver toda la colección
+                        Ver todo el catálogo
                       </button>
                     ) : c.whatsappVisible ? (
                       <button
@@ -754,18 +801,17 @@ export default function ColeccionTemplate({ store, initialProductId, initialTab 
                       </button>
                     ) : null}
                   </div>
-                ) : activeTab === 'perfil' ? (
-          <div className="max-w-3xl mx-auto px-4 sm:px-6 py-8">
-            <PerfilPanel storeSlug={store.slug} storeName={store.name} />
-          </div>
-        ) : (
-                  <ul className="grid grid-cols-2 lg:grid-cols-3 gap-x-3.5 gap-y-7 sm:gap-x-7 sm:gap-y-10 list-none p-0 m-0">
+                ) : (
+                  <ul className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3.5 sm:gap-5 list-none p-0 m-0">
                     {productosVisibles.map((p, idx) => renderTarjeta(p, idx))}
                   </ul>
                 )}
               </div>
             </section>
+            )}
 
+            {activeTab === 'inicio' && (
+              <>
             {/* ─── CÓMO PEDIR ─── */}
             <section id="como-pedir" className="py-14 sm:py-20" style={{ background: hueso }}>
               <div className="max-w-[1240px] mx-auto px-4 sm:px-8">
@@ -889,6 +935,8 @@ export default function ColeccionTemplate({ store, initialProductId, initialTab 
               </div>
               <span className="coleccion-espejo block h-[3px] w-full opacity-90 mt-14 sm:mt-20 -mb-14 sm:-mb-20" aria-hidden="true" />
             </section>
+              </>
+            )}
           </>
         )}
       </main>
@@ -909,8 +957,6 @@ export default function ColeccionTemplate({ store, initialProductId, initialTab 
           </p>
         </div>
       </footer>
-
-      <StoreFloatingActions store={store} />
 
       <BottomNav
         t={t}
