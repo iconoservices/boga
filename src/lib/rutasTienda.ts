@@ -40,6 +40,7 @@ export const RUTAS_PLANTILLA: Record<string, RutasPlantilla> = {
   bazar: { inicial: 'menu', secciones: { catalogo: { titulo: 'Catálogo' }, pedidos, contacto, perfil } },
   tecnologia: { inicial: 'home', secciones: { catalogo: { titulo: 'Catálogo' }, pedidos, contacto, perfil } },
   delva: { inicial: 'home', secciones: { tienda: { titulo: 'Tienda' }, pedidos, contacto, perfil } },
+  coleccion: { inicial: 'inicio', secciones: { catalogo: { titulo: 'Colección' }, pedidos, contacto, perfil } },
   veterinaria: {
     inicial: 'home',
     secciones: { menu: { titulo: 'Tienda' }, cartilla: { titulo: 'Cartilla de mascota' }, pedidos, contacto, perfil },

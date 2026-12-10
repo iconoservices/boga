@@ -8,8 +8,9 @@ import CustomerAccountButton from '@/components/CustomerAccountButton';
 import { useCatalogo } from '../shared/useCatalogo';
 import { soles, soloConsulta, type Producto } from '../shared/tokens';
 import {
-  BotonFavorito, IgvTag, ProductModal, CartPanel, ContactPanel, BottomNav,
+  BotonFavorito, IgvTag, ProductModal, CartPanel, ContactPanel, PerfilPanel, BottomNav,
 } from '../shared/CatalogoUI';
+import { useTabRuta } from '../shared/useTabRuta';
 import FotoCiclica from '../shared/FotoCiclica';
 import IconoWhatsApp from '../shared/IconoWhatsApp';
 import { porcentajeOferta } from '@/lib/ofertas';
@@ -18,6 +19,7 @@ import { textoOtrosPrecios } from '@/lib/preciosMoneda';
 interface Props {
   store: StoreConfig;
   initialProductId?: string;
+  initialTab?: string;
 }
 
 /**
@@ -30,7 +32,7 @@ interface Props {
  *  - Grilla 2 columnas en celular / 3 en escritorio, tarjetas con fondo estudio
  *    y botón píldora "Pedir" con ícono de WhatsApp.
  */
-export default function ColeccionTemplate({ store, initialProductId }: Props) {
+export default function ColeccionTemplate({ store, initialProductId, initialTab }: Props) {
   const t = store.theme;
   const petroleo = t.primary || '#001f2e';
   const escenario = t.surfaceContainer || '#eceeec';
@@ -41,7 +43,7 @@ export default function ColeccionTemplate({ store, initialProductId }: Props) {
   const limpio = store.hideHeroText === true || (store.slug !== 'coleccion' && store.template !== 'coleccion');
   const c = useCatalogo(store, initialProductId);
 
-  const [activeTab, setActiveTab] = useState<'inicio' | 'catalogo' | 'pedidos' | 'contacto'>('inicio');
+  const [activeTab, setActiveTab] = useTabRuta(store.slug, 'inicio' as string, initialTab);
   const [searchQuery, setSearchQuery] = useState('');
   const [showSearch, setShowSearch] = useState(false);
 
@@ -53,6 +55,7 @@ export default function ColeccionTemplate({ store, initialProductId }: Props) {
     { id: 'catalogo', label: 'Colección', icon: 'grid_view' },
     { id: 'pedidos', label: 'Pedido', icon: 'shopping_bag' },
     { id: 'contacto', label: 'Contacto', icon: 'chat' },
+    { id: 'perfil', label: 'Perfil', icon: 'person' },
   ] as const;
 
   // Conteo de productos por categoría para mostrar en cada píldora ("Todos 11", "Deportivos 3"...)
@@ -234,7 +237,11 @@ export default function ColeccionTemplate({ store, initialProductId }: Props) {
                 <span className="text-[14.5px] font-medium whitespace-nowrap" style={{ color: tinta }}>
                   Consultar
                 </span>
-              ) : (
+              ) : activeTab === 'perfil' ? (
+          <div className="max-w-3xl mx-auto px-4 sm:px-6 py-8">
+            <PerfilPanel storeSlug={store.slug} storeName={store.name} />
+          </div>
+        ) : (
                 <div className="flex flex-col items-end">
                   <span className="text-[15px] font-medium whitespace-nowrap tabular-nums" style={{ color: tinta }}>
                     {masBarata ? `Desde ${soles(precioMostrado)}` : soles(precioMostrado)}
@@ -260,7 +267,11 @@ export default function ColeccionTemplate({ store, initialProductId }: Props) {
               <span className="text-[14px] font-medium" style={{ color: tinta }}>
                 Consultar
               </span>
-            ) : (
+            ) : activeTab === 'perfil' ? (
+          <div className="max-w-3xl mx-auto px-4 sm:px-6 py-8">
+            <PerfilPanel storeSlug={store.slug} storeName={store.name} />
+          </div>
+        ) : (
               <>
                 <span className="text-[14.5px] font-medium tabular-nums" style={{ color: tinta }}>
                   {masBarata ? `Desde ${soles(precioMostrado)}` : soles(precioMostrado)}
@@ -300,7 +311,11 @@ export default function ColeccionTemplate({ store, initialProductId }: Props) {
               <span className="material-symbols-outlined text-[18px]" style={{ color: petroleo }}>event_available</span>
               <span>Reservar</span>
             </>
-          ) : (
+          ) : activeTab === 'perfil' ? (
+          <div className="max-w-3xl mx-auto px-4 sm:px-6 py-8">
+            <PerfilPanel storeSlug={store.slug} storeName={store.name} />
+          </div>
+        ) : (
             <>
               <IconoWhatsApp className="w-[17px] h-[17px] text-[#128c4b] shrink-0" />
               <span>Pedir</span>
@@ -360,7 +375,11 @@ export default function ColeccionTemplate({ store, initialProductId }: Props) {
                 alt={store.name}
                 className="h-9 w-9 rounded-full object-cover bg-white/10 shrink-0"
               />
-            ) : (
+            ) : activeTab === 'perfil' ? (
+          <div className="max-w-3xl mx-auto px-4 sm:px-6 py-8">
+            <PerfilPanel storeSlug={store.slug} storeName={store.name} />
+          </div>
+        ) : (
               <div className="h-9 w-9 rounded-full bg-white/15 flex items-center justify-center text-sm font-semibold tracking-wider shrink-0">
                 {iniciales}
               </div>
@@ -416,7 +435,7 @@ export default function ColeccionTemplate({ store, initialProductId }: Props) {
               <span className="material-symbols-outlined text-[19px]">search</span>
             </button>
 
-            <CustomerAccountButton />
+            <CustomerAccountButton variant="encabezado" color="#ffffff" background="rgba(255,255,255,0.12)" />
 
             <button
               type="button"
@@ -504,6 +523,10 @@ export default function ColeccionTemplate({ store, initialProductId }: Props) {
                 enviarPedidoPorWhatsApp(store, `Hola ${store.name}, soy ${d.nombre} (${d.telefono}).\n\n${d.mensaje}`)
               }
             />
+          </div>
+        ) : activeTab === 'perfil' ? (
+          <div className="max-w-3xl mx-auto px-4 sm:px-6 py-8">
+            <PerfilPanel storeSlug={store.slug} storeName={store.name} />
           </div>
         ) : (
           <>
@@ -701,7 +724,11 @@ export default function ColeccionTemplate({ store, initialProductId }: Props) {
                       </button>
                     ) : null}
                   </div>
-                ) : (
+                ) : activeTab === 'perfil' ? (
+          <div className="max-w-3xl mx-auto px-4 sm:px-6 py-8">
+            <PerfilPanel storeSlug={store.slug} storeName={store.name} />
+          </div>
+        ) : (
                   <ul className="grid grid-cols-2 lg:grid-cols-3 gap-x-3.5 gap-y-7 sm:gap-x-7 sm:gap-y-10 list-none p-0 m-0">
                     {productosVisibles.map((p, idx) => renderTarjeta(p, idx))}
                   </ul>
