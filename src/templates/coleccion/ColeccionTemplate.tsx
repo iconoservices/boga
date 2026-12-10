@@ -4,7 +4,6 @@ import React, { useMemo, useState } from 'react';
 import { StoreConfig } from '@/lib/stores.config';
 import { enviarPedidoPorWhatsApp, tieneWhatsApp } from '@/lib/whatsapp';
 import StoreFloatingActions from '@/components/StoreFloatingActions';
-import CustomerAccountButton from '@/components/CustomerAccountButton';
 import { useCatalogo } from '../shared/useCatalogo';
 import { soles, soloConsulta, type Producto } from '../shared/tokens';
 import {
@@ -55,7 +54,6 @@ export default function ColeccionTemplate({ store, initialProductId, initialTab 
     { id: 'catalogo', label: 'Colección', icon: 'grid_view' },
     { id: 'pedidos', label: 'Pedido', icon: 'shopping_bag' },
     { id: 'contacto', label: 'Contacto', icon: 'chat' },
-    { id: 'perfil', label: 'Perfil', icon: 'person' },
   ] as const;
 
   // Conteo de productos por categoría para mostrar en cada píldora ("Todos 11", "Deportivos 3"...)
@@ -434,8 +432,6 @@ export default function ColeccionTemplate({ store, initialProductId, initialTab 
             >
               <span className="material-symbols-outlined text-[19px]">search</span>
             </button>
-
-            <CustomerAccountButton variant="encabezado" color="#ffffff" background="rgba(255,255,255,0.12)" />
 
             <button
               type="button"
