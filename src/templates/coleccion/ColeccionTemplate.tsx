@@ -9,6 +9,7 @@ import { soles, soloConsulta, type Producto } from '../shared/tokens';
 import {
   BotonFavorito, IgvTag, ProductModal, CartPanel, ContactPanel, PerfilPanel, BottomNav,
 } from '../shared/CatalogoUI';
+import { AddedToast } from '../shared/AddFeedback';
 import { useTabRuta } from '../shared/useTabRuta';
 import FotoCiclica from '../shared/FotoCiclica';
 import IconoWhatsApp from '../shared/IconoWhatsApp';
@@ -45,6 +46,7 @@ export default function ColeccionTemplate({ store, initialProductId, initialTab 
   const [activeTab, setActiveTab] = useTabRuta(store.slug, 'inicio' as string, initialTab);
   const [searchQuery, setSearchQuery] = useState('');
   const [showSearch, setShowSearch] = useState(false);
+  const [recentlyAddedId, setRecentlyAddedId] = useState<string | null>(null);
 
   const selectedProduct = c.detalle;
   const iniciales = store.name.split(' ').map((w) => w[0]).join('').slice(0, 2).toUpperCase();
@@ -118,17 +120,16 @@ export default function ColeccionTemplate({ store, initialProductId, initialTab 
     }
 
     c.addToCart(p);
+    setRecentlyAddedId(p.id);
+    setTimeout(() => {
+      setRecentlyAddedId((prev) => (prev === p.id ? null : prev));
+    }, 1100);
   };
 
   const irAColeccion = (catId?: string) => {
     if (catId) c.setActiveCategory(catId);
-    if (activeTab !== 'inicio' && activeTab !== 'catalogo') {
-      setActiveTab('catalogo');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-      return;
-    }
-    const el = document.getElementById('coleccion');
-    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    setActiveTab('catalogo');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const renderTarjeta = (p: Producto, idx: number) => {
@@ -142,6 +143,11 @@ export default function ColeccionTemplate({ store, initialProductId, initialTab 
     const otrosPreciosTexto = !p.sinPrecio
       ? textoOtrosPrecios(masBarata ? masBarata.preciosMoneda : p.preciosMoneda)
       : '';
+    const enCarrito = c.cartItems
+      .filter((item) => item.producto.id === p.id)
+      .reduce((sum, item) => sum + item.qty, 0);
+    const recienAgregado = recentlyAddedId === p.id;
+    const esConsulta = soloConsulta(p);
 
     return (
       <li key={p.id} className="flex flex-col h-full">
@@ -291,16 +297,17 @@ export default function ColeccionTemplate({ store, initialProductId, initialTab 
           <IgvTag t={t} p={p} className="mt-0.5" />
         </div>
 
-        {/* Botón píldora Pedir */}
+        {/* Botón píldora Agregar / Consultar */}
         <button
           type="button"
           disabled={agotado && !reservable}
           onClick={(e) => manejarPedirTarjeta(e, p)}
-          className="mt-3 w-full sm:w-auto sm:self-start min-h-[40px] px-4 rounded-full border bg-white hover:bg-[#f4f5f3] active:scale-[0.97] transition-all flex items-center justify-center gap-2 text-[14px] font-medium disabled:opacity-45 disabled:cursor-not-allowed"
-          style={{
-            borderColor: 'rgba(0, 31, 46, 0.14)',
-            color: tinta,
-          }}
+          className="mt-3 w-full sm:w-auto sm:self-start min-h-[40px] px-4 rounded-full border active:scale-[0.97] transition-all flex items-center justify-center gap-2 text-[14px] font-medium disabled:opacity-45 disabled:cursor-not-allowed"
+          style={
+            recienAgregado
+              ? { background: '#16a34a', borderColor: '#16a34a', color: '#ffffff' }
+              : { background: '#ffffff', borderColor: 'rgba(0, 31, 46, 0.14)', color: tinta }
+          }
         >
           {agotado && !reservable ? (
             <span>Agotado</span>
@@ -309,14 +316,28 @@ export default function ColeccionTemplate({ store, initialProductId, initialTab 
               <span className="material-symbols-outlined text-[18px]" style={{ color: petroleo }}>event_available</span>
               <span>Reservar</span>
             </>
-          ) : activeTab === 'perfil' ? (
-          <div className="max-w-3xl mx-auto px-4 sm:px-6 py-8">
-            <PerfilPanel storeSlug={store.slug} storeName={store.name} />
-          </div>
-        ) : (
+          ) : recienAgregado ? (
+            <>
+              <span className="material-symbols-outlined text-[18px]">check</span>
+              <span>¡Agregado!</span>
+            </>
+          ) : esConsulta ? (
             <>
               <IconoWhatsApp className="w-[17px] h-[17px] text-[#128c4b] shrink-0" />
-              <span>Pedir</span>
+              <span>Consultar</span>
+            </>
+          ) : (
+            <>
+              <span className="material-symbols-outlined text-[18px]" style={{ color: petroleo }}>
+                {p.presentaciones && p.presentaciones.length > 0 ? 'tune' : 'add_shopping_cart'}
+              </span>
+              <span>
+                {p.presentaciones && p.presentaciones.length > 0
+                  ? 'Elegir opción'
+                  : enCarrito > 0
+                    ? `Agregar (${enCarrito})`
+                    : 'Agregar'}
+              </span>
             </>
           )}
         </button>
@@ -350,6 +371,8 @@ export default function ColeccionTemplate({ store, initialProductId, initialTab 
           onAdd={c.addToCart}
         />
       )}
+
+      <AddedToast t={t} onVerPedido={() => setActiveTab('pedidos')} />
 
       {/* ─── CABECERA ─── */}
       <header
@@ -387,7 +410,18 @@ export default function ColeccionTemplate({ store, initialProductId, initialTab 
 
           {/* Navegación escritorio */}
           <nav className="hidden md:flex items-center gap-7 text-[15px] text-white/75">
-            <button type="button" onClick={() => irAColeccion()} className="hover:text-white transition-colors">
+            <button
+              type="button"
+              onClick={() => { setActiveTab('inicio'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
+              className={`hover:text-white transition-colors ${activeTab === 'inicio' ? 'text-white font-medium' : ''}`}
+            >
+              Inicio
+            </button>
+            <button
+              type="button"
+              onClick={() => irAColeccion()}
+              className={`hover:text-white transition-colors ${activeTab === 'catalogo' ? 'text-white font-medium' : ''}`}
+            >
               Colección
             </button>
             <button
@@ -413,7 +447,7 @@ export default function ColeccionTemplate({ store, initialProductId, initialTab 
             <button
               type="button"
               onClick={() => { setActiveTab('contacto'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
-              className="hover:text-white transition-colors"
+              className={`hover:text-white transition-colors ${activeTab === 'contacto' ? 'text-white font-medium' : ''}`}
             >
               Contacto
             </button>
