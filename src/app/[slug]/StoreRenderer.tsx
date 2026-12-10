@@ -43,6 +43,7 @@ const TerrenosCampoTemplate = dynamic(() => import('@/templates/terrenos/Terreno
 const RackTemplate = dynamic(() => import('@/templates/rack/RackTemplate'));
 const UniformesTemplate = dynamic(() => import('@/templates/uniformes/UniformesTemplate'));
 const HeladosTemplate = dynamic(() => import('@/templates/helados/HeladosTemplate'));
+const ColeccionTemplate = dynamic(() => import('@/templates/coleccion/ColeccionTemplate'));
 const NetworkTemplate = dynamic(() => import('@/templates/network/NetworkTemplate'));
 
 interface Props {
@@ -234,6 +235,8 @@ export default function StoreRenderer({ store: initialStore, initialProductId, i
       return <UniformesTemplate store={store} initialProductId={initialProductId} />;
     case 'helados':
       return <HeladosTemplate store={store} initialProductId={initialProductId} />;
+    case 'coleccion':
+      return <ColeccionTemplate store={store} initialProductId={initialProductId} />;
     default:
       return (
         <div className="flex items-center justify-center min-h-screen">

@@ -19,9 +19,9 @@ export type PiezaEstandar = (typeof PIEZAS_ESTANDAR)[number]['id'];
 
 const lista = (s: string) => new Set(s.split(/\s+/).filter(Boolean));
 
-const MOTOR = lista('academia bazar belleza delva detalles empresa fichadigital fichaplana flores gas helados iniciocatalogo menudirecto mercado condimentos polleria rack tecnologia terreno1 terreno2 uniformes veterinaria default');
-const FAVORITOS = lista('atelier lookbook bazar belleza delva detalles fichadigital fichaplana flores gas helados iniciocatalogo menudirecto polleria rack tecnologia uniformes veterinaria default');
-const CUENTA = lista('academia atelier bazar belleza delva detalles discoteca empresa fichadigital fichaplana flores gas helados iniciocatalogo lookbook menudirecto mercado condimentos polleria rack tecnologia uniformes veterinaria default');
+const MOTOR = lista('academia bazar belleza coleccion delva detalles empresa fichadigital fichaplana flores gas helados iniciocatalogo menudirecto mercado condimentos polleria rack tecnologia terreno1 terreno2 uniformes veterinaria default');
+const FAVORITOS = lista('atelier lookbook bazar belleza coleccion delva detalles fichadigital fichaplana flores gas helados iniciocatalogo menudirecto polleria rack tecnologia uniformes veterinaria default');
+const CUENTA = lista('academia atelier bazar belleza coleccion delva detalles discoteca empresa fichadigital fichaplana flores gas helados iniciocatalogo lookbook menudirecto mercado condimentos polleria rack tecnologia uniformes veterinaria default');
 // Todas las plantillas con tarjeta de producto ya cambian las fotos solas (14 oct 2026: se sumaron las últimas 14).
 const FOTOS_EXCEPTO = lista('');
 

@@ -40,7 +40,7 @@ const PORTAL_POR_PLANTILLA: Record<string, string> = {
   fichadigital: 'Restaurantes', fichaplana: 'Restaurantes', helados: 'Restaurantes', sunset: 'Restaurantes',
   mercado: 'Mercado', condimentos: 'Mercado', natura: 'Mercado', amazonia: 'Mercado',
   estilosmirka: 'Moda y Belleza', mirkavisual: 'Moda y Belleza', sweetkittynails: 'Moda y Belleza',
-  atelier: 'Moda', lookbook: 'Moda', uniformes: 'Moda',
+  atelier: 'Moda', lookbook: 'Moda', uniformes: 'Moda', coleccion: 'Moda',
   flores: 'Regalos y Detalles', detalles: 'Regalos y Detalles', bazar: 'Regalos y Detalles', tecnologia: 'Tecnología', delva: 'Mercado',
   veterinaria: 'Salud y Bienestar',
   gas: 'Servicios',
@@ -67,6 +67,7 @@ const META: Record<string, { emoji: string; cat: string }> = {
   mirkavisual:  { emoji: '✨', cat: 'Boutique' },
   atelier:      { emoji: '🧥', cat: 'Moda' },
   lookbook:     { emoji: '🖼️', cat: 'Moda' },
+  coleccion:    { emoji: '🕶️', cat: 'Moda' },
   discoteca:    { emoji: '🪩', cat: 'Nocturno' },
   cartelera:    { emoji: '🎟️', cat: 'Nocturno' },
   sweetkittynails: { emoji: '💅', cat: 'Beauty' },
@@ -1019,6 +1020,7 @@ function SuperadminDashboard({ onSignOut }: { onSignOut: () => void }) {
     setTogglingStoreSlug(null);
     if (error) { alert('No se pudo cambiar el estado de la tienda: ' + error.message); return; }
     setActiveStores((prev) => ({ ...prev, [store.slug]: !activaAhora }));
+    refrescarTienda(store.slug);
   };
 
   const handleOpenEditStore = (store: any) => {

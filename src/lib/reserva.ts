@@ -7,7 +7,7 @@
 //  · Solo las plantillas de esta lista saben pintar «Reservar»; en las demás no se piden los agotados.
 
 export const PLANTILLAS_CON_RESERVA = new Set([
-  'delva', 'default', 'bazar', 'belleza', 'detalles', 'fichadigital', 'fichaplana', 'flores', 'gas', 'helados',
+  'delva', 'default', 'bazar', 'belleza', 'coleccion', 'detalles', 'fichadigital', 'fichaplana', 'flores', 'gas', 'helados',
   'iniciocatalogo', 'menudirecto', 'network', 'polleria', 'rack', 'tecnologia', 'uniformes', 'veterinaria',
 ]);
 

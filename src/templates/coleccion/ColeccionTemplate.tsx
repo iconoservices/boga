@@ -1,0 +1,874 @@
+'use client';
+
+import React, { useMemo, useState } from 'react';
+import { StoreConfig } from '@/lib/stores.config';
+import { enviarPedidoPorWhatsApp, tieneWhatsApp } from '@/lib/whatsapp';
+import StoreFloatingActions from '@/components/StoreFloatingActions';
+import CustomerAccountButton from '@/components/CustomerAccountButton';
+import { useCatalogo } from '../shared/useCatalogo';
+import { soles, soloConsulta, type Producto } from '../shared/tokens';
+import {
+  BotonFavorito, IgvTag, ProductModal, CartPanel, ContactPanel, BottomNav,
+} from '../shared/CatalogoUI';
+import FotoCiclica from '../shared/FotoCiclica';
+import IconoWhatsApp from '../shared/IconoWhatsApp';
+import { porcentajeOferta } from '@/lib/ofertas';
+import { textoOtrosPrecios } from '@/lib/preciosMoneda';
+
+interface Props {
+  store: StoreConfig;
+  initialProductId?: string;
+}
+
+/**
+ * Plantilla "Colección" — Ropa, lentes, calzado y accesorios (inspirada en Secont).
+ *
+ * Estética editorial limpia en azul petróleo (#001f2e) + blanco + escenario estudio (#eceeec):
+ *  - Cabecera compacta en petróleo con buscador, cuenta y carrito.
+ *  - Hero con pieza destacada (o banner limpio si el dueño subió arte propio).
+ *  - Filtros horizontales tipo píldora con conteo por categoría.
+ *  - Grilla 2 columnas en celular / 3 en escritorio, tarjetas con fondo estudio
+ *    y botón píldora "Pedir" con ícono de WhatsApp.
+ */
+export default function ColeccionTemplate({ store, initialProductId }: Props) {
+  const t = store.theme;
+  const petroleo = t.primary || '#001f2e';
+  const escenario = t.surfaceContainer || '#eceeec';
+  const hueso = t.surfaceContainerLow || '#f4f5f3';
+  const tinta = t.onBackground || '#0a1a22';
+  const tintaSuave = t.onSurfaceVariant || '#4a5d66';
+
+  const limpio = store.hideHeroText === true || (store.slug !== 'coleccion' && store.template !== 'coleccion');
+  const c = useCatalogo(store, initialProductId);
+
+  const [activeTab, setActiveTab] = useState<'inicio' | 'catalogo' | 'pedidos' | 'contacto'>('inicio');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [showSearch, setShowSearch] = useState(false);
+
+  const selectedProduct = c.detalle;
+  const iniciales = store.name.split(' ').map((w) => w[0]).join('').slice(0, 2).toUpperCase();
+
+  const TABS = [
+    { id: 'inicio', label: 'Inicio', icon: 'home' },
+    { id: 'catalogo', label: 'Colección', icon: 'grid_view' },
+    { id: 'pedidos', label: 'Pedido', icon: 'shopping_bag' },
+    { id: 'contacto', label: 'Contacto', icon: 'chat' },
+  ] as const;
+
+  // Conteo de productos por categoría para mostrar en cada píldora ("Todos 11", "Deportivos 3"...)
+  const conteoPorCategoria = useMemo(() => {
+    const counts: Record<string, number> = { all: c.products.length, __combos__: c.combosYOfertas.length };
+    for (const cat of c.categoriasEfectivas) {
+      const ch = cat.id.toLowerCase().trim();
+      const cn = cat.label.toLowerCase().trim();
+      counts[cat.id] = c.products.filter((p) => {
+        const pc = (p.category || '').toLowerCase().trim();
+        return pc === ch || pc === cn;
+      }).length;
+    }
+    return counts;
+  }, [c.products, c.combosYOfertas, c.categoriasEfectivas]);
+
+  const productosVisibles = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return c.filtered;
+    return c.filtered.filter(
+      (p) =>
+        p.name.toLowerCase().includes(q) ||
+        (p.desc || '').toLowerCase().includes(q) ||
+        (p.category || '').toLowerCase().includes(q)
+    );
+  }, [c.filtered, searchQuery]);
+
+  const piezaDestacada = c.products[0] || null;
+
+  const nombreCategoriaDe = (p: Producto) => {
+    const pc = (p.category || '').toLowerCase().trim();
+    const found = c.categoriasEfectivas.find(
+      (cat) => cat.id.toLowerCase().trim() === pc || cat.label.toLowerCase().trim() === pc
+    );
+    return found?.label || (p.category ? p.category.charAt(0).toUpperCase() + p.category.slice(1) : 'Colección');
+  };
+
+  const abrirWhatsAppDirecto = (texto: string) => {
+    if (!tieneWhatsApp(store)) return;
+    enviarPedidoPorWhatsApp(store, texto);
+  };
+
+  const manejarPedirTarjeta = (e: React.MouseEvent, p: Producto) => {
+    e.stopPropagation();
+    const agotado = p.agotado === true;
+    const reservable = p.reservable === true;
+    if (agotado && !reservable) return;
+
+    if (reservable) {
+      c.abrirProducto(p);
+      return;
+    }
+
+    if (soloConsulta(p) && c.whatsappVisible) {
+      abrirWhatsAppDirecto(`Hola ${store.name}, me interesa este producto: *${p.name}*. ¿Me confirmas precio y stock?`);
+      return;
+    }
+
+    if (p.presentaciones && p.presentaciones.length > 0) {
+      c.abrirProducto(p);
+      return;
+    }
+
+    c.addToCart(p);
+  };
+
+  const irAColeccion = (catId?: string) => {
+    if (catId) c.setActiveCategory(catId);
+    if (activeTab !== 'inicio' && activeTab !== 'catalogo') {
+      setActiveTab('catalogo');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+    const el = document.getElementById('coleccion');
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
+  const renderTarjeta = (p: Producto, idx: number) => {
+    const pct = p.priceAnterior && p.priceAnterior > p.price ? porcentajeOferta(p.price, p.priceAnterior) : 0;
+    const agotado = p.agotado === true;
+    const reservable = p.reservable === true;
+    const masBarata = p.presentaciones?.length
+      ? p.presentaciones.reduce((a, b) => (b.price < a.price ? b : a))
+      : null;
+    const precioMostrado = Number(masBarata ? masBarata.price : p.price) || 0;
+    const otrosPreciosTexto = !p.sinPrecio
+      ? textoOtrosPrecios(masBarata ? masBarata.preciosMoneda : p.preciosMoneda)
+      : '';
+
+    return (
+      <li key={p.id} className="flex flex-col h-full">
+        {/* Imagen en escenario estudio */}
+        <div
+          role="button"
+          tabIndex={0}
+          onClick={() => c.abrirProducto(p)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              c.abrirProducto(p);
+            }
+          }}
+          className="group relative w-full aspect-[4/3] rounded-[14px] overflow-hidden grid place-items-center p-3 sm:p-5 cursor-pointer text-left transition-transform duration-200 focus-visible:outline-2 focus-visible:outline-offset-2"
+          style={{
+            background: escenario,
+            isolation: 'isolate',
+            outlineColor: petroleo,
+          }}
+        >
+          <div
+            className="absolute inset-0 pointer-events-none -z-10"
+            style={{ background: 'radial-gradient(70% 60% at 50% 40%, #fbfbfa, transparent 75%)' }}
+          />
+          <FotoCiclica
+            fotos={p.images && p.images.length > 0 ? p.images : [p.image]}
+            alt={p.name}
+            className={`w-full h-full object-contain mix-blend-multiply transition-transform duration-500 ease-out group-hover:scale-105 ${agotado && !reservable ? 'opacity-45 grayscale' : ''}`}
+          />
+
+          {/* Etiqueta superior izquierda (Nuevo / -XX% / Agotado / Reserva) */}
+          {agotado && !reservable ? (
+            <span
+              className="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium tracking-wide text-white"
+              style={{ background: '#64748b' }}
+            >
+              Agotado
+            </span>
+          ) : reservable ? (
+            <span
+              className="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium tracking-wide text-white"
+              style={{ background: petroleo }}
+            >
+              Reserva
+            </span>
+          ) : Number(pct) > 0 ? (
+            <span
+              className="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium tracking-wide text-white"
+              style={{ background: petroleo }}
+            >
+              -{pct}%
+            </span>
+          ) : idx < 2 ? (
+            <span
+              className="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium tracking-wide text-white"
+              style={{ background: petroleo }}
+            >
+              Nuevo
+            </span>
+          ) : null}
+
+          {/* Favorito */}
+          <div className="absolute top-2 right-2 z-10">
+            <BotonFavorito producto={p} />
+          </div>
+
+          {/* Ver detalle (hover escritorio) */}
+          <span
+            className="hidden sm:inline-flex absolute left-3 bottom-3 px-3 py-1 rounded-full text-[12px] font-medium bg-white/95 shadow-sm opacity-0 translate-y-1 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-200"
+            style={{ color: petroleo }}
+          >
+            Ver detalle
+          </span>
+        </div>
+
+        {/* Info del producto */}
+        <div
+          onClick={() => c.abrirProducto(p)}
+          className="pt-3 flex-1 flex flex-col cursor-pointer"
+        >
+          <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-0.5 sm:gap-3">
+            <h3
+              className="text-[15px] sm:text-[17px] font-medium leading-snug tracking-[-0.01em] line-clamp-2"
+              style={{ color: tinta }}
+            >
+              {p.name}
+            </h3>
+            <div className="hidden sm:block text-right shrink-0">
+              {soloConsulta(p) ? (
+                <span className="text-[14.5px] font-medium whitespace-nowrap" style={{ color: tinta }}>
+                  Consultar
+                </span>
+              ) : (
+                <div className="flex flex-col items-end">
+                  <span className="text-[15px] font-medium whitespace-nowrap tabular-nums" style={{ color: tinta }}>
+                    {masBarata ? `Desde ${soles(precioMostrado)}` : soles(precioMostrado)}
+                  </span>
+                  {p.priceAnterior && p.priceAnterior > precioMostrado && (
+                    <span className="text-[12px] line-through tabular-nums" style={{ color: tintaSuave }}>
+                      {soles(p.priceAnterior)}
+                    </span>
+                  )}
+                </div>
+              )}
+            </div>
+          </div>
+
+          <p className="text-[12.5px] sm:text-[13.5px] mt-0.5 truncate" style={{ color: tintaSuave }}>
+            {nombreCategoriaDe(p)}
+            {p.presentaciones && p.presentaciones.length > 0 && ` · ${p.presentaciones.length} opciones`}
+          </p>
+
+          {/* Precio en móvil (apilado debajo del meta, igual que la captura) */}
+          <div className="sm:hidden mt-1 flex items-baseline gap-2">
+            {soloConsulta(p) ? (
+              <span className="text-[14px] font-medium" style={{ color: tinta }}>
+                Consultar
+              </span>
+            ) : (
+              <>
+                <span className="text-[14.5px] font-medium tabular-nums" style={{ color: tinta }}>
+                  {masBarata ? `Desde ${soles(precioMostrado)}` : soles(precioMostrado)}
+                </span>
+                {p.priceAnterior && p.priceAnterior > precioMostrado && (
+                  <span className="text-[12px] line-through tabular-nums" style={{ color: tintaSuave }}>
+                    {soles(p.priceAnterior)}
+                  </span>
+                )}
+              </>
+            )}
+          </div>
+
+          {otrosPreciosTexto && (
+            <span className="text-[11.5px] font-medium mt-0.5" style={{ color: tintaSuave }}>
+              {otrosPreciosTexto}
+            </span>
+          )}
+          <IgvTag t={t} p={p} className="mt-0.5" />
+        </div>
+
+        {/* Botón píldora Pedir */}
+        <button
+          type="button"
+          disabled={agotado && !reservable}
+          onClick={(e) => manejarPedirTarjeta(e, p)}
+          className="mt-3 w-full sm:w-auto sm:self-start min-h-[40px] px-4 rounded-full border bg-white hover:bg-[#f4f5f3] active:scale-[0.97] transition-all flex items-center justify-center gap-2 text-[14px] font-medium disabled:opacity-45 disabled:cursor-not-allowed"
+          style={{
+            borderColor: 'rgba(0, 31, 46, 0.14)',
+            color: tinta,
+          }}
+        >
+          {agotado && !reservable ? (
+            <span>Agotado</span>
+          ) : reservable ? (
+            <>
+              <span className="material-symbols-outlined text-[18px]" style={{ color: petroleo }}>event_available</span>
+              <span>Reservar</span>
+            </>
+          ) : (
+            <>
+              <IconoWhatsApp className="w-[17px] h-[17px] text-[#128c4b] shrink-0" />
+              <span>Pedir</span>
+            </>
+          )}
+        </button>
+      </li>
+    );
+  };
+
+  return (
+    <div
+      className="min-h-screen w-full antialiased"
+      style={{
+        background: t.background || '#ffffff',
+        color: tinta,
+        fontFamily: "'Jost', 'Plus Jakarta Sans', system-ui, sans-serif",
+      }}
+    >
+      <style jsx global>{`
+        @import url('https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600&display=swap');
+        .coleccion-espejo {
+          background: linear-gradient(90deg, #f3c34a 0%, #ff7a1c 28%, #e5352b 55%, #c2412a 70%, #79bd4b 100%);
+        }
+      `}</style>
+
+      {/* Modal Vista Rápida */}
+      {selectedProduct && (
+        <ProductModal
+          t={t}
+          producto={selectedProduct}
+          productos={c.products}
+          onClose={c.cerrarProducto}
+          onAdd={c.addToCart}
+        />
+      )}
+
+      {/* ─── CABECERA ─── */}
+      <header
+        className="sticky top-0 z-50 border-b transition-shadow"
+        style={{
+          background: petroleo,
+          color: '#ffffff',
+          borderColor: 'rgba(255,255,255,0.12)',
+        }}
+      >
+        <div className="max-w-[1240px] mx-auto px-4 sm:px-8 h-16 flex items-center justify-between gap-3">
+          {/* Logo / Nombre */}
+          <button
+            type="button"
+            onClick={() => { setActiveTab('inicio'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
+            className="flex items-center gap-2.5 min-w-0 text-left"
+          >
+            {store.logoImage ? (
+              <img
+                src={store.logoImage}
+                alt={store.name}
+                className="h-9 w-9 rounded-full object-cover bg-white/10 shrink-0"
+              />
+            ) : (
+              <div className="h-9 w-9 rounded-full bg-white/15 flex items-center justify-center text-sm font-semibold tracking-wider shrink-0">
+                {iniciales}
+              </div>
+            )}
+            <span className="text-[17px] font-medium tracking-tight truncate">{store.name}</span>
+          </button>
+
+          {/* Navegación escritorio */}
+          <nav className="hidden md:flex items-center gap-7 text-[15px] text-white/75">
+            <button type="button" onClick={() => irAColeccion()} className="hover:text-white transition-colors">
+              Colección
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setActiveTab('inicio');
+                setTimeout(() => document.getElementById('como-pedir')?.scrollIntoView({ behavior: 'smooth' }), 40);
+              }}
+              className="hover:text-white transition-colors"
+            >
+              Cómo pedir
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setActiveTab('inicio');
+                setTimeout(() => document.getElementById('confianza')?.scrollIntoView({ behavior: 'smooth' }), 40);
+              }}
+              className="hover:text-white transition-colors"
+            >
+              Garantía
+            </button>
+            <button
+              type="button"
+              onClick={() => { setActiveTab('contacto'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
+              className="hover:text-white transition-colors"
+            >
+              Contacto
+            </button>
+          </nav>
+
+          {/* Acciones derecha */}
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => {
+                setShowSearch((prev) => !prev);
+                if (activeTab !== 'inicio' && activeTab !== 'catalogo') setActiveTab('catalogo');
+              }}
+              aria-label="Buscar en la colección"
+              className="w-9 h-9 rounded-full border border-white/20 flex items-center justify-center hover:bg-white/10 transition-colors"
+            >
+              <span className="material-symbols-outlined text-[19px]">search</span>
+            </button>
+
+            <CustomerAccountButton />
+
+            <button
+              type="button"
+              onClick={() => setActiveTab('pedidos')}
+              className="h-9 px-3.5 rounded-full bg-white text-[13.5px] font-medium flex items-center gap-1.5 hover:bg-[#e3eaec] active:scale-95 transition-all"
+              style={{ color: petroleo }}
+            >
+              <span className="material-symbols-outlined text-[17px]">shopping_bag</span>
+              <span className="hidden sm:inline">Pedido</span>
+              {c.cartCount > 0 && (
+                <span
+                  className="ml-0.5 min-w-[20px] h-5 px-1.5 rounded-full text-[11px] font-semibold flex items-center justify-center text-white"
+                  style={{ background: petroleo }}
+                >
+                  {c.cartCount}
+                </span>
+              )}
+            </button>
+          </div>
+        </div>
+
+        {/* Barra de búsqueda desplegable */}
+        {showSearch && (
+          <div className="border-t border-white/12 px-4 sm:px-8 py-2.5" style={{ background: petroleo }}>
+            <div className="max-w-[1240px] mx-auto flex items-center gap-2">
+              <div className="relative flex-1">
+                <span className="material-symbols-outlined text-[18px] text-white/50 absolute left-3.5 top-1/2 -translate-y-1/2">
+                  search
+                </span>
+                <input
+                  type="search"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Buscar prenda, modelo o accesorio..."
+                  autoFocus
+                  className="w-full h-10 pl-10 pr-4 rounded-full bg-white/10 border border-white/20 text-white placeholder:text-white/55 text-[14px] focus:outline-none focus:border-white/50"
+                />
+              </div>
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery('')}
+                  className="text-xs text-white/75 hover:text-white px-2"
+                >
+                  Limpiar
+                </button>
+              )}
+            </div>
+          </div>
+        )}
+      </header>
+
+      {/* ─── CONTENIDO PRINCIPAL ─── */}
+      <main className="pb-24 md:pb-0">
+        {activeTab === 'pedidos' ? (
+          <div className="max-w-3xl mx-auto px-4 sm:px-6 py-8">
+            <CartPanel
+              t={t}
+              cartItems={c.cartItems}
+              subtotal={c.subtotal}
+              onAdd={c.addToCart}
+              onRemove={c.removeFromCart}
+              onVaciar={c.vaciarCarrito}
+              onConfirmar={c.confirmarPedido}
+              pagoOnline={c.cobraOnline}
+              onPagarOnline={c.pagarOnline}
+              onIrAlMenu={() => setActiveTab('catalogo')}
+              whatsappVisible={c.whatsappVisible}
+              entregaDisponible={store.entrega}
+              catalogo
+            />
+          </div>
+        ) : activeTab === 'contacto' ? (
+          <div className="max-w-3xl mx-auto px-4 sm:px-6 py-8">
+            <ContactPanel
+              t={t}
+              catalogo
+              telefonoVisible={c.telefonoVisible}
+              direccionVisible={store.direccion}
+              horarioVisible={store.horario}
+              facebookVisible={store.facebook}
+              instagramVisible={store.instagram}
+              tiktokVisible={store.tiktok}
+              onEnviar={(d) =>
+                enviarPedidoPorWhatsApp(store, `Hola ${store.name}, soy ${d.nombre} (${d.telefono}).\n\n${d.mensaje}`)
+              }
+            />
+          </div>
+        ) : (
+          <>
+            {/* ─── HERO ─── */}
+            {activeTab === 'inicio' && (
+              <section
+                className="relative overflow-hidden text-white"
+                style={{ background: petroleo }}
+              >
+                <div
+                  className="absolute inset-0 pointer-events-none"
+                  style={{
+                    background: 'radial-gradient(60% 70% at 75% 45%, rgba(40, 98, 120, 0.35), transparent 70%)',
+                  }}
+                />
+
+                {limpio && store.heroImage ? (
+                  <div className="max-w-[1240px] mx-auto px-4 sm:px-8 py-6 sm:py-10 relative">
+                    <div className="rounded-2xl overflow-hidden aspect-[16/9] sm:aspect-[21/9] bg-black/20">
+                      <img
+                        src={store.heroImage}
+                        alt={store.heroAlt || store.name}
+                        className="w-full h-full object-cover"
+                      />
+                    </div>
+                  </div>
+                ) : (
+                  <div className="max-w-[1240px] mx-auto px-4 sm:px-8 py-9 sm:py-16 relative grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-12 items-center">
+                    <div className="md:col-span-6">
+                      <h1 className="text-[2.35rem] sm:text-[3.5rem] lg:text-[4.25rem] font-medium leading-[1.03] tracking-[-0.03em]">
+                        Mira distinto.
+                        <br />
+                        <span className="font-light text-white/75">Llévalo puesto.</span>
+                      </h1>
+                      <p className="mt-4 sm:mt-5 text-[15.5px] sm:text-[18px] text-white/75 max-w-[36ch] leading-relaxed">
+                        {store.tagline || 'Ropa y accesorios seleccionados. Elige tu modelo y pídelo directo por WhatsApp.'}
+                      </p>
+                      <div className="mt-6 sm:mt-8 flex flex-wrap gap-3">
+                        <button
+                          type="button"
+                          onClick={() => irAColeccion()}
+                          className="min-h-[46px] px-5 rounded-full bg-white font-medium text-[15px] inline-flex items-center gap-2 hover:bg-[#e3eaec] active:scale-[0.97] transition-all"
+                          style={{ color: petroleo }}
+                        >
+                          <span>Ver la colección</span>
+                          <span className="material-symbols-outlined text-[18px]">arrow_forward</span>
+                        </button>
+                        {c.whatsappVisible && (
+                          <button
+                            type="button"
+                            onClick={() => abrirWhatsAppDirecto(`Hola ${store.name}, quisiera consultar por la colección.`)}
+                            className="min-h-[46px] px-5 rounded-full border border-white/40 text-white font-medium text-[15px] inline-flex items-center gap-2 hover:border-white hover:bg-white/10 active:scale-[0.97] transition-all"
+                          >
+                            <IconoWhatsApp className="w-[18px] h-[18px]" />
+                            <span>Escribir por WhatsApp</span>
+                          </button>
+                        )}
+                      </div>
+                    </div>
+
+                    {/* Pieza destacada en escenario */}
+                    {piezaDestacada && (
+                      <div className="md:col-span-6">
+                        <div
+                          onClick={() => c.abrirProducto(piezaDestacada)}
+                          className="group cursor-pointer rounded-[12px] aspect-[16/11] p-6 sm:p-10 grid place-items-center relative overflow-hidden"
+                          style={{ background: escenario, isolation: 'isolate' }}
+                        >
+                          <div
+                            className="absolute inset-0 pointer-events-none -z-10"
+                            style={{ background: 'radial-gradient(70% 60% at 50% 40%, #fbfbfa, transparent 75%)' }}
+                          />
+                          <img
+                            src={piezaDestacada.image}
+                            alt={piezaDestacada.name}
+                            className="w-full h-full object-contain mix-blend-multiply -rotate-2 group-hover:rotate-0 group-hover:scale-105 transition-transform duration-700"
+                          />
+                        </div>
+                        <div className="mt-3 flex items-end justify-between gap-4">
+                          <div className="min-w-0">
+                            <span className="block text-[12px] uppercase tracking-[0.14em] text-white/70">
+                              {nombreCategoriaDe(piezaDestacada)}
+                            </span>
+                            <strong className="block text-[17px] font-medium truncate">
+                              {piezaDestacada.name}
+                            </strong>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => c.abrirProducto(piezaDestacada)}
+                            className="shrink-0 text-[14.5px] font-medium text-white underline underline-offset-4 decoration-white/40 hover:decoration-white inline-flex items-center gap-1"
+                          >
+                            <span>Ver detalle</span>
+                            <span className="material-symbols-outlined text-[16px]">arrow_forward</span>
+                          </button>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                )}
+                <span className="coleccion-espejo block h-[3px] w-full opacity-90" aria-hidden="true" />
+              </section>
+            )}
+
+            {/* ─── LA COLECCIÓN ─── */}
+            <section id="coleccion" className="py-8 sm:py-16 lg:py-20">
+              <div className="max-w-[1240px] mx-auto px-4 sm:px-8">
+                {/* Cabecera de sección */}
+                <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-3 mb-6 sm:mb-8">
+                  <h2
+                    className="text-[1.85rem] sm:text-[2.75rem] font-medium tracking-[-0.03em] leading-[1.08]"
+                    style={{ color: tinta }}
+                  >
+                    La colección
+                  </h2>
+                  <p className="text-[14.5px] sm:text-[15.5px] max-w-[44ch]" style={{ color: tintaSuave }}>
+                    Toca un modelo para verlo de cerca. Si te gusta, lo pides directo por WhatsApp.
+                  </p>
+                </div>
+
+                {/* Filtros tipo píldora horizontales con conteo (estilo móvil de la captura) */}
+                <div
+                  role="group"
+                  aria-label="Filtrar por categoría"
+                  className="hide-scrollbar flex gap-2 overflow-x-auto pb-1 mb-6 sm:mb-8 -mx-1 px-1"
+                >
+                  {c.categoryTabs.map((tab) => {
+                    const activo = c.activeCategory === tab.id;
+                    const count = conteoPorCategoria[tab.id] ?? 0;
+                    return (
+                      <button
+                        key={tab.id}
+                        type="button"
+                        aria-pressed={activo}
+                        onClick={() => c.setActiveCategory(tab.id)}
+                        className="flex-none inline-flex items-center gap-2 min-h-[40px] sm:min-h-[44px] px-4 rounded-full border text-[14px] sm:text-[15px] transition-all active:scale-[0.97]"
+                        style={
+                          activo
+                            ? { background: petroleo, borderColor: petroleo, color: '#ffffff' }
+                            : { background: '#ffffff', borderColor: 'rgba(0, 31, 46, 0.14)', color: tinta }
+                        }
+                      >
+                        <span>{tab.label}</span>
+                        <small className="text-[12.5px] opacity-60 tabular-nums">{count}</small>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {/* Grilla de productos */}
+                {c.cargando ? (
+                  <div className="grid grid-cols-2 lg:grid-cols-3 gap-x-3.5 gap-y-7 sm:gap-x-7 sm:gap-y-10">
+                    {[1, 2, 3, 4, 5, 6].map((n) => (
+                      <div key={n} className="animate-pulse">
+                        <div className="aspect-[4/3] rounded-[14px]" style={{ background: escenario }} />
+                        <div className="h-4 w-3/4 rounded mt-3" style={{ background: escenario }} />
+                        <div className="h-3 w-1/2 rounded mt-2" style={{ background: escenario }} />
+                        <div className="h-10 w-full rounded-full mt-3" style={{ background: escenario }} />
+                      </div>
+                    ))}
+                  </div>
+                ) : productosVisibles.length === 0 ? (
+                  <div
+                    className="py-12 px-6 text-center rounded-[14px] border border-dashed flex flex-col items-center gap-4"
+                    style={{ borderColor: 'rgba(0, 31, 46, 0.18)' }}
+                  >
+                    <span className="material-symbols-outlined text-[40px]" style={{ color: 'rgba(0,31,46,0.35)' }}>
+                      inventory_2
+                    </span>
+                    <p className="text-[15px]" style={{ color: tintaSuave }}>
+                      <strong className="font-medium" style={{ color: tinta }}>
+                        No encontramos modelos aquí.
+                      </strong>
+                      <br />
+                      Prueba con otra categoría o escríbenos para ver más opciones.
+                    </p>
+                    {searchQuery ? (
+                      <button
+                        type="button"
+                        onClick={() => setSearchQuery('')}
+                        className="min-h-[42px] px-5 rounded-full text-white text-[14px] font-medium"
+                        style={{ background: petroleo }}
+                      >
+                        Ver toda la colección
+                      </button>
+                    ) : c.whatsappVisible ? (
+                      <button
+                        type="button"
+                        onClick={() => abrirWhatsAppDirecto(`Hola ${store.name}, quisiera ver modelos disponibles.`)}
+                        className="min-h-[42px] px-5 rounded-full text-white text-[14px] font-medium inline-flex items-center gap-2"
+                        style={{ background: petroleo }}
+                      >
+                        <IconoWhatsApp className="w-[17px] h-[17px]" />
+                        <span>Pedir fotos por WhatsApp</span>
+                      </button>
+                    ) : null}
+                  </div>
+                ) : (
+                  <ul className="grid grid-cols-2 lg:grid-cols-3 gap-x-3.5 gap-y-7 sm:gap-x-7 sm:gap-y-10 list-none p-0 m-0">
+                    {productosVisibles.map((p, idx) => renderTarjeta(p, idx))}
+                  </ul>
+                )}
+              </div>
+            </section>
+
+            {/* ─── CÓMO PEDIR ─── */}
+            <section id="como-pedir" className="py-14 sm:py-20" style={{ background: hueso }}>
+              <div className="max-w-[1240px] mx-auto px-4 sm:px-8">
+                <h2
+                  className="text-[1.85rem] sm:text-[2.75rem] font-medium tracking-[-0.03em]"
+                  style={{ color: tinta }}
+                >
+                  Pedir es así de simple
+                </h2>
+                <ol className="mt-8 sm:mt-12 grid grid-cols-1 md:grid-cols-3 gap-8 sm:gap-10 list-none p-0">
+                  {[
+                    { n: '1', title: 'Elige tu modelo', desc: 'Revisa la colección y toca el que más te guste.' },
+                    { n: '2', title: 'Toca “Pedir”', desc: 'Agrega al pedido o escríbenos con el modelo ya listo.' },
+                    { n: '3', title: 'Coordina y recíbelo', desc: 'Te confirmamos talla, stock y la forma de entrega.' },
+                  ].map((step) => (
+                    <li
+                      key={step.n}
+                      className="pt-5 border-t"
+                      style={{ borderColor: 'rgba(0, 31, 46, 0.12)' }}
+                    >
+                      <span
+                        className="block text-[2.5rem] sm:text-[3.25rem] font-light leading-none mb-3 sm:mb-5 tabular-nums"
+                        style={{ color: petroleo }}
+                      >
+                        {step.n}
+                      </span>
+                      <h3 className="text-[18px] sm:text-[20px] font-medium mb-1.5" style={{ color: tinta }}>
+                        {step.title}
+                      </h3>
+                      <p className="text-[14.5px] sm:text-[15.5px] max-w-[32ch]" style={{ color: tintaSuave }}>
+                        {step.desc}
+                      </p>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            </section>
+
+            {/* ─── CONFIANZA / GARANTÍA ─── */}
+            <section id="confianza" className="py-14 sm:py-20">
+              <div className="max-w-[1240px] mx-auto px-4 sm:px-8 grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-12">
+                <div className="md:col-span-4">
+                  <h2
+                    className="text-[1.85rem] sm:text-[2.75rem] font-medium tracking-[-0.03em] leading-[1.08]"
+                    style={{ color: tinta }}
+                  >
+                    Compra con tranquilidad
+                  </h2>
+                </div>
+                <dl className="md:col-span-8 grid grid-cols-1 sm:grid-cols-2 gap-7 sm:gap-10 m-0">
+                  {[
+                    { icon: 'local_shipping', title: 'Envíos rápidos', desc: 'Delivery en la ciudad y envíos a provincia por agencia.' },
+                    { icon: 'verified_user', title: 'Garantía de cambio', desc: 'Si llega con algún detalle o necesitas otra talla, lo cambiamos.' },
+                    { icon: 'checkroom', title: 'Calidad seleccionada', desc: 'Prendas y accesorios revisados antes de cada envío.' },
+                    { icon: 'chat', title: 'Te asesoramos', desc: 'Fotos reales, medidas y recomendaciones antes de que compres.' },
+                  ].map((item) => (
+                    <div
+                      key={item.title}
+                      className="pt-4 border-t"
+                      style={{ borderColor: 'rgba(0, 31, 46, 0.12)' }}
+                    >
+                      <dt className="flex items-center gap-2.5 text-[17px] font-medium" style={{ color: tinta }}>
+                        <span className="material-symbols-outlined text-[22px]" style={{ color: petroleo }}>
+                          {item.icon}
+                        </span>
+                        <span>{item.title}</span>
+                      </dt>
+                      <dd className="mt-2 ml-0 text-[14.5px]" style={{ color: tintaSuave }}>
+                        {item.desc}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+              </div>
+            </section>
+
+            {/* ─── CONTACTO ─── */}
+            <section className="relative text-white py-14 sm:py-20" style={{ background: petroleo }}>
+              <div className="max-w-[1240px] mx-auto px-4 sm:px-8 grid grid-cols-1 md:grid-cols-12 gap-10 items-end">
+                <div className="md:col-span-7">
+                  <h2 className="text-[2.2rem] sm:text-[3.5rem] font-medium leading-[1.03] tracking-[-0.035em]">
+                    ¿Ya elegiste?
+                    <br />
+                    Escríbenos.
+                  </h2>
+                  <p className="mt-4 text-white/75 text-[15.5px] max-w-[38ch]">
+                    Respondemos por WhatsApp con precio, stock y fotos del modelo que te interesa.
+                  </p>
+                  {c.whatsappVisible && (
+                    <button
+                      type="button"
+                      onClick={() => abrirWhatsAppDirecto(`Hola ${store.name}, quiero consultar sobre un producto de la colección.`)}
+                      className="mt-6 w-full sm:w-auto min-h-[52px] px-7 rounded-full bg-white font-medium text-[16px] inline-flex items-center justify-center gap-2.5 hover:bg-[#e3eaec] active:scale-[0.97] transition-all tabular-nums"
+                      style={{ color: petroleo }}
+                    >
+                      <IconoWhatsApp className="w-[20px] h-[20px] text-[#128c4b]" />
+                      <span>{c.telefonoVisible || 'Escribir por WhatsApp'}</span>
+                    </button>
+                  )}
+                </div>
+
+                <ul className="md:col-span-5 list-none p-0 m-0">
+                  {[
+                    { label: 'Tienda', value: store.name, icon: 'storefront' },
+                    ...(store.direccion ? [{ label: 'Dirección', value: store.direccion, icon: 'location_on' }] : []),
+                    ...(store.horario ? [{ label: 'Horario', value: store.horario, icon: 'schedule' }] : []),
+                  ].map((d, i, arr) => (
+                    <li
+                      key={d.label}
+                      className={`flex gap-3.5 py-4 border-t ${i === arr.length - 1 ? 'border-b' : ''}`}
+                      style={{ borderColor: 'rgba(255,255,255,0.14)' }}
+                    >
+                      <span className="material-symbols-outlined text-[20px] text-white/70 mt-0.5">{d.icon}</span>
+                      <div>
+                        <span className="block text-[11.5px] uppercase tracking-[0.08em] text-white/70">{d.label}</span>
+                        <strong className="block mt-0.5 font-normal text-[15.5px]">{d.value}</strong>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <span className="coleccion-espejo block h-[3px] w-full opacity-90 mt-14 sm:mt-20 -mb-14 sm:-mb-20" aria-hidden="true" />
+            </section>
+          </>
+        )}
+      </main>
+
+      {/* ─── PIE DE PÁGINA ─── */}
+      <footer className="py-10" style={{ background: hueso }}>
+        <div className="max-w-[1240px] mx-auto px-4 sm:px-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="flex items-center gap-2.5">
+            {store.logoImage && (
+              <img src={store.logoImage} alt={store.name} className="h-8 w-8 rounded-full object-cover" />
+            )}
+            <span className="font-medium text-[15px]" style={{ color: petroleo }}>
+              {store.name}
+            </span>
+          </div>
+          <p className="text-[13px]" style={{ color: tintaSuave }}>
+            © {new Date().getFullYear()} {store.name}
+          </p>
+        </div>
+      </footer>
+
+      <StoreFloatingActions store={store} />
+
+      <BottomNav
+        t={t}
+        tabs={TABS.map((tab) => ({ ...tab, id: tab.id }))}
+        active={activeTab}
+        cartCount={c.cartCount}
+        onSelect={(id: string) => {
+          setActiveTab(id as typeof activeTab);
+          if (id === 'catalogo') {
+            setTimeout(() => document.getElementById('coleccion')?.scrollIntoView({ behavior: 'smooth' }), 40);
+          } else {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }
+        }}
+      />
+    </div>
+  );
+}

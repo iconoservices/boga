@@ -70,6 +70,11 @@ const TEMPLATE_PRESENTATION: Record<string, { category?: string; description: st
     description: 'Boutique con portada 100% visual y limpia (sin textos encima). Ideal para subir banners diseñados a medida en Canva o Photoshop sin interferencias.',
     previewUrl: 'https://images.unsplash.com/photo-1490481651871-ab68de25d43d?w=600&q=80',
   },
+  coleccion: {
+    category: 'Comercio',
+    description: 'Estilo editorial limpio en azul petróleo y fondo estudio (#eceeec), optimizado para celular: filtros en píldora con conteo, grilla 2 columnas y botón directo "Pedir" por WhatsApp. Ideal para ropa, lentes, calzado y accesorios.',
+    previewUrl: 'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=600&q=80',
+  },
   discoteca: {
     category: 'Nocturno',
     description: 'Club nocturno, lounge y discoteca con estética neón dark luxury. Portada 100% visual y limpia para flyers de eventos, boxes VIP, combos con energizantes y tragos.',
