@@ -347,27 +347,41 @@ export default function ColeccionTemplate({ store, initialProductId, initialTab 
           borderColor: 'rgba(255,255,255,0.12)',
         }}
       >
-        <div className="max-w-[1240px] mx-auto px-3.5 sm:px-8 py-2.5 sm:py-0 sm:h-20 flex flex-wrap sm:flex-nowrap items-center justify-between gap-x-3 gap-y-2">
+        <div className="max-w-[1240px] mx-auto px-3 sm:px-8 h-16 sm:h-20 flex items-center justify-between gap-2 sm:gap-3">
           {/* Logo / Nombre */}
           <button
             type="button"
             onClick={() => { setActiveTab('inicio'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
-            className="flex items-center gap-3 sm:gap-3.5 min-w-0 w-full sm:w-auto sm:flex-1 text-left"
+            className="flex items-center gap-2.5 sm:gap-3.5 min-w-0 text-left"
           >
             {store.logoImage ? (
               <img
                 src={store.logoImage}
                 alt={store.name}
-                className="h-12 w-12 sm:h-14 sm:w-14 rounded-full object-cover bg-white/15 ring-2 ring-white/30 shadow-md shrink-0"
+                className="h-12 w-12 sm:h-14 sm:w-14 object-contain shrink-0"
               />
             ) : (
               <div className="h-12 w-12 sm:h-14 sm:w-14 rounded-full bg-white/15 ring-2 ring-white/30 shadow-md flex items-center justify-center text-base sm:text-lg font-bold tracking-wider shrink-0">
                 {iniciales}
               </div>
             )}
-            <span className="text-[20px] sm:text-[23px] font-bold tracking-tight leading-tight text-white line-clamp-2">
-              {store.name}
-            </span>
+            {(() => {
+              const palabras = store.name.trim().split(/\s+/);
+              if (palabras.length >= 2) {
+                const mitad = Math.ceil(palabras.length / 2);
+                return (
+                  <span className="flex flex-col leading-[1.05] text-[16px] sm:text-[20px] font-bold tracking-tight text-white min-w-0">
+                    <span className="truncate">{palabras.slice(0, mitad).join(' ')}</span>
+                    <span className="truncate">{palabras.slice(mitad).join(' ')}</span>
+                  </span>
+                );
+              }
+              return (
+                <span className="text-[17px] sm:text-[21px] font-bold tracking-tight leading-[1.1] text-white line-clamp-2">
+                  {store.name}
+                </span>
+              );
+            })()}
           </button>
 
           {/* Navegación escritorio */}
@@ -416,7 +430,7 @@ export default function ColeccionTemplate({ store, initialProductId, initialTab 
           </nav>
 
           {/* Acciones derecha */}
-          <div className="flex items-center justify-end gap-1.5 sm:gap-2 w-full sm:w-auto shrink-0">
+          <div className="flex items-center gap-1 sm:gap-2 shrink-0">
             <StoreFloatingActions store={store} variant="encabezado" />
             <button
               type="button"

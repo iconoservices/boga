@@ -6,10 +6,16 @@ import { enviarPedidoPorWhatsApp, tieneWhatsApp } from '@/lib/whatsapp';
 import StoreFloatingActions from '@/components/StoreFloatingActions';
 import CustomerAccountButton from '@/components/CustomerAccountButton';
 import { useCatalogo } from '../shared/useCatalogo';
-import { TXT, ICON } from '../shared/tokens';
+import { TXT, ICON, soles, soloConsulta, type Producto } from '../shared/tokens';
 import {
-  CombosCarrusel, ProductGrid, ProductModal, CartPanel, ContactPanel, BottomNav,
+  CombosCarrusel, ProductModal, CartPanel, ContactPanel, BottomNav,
+  BotonFavorito, IgvTag,
 } from '../shared/CatalogoUI';
+import { AddedToast } from '../shared/AddFeedback';
+import FotoCiclica from '../shared/FotoCiclica';
+import IconoWhatsApp from '../shared/IconoWhatsApp';
+import { porcentajeOferta } from '@/lib/ofertas';
+import { textoOtrosPrecios } from '@/lib/preciosMoneda';
 
 interface Props {
   store: StoreConfig;
@@ -17,12 +23,11 @@ interface Props {
 }
 
 /**
- * Plantilla "TechHome Showroom" — Racks y Soportes para TV.
+ * Plantilla "TechHome / Servicios Múltiples" (RackTemplate).
  *
- * Diseño showroom oscuro estilo tech-hogar: fondo casi negro con acentos en
- * cobre/dorado. Flujo: hero de impacto → categorías horizontales tipo pills →
- * productos en grilla. Comparte motor (catálogo, carrito, WhatsApp) y
- * componentes con las demás plantillas de catálogo.
+ * Mantiene el tema y datos del negocio (servicios, instalación, garantía real,
+ * delivery/recojo), adaptando el diseño de tarjetas al estilo editorial limpio
+ * de Colección y la cabecera/portada móvil al formato ficha-perfil.
  */
 export default function RackTemplate({ store, initialProductId }: Props) {
   const t = store.theme;
@@ -30,9 +35,11 @@ export default function RackTemplate({ store, initialProductId }: Props) {
   const limpio = store.hideHeroText === true || store.slug !== 'rack';
   const c = useCatalogo(store, initialProductId);
   const [activeTab, setActiveTab] = useState<'inicio' | 'catalogo' | 'pedidos' | 'contacto'>('inicio');
+  const [recentlyAddedId, setRecentlyAddedId] = useState<string | null>(null);
   const selectedProduct = c.detalle;
 
   const iniciales = store.name.split(' ').map((w) => w[0]).join('').slice(0, 2).toUpperCase();
+  const surface = t.surface || '#ffffff';
 
   const TABS = [
     { id: 'inicio', label: 'Inicio', icon: 'home' },
@@ -41,19 +48,25 @@ export default function RackTemplate({ store, initialProductId }: Props) {
     { id: 'contacto', label: 'Contacto', icon: 'chat' },
   ] as const;
 
-  const compartir = () => {
-    if (navigator.share) {
-      navigator.share({ title: store.name, text: store.tagline, url: window.location.href }).catch(() => {});
-    } else {
-      navigator.clipboard?.writeText(window.location.href);
-    }
-  };
-
   const irAlCatalogo = (cat?: string) => {
     setActiveTab('catalogo');
     if (cat) c.setActiveCategory(cat);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
+
+  // Conteo de productos por categoría para los chips del catálogo
+  const conteoPorCategoria = useMemo(() => {
+    const counts: Record<string, number> = { all: c.products.length, __combos__: c.combosYOfertas.length };
+    for (const cat of c.categoriasEfectivas) {
+      const ch = cat.id.toLowerCase().trim();
+      const cn = cat.label.toLowerCase().trim();
+      counts[cat.id] = c.products.filter((p) => {
+        const pc = (p.category || '').toLowerCase().trim();
+        return pc === ch || pc === cn;
+      }).length;
+    }
+    return counts;
+  }, [c.products, c.combosYOfertas, c.categoriasEfectivas]);
 
   // Grupos de categorías con sus productos para la página de inicio
   const seccionesDestacadas = useMemo(() => {
@@ -63,9 +76,204 @@ export default function RackTemplate({ store, initialProductId }: Props) {
     })).filter((s) => s.productos.length > 0);
   }, [c.categoriasEfectivas, c.products]);
 
+  const nombreCategoriaDe = (p: Producto) => {
+    const pc = (p.category || '').toLowerCase().trim();
+    const found = c.categoriasEfectivas.find(
+      (cat) => cat.id.toLowerCase().trim() === pc || cat.label.toLowerCase().trim() === pc
+    );
+    return found?.label || (p.category ? p.category.charAt(0).toUpperCase() + p.category.slice(1) : 'Catálogo');
+  };
+
+  const manejarPedirTarjeta = (e: React.MouseEvent, p: Producto) => {
+    e.stopPropagation();
+    const agotado = p.agotado === true;
+    const reservable = p.reservable === true;
+    if (agotado && !reservable) return;
+
+    if (reservable || (p.presentaciones && p.presentaciones.length > 0)) {
+      c.abrirProducto(p);
+      return;
+    }
+
+    if (soloConsulta(p) && c.whatsappVisible) {
+      enviarPedidoPorWhatsApp(store, `Hola ${store.name}, me interesa: *${p.name}*. ¿Me confirmas precio y disponibilidad?`);
+      return;
+    }
+
+    c.addToCart(p);
+    setRecentlyAddedId(p.id);
+    setTimeout(() => {
+      setRecentlyAddedId((prev) => (prev === p.id ? null : prev));
+    }, 1100);
+  };
+
+  const renderTarjeta = (p: Producto, idx: number) => {
+    const pct = p.priceAnterior && p.priceAnterior > p.price ? porcentajeOferta(p.price, p.priceAnterior) : 0;
+    const agotado = p.agotado === true;
+    const reservable = p.reservable === true;
+    const masBarata = p.presentaciones?.length
+      ? p.presentaciones.reduce((a, b) => (b.price < a.price ? b : a))
+      : null;
+    const precioMostrado = Number(masBarata ? masBarata.price : p.price) || 0;
+    const otrosPreciosTexto = !p.sinPrecio
+      ? textoOtrosPrecios(masBarata ? masBarata.preciosMoneda : p.preciosMoneda)
+      : '';
+    const enCarrito = c.cartItems
+      .filter((item) => item.producto.id === p.id)
+      .reduce((sum, item) => sum + item.qty, 0);
+    const recienAgregado = recentlyAddedId === p.id;
+    const esConsulta = soloConsulta(p);
+
+    return (
+      <li
+        key={p.id}
+        className="flex flex-col h-full rounded-2xl border overflow-hidden shadow-[0_2px_12px_rgba(0,0,0,0.04)] hover:shadow-[0_6px_20px_rgba(0,0,0,0.08)] transition-shadow"
+        style={{ background: surface, borderColor: `${t.outlineVariant}55` }}
+      >
+        {/* Imagen cuadrada limpia */}
+        <div
+          role="button"
+          tabIndex={0}
+          onClick={() => c.abrirProducto(p)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              c.abrirProducto(p);
+            }
+          }}
+          className="group relative w-full aspect-square overflow-hidden cursor-pointer text-left"
+          style={{ background: t.surfaceContainerLow || '#f6f7f8' }}
+        >
+          <FotoCiclica
+            fotos={p.images && p.images.length > 0 ? p.images : [p.image]}
+            alt={p.name}
+            className={`w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-105 ${agotado && !reservable ? 'opacity-45 grayscale' : ''}`}
+          />
+
+          {agotado && !reservable ? (
+            <span
+              className="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold tracking-wide text-white"
+              style={{ background: '#64748b' }}
+            >
+              Agotado
+            </span>
+          ) : reservable ? (
+            <span
+              className="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold tracking-wide"
+              style={{ background: t.primary, color: t.onPrimary }}
+            >
+              Reserva
+            </span>
+          ) : Number(pct) > 0 ? (
+            <span
+              className="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold tracking-wide"
+              style={{ background: t.primary, color: t.onPrimary }}
+            >
+              -{pct}%
+            </span>
+          ) : idx < 2 ? (
+            <span
+              className="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold tracking-wide"
+              style={{ background: t.primary, color: t.onPrimary }}
+            >
+              Nuevo
+            </span>
+          ) : null}
+
+          <div className="absolute top-2 right-2 z-10">
+            <BotonFavorito producto={p} />
+          </div>
+        </div>
+
+        {/* Info + Botón píldora */}
+        <div className="p-3 sm:p-3.5 flex-1 flex flex-col">
+          <div onClick={() => c.abrirProducto(p)} className="flex-1 flex flex-col cursor-pointer">
+            <span className="text-[11px] uppercase tracking-wider truncate font-medium" style={{ color: t.onSurfaceVariant }}>
+              {nombreCategoriaDe(p)}
+            </span>
+            <h3
+              className="mt-0.5 text-[14px] sm:text-[15px] font-semibold leading-snug tracking-[-0.01em] line-clamp-2"
+              style={{ color: t.onSurface }}
+            >
+              {p.name}
+            </h3>
+
+            <div className="mt-1.5 flex items-baseline gap-2 flex-wrap">
+              {esConsulta ? (
+                <span className="text-[14px] font-bold" style={{ color: t.primary }}>
+                  Consultar
+                </span>
+              ) : (
+                <>
+                  <span className="text-[15px] sm:text-[16px] font-bold tabular-nums" style={{ color: t.onSurface }}>
+                    {masBarata ? `Desde ${soles(precioMostrado)}` : soles(precioMostrado)}
+                  </span>
+                  {p.priceAnterior && p.priceAnterior > precioMostrado && (
+                    <span className="text-[12px] line-through tabular-nums" style={{ color: t.onSurfaceVariant }}>
+                      {soles(p.priceAnterior)}
+                    </span>
+                  )}
+                </>
+              )}
+            </div>
+
+            {otrosPreciosTexto && (
+              <span className="text-[11px] font-medium mt-0.5" style={{ color: t.onSurfaceVariant }}>
+                {otrosPreciosTexto}
+              </span>
+            )}
+            <IgvTag t={t} p={p} className="mt-0.5" />
+          </div>
+
+          <button
+            type="button"
+            disabled={agotado && !reservable}
+            onClick={(e) => manejarPedirTarjeta(e, p)}
+            className="mt-3 w-full min-h-[38px] px-3.5 rounded-full border active:scale-[0.97] transition-all flex items-center justify-center gap-1.5 text-[13px] font-semibold disabled:opacity-45 disabled:cursor-not-allowed"
+            style={
+              recienAgregado
+                ? { background: '#16a34a', borderColor: '#16a34a', color: '#ffffff' }
+                : { background: surface, borderColor: `${t.outlineVariant}90`, color: t.onSurface }
+            }
+          >
+            {agotado && !reservable ? (
+              <span>Agotado</span>
+            ) : reservable ? (
+              <>
+                <span className="material-symbols-outlined text-[17px]" style={{ color: t.primary }}>event_available</span>
+                <span>Reservar</span>
+              </>
+            ) : recienAgregado ? (
+              <>
+                <span className="material-symbols-outlined text-[17px]">check</span>
+                <span>¡Agregado!</span>
+              </>
+            ) : esConsulta ? (
+              <>
+                <IconoWhatsApp className="w-[16px] h-[16px] text-[#128c4b] shrink-0" />
+                <span>Consultar</span>
+              </>
+            ) : (
+              <>
+                <span className="material-symbols-outlined text-[17px]" style={{ color: t.primary }}>
+                  {p.presentaciones && p.presentaciones.length > 0 ? 'tune' : 'add_shopping_cart'}
+                </span>
+                <span>
+                  {p.presentaciones && p.presentaciones.length > 0
+                    ? 'Elegir opción'
+                    : enCarrito > 0
+                      ? `Agregar (${enCarrito})`
+                      : 'Agregar'}
+                </span>
+              </>
+            )}
+          </button>
+        </div>
+      </li>
+    );
+  };
+
   return (
-    // El fondo de la plantilla cubre TODA la pantalla; el contenido va centrado con un ancho máximo
-    // (antes en escritorio se veía una columna oscura con márgenes blancos a los lados).
     <div className="min-h-screen w-full" style={{ background: t.background }}>
     <main
       className="min-h-screen flex flex-col mx-auto w-full relative pb-24 md:pb-0 overflow-x-hidden md:max-w-6xl md:border-x"
@@ -82,33 +290,40 @@ export default function RackTemplate({ store, initialProductId }: Props) {
         />
       )}
 
+      <AddedToast t={t} onVerPedido={() => setActiveTab('pedidos')} />
+
       {/* ─── NAVEGACIÓN SUPERIOR ─── */}
       <header
-        className="sticky top-0 z-50 px-5 md:px-8 h-16 flex items-center justify-between border-b"
-        style={{ background: `${t.background}F0`, backdropFilter: 'blur(16px)', borderColor: `${t.outlineVariant}60` }}
+        className="sticky top-0 z-50 px-4 md:px-8 h-16 flex items-center justify-between border-b"
+        style={{ background: `${surface}F2`, backdropFilter: 'blur(16px)', borderColor: `${t.outlineVariant}60` }}
       >
-        <div className="flex items-center gap-3 min-w-0">
+        <button
+          type="button"
+          onClick={() => { setActiveTab('inicio'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
+          className="flex items-center gap-3 min-w-0 text-left"
+        >
           {store.logoImage ? (
-            <img src={store.logoImage} alt={store.name} className="w-9 h-9 rounded-lg object-cover shrink-0" />
+            <img src={store.logoImage} alt={store.name} className="w-10 h-10 rounded-xl object-cover border shrink-0" style={{ borderColor: `${t.outlineVariant}50` }} />
           ) : (
             <div
-              className="w-9 h-9 rounded-lg flex items-center justify-center font-black text-sm"
+              className="w-10 h-10 rounded-xl flex items-center justify-center font-black text-sm shrink-0"
               style={{ background: t.primary, color: t.onPrimary }}
             >
               {iniciales}
             </div>
           )}
           <div className="min-w-0">
-            <h1 className="font-extrabold uppercase italic leading-tight text-sm truncate" style={{ color: t.onBackground }}>
+            <h1 className="font-extrabold uppercase italic leading-tight text-[15px] md:text-base truncate" style={{ color: t.primary }}>
               {store.name}
             </h1>
             {store.tagline && (
-              <p className="hidden md:block text-[10px] font-medium leading-tight truncate" style={{ color: t.onSurfaceVariant }}>
+              <p className="hidden md:block text-[11px] font-medium leading-tight truncate" style={{ color: t.onSurfaceVariant }}>
                 {store.tagline}
               </p>
             )}
           </div>
-        </div>
+        </button>
+
         <nav className="hidden md:flex items-center gap-1 mx-4">
           {TABS.map((tab) => {
             const activo = activeTab === tab.id;
@@ -116,14 +331,15 @@ export default function RackTemplate({ store, initialProductId }: Props) {
               <button
                 key={tab.id}
                 onClick={() => { setActiveTab(tab.id); window.scrollTo({ top: 0 }); }}
-                className="px-4 py-2 rounded-full text-sm font-bold transition-all hover:brightness-125 active:scale-95"
-                style={{ background: activo ? `${t.primary}22` : 'transparent', color: activo ? t.primary : t.onSurfaceVariant }}
+                className="px-4 py-2 rounded-full text-sm font-bold transition-all hover:brightness-110 active:scale-95"
+                style={{ background: activo ? `${t.primary}18` : 'transparent', color: activo ? t.primary : t.onSurfaceVariant }}
               >
                 {tab.label}
               </button>
             );
           })}
         </nav>
+
         <div className="flex items-center gap-2 shrink-0">
           {c.cartCount > 0 && (
             <button
@@ -143,7 +359,7 @@ export default function RackTemplate({ store, initialProductId }: Props) {
               </span>
             </button>
           )}
-          <CustomerAccountButton variant="encabezado" background={`${t.primary}22`} color={t.primary} />
+          <CustomerAccountButton variant="encabezado" background={`${t.primary}18`} color={t.primary} />
         </div>
       </header>
 
@@ -151,93 +367,122 @@ export default function RackTemplate({ store, initialProductId }: Props) {
       {activeTab === 'inicio' && (
         <div className="animate-fade-in">
 
-          {/* HERO */}
-          {/* Con el texto oculto, el comercio carga un banner propio (con su arte y
-              textos): se muestra entero, sin filtro oscuro ni recorte, y los botones
-              van debajo. Con texto, es el hero clásico sobre la foto. */}
-          <section className={limpio ? 'relative' : 'relative h-[60vh] min-h-[380px] max-h-[560px] md:h-[560px] md:max-h-none overflow-hidden'}>
+          {/* ══ PORTADA ESTILO FICHA / PERFIL (móvil y escritorio) ══ */}
+          <section className="relative">
             {limpio ? (
-              <div className="relative w-full aspect-video md:max-h-[600px] overflow-hidden">
+              <div className="relative w-full aspect-[16/9] md:max-h-[380px] overflow-hidden">
                 <img src={store.heroImage} alt={store.heroAlt || store.name} className="w-full h-full object-cover" />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-transparent" />
                 <StoreFloatingActions store={store} />
               </div>
             ) : (
-              <>
+              <div className="relative h-[42vh] min-h-[260px] max-h-[380px] md:h-[420px] md:max-h-none overflow-hidden">
                 <img
                   src={store.heroImage}
                   alt={store.heroAlt || store.name}
                   className="w-full h-full object-cover"
                   style={{ filter: 'brightness(0.55)' }}
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent" />
-                <div className="absolute inset-0 bg-gradient-to-r from-black/60 to-transparent" />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-transparent" />
                 <StoreFloatingActions store={store} />
-              </>
-            )}
-
-            <div className={limpio ? 'flex flex-col px-5 pt-4 pb-5' : 'absolute inset-0 flex flex-col justify-end px-5 md:px-12 pb-8 md:pb-14 md:max-w-2xl'}>
-              {!limpio && (
-                <>
-                  {/* Badge de categoría */}
+                <div className="absolute inset-0 flex flex-col justify-end px-5 md:px-10 pb-14 md:pb-16 md:max-w-2xl">
                   <span
-                    className="inline-flex items-center gap-1.5 text-[11px] font-black uppercase tracking-widest mb-3 w-fit px-3 py-1.5 rounded-full border"
-                    style={{ color: t.primary, borderColor: `${t.primary}50`, background: `${t.primary}15` }}
+                    className="inline-flex items-center gap-1.5 text-[11px] font-black uppercase tracking-widest mb-2 w-fit px-3 py-1 rounded-full border"
+                    style={{ color: t.primary, borderColor: `${t.primary}60`, background: 'rgba(0,0,0,0.45)' }}
                   >
                     <span className="material-symbols-outlined text-[12px]">tv</span>
                     Racks · Soportes · Instalación
                   </span>
-
                   <h2
-                    className="font-black uppercase italic leading-none mb-4 drop-shadow-lg"
-                    style={{ fontSize: 'clamp(2rem, 7vw, 3.5rem)', color: '#ffffff' }}
+                    className="font-black uppercase italic leading-none drop-shadow-lg"
+                    style={{ fontSize: 'clamp(1.75rem, 6vw, 3rem)', color: '#ffffff' }}
                   >
-                    Tu TV<br />
-                    <span style={{ color: t.primary }}>merece más.</span>
+                    Tu TV <span style={{ color: t.primary }}>merece más.</span>
                   </h2>
+                </div>
+              </div>
+            )}
 
-                  <p className="text-white/80 font-medium mb-6 max-w-sm text-sm md:text-base leading-relaxed">
-                    {store.tagline || 'Racks, soportes y muebles para armar el espacio perfecto.'}
-                  </p>
-                </>
-              )}
+            {/* Tarjeta de perfil superpuesta (igual al diseño de Ficha Digital) */}
+            <div className="px-4 md:px-8 -mt-10 md:-mt-12 relative z-20">
+              <div
+                className="rounded-2xl shadow-lg border p-4 md:p-6"
+                style={{ background: surface, borderColor: `${t.outlineVariant}55` }}
+              >
+                <div className="flex items-end gap-3.5 md:gap-4 mb-4">
+                  {store.logoImage ? (
+                    <img
+                      src={store.logoImage}
+                      alt={store.name}
+                      className="w-16 h-16 md:w-20 md:h-20 rounded-2xl object-cover border-4 shadow-md shrink-0 -mt-10 md:-mt-12 bg-white"
+                      style={{ borderColor: surface }}
+                    />
+                  ) : (
+                    <div
+                      className="w-16 h-16 md:w-20 md:h-20 rounded-2xl flex items-center justify-center border-4 shadow-md shrink-0 -mt-10 md:-mt-12"
+                      style={{ background: t.primary, borderColor: surface }}
+                    >
+                      <span className="font-black text-xl md:text-2xl italic" style={{ color: t.onPrimary }}>
+                        {iniciales}
+                      </span>
+                    </div>
+                  )}
+                  <div className="min-w-0 flex-1">
+                    <h2 className="font-black text-lg md:text-2xl leading-tight truncate" style={{ color: t.onSurface }}>
+                      {store.name}
+                    </h2>
+                    <p className="text-xs md:text-sm font-medium truncate" style={{ color: t.onSurfaceVariant }}>
+                      {store.tagline || store.marketplaceCategory || 'Servicios e Instalación'}
+                    </p>
+                  </div>
+                </div>
 
-              {limpio && store.tagline && (
-                <p className="text-center text-sm font-semibold mb-4 leading-snug" style={{ color: t.onSurfaceVariant }}>
-                  {store.tagline}
-                </p>
-              )}
-              <div className="flex flex-col min-[420px]:flex-row gap-3">
-                <button
-                  onClick={() => irAlCatalogo()}
-                  className="px-6 py-3.5 rounded-full font-bold text-sm uppercase transition-all hover:brightness-110 active:scale-95 flex items-center justify-center gap-2 w-full min-[420px]:flex-1 sm:flex-none sm:px-8 md:flex-none shadow-lg"
-                  style={{ background: t.primary, color: t.onPrimary, boxShadow: `0 8px 20px ${t.primary}50` }}
-                >
-                  <span className={`material-symbols-outlined ${ICON.sm}`} style={{ fontVariationSettings: "'FILL' 1" }}>grid_view</span>
-                  Ver catálogo
-                </button>
-                {/* Consultar: con WhatsApp cargado abre el chat directo;
-                    sin él, lleva a la pestaña Contacto. Verde de WhatsApp para que se reconozca al instante. */}
-                <button
-                  onClick={() => {
-                    if (!tieneWhatsApp(store)) { setActiveTab('contacto'); return; }
-                    enviarPedidoPorWhatsApp(store, `Hola ${store.name}, quiero hacer una consulta. ¿Me pueden ayudar?`);
-                  }}
-                  className="px-6 py-3.5 rounded-full font-bold text-sm uppercase transition-all hover:brightness-110 active:scale-95 flex items-center justify-center gap-2.5 w-full min-[420px]:flex-1 sm:flex-none sm:px-8 shadow-lg"
-                  style={{ background: '#25D366', color: '#ffffff', boxShadow: '0 8px 20px #25D36655' }}
-                >
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
-                    <path d="M17.47 14.38c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.14-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.8.37-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.07 2.88 1.21 3.08.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.63.71.23 1.36.2 1.87.12.57-.08 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.41-.07-.13-.27-.2-.57-.35M12.05 21.78h-.01a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.74.98 1-3.65-.24-.37a9.86 9.86 0 0 1-1.51-5.26c0-5.45 4.44-9.88 9.89-9.88 2.64 0 5.12 1.03 6.99 2.9a9.82 9.82 0 0 1 2.89 6.99c0 5.45-4.44 9.88-9.88 9.88M20.52 3.45A11.8 11.8 0 0 0 12.05 0C5.5 0 .16 5.34.16 11.89c0 2.1.55 4.14 1.59 5.95L.06 24l6.3-1.65a11.88 11.88 0 0 0 5.68 1.45h.01c6.55 0 11.89-5.34 11.89-11.89 0-3.18-1.24-6.17-3.48-8.41" />
-                  </svg>
-                  {tieneWhatsApp(store) ? 'Consultar por WhatsApp' : 'Consultar'}
-                </button>
+                {(c.telefonoVisible || store.zona) && (
+                  <div
+                    className="flex flex-wrap items-center justify-between gap-2 py-2.5 mb-3.5 border-y text-xs font-semibold"
+                    style={{ borderColor: `${t.outlineVariant}45`, color: t.onSurfaceVariant }}
+                  >
+                    <span>
+                      {store.entrega === 'recojo' ? 'Recojo en tienda' : store.entrega === 'delivery' ? 'Delivery' : 'Delivery y recojo'}
+                      {store.zona ? ` · ${store.zona}` : ''}
+                    </span>
+                    {c.telefonoVisible && (
+                      <span className="font-bold tabular-nums" style={{ color: t.onSurface }}>
+                        {c.telefonoVisible}
+                      </span>
+                    )}
+                  </div>
+                )}
+
+                <div className="grid grid-cols-2 gap-2.5 md:flex md:gap-3">
+                  <button
+                    onClick={() => irAlCatalogo()}
+                    className="px-4 py-2.5 md:px-6 md:py-3 rounded-full font-bold text-xs md:text-sm transition-all hover:brightness-110 active:scale-95 flex items-center justify-center gap-1.5 border-2"
+                    style={{ borderColor: t.primary, color: t.primary, background: surface }}
+                  >
+                    <span className={`material-symbols-outlined ${ICON.sm}`} style={{ fontVariationSettings: "'FILL' 1" }}>grid_view</span>
+                    Ver catálogo
+                  </button>
+                  <button
+                    onClick={() => {
+                      if (!tieneWhatsApp(store)) { setActiveTab('contacto'); return; }
+                      enviarPedidoPorWhatsApp(store, `Hola ${store.name}, quiero hacer una consulta. ¿Me pueden ayudar?`);
+                    }}
+                    className="px-4 py-2.5 md:px-6 md:py-3 rounded-full font-bold text-xs md:text-sm transition-all hover:brightness-110 active:scale-95 flex items-center justify-center gap-2 shadow-sm"
+                    style={{ background: '#25D366', color: '#ffffff' }}
+                  >
+                    <IconoWhatsApp className="w-[17px] h-[17px] shrink-0" />
+                    <span>{tieneWhatsApp(store) ? 'WhatsApp' : 'Consultar'}</span>
+                  </button>
+                </div>
               </div>
             </div>
           </section>
 
           {/* STATS / TRUST BAR */}
           <div
-            className="px-6 py-4 flex items-center justify-around gap-2 border-b"
-            style={{ background: t.surfaceContainer, borderColor: `${t.outlineVariant}40` }}
+            className="mx-4 md:mx-8 mt-4 px-4 py-3.5 rounded-2xl border grid grid-cols-3 gap-2"
+            style={{ background: surface, borderColor: `${t.outlineVariant}50` }}
           >
             {[
               { icon: 'local_shipping', label: store.entrega === 'recojo' ? 'Recojo en tienda' : store.entrega === 'delivery' ? 'Delivery' : 'Delivery y recojo' },
@@ -251,7 +496,7 @@ export default function RackTemplate({ store, initialProductId }: Props) {
                 >
                   {item.icon}
                 </span>
-                <span className="text-[10px] font-bold uppercase" style={{ color: t.onSurfaceVariant }}>
+                <span className="text-[10px] font-bold uppercase leading-tight" style={{ color: t.onSurfaceVariant }}>
                   {item.label}
                 </span>
               </div>
@@ -259,14 +504,13 @@ export default function RackTemplate({ store, initialProductId }: Props) {
           </div>
 
           {/* SECCIONES POR CATEGORÍA */}
-          <div className="py-8 space-y-10">
+          <div className="py-7 space-y-9">
             {c.cargando ? (
               <div className="flex justify-center py-16">
                 <div className="w-8 h-8 rounded-full border-2 border-t-transparent animate-spin" style={{ borderColor: `${t.primary}40`, borderTopColor: t.primary }} />
               </div>
             ) : (
               <>
-                {/* Combos/Ofertas si hay */}
                 {c.combosYOfertas && c.combosYOfertas.length > 0 && (
                   <CombosCarrusel
                     t={t}
@@ -278,10 +522,9 @@ export default function RackTemplate({ store, initialProductId }: Props) {
                   />
                 )}
 
-                {/* Secciones por categoría */}
                 {seccionesDestacadas.map((sec) => (
-                  <section key={sec.id} className="px-5 md:px-8">
-                    <div className="flex items-center justify-between mb-4">
+                  <section key={sec.id} className="px-4 md:px-8">
+                    <div className="flex items-center justify-between mb-3.5">
                       <div className="flex items-center gap-2">
                         {sec.icon && (
                           <span
@@ -292,7 +535,7 @@ export default function RackTemplate({ store, initialProductId }: Props) {
                           </span>
                         )}
                         <h3
-                          className={`font-black uppercase italic tracking-tight ${TXT.title}`}
+                          className={`font-bold tracking-tight ${TXT.title}`}
                           style={{ color: t.onBackground }}
                         >
                           {sec.label}
@@ -300,30 +543,25 @@ export default function RackTemplate({ store, initialProductId }: Props) {
                       </div>
                       <button
                         onClick={() => irAlCatalogo(sec.id)}
-                        className={`${TXT.small} font-bold flex items-center gap-0.5 transition-all active:scale-95`}
+                        className={`${TXT.small} font-semibold flex items-center gap-0.5 transition-all active:scale-95`}
                         style={{ color: t.primary }}
                       >
                         Ver todos
                         <span className={`material-symbols-outlined ${ICON.sm}`}>arrow_forward</span>
                       </button>
                     </div>
-                    <ProductGrid
-                      t={t}
-                      productos={sec.productos}
-                      onSelect={c.abrirProducto}
-                      onAdd={c.addToCart}
-                      catalogo
-                    />
+                    <ul className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5">
+                      {sec.productos.map((p, idx) => renderTarjeta(p, idx))}
+                    </ul>
                   </section>
                 ))}
 
-                {/* CTA Ver todo si hay muchos productos */}
                 {c.products.length > 4 && (
-                  <div className="px-5 md:px-8 pb-4">
+                  <div className="px-4 md:px-8 pb-2">
                     <button
                       onClick={() => irAlCatalogo()}
-                      className="w-full py-4 rounded-2xl font-bold text-sm uppercase border-2 transition-all hover:brightness-110 active:scale-95 flex items-center justify-center gap-2"
-                      style={{ borderColor: t.primary, color: t.primary, background: `${t.primary}10` }}
+                      className="w-full py-3.5 rounded-full font-bold text-sm border transition-all hover:brightness-95 active:scale-[0.99] flex items-center justify-center gap-2"
+                      style={{ borderColor: `${t.primary}50`, color: t.primary, background: surface }}
                     >
                       <span className={`material-symbols-outlined ${ICON.sm}`}>grid_view</span>
                       Ver todo el catálogo ({c.products.length} productos)
@@ -337,11 +575,11 @@ export default function RackTemplate({ store, initialProductId }: Props) {
           {/* INFO DEL NEGOCIO */}
           {(store.zona || store.horario || store.direccion) && (
             <section
-              className="mx-5 md:mx-8 mb-8 rounded-2xl p-5 border"
-              style={{ background: t.surfaceContainer, borderColor: `${t.outlineVariant}40` }}
+              className="mx-4 md:mx-8 mb-8 rounded-2xl p-5 border"
+              style={{ background: surface, borderColor: `${t.outlineVariant}55` }}
             >
               <h3
-                className={`font-black uppercase italic tracking-tight ${TXT.body} mb-4 flex items-center gap-2`}
+                className={`font-bold tracking-tight ${TXT.body} mb-3.5 flex items-center gap-2`}
                 style={{ color: t.primary }}
               >
                 <span className={`material-symbols-outlined ${ICON.sm}`} style={{ fontVariationSettings: "'FILL' 1" }}>
@@ -349,7 +587,7 @@ export default function RackTemplate({ store, initialProductId }: Props) {
                 </span>
                 Información
               </h3>
-              <div className={`space-y-3 ${TXT.small}`} style={{ color: t.onSurfaceVariant }}>
+              <div className={`space-y-2.5 ${TXT.small}`} style={{ color: t.onSurfaceVariant }}>
                 {store.zona && (
                   <div className="flex items-center gap-2.5">
                     <span className={`material-symbols-outlined ${ICON.sm}`} style={{ color: t.primary }}>location_on</span>
@@ -377,46 +615,48 @@ export default function RackTemplate({ store, initialProductId }: Props) {
       {/* ─── TAB: CATÁLOGO ─── */}
       {activeTab === 'catalogo' && (
         <div className="animate-fade-in">
-          <div className="px-5 md:px-8 pt-6 pb-2">
-            <h2
-              className="font-black uppercase italic text-2xl md:text-3xl mb-1"
-              style={{ color: t.onBackground }}
-            >
-              Catálogo
-            </h2>
-            <p className={TXT.body} style={{ color: t.onSurfaceVariant }}>
-              Selecciona una categoría para explorar
-            </p>
+          <div className="px-4 md:px-8 pt-6 pb-2 flex items-baseline justify-between gap-2">
+            <div>
+              <h2
+                className="font-bold text-2xl md:text-3xl tracking-tight"
+                style={{ color: t.onBackground }}
+              >
+                Catálogo
+              </h2>
+              <p className={TXT.small} style={{ color: t.onSurfaceVariant }}>
+                Selecciona una categoría para explorar
+              </p>
+            </div>
+            <span className="text-xs font-medium" style={{ color: t.onSurfaceVariant }}>
+              {c.filtered.length} {c.filtered.length === 1 ? 'producto' : 'productos'}
+            </span>
           </div>
 
-          {/* Chips de categoría */}
+          {/* Chips de categoría estilo Colección con conteo */}
           <nav
-            className="hide-scrollbar px-5 md:px-8 overflow-x-auto flex gap-3 whitespace-nowrap sticky top-16 md:top-[60px] py-3 z-40"
-            style={{ background: `${t.background}F0`, backdropFilter: 'blur(12px)' }}
+            className="hide-scrollbar px-4 md:px-8 overflow-x-auto flex gap-2 whitespace-nowrap sticky top-16 py-3 z-40"
+            style={{ background: `${t.background}F2`, backdropFilter: 'blur(12px)' }}
           >
             {c.categoryTabs.map((tab) => {
               const isActive = c.activeCategory === tab.id;
+              const count = conteoPorCategoria[tab.id];
               return (
                 <button
                   key={tab.id}
                   onClick={() => c.setActiveCategory(tab.id)}
-                  className={`flex items-center gap-1.5 px-5 py-2.5 rounded-full shrink-0 ${TXT.small} font-bold transition-all active:scale-95 shadow-sm border`}
+                  className="flex items-center gap-1.5 px-4 py-2 rounded-full shrink-0 text-[13px] font-medium transition-all active:scale-95 border"
                   style={{
-                    background: isActive ? t.primary : t.surface,
-                    color: isActive ? t.onPrimary : t.onSurfaceVariant,
-                    borderColor: isActive ? 'transparent' : `${t.outlineVariant}60`,
-                    boxShadow: isActive ? `0 4px 12px ${t.primary}40` : 'none',
+                    background: isActive ? t.primary : surface,
+                    color: isActive ? t.onPrimary : t.onSurface,
+                    borderColor: isActive ? t.primary : `${t.outlineVariant}60`,
                   }}
                 >
-                  {tab.icon && (
-                    <span
-                      className={`material-symbols-outlined ${ICON.sm}`}
-                      style={{ fontVariationSettings: isActive ? "'FILL' 1" : "'FILL' 0" }}
-                    >
-                      {tab.icon}
+                  <span>{tab.label}</span>
+                  {typeof count === 'number' && (
+                    <span className={`text-[11px] tabular-nums ${isActive ? 'opacity-80' : 'opacity-60'}`}>
+                      {count}
                     </span>
                   )}
-                  {tab.label}
                 </button>
               );
             })}
@@ -434,15 +674,25 @@ export default function RackTemplate({ store, initialProductId }: Props) {
             />
           )}
 
-          <section className="px-5 md:px-8 py-6">
-            <ProductGrid
-              t={t}
-              productos={c.filtered}
-              onSelect={c.abrirProducto}
-              onAdd={c.addToCart}
-              onVerTodo={() => c.setActiveCategory('all')}
-              catalogo
-            />
+          <section className="px-4 md:px-8 py-5">
+            {c.filtered.length === 0 ? (
+              <div className="text-center py-14 rounded-2xl border" style={{ background: surface, borderColor: `${t.outlineVariant}50` }}>
+                <p className="text-sm font-medium mb-3" style={{ color: t.onSurfaceVariant }}>
+                  No hay productos en esta categoría.
+                </p>
+                <button
+                  onClick={() => c.setActiveCategory('all')}
+                  className="px-5 py-2 rounded-full text-xs font-bold"
+                  style={{ background: t.primary, color: t.onPrimary }}
+                >
+                  Ver todos
+                </button>
+              </div>
+            ) : (
+              <ul className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5">
+                {c.filtered.map((p, idx) => renderTarjeta(p, idx))}
+              </ul>
+            )}
           </section>
         </div>
       )}
