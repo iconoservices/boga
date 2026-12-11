@@ -180,3 +180,75 @@ export function temaDesdePaleta(paleta: MuestrasDePaleta): StoreTheme | null {
     ...TIPOGRAFIA,
   };
 }
+
+export function hexToHsl(hex: string): { h: number; s: number; l: number } {
+  const [r, g, b] = aRgb(hex).map((v) => v / 255);
+  const max = Math.max(r, g, b);
+  const min = Math.min(r, g, b);
+  const l = (max + min) / 2;
+  const d = max - min;
+  if (d === 0) return { h: 0, s: 0, l: Math.round(l * 100) };
+  const s = d / (1 - Math.abs(2 * l - 1));
+  let h = 0;
+  if (max === r) h = ((g - b) / d) % 6;
+  else if (max === g) h = (b - r) / d + 2;
+  else h = (r - g) / d + 4;
+  h = Math.round(h * 60);
+  if (h < 0) h += 360;
+  return { h, s: Math.round(s * 100), l: Math.round(l * 100) };
+}
+
+export function hslToHex(h: number, s: number, l: number): string {
+  const sn = clamp(s / 100);
+  const ln = clamp(l / 100);
+  const c = (1 - Math.abs(2 * ln - 1)) * sn;
+  const x = c * (1 - Math.abs(((h / 60) % 2) - 1));
+  const m = ln - c / 2;
+  let r = 0, g = 0, b = 0;
+  if (h < 60) { r = c; g = x; }
+  else if (h < 120) { r = x; g = c; }
+  else if (h < 180) { g = c; b = x; }
+  else if (h < 240) { g = x; b = c; }
+  else if (h < 300) { r = x; b = c; }
+  else { r = c; b = x; }
+  return aHex([(r + m) * 255, (g + m) * 255, (b + m) * 255]);
+}
+
+/**
+ * Construye un StoreTheme completo a partir de un único color hex elegido manualmente.
+ * Respeta el color exacto elegido como `primary` y ajusta contraste en `onPrimary` y superficies.
+ */
+export function temaDesdeColor(hexPrincipal: string, opciones?: { fondoGris?: boolean }): StoreTheme {
+  const limpio = /^#[0-9a-f]{6}$/i.test(hexPrincipal.trim()) ? hexPrincipal.trim() : '#0058be';
+  const primary = limpio;
+  const onPrimary = textoLegible(primary, '#ffffff');
+  const secondary = oscurecerHasta(mezclar(primary, '#334155', 0.4), '#ffffff', 3);
+
+  const gris = opciones?.fondoGris === true;
+  const background = gris ? '#e8eaed' : mezclar(primary, '#ffffff', 0.96);
+  const surfaceContainer = gris ? '#dfe3e8' : mezclar(primary, '#ffffff', 0.91);
+  const surfaceContainerLow = gris ? '#edeff2' : mezclar(primary, '#ffffff', 0.95);
+  const surfaceContainerHigh = gris ? '#d1d5db' : mezclar(primary, '#ffffff', 0.85);
+  const outlineVariant = gris ? '#cbd5e1' : mezclar(primary, '#ffffff', 0.78);
+  const onBackground = gris ? '#111827' : oscurecerHasta(mezclar(primary, '#000000', 0.82), background, 8);
+  const onSurfaceVariant = gris ? '#4b5563' : oscurecerHasta(mezclar(onBackground, background, 0.35), background, 4.5);
+
+  return {
+    primary,
+    onPrimary,
+    primaryContainer: mezclar(primary, '#ffffff', 0.84),
+    secondary,
+    secondaryContainer: mezclar(secondary, '#ffffff', 0.84),
+    background,
+    surface: '#ffffff',
+    surfaceContainer,
+    surfaceContainerLow,
+    surfaceContainerLowest: '#ffffff',
+    surfaceContainerHigh,
+    onBackground,
+    onSurface: onBackground,
+    onSurfaceVariant,
+    outlineVariant,
+    ...TIPOGRAFIA,
+  };
+}

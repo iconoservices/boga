@@ -14,6 +14,7 @@ import { useStoreSettings } from '@/context/StoreSettingsContext';
 import { useAuth } from '@/context/AuthContext';
 import { supabase } from '@/lib/supabase';
 import { COLOR_PRESETS, getColorPreset } from '@/lib/colorPresets';
+import { temaDesdeColor, hexToHsl, hslToHex } from '@/lib/paleta';
 import { extractThemeFromImageClient } from '@/lib/extractThemeClient';
 import { uploadFile } from '@/lib/uploadClient';
 import { refrescarTienda } from '@/lib/refrescar';
@@ -585,6 +586,8 @@ function SuperadminDashboard({ onSignOut }: { onSignOut: () => void }) {
   // es un preset dinamico: el color sale de logoTheme, no de COLOR_PRESETS.
   const [colorPreset, setColorPreset] = useState<string | null>(null);
   const [logoTheme, setLogoTheme] = useState<StoreTheme | null>(null);
+  const [customColorHex, setCustomColorHex] = useState<string>('#0058be');
+  const [customFondoGris, setCustomFondoGris] = useState<boolean>(false);
   const [extractingTheme, setExtractingTheme] = useState(false);
   const [logoFile, setLogoFile] = useState<File | null>(null);
   const [logoPreview, setLogoPreview] = useState<string | null>(null);
@@ -620,7 +623,14 @@ function SuperadminDashboard({ onSignOut }: { onSignOut: () => void }) {
     // plantilla, la tipografia sigue viniendo de la plantilla. Sin esto, el
     // preview de la derecha no reflejaba el preset recien tocado.
     // "logo" no es un preset fijo: sus colores salen de logoTheme (extraídos de la imagen).
-    const presetTheme = colorPreset === 'logo' ? logoTheme : colorPreset ? getColorPreset(colorPreset)?.theme : null;
+    const presetTheme =
+      colorPreset === 'logo'
+        ? logoTheme
+        : colorPreset === 'custom'
+        ? temaDesdeColor(customColorHex, { fondoGris: customFondoGris })
+        : colorPreset
+        ? getColorPreset(colorPreset)?.theme
+        : null;
     const resolvedBaseTheme = presetTheme
       ? {
           ...presetTheme,
@@ -670,7 +680,7 @@ function SuperadminDashboard({ onSignOut }: { onSignOut: () => void }) {
         store: activePreviewStore
       }, '*');
     }
-  }, [storeForm, stores, logoPreview, heroPreview, colorPreset, logoTheme]);
+  }, [storeForm, stores, logoPreview, heroPreview, colorPreset, logoTheme, customColorHex, customFondoGris]);
 
   React.useEffect(() => {
     sendPreviewUpdate();
@@ -975,6 +985,8 @@ function SuperadminDashboard({ onSignOut }: { onSignOut: () => void }) {
     setHeroPreview(null);
     setColorPreset(null);
     setLogoTheme(null);
+    setCustomColorHex('#0058be');
+    setCustomFondoGris(false);
     setDemoProductsActive(false);
     setStoreForm({
       slug: '',
@@ -1042,6 +1054,8 @@ function SuperadminDashboard({ onSignOut }: { onSignOut: () => void }) {
     const propios = !matchedPreset && store.theme?.primary && store.theme.primary !== getTemplate(store.template as string)?.theme.primary;
     setColorPreset(matchedPreset?.id ?? (propios ? 'logo' : null));
     setLogoTheme(propios ? (store.theme as StoreTheme) : null);
+    setCustomColorHex(store.theme?.primary || '#0058be');
+    setCustomFondoGris(store.theme?.background === '#e8eaed' || store.theme?.background === '#e5e7eb');
     setStoreForm({
       slug: store.slug,
       name: store.name,
@@ -1148,6 +1162,7 @@ function SuperadminDashboard({ onSignOut }: { onSignOut: () => void }) {
       return;
     }
     setLogoTheme(extracted);
+    setCustomColorHex(extracted.primary);
     setColorPreset('logo');
   };
 
@@ -1212,8 +1227,13 @@ function SuperadminDashboard({ onSignOut }: { onSignOut: () => void }) {
     // Con un preset de color elegido (incluido "logo", el extraido de la
     // imagen), sus colores pisan a los de la plantilla; la tipografia sigue
     // viniendo de la plantilla (todavia no es algo que el comercio elija aparte).
-    const preset = colorPreset && colorPreset !== 'logo' ? getColorPreset(colorPreset) : null;
-    const chosenColors = colorPreset === 'logo' ? logoTheme : preset?.theme;
+    const preset = colorPreset && colorPreset !== 'logo' && colorPreset !== 'custom' ? getColorPreset(colorPreset) : null;
+    const chosenColors =
+      colorPreset === 'logo'
+        ? logoTheme
+        : colorPreset === 'custom'
+        ? temaDesdeColor(customColorHex, { fondoGris: customFondoGris })
+        : preset?.theme;
     const resolvedBaseTheme = chosenColors
       ? {
           ...chosenColors,
@@ -2801,7 +2821,149 @@ function SuperadminDashboard({ onSignOut }: { onSignOut: () => void }) {
                         </div>
                         <span className="text-[8px] font-bold text-[#727785] uppercase tracking-wide">Del logo</span>
                       </button>
+
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (colorPreset === 'logo' && logoTheme?.primary) {
+                            setCustomColorHex(logoTheme.primary);
+                          } else if (colorPreset && colorPreset !== 'custom') {
+                            const p = getColorPreset(colorPreset);
+                            if (p) setCustomColorHex(p.theme.primary);
+                          }
+                          setColorPreset('custom');
+                        }}
+                        className="flex flex-col items-center gap-1.5"
+                        title="Elegir color manualmente (gotero, barra o paleta)"
+                      >
+                        <div
+                          className={`w-10 h-10 rounded-full border-2 flex items-center justify-center transition-all ${
+                            colorPreset === 'custom' ? 'ring-2 ring-offset-2 ring-[#0058be]' : 'border-[#c2c6d6] hover:scale-105'
+                          }`}
+                          style={{
+                            background: colorPreset === 'custom' ? customColorHex : '#ffffff',
+                            borderColor: colorPreset === 'custom' ? customColorHex : '#c2c6d6',
+                          }}
+                        >
+                          <span
+                            className={`material-symbols-outlined text-[16px] ${
+                              colorPreset === 'custom' ? 'text-white drop-shadow' : 'text-[#424754]'
+                            }`}
+                          >
+                            {colorPreset === 'custom' ? 'check' : 'tune'}
+                          </span>
+                        </div>
+                        <span className="text-[8px] font-bold text-[#727785] uppercase tracking-wide">Manual</span>
+                      </button>
                     </div>
+
+                    {colorPreset === 'custom' && (() => {
+                      const { h, s, l } = hexToHsl(customColorHex);
+                      const hueColor = hslToHex(h, Math.max(s, 75), 50);
+                      const soportaGotero = typeof window !== 'undefined' && 'EyeDropper' in window;
+                      return (
+                        <div className="p-3 rounded-lg border border-[#c2c6d6] bg-[#f8f9fc] space-y-3">
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="text-[10px] font-bold text-[#191b23] uppercase tracking-wider">Color manual</span>
+                            <div className="flex items-center gap-1.5">
+                              {soportaGotero && (
+                                <button
+                                  type="button"
+                                  onClick={async () => {
+                                    try {
+                                      const eyeDropper = new (window as any).EyeDropper();
+                                      const res = await eyeDropper.open();
+                                      if (res?.sRGBHex) setCustomColorHex(res.sRGBHex);
+                                    } catch {
+                                      // El usuario canceló el gotero
+                                    }
+                                  }}
+                                  className="px-2 py-1 rounded bg-white border border-[#c2c6d6] text-[10px] font-bold text-[#191b23] hover:border-[#0058be] flex items-center gap-1"
+                                  title="Tomar color de cualquier parte de la pantalla"
+                                >
+                                  <span className="material-symbols-outlined text-[13px] text-[#0058be]">colorize</span>
+                                  Gotero
+                                </button>
+                              )}
+                              <label
+                                className="px-2 py-1 rounded bg-white border border-[#c2c6d6] text-[10px] font-bold text-[#191b23] hover:border-[#0058be] flex items-center gap-1.5 cursor-pointer"
+                                title="Abrir cuadro de colores"
+                              >
+                                <span
+                                  className="w-3.5 h-3.5 rounded-full border border-black/15 shrink-0"
+                                  style={{ background: customColorHex }}
+                                />
+                                Elegir
+                                <input
+                                  type="color"
+                                  value={/^#[0-9a-f]{6}$/i.test(customColorHex) ? customColorHex : '#0058be'}
+                                  onChange={(e) => setCustomColorHex(e.target.value)}
+                                  className="sr-only"
+                                />
+                              </label>
+                            </div>
+                          </div>
+
+                          {/* Barra de tono (Hue) */}
+                          <div className="space-y-1">
+                            <div className="flex items-center justify-between text-[9px] font-semibold text-[#727785]">
+                              <span>Tono</span>
+                              <span className="font-mono uppercase">{customColorHex}</span>
+                            </div>
+                            <input
+                              type="range"
+                              min={0}
+                              max={360}
+                              value={h}
+                              onChange={(e) => setCustomColorHex(hslToHex(Number(e.target.value), Math.max(s, 65), Math.min(Math.max(l, 22), 72)))}
+                              className="w-full h-3 rounded-full appearance-none cursor-pointer"
+                              style={{
+                                background: 'linear-gradient(to right, #ff0000 0%, #ffff00 17%, #00ff00 33%, #00ffff 50%, #0000ff 67%, #ff00ff 83%, #ff0000 100%)',
+                              }}
+                            />
+                          </div>
+
+                          {/* Barra de claridad / oscuridad */}
+                          <div className="space-y-1">
+                            <span className="block text-[9px] font-semibold text-[#727785]">Claro / Oscuro</span>
+                            <input
+                              type="range"
+                              min={12}
+                              max={82}
+                              value={l}
+                              onChange={(e) => setCustomColorHex(hslToHex(h, Math.max(s, 20), Number(e.target.value)))}
+                              className="w-full h-3 rounded-full appearance-none cursor-pointer border border-black/10"
+                              style={{
+                                background: `linear-gradient(to right, #0a0a0a 0%, ${hueColor} 50%, #f5f5f5 100%)`,
+                              }}
+                            />
+                          </div>
+
+                          {/* Código hex directo + fondo gris */}
+                          <div className="flex items-center justify-between gap-2 pt-0.5">
+                            <input
+                              type="text"
+                              value={customColorHex}
+                              onChange={(e) => {
+                                const val = e.target.value;
+                                if (/^#[0-9a-f]{0,6}$/i.test(val)) setCustomColorHex(val);
+                              }}
+                              placeholder="#0058be"
+                              className="w-24 px-2 py-1 rounded border border-[#c2c6d6] bg-white text-[11px] font-mono text-[#191b23] focus:outline-none focus:border-[#0058be]"
+                            />
+                            <label className="flex items-center gap-1.5 text-[10px] font-semibold text-[#424754] cursor-pointer select-none">
+                              <input
+                                type="checkbox"
+                                checked={customFondoGris}
+                                onChange={(e) => setCustomFondoGris(e.target.checked)}
+                                className="rounded border-[#c2c6d6] text-[#0058be] focus:ring-[#0058be]"
+                              />
+                              Fondo gris (resaltar tarjetas)
+                            </label>
+                          </div>
+                        </div>
+                      );
+                    })()}
                   </section>
 
                   {/* TIPOGRAFÍA — igual que arriba, de solo lectura: es la que trae la
@@ -3358,6 +3520,8 @@ function SuperadminDashboard({ onSignOut }: { onSignOut: () => void }) {
                         setHeroPreview(null);
                         setColorPreset(null);
                         setLogoTheme(null);
+                        setCustomColorHex('#0058be');
+                        setCustomFondoGris(false);
                       }
                     }}
                     className="w-full py-3 bg-white border border-[#c2c6d6] text-[#191b23] rounded-md font-bold text-xs hover:bg-[#f8fafc] hover:border-[#191b23] transition-all flex items-center justify-center gap-1.5"

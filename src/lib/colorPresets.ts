@@ -100,6 +100,20 @@ export const COLOR_PRESETS: ColorPreset[] = [
       fontHeadline: "'Outfit', sans-serif", fontBody: "'Outfit', sans-serif", fontLabel: "'Outfit', sans-serif",
     },
   },
+  {
+    id: 'gris',
+    name: 'Gris',
+    swatch: '#4b5563',
+    theme: {
+      primary: '#1f2937', onPrimary: '#ffffff', primaryContainer: '#e5e7eb',
+      secondary: '#4b5563', secondaryContainer: '#d1d5db',
+      background: '#e8eaed', surface: '#ffffff', surfaceContainer: '#dfe3e8',
+      surfaceContainerLow: '#edeff2', surfaceContainerLowest: '#ffffff', surfaceContainerHigh: '#d1d5db',
+      onBackground: '#111827', onSurface: '#111827', onSurfaceVariant: '#4b5563',
+      outlineVariant: '#cbd5e1',
+      fontHeadline: "'Outfit', sans-serif", fontBody: "'Outfit', sans-serif", fontLabel: "'Outfit', sans-serif",
+    },
+  },
 ];
 
 export function getColorPreset(id: string): ColorPreset | null {

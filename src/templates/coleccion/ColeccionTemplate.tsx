@@ -47,6 +47,10 @@ export default function ColeccionTemplate({ store, initialProductId, initialTab 
   const [searchQuery, setSearchQuery] = useState('');
   const [showSearch, setShowSearch] = useState(false);
   const [recentlyAddedId, setRecentlyAddedId] = useState<string | null>(null);
+  const [contactoAbierto, setContactoAbierto] = useState(false);
+  const [waNombre, setWaNombre] = useState('');
+  const [waTelefono, setWaTelefono] = useState('');
+  const [waMensaje, setWaMensaje] = useState('');
 
   const selectedProduct = c.detalle;
   const iniciales = store.name.split(' ').map((w) => w[0]).join('').slice(0, 2).toUpperCase();
@@ -55,7 +59,6 @@ export default function ColeccionTemplate({ store, initialProductId, initialTab 
     { id: 'inicio', label: 'Inicio', icon: 'home' },
     { id: 'catalogo', label: 'Colección', icon: 'grid_view' },
     { id: 'pedidos', label: 'Pedido', icon: 'shopping_bag' },
-    { id: 'contacto', label: 'Contacto', icon: 'chat' },
   ] as const;
 
   // Conteo de productos por categoría para mostrar en cada píldora ("Todos 11", "Deportivos 3"...)
@@ -344,29 +347,27 @@ export default function ColeccionTemplate({ store, initialProductId, initialTab 
           borderColor: 'rgba(255,255,255,0.12)',
         }}
       >
-        <div className="max-w-[1240px] mx-auto px-4 sm:px-8 h-16 flex items-center justify-between gap-3">
+        <div className="max-w-[1240px] mx-auto px-3.5 sm:px-8 py-2.5 sm:py-0 sm:h-20 flex flex-wrap sm:flex-nowrap items-center justify-between gap-x-3 gap-y-2">
           {/* Logo / Nombre */}
           <button
             type="button"
             onClick={() => { setActiveTab('inicio'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
-            className="flex items-center gap-2.5 min-w-0 text-left"
+            className="flex items-center gap-3 sm:gap-3.5 min-w-0 w-full sm:w-auto sm:flex-1 text-left"
           >
             {store.logoImage ? (
               <img
                 src={store.logoImage}
                 alt={store.name}
-                className="h-9 w-9 rounded-full object-cover bg-white/10 shrink-0"
+                className="h-12 w-12 sm:h-14 sm:w-14 rounded-full object-cover bg-white/15 ring-2 ring-white/30 shadow-md shrink-0"
               />
-            ) : activeTab === 'perfil' ? (
-          <div className="max-w-3xl mx-auto px-4 sm:px-6 py-8">
-            <PerfilPanel storeSlug={store.slug} storeName={store.name} />
-          </div>
-        ) : (
-              <div className="h-9 w-9 rounded-full bg-white/15 flex items-center justify-center text-sm font-semibold tracking-wider shrink-0">
+            ) : (
+              <div className="h-12 w-12 sm:h-14 sm:w-14 rounded-full bg-white/15 ring-2 ring-white/30 shadow-md flex items-center justify-center text-base sm:text-lg font-bold tracking-wider shrink-0">
                 {iniciales}
               </div>
             )}
-            <span className="text-[17px] font-medium tracking-tight truncate">{store.name}</span>
+            <span className="text-[20px] sm:text-[23px] font-bold tracking-tight leading-tight text-white line-clamp-2">
+              {store.name}
+            </span>
           </button>
 
           {/* Navegación escritorio */}
@@ -407,15 +408,15 @@ export default function ColeccionTemplate({ store, initialProductId, initialTab 
             </button>
             <button
               type="button"
-              onClick={() => { setActiveTab('contacto'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
-              className={`hover:text-white transition-colors ${activeTab === 'contacto' ? 'text-white font-medium' : ''}`}
+              onClick={() => setContactoAbierto(true)}
+              className="hover:text-white transition-colors"
             >
               Contacto
             </button>
           </nav>
 
           {/* Acciones derecha */}
-          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <div className="flex items-center justify-end gap-1.5 sm:gap-2 w-full sm:w-auto shrink-0">
             <StoreFloatingActions store={store} variant="encabezado" />
             <button
               type="button"
@@ -556,45 +557,42 @@ export default function ColeccionTemplate({ store, initialProductId, initialTab 
                       <p className="mt-4 sm:mt-5 text-[15.5px] sm:text-[18px] text-white/75 max-w-[36ch] leading-relaxed">
                         {store.tagline || 'Ropa y accesorios seleccionados. Elige tu modelo y pídelo directo por WhatsApp.'}
                       </p>
-                      <div className="mt-6 sm:mt-8 flex flex-wrap gap-3">
+                      <div className="mt-6 sm:mt-8 grid grid-cols-2 gap-2.5 sm:flex sm:flex-wrap sm:gap-3">
                         <button
                           type="button"
                           onClick={() => irAColeccion()}
-                          className="min-h-[46px] px-5 rounded-full bg-white font-medium text-[15px] inline-flex items-center gap-2 hover:bg-[#e3eaec] active:scale-[0.97] transition-all"
+                          className="min-h-[44px] sm:min-h-[46px] px-3 sm:px-5 rounded-full bg-white font-medium text-[13px] sm:text-[15px] inline-flex items-center justify-center gap-1.5 sm:gap-2 hover:bg-[#e3eaec] active:scale-[0.97] transition-all whitespace-nowrap"
                           style={{ color: petroleo }}
                         >
-                          <span>Ver la colección</span>
-                          <span className="material-symbols-outlined text-[18px]">arrow_forward</span>
+                          <span>Ver colección</span>
+                          <span className="material-symbols-outlined text-[16px] sm:text-[18px]">arrow_forward</span>
                         </button>
                         {c.whatsappVisible && (
                           <button
                             type="button"
-                            onClick={() => abrirWhatsAppDirecto(`Hola ${store.name}, quisiera consultar por la colección.`)}
-                            className="min-h-[46px] px-5 rounded-full border border-white/40 text-white font-medium text-[15px] inline-flex items-center gap-2 hover:border-white hover:bg-white/10 active:scale-[0.97] transition-all"
+                            onClick={() => setContactoAbierto(true)}
+                            className="min-h-[44px] sm:min-h-[46px] px-3 sm:px-5 rounded-full border border-white/40 text-white font-medium text-[13px] sm:text-[15px] inline-flex items-center justify-center gap-1.5 sm:gap-2 hover:border-white hover:bg-white/10 active:scale-[0.97] transition-all whitespace-nowrap"
                           >
-                            <IconoWhatsApp className="w-[18px] h-[18px]" />
-                            <span>Escribir por WhatsApp</span>
+                            <IconoWhatsApp className="w-[16px] h-[16px] sm:w-[18px] sm:h-[18px] shrink-0" />
+                            <span className="sm:hidden">WhatsApp</span>
+                            <span className="hidden sm:inline">Escribir por WhatsApp</span>
                           </button>
                         )}
                       </div>
                     </div>
 
-                    {/* Pieza destacada en escenario */}
+                    {/* Pieza destacada */}
                     {piezaDestacada && (
                       <div className="md:col-span-6">
                         <div
                           onClick={() => c.abrirProducto(piezaDestacada)}
-                          className="group cursor-pointer rounded-[12px] aspect-[16/11] p-6 sm:p-10 grid place-items-center relative overflow-hidden"
-                          style={{ background: escenario, isolation: 'isolate' }}
+                          className="group cursor-pointer rounded-[14px] aspect-[16/11] overflow-hidden relative shadow-lg"
+                          style={{ background: escenario }}
                         >
-                          <div
-                            className="absolute inset-0 pointer-events-none -z-10"
-                            style={{ background: 'radial-gradient(70% 60% at 50% 40%, #fbfbfa, transparent 75%)' }}
-                          />
                           <img
                             src={piezaDestacada.image}
                             alt={piezaDestacada.name}
-                            className="w-full h-full object-contain mix-blend-multiply -rotate-2 group-hover:rotate-0 group-hover:scale-105 transition-transform duration-700"
+                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
                           />
                         </div>
                         <div className="mt-3 flex items-end justify-between gap-4">
@@ -957,6 +955,135 @@ export default function ColeccionTemplate({ store, initialProductId, initialTab 
           </p>
         </div>
       </footer>
+
+      {/* Botón flotante de WhatsApp */}
+      {c.whatsappVisible && (
+        <button
+          type="button"
+          onClick={() => setContactoAbierto(true)}
+          aria-label="Escribir por WhatsApp"
+          className="fixed right-4 bottom-24 md:bottom-6 md:right-6 z-40 w-13 h-13 rounded-full bg-[#1fa855] text-white shadow-[0_10px_24px_-6px_rgba(0,31,46,0.5)] flex items-center justify-center hover:brightness-105 active:scale-95 transition-all"
+        >
+          <IconoWhatsApp className="w-6 h-6" />
+        </button>
+      )}
+
+      {/* Tarjetita flotante de contacto / WhatsApp */}
+      {contactoAbierto && (
+        <div
+          className="fixed inset-0 z-[105] bg-black/50 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-0 sm:p-4"
+          onClick={() => setContactoAbierto(false)}
+          role="dialog"
+          aria-label={`Contactar a ${store.name}`}
+        >
+          <div
+            className="w-full sm:max-w-md bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden animate-in fade-in slide-in-from-bottom-4 duration-200"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="px-5 py-4 flex items-center justify-between text-white" style={{ background: petroleo }}>
+              <div className="flex items-center gap-3 min-w-0">
+                {store.logoImage ? (
+                  <img src={store.logoImage} alt={store.name} className="w-9 h-9 rounded-full object-cover bg-white/10 shrink-0" />
+                ) : (
+                  <div className="w-9 h-9 rounded-full bg-white/15 flex items-center justify-center text-xs font-semibold shrink-0">
+                    {iniciales}
+                  </div>
+                )}
+                <div className="min-w-0">
+                  <p className="text-[15px] font-medium truncate">{store.name}</p>
+                  <p className="text-[11.5px] text-white/75 truncate">Escríbenos directo por WhatsApp</p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setContactoAbierto(false)}
+                aria-label="Cerrar"
+                className="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center hover:bg-white/20"
+              >
+                <span className="material-symbols-outlined text-[18px]">close</span>
+              </button>
+            </div>
+
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                const texto = [
+                  `Hola ${store.name}, soy ${waNombre.trim() || 'un cliente'}${waTelefono.trim() ? ` (${waTelefono.trim()})` : ''}.`,
+                  waMensaje.trim() || 'Quisiera consultar sobre sus productos.',
+                ].join('\n\n');
+                abrirWhatsAppDirecto(texto);
+                setContactoAbierto(false);
+              }}
+              className="p-5 space-y-3.5"
+            >
+              {(store.direccion || store.horario) && (
+                <div className="rounded-xl p-3 text-[12.5px] space-y-1" style={{ background: hueso, color: tintaSuave }}>
+                  {store.direccion && (
+                    <p className="flex items-center gap-1.5">
+                      <span className="material-symbols-outlined text-[16px]" style={{ color: petroleo }}>location_on</span>
+                      <span>{store.direccion}</span>
+                    </p>
+                  )}
+                  {store.horario && (
+                    <p className="flex items-center gap-1.5">
+                      <span className="material-symbols-outlined text-[16px]" style={{ color: petroleo }}>schedule</span>
+                      <span>{store.horario}</span>
+                    </p>
+                  )}
+                </div>
+              )}
+
+              <div>
+                <label className="block text-[12px] font-medium mb-1" style={{ color: tintaSuave }}>
+                  Tu nombre
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={waNombre}
+                  onChange={(e) => setWaNombre(e.target.value)}
+                  placeholder="Ej. Carlos Pérez"
+                  className="w-full h-10 px-3.5 rounded-xl border border-black/15 text-[14px] focus:outline-none focus:border-black/40"
+                />
+              </div>
+
+              <div>
+                <label className="block text-[12px] font-medium mb-1" style={{ color: tintaSuave }}>
+                  Tu WhatsApp (opcional)
+                </label>
+                <input
+                  type="tel"
+                  value={waTelefono}
+                  onChange={(e) => setWaTelefono(e.target.value)}
+                  placeholder="Ej. 987 654 321"
+                  className="w-full h-10 px-3.5 rounded-xl border border-black/15 text-[14px] focus:outline-none focus:border-black/40"
+                />
+              </div>
+
+              <div>
+                <label className="block text-[12px] font-medium mb-1" style={{ color: tintaSuave }}>
+                  ¿En qué te ayudamos?
+                </label>
+                <textarea
+                  rows={2}
+                  value={waMensaje}
+                  onChange={(e) => setWaMensaje(e.target.value)}
+                  placeholder="Consulta por tallas, modelos, envíos..."
+                  className="w-full p-3 rounded-xl border border-black/15 text-[14px] resize-none focus:outline-none focus:border-black/40"
+                />
+              </div>
+
+              <button
+                type="submit"
+                className="w-full min-h-[46px] rounded-full bg-[#1fa855] text-white font-medium text-[15px] flex items-center justify-center gap-2 hover:brightness-105 active:scale-[0.98] transition-all"
+              >
+                <IconoWhatsApp className="w-[18px] h-[18px]" />
+                <span>Enviar por WhatsApp</span>
+              </button>
+            </form>
+          </div>
+        </div>
+      )}
 
       <BottomNav
         t={t}
