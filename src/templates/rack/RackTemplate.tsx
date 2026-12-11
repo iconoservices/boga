@@ -4,11 +4,10 @@ import React, { useState, useMemo } from 'react';
 import { StoreConfig } from '@/lib/stores.config';
 import { enviarPedidoPorWhatsApp, tieneWhatsApp } from '@/lib/whatsapp';
 import StoreFloatingActions from '@/components/StoreFloatingActions';
-import CustomerAccountButton from '@/components/CustomerAccountButton';
 import { useCatalogo } from '../shared/useCatalogo';
 import { TXT, ICON, soles, soloConsulta, type Producto } from '../shared/tokens';
 import {
-  CombosCarrusel, ProductModal, CartPanel, ContactPanel, BottomNav,
+  CombosCarrusel, ProductModal, CartPanel, BottomNav,
   BotonFavorito, IgvTag,
 } from '../shared/CatalogoUI';
 import { AddedToast } from '../shared/AddFeedback';
@@ -34,8 +33,12 @@ export default function RackTemplate({ store, initialProductId }: Props) {
   // El texto "Tu TV merece más" es de la demo: en una tienda real el banner del dueño va limpio, sin letras encima.
   const limpio = store.hideHeroText === true || store.slug !== 'rack';
   const c = useCatalogo(store, initialProductId);
-  const [activeTab, setActiveTab] = useState<'inicio' | 'catalogo' | 'pedidos' | 'contacto'>('inicio');
+  const [activeTab, setActiveTab] = useState<'inicio' | 'catalogo' | 'pedidos'>('inicio');
   const [recentlyAddedId, setRecentlyAddedId] = useState<string | null>(null);
+  const [contactoAbierto, setContactoAbierto] = useState(false);
+  const [waNombre, setWaNombre] = useState('');
+  const [waTelefono, setWaTelefono] = useState('');
+  const [waMensaje, setWaMensaje] = useState('');
   const selectedProduct = c.detalle;
 
   const iniciales = store.name.split(' ').map((w) => w[0]).join('').slice(0, 2).toUpperCase();
@@ -45,7 +48,6 @@ export default function RackTemplate({ store, initialProductId }: Props) {
     { id: 'inicio', label: 'Inicio', icon: 'home' },
     { id: 'catalogo', label: 'Catálogo', icon: 'grid_view' },
     { id: 'pedidos', label: 'Pedidos', icon: 'shopping_bag' },
-    { id: 'contacto', label: 'Contacto', icon: 'chat' },
   ] as const;
 
   const irAlCatalogo = (cat?: string) => {
@@ -359,7 +361,6 @@ export default function RackTemplate({ store, initialProductId }: Props) {
               </span>
             </button>
           )}
-          <CustomerAccountButton variant="encabezado" background={`${t.primary}18`} color={t.primary} />
         </div>
       </header>
 
@@ -464,10 +465,7 @@ export default function RackTemplate({ store, initialProductId }: Props) {
                     Ver catálogo
                   </button>
                   <button
-                    onClick={() => {
-                      if (!tieneWhatsApp(store)) { setActiveTab('contacto'); return; }
-                      enviarPedidoPorWhatsApp(store, `Hola ${store.name}, quiero hacer una consulta. ¿Me pueden ayudar?`);
-                    }}
+                    onClick={() => setContactoAbierto(true)}
                     className="px-4 py-2.5 md:px-6 md:py-3 rounded-full font-bold text-xs md:text-sm transition-all hover:brightness-110 active:scale-95 flex items-center justify-center gap-2 shadow-sm"
                     style={{ background: '#25D366', color: '#ffffff' }}
                   >
@@ -716,21 +714,139 @@ export default function RackTemplate({ store, initialProductId }: Props) {
         />
       )}
 
-      {/* ─── TAB: CONTACTO ─── */}
-      {activeTab === 'contacto' && (
-        <ContactPanel
-          t={t}
-          catalogo
-          telefonoVisible={c.telefonoVisible}
-          direccionVisible={store.direccion}
-          horarioVisible={store.horario}
-          facebookVisible={store.facebook}
-          instagramVisible={store.instagram}
-          tiktokVisible={store.tiktok}
-          onEnviar={(d) =>
-            enviarPedidoPorWhatsApp(store, `Hola ${store.name}, soy ${d.nombre} (${d.telefono}).\n\n${d.mensaje}`)
-          }
-        />
+      {/* ─── BOTÓN FLOTANTE DE WHATSAPP ─── */}
+      {c.whatsappVisible && (
+        <button
+          type="button"
+          onClick={() => setContactoAbierto(true)}
+          aria-label="Escribir por WhatsApp"
+          className="fixed right-4 bottom-24 md:bottom-6 md:right-6 z-40 w-13 h-13 rounded-full bg-[#1fa855] text-white shadow-[0_10px_24px_-6px_rgba(0,31,46,0.5)] flex items-center justify-center hover:brightness-105 active:scale-95 transition-all"
+        >
+          <IconoWhatsApp className="w-6 h-6" />
+        </button>
+      )}
+
+      {/* ─── VENTANITA FLOTANTE DE CONTACTO / WHATSAPP ─── */}
+      {contactoAbierto && (
+        <div
+          className="fixed inset-0 z-[105] bg-black/50 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-0 sm:p-4"
+          onClick={() => setContactoAbierto(false)}
+          role="dialog"
+          aria-label={`Contactar a ${store.name}`}
+        >
+          <div
+            className="w-full sm:max-w-md bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden animate-in fade-in slide-in-from-bottom-4 duration-200"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="px-5 py-4 flex items-center justify-between" style={{ background: t.primary, color: t.onPrimary }}>
+              <div className="flex items-center gap-3 min-w-0">
+                {store.logoImage ? (
+                  <img src={store.logoImage} alt={store.name} className="w-9 h-9 rounded-full object-cover bg-white/10 shrink-0" />
+                ) : (
+                  <div className="w-9 h-9 rounded-full bg-white/15 flex items-center justify-center text-xs font-semibold shrink-0">
+                    {iniciales}
+                  </div>
+                )}
+                <div className="min-w-0">
+                  <p className="text-[15px] font-medium truncate">{store.name}</p>
+                  <p className="text-[11.5px] opacity-80 truncate">Escríbenos directo por WhatsApp</p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setContactoAbierto(false)}
+                aria-label="Cerrar"
+                className="w-8 h-8 rounded-full bg-white/15 flex items-center justify-center hover:bg-white/25"
+              >
+                <span className="material-symbols-outlined text-[18px]">close</span>
+              </button>
+            </div>
+
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                const texto = [
+                  `Hola ${store.name}, soy ${waNombre.trim() || 'un cliente'}${waTelefono.trim() ? ` (${waTelefono.trim()})` : ''}.`,
+                  waMensaje.trim() || 'Quisiera consultar sobre sus productos y servicios.',
+                ].join('\n\n');
+                enviarPedidoPorWhatsApp(store, texto);
+                setContactoAbierto(false);
+              }}
+              className="p-5 space-y-3.5"
+            >
+              {(store.direccion || store.horario) && (
+                <div
+                  className="rounded-xl p-3 text-[12.5px] space-y-1"
+                  style={{ background: t.surfaceContainer || '#f1f5f9', color: t.onSurfaceVariant }}
+                >
+                  {store.direccion && (
+                    <p className="flex items-center gap-1.5">
+                      <span className="material-symbols-outlined text-[16px]" style={{ color: t.primary }}>location_on</span>
+                      <span>{store.direccion}</span>
+                    </p>
+                  )}
+                  {store.horario && (
+                    <p className="flex items-center gap-1.5">
+                      <span className="material-symbols-outlined text-[16px]" style={{ color: t.primary }}>schedule</span>
+                      <span>{store.horario}</span>
+                    </p>
+                  )}
+                </div>
+              )}
+
+              <div>
+                <label className="block text-[12px] font-medium mb-1" style={{ color: t.onSurfaceVariant }}>
+                  Tu nombre
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={waNombre}
+                  onChange={(e) => setWaNombre(e.target.value)}
+                  placeholder="Ej. Carlos Pérez"
+                  className="w-full h-10 px-3.5 rounded-xl border border-black/15 text-[14px] focus:outline-none focus:border-black/40"
+                  style={{ color: t.onSurface }}
+                />
+              </div>
+
+              <div>
+                <label className="block text-[12px] font-medium mb-1" style={{ color: t.onSurfaceVariant }}>
+                  Tu WhatsApp (opcional)
+                </label>
+                <input
+                  type="tel"
+                  value={waTelefono}
+                  onChange={(e) => setWaTelefono(e.target.value)}
+                  placeholder="Ej. 987 654 321"
+                  className="w-full h-10 px-3.5 rounded-xl border border-black/15 text-[14px] focus:outline-none focus:border-black/40"
+                  style={{ color: t.onSurface }}
+                />
+              </div>
+
+              <div>
+                <label className="block text-[12px] font-medium mb-1" style={{ color: t.onSurfaceVariant }}>
+                  ¿En qué te ayudamos?
+                </label>
+                <textarea
+                  rows={2}
+                  value={waMensaje}
+                  onChange={(e) => setWaMensaje(e.target.value)}
+                  placeholder="Consulta por precios, instalación, envíos..."
+                  className="w-full p-3 rounded-xl border border-black/15 text-[14px] resize-none focus:outline-none focus:border-black/40"
+                  style={{ color: t.onSurface }}
+                />
+              </div>
+
+              <button
+                type="submit"
+                className="w-full min-h-[46px] rounded-full bg-[#1fa855] text-white font-medium text-[15px] flex items-center justify-center gap-2 hover:brightness-105 active:scale-[0.98] transition-all"
+              >
+                <IconoWhatsApp className="w-[18px] h-[18px]" />
+                <span>Enviar por WhatsApp</span>
+              </button>
+            </form>
+          </div>
+        </div>
       )}
 
       {/* ─── NAV INFERIOR ─── */}
