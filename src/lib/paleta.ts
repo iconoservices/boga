@@ -225,11 +225,11 @@ export function temaDesdeColor(hexPrincipal: string, opciones?: { fondoGris?: bo
   const secondary = oscurecerHasta(mezclar(primary, '#334155', 0.4), '#ffffff', 3);
 
   const gris = opciones?.fondoGris === true;
-  const background = gris ? '#e8eaed' : mezclar(primary, '#ffffff', 0.96);
-  const surfaceContainer = gris ? '#dfe3e8' : mezclar(primary, '#ffffff', 0.91);
-  const surfaceContainerLow = gris ? '#edeff2' : mezclar(primary, '#ffffff', 0.95);
-  const surfaceContainerHigh = gris ? '#d1d5db' : mezclar(primary, '#ffffff', 0.85);
-  const outlineVariant = gris ? '#cbd5e1' : mezclar(primary, '#ffffff', 0.78);
+  const background = gris ? '#d5d8de' : mezclar(primary, '#ffffff', 0.96);
+  const surfaceContainer = gris ? '#c7ccd4' : mezclar(primary, '#ffffff', 0.91);
+  const surfaceContainerLow = gris ? '#dcdfe5' : mezclar(primary, '#ffffff', 0.95);
+  const surfaceContainerHigh = gris ? '#bcc2cc' : mezclar(primary, '#ffffff', 0.85);
+  const outlineVariant = gris ? '#b4bac4' : mezclar(primary, '#ffffff', 0.78);
   const onBackground = gris ? '#111827' : oscurecerHasta(mezclar(primary, '#000000', 0.82), background, 8);
   const onSurfaceVariant = gris ? '#4b5563' : oscurecerHasta(mezclar(onBackground, background, 0.35), background, 4.5);
 

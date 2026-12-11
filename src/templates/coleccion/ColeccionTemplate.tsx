@@ -319,7 +319,7 @@ export default function ColeccionTemplate({ store, initialProductId, initialTab 
       }}
     >
       <style jsx global>{`
-        @import url('https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600;700;800&display=swap');
         .coleccion-espejo {
           background: linear-gradient(90deg, #f3c34a 0%, #ff7a1c 28%, #e5352b 55%, #c2412a 70%, #79bd4b 100%);
         }
@@ -370,14 +370,14 @@ export default function ColeccionTemplate({ store, initialProductId, initialTab 
               if (palabras.length >= 2) {
                 const mitad = Math.ceil(palabras.length / 2);
                 return (
-                  <span className="flex flex-col leading-[1.05] text-[16px] sm:text-[20px] font-bold tracking-tight text-white min-w-0">
+                  <span className="flex flex-col leading-[1.02] text-[18px] sm:text-[22px] font-extrabold tracking-tight text-white min-w-0">
                     <span className="truncate">{palabras.slice(0, mitad).join(' ')}</span>
                     <span className="truncate">{palabras.slice(mitad).join(' ')}</span>
                   </span>
                 );
               }
               return (
-                <span className="text-[17px] sm:text-[21px] font-bold tracking-tight leading-[1.1] text-white line-clamp-2">
+                <span className="text-[19px] sm:text-[23px] font-extrabold tracking-tight leading-[1.08] text-white line-clamp-2">
                   {store.name}
                 </span>
               );

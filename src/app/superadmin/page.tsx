@@ -1055,7 +1055,11 @@ function SuperadminDashboard({ onSignOut }: { onSignOut: () => void }) {
     setColorPreset(matchedPreset?.id ?? (propios ? 'logo' : null));
     setLogoTheme(propios ? (store.theme as StoreTheme) : null);
     setCustomColorHex(store.theme?.primary || '#0058be');
-    setCustomFondoGris(store.theme?.background === '#e8eaed' || store.theme?.background === '#e5e7eb');
+    setCustomFondoGris(
+      store.theme?.background === '#d5d8de' ||
+      store.theme?.background === '#e8eaed' ||
+      store.theme?.background === '#e5e7eb'
+    );
     setStoreForm({
       slug: store.slug,
       name: store.name,
