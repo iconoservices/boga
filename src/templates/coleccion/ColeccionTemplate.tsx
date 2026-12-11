@@ -56,6 +56,18 @@ export default function ColeccionTemplate({ store, initialProductId, initialTab 
   const selectedProduct = c.detalle;
   const iniciales = store.name.split(' ').map((w) => w[0]).join('').slice(0, 2).toUpperCase();
 
+  const slogan = store.tagline?.trim() || '';
+  const [sloganLinea1, sloganLinea2] = useMemo(() => {
+    if (!slogan) return ['Mira distinto.', 'Llévalo puesto.'];
+    if (slogan.includes('\n')) {
+      const [first, ...rest] = slogan.split('\n').map((s) => s.trim()).filter(Boolean);
+      return [first || slogan, rest.join(' ')];
+    }
+    const match = slogan.match(/^([^.!?]+[.!?])\s+(.+)$/);
+    if (match) return [match[1], match[2]];
+    return [slogan, ''];
+  }, [slogan]);
+
   const TABS = [
     { id: 'inicio', label: 'Inicio', icon: 'home' },
     { id: 'catalogo', label: 'Colección', icon: 'grid_view' },
@@ -574,12 +586,16 @@ export default function ColeccionTemplate({ store, initialProductId, initialTab 
                   <div className="max-w-[1240px] mx-auto px-4 sm:px-8 py-9 sm:py-16 relative grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-12 items-center">
                     <div className="md:col-span-6">
                       <h1 className="text-[2.35rem] sm:text-[3.5rem] lg:text-[4.25rem] font-medium leading-[1.03] tracking-[-0.03em]">
-                        Mira distinto.
-                        <br />
-                        <span className="font-light text-white/75">Llévalo puesto.</span>
+                        {sloganLinea1}
+                        {sloganLinea2 && (
+                          <>
+                            <br />
+                            <span className="font-light text-white/75">{sloganLinea2}</span>
+                          </>
+                        )}
                       </h1>
                       <p className="mt-4 sm:mt-5 text-[15.5px] sm:text-[18px] text-white/75 max-w-[36ch] leading-relaxed">
-                        {store.tagline || 'Ropa y accesorios seleccionados. Elige tu modelo y pídelo directo por WhatsApp.'}
+                        Ropa y accesorios seleccionados. Elige tu modelo y pídelo directo por WhatsApp.
                       </p>
                       <div className="mt-6 sm:mt-8 grid grid-cols-2 gap-2.5 sm:flex sm:flex-wrap sm:gap-3">
                         <button
