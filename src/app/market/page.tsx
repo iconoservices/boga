@@ -21,7 +21,7 @@ export default function Home() {
   const [activeCategory, setActiveCategory] = useState('Todas');
   const [tipoFiltro, setTipoFiltro] = useState<'todos' | 'productos' | 'servicios'>('todos');
   const [showAllSubCategories, setShowAllSubCategories] = useState(false);
-  const [isDesktop, setIsDesktop] = useState(false);
+  const [numCols, setNumCols] = useState(2);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -32,7 +32,17 @@ export default function Home() {
   }, []);
 
   useEffect(() => {
-    const handleResize = () => setIsDesktop(window.innerWidth >= 1024);
+    const getCols = () => {
+      const w = window.innerWidth;
+      if (w >= 1280) return 5;
+      if (w >= 1024) return 4;
+      if (w >= 768) return 3;
+      return 2;
+    };
+    const handleResize = () => setNumCols((prev) => {
+      const next = getCols();
+      return prev === next ? prev : next;
+    });
     handleResize();
     window.addEventListener('resize', handleResize);
     return () => window.removeEventListener('resize', handleResize);
@@ -42,9 +52,9 @@ export default function Home() {
   const [addedItems, setAddedItems] = useState<Record<string, boolean>>({});
   const [activeSort, setActiveSort] = useState('Populares');
   const { esFavorito, alternar } = useFavoritos();
-  const BATCH_SIZE = 16;
+  const BATCH_SIZE = 20;
   const [visibleCount, setVisibleCount] = useState(BATCH_SIZE);
-  const [cargandoMas, setCargandoMas] = useState(false);
+  const cargandoMasRef = useRef(false);
   const [cargandoInicial, setCargandoInicial] = useState(true);
   const loadMoreRef = useRef<HTMLDivElement | null>(null);
   const [pedirCuenta, setPedirCuenta] = useState(false);
@@ -54,23 +64,24 @@ export default function Home() {
   }, [activeCategory, tipoFiltro, activeSort]);
 
   useEffect(() => {
+    if (cargandoInicial) return;
     const el = loadMoreRef.current;
     if (!el) return;
     const observer = new IntersectionObserver(
       (entries) => {
-        if (entries[0]?.isIntersecting && !cargandoMas) {
-          setCargandoMas(true);
+        if (entries[0]?.isIntersecting && !cargandoMasRef.current) {
+          cargandoMasRef.current = true;
           window.setTimeout(() => {
             setVisibleCount((prev) => prev + BATCH_SIZE);
-            setCargandoMas(false);
-          }, 260);
+            cargandoMasRef.current = false;
+          }, 180);
         }
       },
-      { rootMargin: '280px' }
+      { rootMargin: '320px' }
     );
     observer.observe(el);
     return () => observer.disconnect();
-  });
+  }, [cargandoInicial, activeCategory, tipoFiltro, activeSort, visibleCount]);
   const [marketplaceProducts, setMarketplaceProducts] = useState<any[]>([]);
 
   const [storeData, setStoreData] = useState<{ name: string; slug: string; category: string; time: string; delivery: string; logo: string; externalUrl?: string; products: { name: string; price: string; original?: string; img: string }[] }[]>([]);
@@ -226,6 +237,15 @@ export default function Home() {
           });
           return updated;
         });
+
+        // Mezclar aleatoriamente los productos para que salgan variados en el home
+        const homeProducts = formattedProducts.map((p) => ({
+          ...p,
+          rating: '4.9',
+          reviews: '(+50)',
+          externalUrl: allStores[p.slug]?.externalUrl,
+        }));
+        setMarketplaceProducts([...homeProducts].sort(() => Math.random() - 0.5));
       }
       setCargandoInicial(false);
     };
@@ -245,62 +265,6 @@ export default function Home() {
     if (!ok) setPedirCuenta(true);
   };
   const esFav = (product: any) => !!product.id && esFavorito(product.slug || product.store, product.id);
-
-  useEffect(() => {
-    const fetchRealData = async () => {
-      // 1. Fetch dynamic stores
-      const { stores: dbStoresData, products: dbProductsData } = await fetchCatalogo();
-      const allStores: Record<string, any> = {};
-      if (dbStoresData) {
-        dbStoresData.forEach((s: any) => {
-          if (s.es_revendedor || s.template === 'network') return;
-          allStores[s.slug] = {
-            slug: s.slug,
-            name: s.name,
-            tagline: s.tagline || '',
-            marketplaceCategory: s.marketplace_category || 'General',
-            template: s.template || 'default',
-            heroImage: s.hero_image || 'https://images.unsplash.com/photo-1590012314607-cda9d9b699ae?w=1200&q=80',
-            heroAlt: s.hero_alt || 'store image',
-            logoImage: s.logo_image || '',
-            theme: s.theme || {},
-            categories: s.categories || [],
-            externalUrl: s.external_url || undefined,
-          };
-        });
-      }
-
-      // 2. Fetch products
-      const data = dbProductsData;
-      if (data && data.length > 0) {
-        const filteredData = data.filter((p: any) => allStores[p.store] !== undefined);
-        // Build real products array using allStores
-        const formattedProducts = filteredData.map((p: any) => {
-          const storeDef = allStores[p.store];
-          return {
-            id: p.id,
-            title: p.name,
-            price: p.price > 0 ? `S/ ${p.price.toFixed(2)}` : 'Consultar',
-            original: p.price_anterior > 0 ? `S/ ${Number(p.price_anterior).toFixed(2)}` : undefined,
-            rating: "4.9",
-            reviews: "(+50)",
-            store: storeDef?.name || p.store,
-            slug: p.store,
-            image: p.image || 'https://images.unsplash.com/photo-1513104890138-7c749659a591?w=800',
-            // Logo real, no la portada (ver comentario igual mas arriba).
-            logo: storeDef?.logoImage || '',
-            externalUrl: storeDef?.externalUrl,
-          }
-        });
-
-        // Mezclar aleatoriamente los productos para que salgan variados en el home
-        const shuffledProducts = [...formattedProducts].sort(() => Math.random() - 0.5);
-        setMarketplaceProducts(shuffledProducts);
-      }
-      setCargandoInicial(false);
-    };
-    fetchRealData();
-  }, []);
 
 
   const handleAddToCartWithAnim = (product: any) => {
@@ -420,6 +384,21 @@ export default function Home() {
     return lista;
   };
 
+  const renderMasonry = <T,>(items: T[], renderItem: (item: T, idx: number) => React.ReactNode) => {
+    const buckets: { item: T; idx: number }[][] = Array.from({ length: numCols }, () => []);
+    items.forEach((item, idx) => {
+      buckets[idx % numCols].push({ item, idx });
+    });
+    return (
+      <div className="flex gap-3 items-start">
+        {buckets.map((col, colIdx) => (
+          <div key={colIdx} className="flex-1 min-w-0 flex flex-col gap-3">
+            {col.map(({ item, idx }) => renderItem(item, idx))}
+          </div>
+        ))}
+      </div>
+    );
+  };
 
   return (
     <>
@@ -567,9 +546,9 @@ export default function Home() {
                 <Link href="/explore" className="text-primary font-label-md text-sm">Ver todo</Link>
               </div>
               {cargandoInicial ? (
-                <div className="columns-2 md:columns-3 lg:columns-4 xl:columns-5 gap-3 space-y-3" aria-hidden="true">
-                  {Array.from({ length: 8 }).map((_, i) => (
-                    <div key={i} className="break-inside-avoid rounded-xl bg-white border border-surface-container-highest overflow-hidden animate-pulse">
+                <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3" aria-hidden="true">
+                  {Array.from({ length: 10 }).map((_, i) => (
+                    <div key={i} className="rounded-xl bg-white border border-surface-container-highest overflow-hidden animate-pulse">
                       <div className={`${i % 2 === 0 ? 'aspect-[3/4]' : 'aspect-square'} bg-surface-container-low`} />
                       <div className="p-3 space-y-2">
                         <div className="h-3.5 bg-surface-container-low rounded w-3/4" />
@@ -584,8 +563,7 @@ export default function Home() {
                 const hasMoreDesc = visibleCount < descProducts.length;
                 return (
                   <>
-              <div className="columns-2 md:columns-3 lg:columns-4 xl:columns-5 gap-3 space-y-3">
-                {visibleDesc.map((prod, idx) => {
+              {renderMasonry(visibleDesc, (prod, idx) => {
                   const isFeaturedStore = (idx + 1) % 10 === 5;
                   const isFeaturedProduct = (idx + 1) % 10 === 0;
 
@@ -600,7 +578,7 @@ export default function Home() {
                           key={`store-${idx}`}
                           target={esFuera(hrefTienda(featuredStore.slug, featuredStore.externalUrl)) ? '_blank' : undefined}
                           rel={esFuera(hrefTienda(featuredStore.slug, featuredStore.externalUrl)) ? 'noopener' : undefined}
-                          className="break-inside-avoid bg-white rounded-xl p-2.5 shadow-sm border border-surface-container-highest flex flex-col gap-2 group overflow-hidden"
+                          className="bg-white rounded-xl p-2.5 shadow-sm border border-surface-container-highest flex flex-col gap-2 group overflow-hidden"
                         >
                           <div className="flex gap-2 items-center pb-2 border-b border-surface-container">
                             <div className="w-8 h-8 rounded-lg overflow-hidden shrink-0 border border-surface-container-highest bg-surface-container-low flex items-center justify-center">
@@ -643,7 +621,7 @@ export default function Home() {
                         href={href}
                         target={esFuera(href) ? '_blank' : undefined}
                         rel={esFuera(href) ? 'noopener' : undefined}
-                        className="break-inside-avoid block group cursor-pointer"
+                        className="block group cursor-pointer"
                       >
                         <div className="relative rounded-xl overflow-hidden bg-surface-container-low">
                           <img loading="lazy" decoding="async" alt={prod.title} className="w-full h-auto object-cover group-hover:scale-105 transition-transform duration-500" src={prod.image} />
@@ -690,7 +668,7 @@ export default function Home() {
                       href={href}
                       target={esFuera(href) ? '_blank' : undefined}
                       rel={esFuera(href) ? 'noopener' : undefined}
-                      className="break-inside-avoid block group cursor-pointer"
+                      className="block group cursor-pointer"
                     >
                       <div className="relative rounded-xl overflow-hidden bg-surface-container-low">
                         <img loading="lazy" decoding="async" alt={prod.title} className="w-full h-auto object-cover group-hover:scale-105 transition-transform duration-500" src={prod.image} />
@@ -725,12 +703,11 @@ export default function Home() {
                     </Link>
                   );
                 })}
-              </div>
               {hasMoreDesc && (
                 <div ref={loadMoreRef} className="pt-2 flex flex-col items-center gap-3">
-                  <div className="w-full columns-2 md:columns-3 lg:columns-4 xl:columns-5 gap-3 space-y-3" aria-hidden="true">
-                    {Array.from({ length: 4 }).map((_, i) => (
-                      <div key={i} className="break-inside-avoid rounded-xl bg-white border border-surface-container-highest overflow-hidden animate-pulse">
+                  <div className="w-full grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3" aria-hidden="true">
+                    {Array.from({ length: 5 }).map((_, i) => (
+                      <div key={i} className="rounded-xl bg-white border border-surface-container-highest overflow-hidden animate-pulse">
                         <div className="aspect-square bg-surface-container-low" />
                         <div className="p-3 space-y-2">
                           <div className="h-3 bg-surface-container-low rounded w-3/4" />
@@ -786,19 +763,18 @@ export default function Home() {
               const hasMoreCat = visibleCount < catProducts.length;
               return (
                 <>
-            <div className="columns-2 md:columns-3 lg:columns-4 xl:columns-5 gap-3 space-y-3">
-              {visibleCat.map((p: any, idx) => {
+            {renderMasonry(visibleCat, (p: any, idx) => {
                 const isFav = esFav(p);
                 const storeSlug = p.slug || p.store;
                 const targetHref = p.id ? hrefProducto(storeSlug, p.externalUrl, String(p.id)) : hrefTienda(storeSlug, p.externalUrl);
                 const isExternal = esFuera(targetHref);
                 return (
                   <Link
-                    key={idx}
+                    key={p.id ? `${storeSlug}-${p.id}` : idx}
                     href={targetHref}
                     target={isExternal ? '_blank' : undefined}
                     rel={isExternal ? 'noopener' : undefined}
-                    className="break-inside-avoid block group cursor-pointer"
+                    className="block group cursor-pointer"
                   >
                     <div className="relative rounded-xl overflow-hidden bg-surface-container-low">
                       <img loading="lazy" decoding="async" className="w-full h-auto object-cover group-hover:scale-105 transition-transform duration-500" src={p.img} alt={p.name} />
@@ -830,12 +806,11 @@ export default function Home() {
                   </Link>
                 );
               })}
-            </div>
             {hasMoreCat && (
               <div ref={loadMoreRef} className="pt-2 flex flex-col items-center gap-3">
-                <div className="w-full columns-2 md:columns-3 lg:columns-4 xl:columns-5 gap-3 space-y-3" aria-hidden="true">
-                  {Array.from({ length: 4 }).map((_, i) => (
-                    <div key={i} className="break-inside-avoid rounded-xl bg-white border border-surface-container-highest overflow-hidden animate-pulse">
+                <div className="w-full grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3" aria-hidden="true">
+                  {Array.from({ length: 5 }).map((_, i) => (
+                    <div key={i} className="rounded-xl bg-white border border-surface-container-highest overflow-hidden animate-pulse">
                       <div className="aspect-square bg-surface-container-low" />
                       <div className="p-3 space-y-2">
                         <div className="h-3 bg-surface-container-low rounded w-3/4" />
