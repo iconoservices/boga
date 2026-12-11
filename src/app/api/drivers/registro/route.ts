@@ -53,12 +53,12 @@ export async function POST(request: Request) {
       status: 'pending',
     };
 
-    let { data, error } = await supabase.from('driver_requests').insert(fila).select().single();
+    let { error } = await supabase.from('driver_requests').insert(fila);
     // Si la columna nueva todavía no existe en la base, se guarda omitiendo el campo nuevo.
     if (error && (/horario_semana/.test(error.message) || /email/.test(error.message))) {
       if (/horario_semana/.test(error.message)) delete fila.horario_semana;
       if (/email/.test(error.message)) delete fila.email;
-      ({ data, error } = await supabase.from('driver_requests').insert(fila).select().single());
+      ({ error } = await supabase.from('driver_requests').insert(fila));
     }
 
     if (error) {
@@ -95,7 +95,7 @@ export async function POST(request: Request) {
       });
     }
 
-    return NextResponse.json({ ok: true, id: data?.id });
+    return NextResponse.json({ ok: true });
   } catch (err: any) {
     console.error('[drivers/registro] error:', err);
     return NextResponse.json({ error: 'Error del servidor' }, { status: 500 });

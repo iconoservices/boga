@@ -12,6 +12,7 @@ import {
 import { AddedToast } from '../shared/AddFeedback';
 import { useTabRuta } from '../shared/useTabRuta';
 import FotoCiclica from '../shared/FotoCiclica';
+import BannerSlider from '../shared/BannerSlider';
 import IconoWhatsApp from '../shared/IconoWhatsApp';
 import { porcentajeOferta } from '@/lib/ofertas';
 import { textoOtrosPrecios } from '@/lib/preciosMoneda';
@@ -86,7 +87,16 @@ export default function ColeccionTemplate({ store, initialProductId, initialTab 
     );
   }, [c.filtered, searchQuery]);
 
-  const piezaDestacada = c.products[0] || null;
+  // Banner destacado: primero combos y ofertas en stock; si no hay, los últimos agregados.
+  const destacadosBanner = useMemo(() => {
+    const enStock = c.products.filter((p) => !p.agotado && !p.reservable);
+    const ofertas = c.combosYOfertas.filter((p) => !p.agotado && !p.reservable);
+    if (ofertas.length > 0) return ofertas.slice(0, 6);
+    const ultimos = enStock.some((p) => p.creado)
+      ? [...enStock].filter((p) => p.creado).sort((a, b) => String(b.creado).localeCompare(String(a.creado)))
+      : [...enStock].reverse();
+    return (ultimos.length > 0 ? ultimos : enStock).slice(0, 6);
+  }, [c.products, c.combosYOfertas]);
 
   const nombreCategoriaDe = (p: Producto) => {
     const pc = (p.category || '').toLowerCase().trim();
@@ -595,38 +605,63 @@ export default function ColeccionTemplate({ store, initialProductId, initialTab 
                       </div>
                     </div>
 
-                    {/* Pieza destacada */}
-                    {piezaDestacada && (
+                    {/* Pieza destacada: combos/ofertas o últimos agregados */}
+                    {destacadosBanner.length > 0 && (
                       <div className="md:col-span-6">
-                        <div
-                          onClick={() => c.abrirProducto(piezaDestacada)}
-                          className="group cursor-pointer rounded-[14px] aspect-[16/11] overflow-hidden relative shadow-lg"
-                          style={{ background: escenario }}
-                        >
-                          <img
-                            src={piezaDestacada.image}
-                            alt={piezaDestacada.name}
-                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
-                          />
-                        </div>
-                        <div className="mt-3 flex items-end justify-between gap-4">
-                          <div className="min-w-0">
-                            <span className="block text-[12px] uppercase tracking-[0.14em] text-white/70">
-                              {nombreCategoriaDe(piezaDestacada)}
-                            </span>
-                            <strong className="block text-[17px] font-medium truncate">
-                              {piezaDestacada.name}
-                            </strong>
-                          </div>
-                          <button
-                            type="button"
-                            onClick={() => c.abrirProducto(piezaDestacada)}
-                            className="shrink-0 text-[14.5px] font-medium text-white underline underline-offset-4 decoration-white/40 hover:decoration-white inline-flex items-center gap-1"
-                          >
-                            <span>Ver detalle</span>
-                            <span className="material-symbols-outlined text-[16px]">arrow_forward</span>
-                          </button>
-                        </div>
+                        <BannerSlider
+                          slides={destacadosBanner.map((pieza) => {
+                            const pctBanner = pieza.priceAnterior && pieza.priceAnterior > pieza.price
+                              ? porcentajeOferta(pieza.price, pieza.priceAnterior)
+                              : 0;
+                            const etiquetaBanner = pieza.esCombo
+                              ? '🔥 Combo'
+                              : Number(pctBanner) > 0
+                                ? `-${pctBanner}% Oferta`
+                                : 'Recién llegado';
+                            return {
+                              key: pieza.id,
+                              contenido: (
+                                <div className={destacadosBanner.length > 1 ? 'pb-6' : ''}>
+                                  <div
+                                    onClick={() => c.abrirProducto(pieza)}
+                                    className="group cursor-pointer rounded-[14px] aspect-[16/11] overflow-hidden relative shadow-lg"
+                                    style={{ background: escenario }}
+                                  >
+                                    <img
+                                      src={pieza.image}
+                                      alt={pieza.name}
+                                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+                                    />
+                                    <span
+                                      className="absolute top-3 left-3 px-2.5 py-1 rounded-full text-[11px] font-semibold tracking-wide text-white shadow-sm"
+                                      style={{ background: pieza.esCombo || Number(pctBanner) > 0 ? '#dc2626' : petroleo }}
+                                    >
+                                      {etiquetaBanner}
+                                    </span>
+                                  </div>
+                                  <div className="mt-3 flex items-end justify-between gap-4">
+                                    <div className="min-w-0">
+                                      <span className="block text-[12px] uppercase tracking-[0.14em] text-white/70">
+                                        {nombreCategoriaDe(pieza)}
+                                      </span>
+                                      <strong className="block text-[17px] font-medium truncate">
+                                        {pieza.name}
+                                      </strong>
+                                    </div>
+                                    <button
+                                      type="button"
+                                      onClick={() => c.abrirProducto(pieza)}
+                                      className="shrink-0 text-[14.5px] font-medium text-white underline underline-offset-4 decoration-white/40 hover:decoration-white inline-flex items-center gap-1"
+                                    >
+                                      <span>Ver detalle</span>
+                                      <span className="material-symbols-outlined text-[16px]">arrow_forward</span>
+                                    </button>
+                                  </div>
+                                </div>
+                              ),
+                            };
+                          })}
+                        />
                       </div>
                     )}
                   </div>

@@ -176,8 +176,8 @@ export default function RegistroChoferPage() {
                 <p style={{ fontSize: '13px', color: '#999', fontWeight: 500, lineHeight: 1.6, marginBottom: '24px' }}>
                   Recibimos tus datos, <b>{nombre}</b>. Te escribimos por WhatsApp para pedirte tus documentos.
                 </p>
-                <Link href="/transporte" style={{ display: 'inline-block', padding: '12px 24px', backgroundColor: VERDE, color: '#fff', borderRadius: '12px', fontSize: '13px', fontWeight: 700, textDecoration: 'none' }}>
-                  Volver a Taxi Seguro
+                <Link href="/" style={{ display: 'inline-block', padding: '12px 24px', backgroundColor: VERDE, color: '#fff', borderRadius: '12px', fontSize: '13px', fontWeight: 700, textDecoration: 'none' }}>
+                  Volver a BogaHub
                 </Link>
               </div>
             ) : (
@@ -295,12 +295,12 @@ export default function RegistroChoferPage() {
                   <textarea value={mensaje} onChange={(e) => setMensaje(e.target.value)} rows={3} placeholder="Rutas que cubres, referencias de vecinos, años de experiencia…" style={{ ...input, resize: 'vertical' }} onFocus={onFocus} onBlur={onBlur} />
                 </div>
                 {error && <p style={{ fontSize: '12px', color: '#dc2626', fontWeight: 600, marginBottom: '14px' }}>{error}</p>}
-                <button type="submit" disabled={loading} style={{
+                <button type="submit" disabled={loading || subiendoPerfil || subiendoVehiculo} style={{
                   width: '100%', padding: '13px', backgroundColor: VERDE, color: '#fff', border: 'none', borderRadius: '12px',
-                  fontSize: '14px', fontWeight: 700, cursor: loading ? 'not-allowed' : 'pointer', opacity: loading ? 0.7 : 1,
+                  fontSize: '14px', fontWeight: 700, cursor: (loading || subiendoPerfil || subiendoVehiculo) ? 'not-allowed' : 'pointer', opacity: (loading || subiendoPerfil || subiendoVehiculo) ? 0.7 : 1,
                   boxShadow: '0 6px 20px rgba(0,135,90,.3)',
                 }}>
-                  {loading ? 'Enviando…' : 'Enviar postulación →'}
+                  {loading ? 'Enviando…' : (subiendoPerfil || subiendoVehiculo) ? 'Subiendo foto…' : 'Enviar postulación →'}
                 </button>
               </form>
             )}
