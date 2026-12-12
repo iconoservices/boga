@@ -29,7 +29,7 @@ export default function FotoCiclica({
           key={src + i}
           src={src}
           alt={i === 0 ? alt : ''}
-          loading={loading}
+          loading={i === 0 ? loading : 'eager'}
           className={`${className} ${i > 0 ? '!absolute inset-0 !w-full !h-full' : ''} transition-opacity duration-500`}
           style={{ opacity: activa === i ? 1 : 0 }}
         />

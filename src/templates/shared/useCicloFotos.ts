@@ -49,7 +49,7 @@ export function useCicloFotos(cantidad: number, cadaMs = 2200) {
 
   const handlers = {
     onMouseEnter: () => {
-      if (cantidad < 2 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      if (cantidad < 2) return;
       conMouse.current = true;
       setIndice(1);
       setRotando(true);
@@ -57,7 +57,7 @@ export function useCicloFotos(cantidad: number, cadaMs = 2200) {
     onMouseLeave: () => {
       if (!conMouse.current) return;
       conMouse.current = false;
-      // Con mouse se detiene al salir; en celular la rotación la manda IntersectionObserver.
+      // Con mouse se detiene al salir si no está activo el ciclo automático por vista.
       if (!enPantalla.current) setRotando(false);
       setIndice(0);
     },

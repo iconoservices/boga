@@ -571,7 +571,7 @@ function CustomerSessionInner({ storeSlug, storeName, modo }: Props & { modo: 'm
 
               {user && tiendasPropias.length > 0 && (
                 <Link
-                  href="/admin"
+                  href={`/admin?store=${encodeURIComponent(storeSlug)}`}
                   className="flex items-center gap-3 p-3 rounded-2xl bg-gradient-to-r from-primary to-primary-container text-white shadow-md shadow-primary/20 active:scale-[0.98] transition-all"
                 >
                   <span className="w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center shrink-0">

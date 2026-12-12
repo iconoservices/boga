@@ -198,6 +198,7 @@ function AdminDashboard({ user }: { user: User }) {
     return hostname === DOMINIO_BASE || hostname.endsWith('.' + DOMINIO_BASE) ? `${protocol}//${DOMINIO_BASE}` : origin;
   })();
   const [selectedStore, setSelectedStore] = useState<string>('all');
+  const tiendaInicialElegidaRef = useRef(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
@@ -458,6 +459,45 @@ function AdminDashboard({ user }: { user: User }) {
   useEffect(() => {
     if (activeTab === 'cobros' && !cobrosOn && dbStores.length > 0) setActiveTab('inicio');
   }, [activeTab, cobrosOn, dbStores.length]);
+
+  // Por defecto selecciona UNA sola tienda (no "Todas mis tiendas"):
+  // 1) ?store= / ?tienda= / ?como= en la URL, o subdominio, o tienda de origen (document.referrer)
+  // 2) Si no coincide ninguna, la primera tienda visible del usuario.
+  useEffect(() => {
+    if (tiendaInicialElegidaRef.current || visibleDbStores.length === 0) return;
+    const params = new URLSearchParams(window.location.search);
+    const candidatos: string[] = [];
+    const fromParam = params.get('store') || params.get('tienda') || params.get('como');
+    if (fromParam) candidatos.push(fromParam.trim().toLowerCase());
+
+    const host = window.location.hostname.toLowerCase();
+    if (host.endsWith('.' + DOMINIO_BASE)) {
+      const sub = host.slice(0, -(DOMINIO_BASE.length + 1)).split('.')[0];
+      if (sub && sub !== 'www') candidatos.push(sub);
+    }
+
+    if (document.referrer) {
+      try {
+        const refUrl = new URL(document.referrer);
+        const refHost = refUrl.hostname.toLowerCase();
+        if (refHost.endsWith('.' + DOMINIO_BASE)) {
+          const refSub = refHost.slice(0, -(DOMINIO_BASE.length + 1)).split('.')[0];
+          if (refSub && refSub !== 'www') candidatos.push(refSub);
+        }
+        const firstSeg = refUrl.pathname.split('/').filter(Boolean)[0]?.toLowerCase();
+        if (firstSeg && !['admin', 'superadmin', 'profile', 'login', 'explore', 'market'].includes(firstSeg)) {
+          candidatos.push(firstSeg);
+        }
+      } catch { /* ignorar referrer inválido */ }
+    }
+
+    const match = candidatos
+      .map((slug) => visibleDbStores.find((s: any) => String(s.slug || '').toLowerCase() === slug))
+      .find(Boolean);
+
+    setSelectedStore(match ? match.slug : visibleDbStores[0].slug);
+    tiendaInicialElegidaRef.current = true;
+  }, [visibleDbStores]);
 
   // Datos derivados para la pestaña Inicio (una sola carta).
   const inicioStore = stores[focusedStore];
@@ -6790,14 +6830,12 @@ function AdminDashboard({ user }: { user: User }) {
       {/* Mobile Bottom Navigation — estilo pastilla flotante BogaHub */}
       <nav
         aria-label="Navegación de administración"
-        className={`md:hidden fixed inset-x-3 bottom-[max(20px,calc(env(safe-area-inset-bottom)+12px))] z-50 flex items-center justify-center gap-2 pointer-events-none transition-all duration-300 ease-out ${
-          esconderNavMovil ? 'translate-y-[calc(100%+36px)] opacity-0' : 'translate-y-0 opacity-100'
-        }`}
+        className={`md:hidden fixed inset-x-3 bottom-[max(20px,calc(env(safe-area-inset-bottom)+12px))] z-50 flex items-center justify-center gap-2 pointer-events-none transition-all duration-300 ease-out ${esconderNavMovil ? 'translate-y-[calc(100%+36px)] opacity-0' : 'translate-y-0 opacity-100'
+          }`}
       >
         <div
-          className={`flex items-stretch flex-1 min-w-0 max-w-[380px] rounded-full overflow-hidden bg-white/95 backdrop-blur-md border border-gray-200/80 shadow-[0_8px_28px_rgba(0,0,0,0.14)] p-1.5 ${
-            esconderNavMovil ? 'pointer-events-none' : 'pointer-events-auto'
-          }`}
+          className={`flex items-stretch flex-1 min-w-0 max-w-[380px] rounded-full overflow-hidden bg-white/95 backdrop-blur-md border border-gray-200/80 shadow-[0_8px_28px_rgba(0,0,0,0.14)] p-1.5 ${esconderNavMovil ? 'pointer-events-none' : 'pointer-events-auto'
+            }`}
         >
           <div
             className="flex-1 flex items-center justify-around gap-1 overflow-x-auto hide-scrollbar pl-1 pr-1"
@@ -6810,11 +6848,10 @@ function AdminDashboard({ user }: { user: User }) {
                   key={t.id}
                   type="button"
                   onClick={() => setActiveTab(t.id)}
-                  className={`relative flex-1 min-w-[54px] flex flex-col items-center justify-center rounded-full px-2 py-1.5 transition-transform duration-150 active:scale-90 ${
-                    isActive
-                      ? 'bg-[var(--tienda-color)]/15 text-[var(--tienda-color)]'
-                      : 'text-gray-500 hover:bg-gray-100/70'
-                  }`}
+                  className={`relative flex-1 min-w-[54px] flex flex-col items-center justify-center rounded-full px-2 py-1.5 transition-transform duration-150 active:scale-90 ${isActive
+                    ? 'bg-[var(--tienda-color)]/15 text-[var(--tienda-color)]'
+                    : 'text-gray-500 hover:bg-gray-100/70'
+                    }`}
                 >
                   {t.id === 'orders' && pedidosPendientes > 0 && (
                     <span className="absolute top-0.5 right-[18%] min-w-4 h-4 px-1 rounded-full bg-orange-500 text-white text-[9px] font-black flex items-center justify-center">
@@ -6850,9 +6887,8 @@ function AdminDashboard({ user }: { user: User }) {
           <a
             href={inicioUrl}
             aria-label={esEmpresa ? 'Volver a mi página' : 'Volver a mi tienda'}
-            className={`shrink-0 w-11 h-11 rounded-full flex items-center justify-center overflow-hidden bg-white/95 backdrop-blur-md border border-gray-200/80 shadow-[0_8px_28px_rgba(0,0,0,0.14)] text-[var(--tienda-color)] transition-transform duration-150 active:scale-90 ${
-              esconderNavMovil ? 'pointer-events-none' : 'pointer-events-auto'
-            }`}
+            className={`shrink-0 w-11 h-11 rounded-full flex items-center justify-center overflow-hidden bg-white/95 backdrop-blur-md border border-gray-200/80 shadow-[0_8px_28px_rgba(0,0,0,0.14)] text-[var(--tienda-color)] transition-transform duration-150 active:scale-90 ${esconderNavMovil ? 'pointer-events-none' : 'pointer-events-auto'
+              }`}
           >
             {inicioStore?.logoImage ? (
               <img src={inicioStore.logoImage} alt={inicioStore.name} className="w-full h-full object-cover" />
