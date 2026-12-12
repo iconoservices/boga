@@ -236,7 +236,7 @@ export default function StoreRenderer({ store: initialStore, initialProductId, i
     case 'helados':
       return <HeladosTemplate store={store} initialProductId={initialProductId} />;
     case 'coleccion':
-      return <ColeccionTemplate store={store} initialProductId={initialProductId} initialTab={initialTab} />;
+      return <ColeccionTemplate store={store} initialProductId={initialProductId} initialTab={initialTab} initialCategory={initialCategory} />;
     default:
       return (
         <div className="flex items-center justify-center min-h-screen">

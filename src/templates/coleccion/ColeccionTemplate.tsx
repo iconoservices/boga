@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { StoreConfig } from '@/lib/stores.config';
 import { enviarPedidoPorWhatsApp, tieneWhatsApp } from '@/lib/whatsapp';
 import StoreFloatingActions from '@/components/StoreFloatingActions';
@@ -11,6 +11,7 @@ import {
 } from '../shared/CatalogoUI';
 import { AddedToast } from '../shared/AddFeedback';
 import { useTabRuta } from '../shared/useTabRuta';
+import { slugCategoria } from '@/lib/rutasTienda';
 import FotoCiclica from '../shared/FotoCiclica';
 import BannerSlider from '../shared/BannerSlider';
 import IconoWhatsApp from '../shared/IconoWhatsApp';
@@ -21,6 +22,7 @@ interface Props {
   store: StoreConfig;
   initialProductId?: string;
   initialTab?: string;
+  initialCategory?: string;
 }
 
 /**
@@ -33,7 +35,7 @@ interface Props {
  *  - Grilla 2 columnas en celular / 3 en escritorio, tarjetas con fondo estudio
  *    y botón píldora "Pedir" con ícono de WhatsApp.
  */
-export default function ColeccionTemplate({ store, initialProductId, initialTab }: Props) {
+export default function ColeccionTemplate({ store, initialProductId, initialTab, initialCategory }: Props) {
   const t = store.theme;
   const petroleo = t.primary || '#001f2e';
   const escenario = t.surfaceContainer || '#eceeec';
@@ -45,6 +47,7 @@ export default function ColeccionTemplate({ store, initialProductId, initialTab 
   const c = useCatalogo(store, initialProductId);
 
   const [activeTab, setActiveTab] = useTabRuta(store.slug, 'inicio' as string, initialTab);
+  const categoriaInicialAplicada = useRef(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [showSearch, setShowSearch] = useState(false);
   const [recentlyAddedId, setRecentlyAddedId] = useState<string | null>(null);
@@ -151,9 +154,63 @@ export default function ColeccionTemplate({ store, initialProductId, initialTab 
     }, 1100);
   };
 
+  // Aplicar categoría inicial cuando se entra directo a /<tienda>/<categoria> (ej. /kinggorilla/ropa).
+  useEffect(() => {
+    if (!initialCategory || categoriaInicialAplicada.current) return;
+    const obj = slugCategoria(initialCategory);
+    const match = c.categoriasEfectivas.find(
+      (cat) => slugCategoria(cat.id) === obj || slugCategoria(cat.label) === obj
+    );
+    if (match) {
+      c.setActiveCategory(match.id);
+      categoriaInicialAplicada.current = true;
+    } else if (!c.cargando) {
+      c.setActiveCategory(initialCategory);
+      categoriaInicialAplicada.current = true;
+    }
+  }, [initialCategory, c.categoriasEfectivas, c.cargando]);
+
+  // Sincronizar botón atrás/adelante del navegador para rutas de categoría (/<tienda>/ropa, /<tienda>/calzado…).
+  useEffect(() => {
+    const alVolver = () => {
+      if (window.location.pathname.startsWith('/preview/')) return;
+      const partes = window.location.pathname.split('/').filter(Boolean);
+      if (partes[0] !== store.slug) return;
+      if (partes[1] === 'producto') return;
+      if (!partes[1] || ['catalogo', 'pedidos', 'contacto', 'perfil'].includes(partes[1])) {
+        c.setActiveCategory('all');
+        return;
+      }
+      const obj = slugCategoria(partes[1]);
+      const match = c.categoriasEfectivas.find(
+        (cat) => slugCategoria(cat.id) === obj || slugCategoria(cat.label) === obj
+      );
+      if (match) {
+        c.setActiveCategory(match.id);
+        setActiveTab('catalogo');
+      }
+    };
+    window.addEventListener('popstate', alVolver);
+    return () => window.removeEventListener('popstate', alVolver);
+  }, [store.slug, c.categoriasEfectivas, setActiveTab]);
+
+  const seleccionarCategoria = (catId: string) => {
+    c.setActiveCategory(catId);
+    if (activeTab !== 'catalogo') {
+      setActiveTab('catalogo');
+    }
+    if (typeof window !== 'undefined' && !window.location.pathname.startsWith('/preview/')) {
+      const cat = c.categoriasEfectivas.find((x) => x.id === catId);
+      const slug = cat ? slugCategoria(cat.id || cat.label) : slugCategoria(catId);
+      const ruta = catId === 'all' || catId === '__combos__' || !slug
+        ? `/${store.slug}/catalogo`
+        : `/${store.slug}/${slug}`;
+      if (window.location.pathname !== ruta) window.history.pushState(null, '', ruta);
+    }
+  };
+
   const irAColeccion = (catId?: string) => {
-    if (catId) c.setActiveCategory(catId);
-    setActiveTab('catalogo');
+    seleccionarCategoria(catId || 'all');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -199,7 +256,7 @@ export default function ColeccionTemplate({ store, initialProductId, initialTab 
           <FotoCiclica
             fotos={p.images && p.images.length > 0 ? p.images : [p.image]}
             alt={p.name}
-            className={`w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-105 ${agotado && !reservable ? 'opacity-45 grayscale' : ''}`}
+            className={`w-full h-full object-cover transition-all duration-500 ease-out group-hover:scale-105 ${agotado && !reservable ? 'opacity-45 grayscale' : ''}`}
           />
 
           {/* Etiqueta superior izquierda (Nuevo / -XX% / Agotado / Reserva) */}
@@ -801,7 +858,7 @@ export default function ColeccionTemplate({ store, initialProductId, initialTab 
                         key={tab.id}
                         type="button"
                         aria-pressed={activo}
-                        onClick={() => c.setActiveCategory(tab.id)}
+                        onClick={() => seleccionarCategoria(tab.id)}
                         className="flex-none inline-flex items-center gap-2 min-h-[38px] sm:min-h-[42px] px-4 rounded-full border text-[13.5px] sm:text-[14.5px] transition-all active:scale-[0.97]"
                         style={
                           activo

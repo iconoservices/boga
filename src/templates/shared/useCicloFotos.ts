@@ -21,12 +21,11 @@ export function useCicloFotos(cantidad: number, cadaMs = 2200) {
   const conMouse = useRef(false);
   const enPantalla = useRef(false);
 
-  // Celular: rota mientras la tarjeta se ve (al menos la mitad).
+  // Rota automáticamente mientras la tarjeta se ve (al menos la mitad), en celular y escritorio.
   useEffect(() => {
     const el = ref.current;
     if (!el || cantidad < 2 || typeof IntersectionObserver === 'undefined') return;
-    const tactil = window.matchMedia('(hover: none), (pointer: coarse)').matches;
-    if (!tactil || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const io = new IntersectionObserver(
       ([e]) => {
         enPantalla.current = e.isIntersecting;

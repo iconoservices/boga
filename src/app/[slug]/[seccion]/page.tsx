@@ -22,11 +22,15 @@ const resolverSeccion = cache(async (store: StoreConfig, seccion: string): Promi
   const def = seccionDe(store.template, seccion);
   if (def) return { tipo: 'tab', tab: seccion, def };
 
-  // Categorías con ruta propia (p. ej. /delva/relojes, /delva/lentes, /delva/tecnologia).
-  if (store.template !== 'delva') return null;
+  // Categorías con ruta propia (p. ej. /delva/relojes, /kinggorilla/ropa, /kinggorilla/calzado).
+  if (store.template !== 'delva' && store.template !== 'coleccion') return null;
 
   const objetivo = slugCategoria(seccion);
   if (!objetivo) return null;
+
+  const tabCategoria = store.template === 'coleccion'
+    ? 'catalogo'
+    : (RUTAS_PLANTILLA[store.template]?.inicial ?? 'home');
 
   const catConfig = (store.categories ?? []).find(
     (c) => slugCategoria(c.href || c.name) === objetivo || slugCategoria(c.name) === objetivo,
@@ -34,7 +38,7 @@ const resolverSeccion = cache(async (store: StoreConfig, seccion: string): Promi
   if (catConfig) {
     return {
       tipo: 'categoria',
-      tab: RUTAS_PLANTILLA[store.template]?.inicial ?? 'home',
+      tab: tabCategoria,
       categoryId: catConfig.href || catConfig.name,
       def: { titulo: catConfig.name },
     };
@@ -52,7 +56,7 @@ const resolverSeccion = cache(async (store: StoreConfig, seccion: string): Promi
     const label = matchProd.category.trim();
     return {
       tipo: 'categoria',
-      tab: RUTAS_PLANTILLA[store.template]?.inicial ?? 'home',
+      tab: tabCategoria,
       categoryId: objetivo,
       def: { titulo: label },
     };

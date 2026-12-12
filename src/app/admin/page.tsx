@@ -721,10 +721,32 @@ function AdminDashboard({ user }: { user: User }) {
   // Fotos del producto en el formulario: la [0] es la portada. `file` solo está en las
   // recién elegidas (aún no subidas); las que ya venían del producto solo traen `url`.
   const [fotos, setFotos] = useState<{ url: string; file?: File }[]>([]);
+  const [dragFotoIdx, setDragFotoIdx] = useState<number | null>(null);
+  const [dragOverFotoIdx, setDragOverFotoIdx] = useState<number | null>(null);
   const agregarFotos = (archivos: File[]) => {
     const imagenes = archivos.filter((f) => f.type.startsWith('image/'));
     if (imagenes.length === 0) return;
     setFotos((prev) => [...prev, ...imagenes.map((file) => ({ url: URL.createObjectURL(file), file }))]);
+  };
+  const moverFoto = (fromIdx: number, toIdx: number) => {
+    if (fromIdx === toIdx || fromIdx < 0 || toIdx < 0 || fromIdx >= fotos.length || toIdx >= fotos.length) return;
+    setFotos((prev) => {
+      const copy = [...prev];
+      const [item] = copy.splice(fromIdx, 1);
+      copy.splice(toIdx, 0, item);
+      return copy;
+    });
+    // Mantener cada presentación enlazada a la misma foto aunque cambie de posición.
+    setNewProduct((prev) => ({
+      ...prev,
+      presentaciones: prev.presentaciones.map((y) => {
+        if (y.fotoIdx == null) return y;
+        if (y.fotoIdx === fromIdx) return { ...y, fotoIdx: toIdx };
+        if (fromIdx < toIdx && y.fotoIdx > fromIdx && y.fotoIdx <= toIdx) return { ...y, fotoIdx: y.fotoIdx - 1 };
+        if (toIdx < fromIdx && y.fotoIdx >= toIdx && y.fotoIdx < fromIdx) return { ...y, fotoIdx: y.fotoIdx + 1 };
+        return y;
+      }),
+    }));
   };
 
   const [newProduct, setNewProduct] = useState({
@@ -4805,6 +4827,12 @@ function AdminDashboard({ user }: { user: User }) {
                   onDragOver={(e) => e.preventDefault()}
                   onDrop={(e) => {
                     e.preventDefault();
+                    if (dragFotoIdx !== null) {
+                      moverFoto(dragFotoIdx, 0);
+                      setDragFotoIdx(null);
+                      setDragOverFotoIdx(null);
+                      return;
+                    }
                     agregarFotos(Array.from(e.dataTransfer.files));
                   }}
                   className="w-full h-48 md:h-auto md:aspect-square border-2 border-dashed border-gray-200 rounded-lg flex flex-col items-center justify-center text-gray-400 hover:border-black hover:text-black transition-colors cursor-pointer bg-gray-50/50 overflow-hidden relative group focus:outline-none focus:border-black"
@@ -4826,38 +4854,106 @@ function AdminDashboard({ user }: { user: User }) {
                 </div>
 
                 {fotos.length > 0 && (
-                  <div className="flex flex-wrap gap-2 mt-3">
-                    {fotos.map((foto, i) => (
-                      <div key={foto.url} className="relative w-14 h-14 rounded-lg overflow-hidden border border-gray-200 shrink-0 group/thumb">
-                        <img src={foto.url} alt={i === 0 ? 'Portada' : `Foto ${i + 1}`} className="w-full h-full object-cover" />
-                        {i === 0 && (
-                          <span className="absolute bottom-0 left-0 right-0 bg-black/60 text-white text-[8px] font-bold text-center py-0.5">PORTADA</span>
-                        )}
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setFotos((prev) => prev.filter((_, j) => j !== i));
-                            // Las opciones enlazadas a esta foto quedan sin foto; las de fotos posteriores se corren un lugar.
-                            setNewProduct((prev) => ({
-                              ...prev,
-                              presentaciones: prev.presentaciones.map((y) => y.fotoIdx == null ? y : y.fotoIdx === i ? { ...y, fotoIdx: undefined } : y.fotoIdx > i ? { ...y, fotoIdx: y.fotoIdx - 1 } : y),
-                            }));
+                  <div className="mt-3">
+                    <div className="flex flex-wrap gap-2">
+                      {fotos.map((foto, i) => (
+                        <div
+                          key={foto.url}
+                          draggable={fotos.length > 1}
+                          onDragStart={(e) => {
+                            setDragFotoIdx(i);
+                            e.dataTransfer.effectAllowed = 'move';
                           }}
-                          className="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-black/70 text-white flex items-center justify-center shadow-sm hover:bg-red-600 transition-colors"
-                          aria-label={`Quitar foto ${i + 1}`}
+                          onDragOver={(e) => {
+                            if (dragFotoIdx === null || dragFotoIdx === i) return;
+                            e.preventDefault();
+                            e.dataTransfer.dropEffect = 'move';
+                            setDragOverFotoIdx(i);
+                          }}
+                          onDragLeave={() => {
+                            if (dragOverFotoIdx === i) setDragOverFotoIdx(null);
+                          }}
+                          onDrop={(e) => {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            if (dragFotoIdx !== null && dragFotoIdx !== i) {
+                              moverFoto(dragFotoIdx, i);
+                            }
+                            setDragFotoIdx(null);
+                            setDragOverFotoIdx(null);
+                          }}
+                          onDragEnd={() => {
+                            setDragFotoIdx(null);
+                            setDragOverFotoIdx(null);
+                          }}
+                          className={`flex flex-col items-center gap-1 shrink-0 transition-all ${
+                            fotos.length > 1 ? 'cursor-grab active:cursor-grabbing' : ''
+                          } ${dragFotoIdx === i ? 'opacity-40 scale-95' : ''} ${
+                            dragOverFotoIdx === i ? 'ring-2 ring-[var(--tienda-color)] rounded-lg scale-105' : ''
+                          }`}
                         >
-                          <span className="material-symbols-outlined text-[13px]">close</span>
-                        </button>
-                      </div>
-                    ))}
-                    <button
-                      type="button"
-                      onClick={() => fileInputRef.current?.click()}
-                      className="w-14 h-14 rounded-lg border-2 border-dashed border-gray-200 hover:border-black hover:text-black flex items-center justify-center text-gray-400 transition-colors shrink-0"
-                      aria-label="Agregar más fotos"
-                    >
-                      <span className="material-symbols-outlined text-xl">add</span>
-                    </button>
+                          <div className="relative w-14 h-14 rounded-lg overflow-hidden border border-gray-200 group/thumb">
+                            <img src={foto.url} alt={i === 0 ? 'Portada' : `Foto ${i + 1}`} className="w-full h-full object-cover pointer-events-none" />
+                            {i === 0 && (
+                              <span className="absolute bottom-0 left-0 right-0 bg-black/60 text-white text-[8px] font-bold text-center py-0.5">PORTADA</span>
+                            )}
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setFotos((prev) => prev.filter((_, j) => j !== i));
+                                // Las opciones enlazadas a esta foto quedan sin foto; las de fotos posteriores se corren un lugar.
+                                setNewProduct((prev) => ({
+                                  ...prev,
+                                  presentaciones: prev.presentaciones.map((y) => y.fotoIdx == null ? y : y.fotoIdx === i ? { ...y, fotoIdx: undefined } : y.fotoIdx > i ? { ...y, fotoIdx: y.fotoIdx - 1 } : y),
+                                }));
+                              }}
+                              className="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-black/70 text-white flex items-center justify-center shadow-sm hover:bg-red-600 transition-colors"
+                              aria-label={`Quitar foto ${i + 1}`}
+                            >
+                              <span className="material-symbols-outlined text-[13px]">close</span>
+                            </button>
+                          </div>
+                          {fotos.length > 1 && (
+                            <div className="flex items-center gap-0.5">
+                              <button
+                                type="button"
+                                disabled={i === 0}
+                                onClick={(e) => { e.stopPropagation(); moverFoto(i, i - 1); }}
+                                className="w-6 h-5 rounded bg-gray-100 hover:bg-gray-200 text-gray-600 disabled:opacity-30 disabled:pointer-events-none flex items-center justify-center transition-colors"
+                                aria-label={`Mover foto ${i + 1} a la izquierda`}
+                                title="Mover antes"
+                              >
+                                <span className="material-symbols-outlined text-[15px]">chevron_left</span>
+                              </button>
+                              <button
+                                type="button"
+                                disabled={i === fotos.length - 1}
+                                onClick={(e) => { e.stopPropagation(); moverFoto(i, i + 1); }}
+                                className="w-6 h-5 rounded bg-gray-100 hover:bg-gray-200 text-gray-600 disabled:opacity-30 disabled:pointer-events-none flex items-center justify-center transition-colors"
+                                aria-label={`Mover foto ${i + 1} a la derecha`}
+                                title="Mover después"
+                              >
+                                <span className="material-symbols-outlined text-[15px]">chevron_right</span>
+                              </button>
+                            </div>
+                          )}
+                        </div>
+                      ))}
+                      <button
+                        type="button"
+                        onClick={() => fileInputRef.current?.click()}
+                        className="w-14 h-14 rounded-lg border-2 border-dashed border-gray-200 hover:border-black hover:text-black flex items-center justify-center text-gray-400 transition-colors shrink-0"
+                        aria-label="Agregar más fotos"
+                      >
+                        <span className="material-symbols-outlined text-xl">add</span>
+                      </button>
+                    </div>
+                    {fotos.length > 1 && (
+                      <p className="text-[11px] text-gray-400 mt-2">
+                        Arrastra o usa las flechas para ordenar. La primera es la portada.
+                      </p>
+                    )}
                   </div>
                 )}
               </div>
@@ -4952,6 +5048,69 @@ function AdminDashboard({ user }: { user: User }) {
                       ))}
                     </select>
                   </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-sm font-bold text-gray-700 mb-2">Categoría</label>
+                    <select
+                      required
+                      value={newProduct.category}
+                      onChange={async (e) => {
+                        if (e.target.value !== '__nueva__') { setNewProduct({ ...newProduct, category: e.target.value }); return; }
+                        const nombre = window.prompt('Nombre de la nueva categoría (ej: Bebidas)')?.trim();
+                        if (!nombre) return;
+                        const href = nombre.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+                        const tienda = Object.values(stores).find((s) => s.slug === newProduct.store);
+                        if (!tienda) return;
+                        // Ya existe con ese mismo nombre (mismo enlace): no se duplica, solo se selecciona.
+                        // Se compara por nombre (no por enlace): "Racks" y "Racks para TV" son categorías distintas.
+                        const existente = tienda.categories.find((c) => c.name.trim().toLowerCase() === nombre.toLowerCase());
+                        if (existente) { setNewProduct({ ...newProduct, category: existente.name }); return; }
+                        let hrefUnico = href || 'categoria';
+                        for (let n = 2; tienda.categories.some((c) => c.href === hrefUnico); n++) hrefUnico = `${href || 'categoria'}-${n}`;
+                        const categoriasNuevas = [...tienda.categories, { name: nombre, icon: iconForCategory(nombre), href: hrefUnico }];
+                        const { error } = await supabase.from('stores').update({ categories: categoriasNuevas }).eq('slug', newProduct.store);
+                        if (error) { alert('No se pudo crear la categoría: ' + error.message); return; }
+                        setDbStores((prev) => prev.map((s: any) => s.slug === newProduct.store ? { ...s, categories: categoriasNuevas } : s));
+                        setNewProduct({ ...newProduct, category: nombre });
+                      }}
+                      className="w-full px-4 py-3.5 bg-gray-50 border border-gray-200 rounded-md font-medium focus:bg-white focus:outline-none focus:border-black transition-all appearance-none cursor-pointer"
+                      style={{ backgroundImage: 'url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' fill=\'none\' viewBox=\'0 0 24 24\' stroke=\'black\'%3E%3Cpath stroke-linecap=\'round\' stroke-linejoin=\'round\' stroke-width=\'2\' d=\'M19 9l-7 7-7-7\'%3E%3C/path%3E%3C/svg%3E")', backgroundRepeat: 'no-repeat', backgroundPosition: 'right 1rem center', backgroundSize: '1.2em' }}
+                    >
+                      <option value="" disabled>Selecciona...</option>
+                      {Object.values(stores).find(s => s.slug === newProduct.store)?.categories.map(cat => (
+                        <option key={cat.name} value={cat.name}>{cat.name}</option>
+                      ))}
+                      <option value="__nueva__">+ Nueva categoría...</option>
+                    </select>
+                    <button
+                      type="button"
+                      onClick={() => { setIsModalOpen(false); setActiveTab('categories'); }}
+                      className="mt-2 text-xs font-bold text-gray-500 hover:text-black flex items-center gap-1"
+                    >
+                      <span className="material-symbols-outlined text-[16px]">category</span>
+                      Administrar categorías
+                    </button>
+                  </div>
+                  {!formEmpresa && (
+                    <div>
+                      <label className="block text-sm font-bold text-gray-700 mb-2">{esTerreno ? 'Área del terreno' : 'Subcategoría (Ej: Entradas)'}</label>
+                      <input
+                        type="text"
+                        list="existing-subcategories"
+                        value={newProduct.subcategory}
+                        onChange={(e) => setNewProduct({ ...newProduct, subcategory: e.target.value })}
+                        placeholder={esTerreno ? 'Ej. 200 m² o 1 hectárea' : 'Título separador...'}
+                        className="w-full px-4 py-3.5 bg-gray-50 border border-gray-200 rounded-md font-medium focus:bg-white focus:outline-none focus:border-black transition-all"
+                      />
+                      <datalist id="existing-subcategories">
+                        {Array.from(new Set(products.filter(p => p.store === newProduct.store && p.category === newProduct.category && p.subcategory).map(p => p.subcategory))).map(sub => (
+                          <option key={sub} value={sub} />
+                        ))}
+                      </datalist>
+                    </div>
+                  )}
                 </div>
 
                 {/* Costo (opcional): solo lo ves tú; sirve para calcular tu inversión y ganancia en Métricas. */}
@@ -5408,68 +5567,6 @@ function AdminDashboard({ user }: { user: User }) {
                   })()}
 
                 </>)}
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <label className="block text-sm font-bold text-gray-700 mb-2">Categoría</label>
-                    <select
-                      required
-                      value={newProduct.category}
-                      onChange={async (e) => {
-                        if (e.target.value !== '__nueva__') { setNewProduct({ ...newProduct, category: e.target.value }); return; }
-                        const nombre = window.prompt('Nombre de la nueva categoría (ej: Bebidas)')?.trim();
-                        if (!nombre) return;
-                        const href = nombre.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
-                        const tienda = Object.values(stores).find((s) => s.slug === newProduct.store);
-                        if (!tienda) return;
-                        // Ya existe con ese mismo nombre (mismo enlace): no se duplica, solo se selecciona.
-                        // Se compara por nombre (no por enlace): "Racks" y "Racks para TV" son categorías distintas.
-                        const existente = tienda.categories.find((c) => c.name.trim().toLowerCase() === nombre.toLowerCase());
-                        if (existente) { setNewProduct({ ...newProduct, category: existente.name }); return; }
-                        let hrefUnico = href || 'categoria';
-                        for (let n = 2; tienda.categories.some((c) => c.href === hrefUnico); n++) hrefUnico = `${href || 'categoria'}-${n}`;
-                        const categoriasNuevas = [...tienda.categories, { name: nombre, icon: iconForCategory(nombre), href: hrefUnico }];
-                        const { error } = await supabase.from('stores').update({ categories: categoriasNuevas }).eq('slug', newProduct.store);
-                        if (error) { alert('No se pudo crear la categoría: ' + error.message); return; }
-                        setDbStores((prev) => prev.map((s: any) => s.slug === newProduct.store ? { ...s, categories: categoriasNuevas } : s));
-                        setNewProduct({ ...newProduct, category: nombre });
-                      }}
-                      className="w-full px-4 py-3.5 bg-gray-50 border border-gray-200 rounded-md font-medium focus:bg-white focus:outline-none focus:border-black transition-all appearance-none cursor-pointer"
-                      style={{ backgroundImage: 'url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' fill=\'none\' viewBox=\'0 0 24 24\' stroke=\'black\'%3E%3Cpath stroke-linecap=\'round\' stroke-linejoin=\'round\' stroke-width=\'2\' d=\'M19 9l-7 7-7-7\'%3E%3C/path%3E%3C/svg%3E")', backgroundRepeat: 'no-repeat', backgroundPosition: 'right 1rem center', backgroundSize: '1.2em' }}
-                    >
-                      <option value="" disabled>Selecciona...</option>
-                      {Object.values(stores).find(s => s.slug === newProduct.store)?.categories.map(cat => (
-                        <option key={cat.name} value={cat.name}>{cat.name}</option>
-                      ))}
-                      <option value="__nueva__">+ Nueva categoría...</option>
-                    </select>
-                    <button
-                      type="button"
-                      onClick={() => { setIsModalOpen(false); setActiveTab('categories'); }}
-                      className="mt-2 text-xs font-bold text-gray-500 hover:text-black flex items-center gap-1"
-                    >
-                      <span className="material-symbols-outlined text-[16px]">category</span>
-                      Administrar categorías
-                    </button>
-                  </div>
-                  {!formEmpresa && (
-                    <div>
-                      <label className="block text-sm font-bold text-gray-700 mb-2">{esTerreno ? 'Área del terreno' : 'Subcategoría (Ej: Entradas)'}</label>
-                      <input
-                        type="text"
-                        list="existing-subcategories"
-                        value={newProduct.subcategory}
-                        onChange={(e) => setNewProduct({ ...newProduct, subcategory: e.target.value })}
-                        placeholder={esTerreno ? 'Ej. 200 m² o 1 hectárea' : 'Título separador...'}
-                        className="w-full px-4 py-3.5 bg-gray-50 border border-gray-200 rounded-md font-medium focus:bg-white focus:outline-none focus:border-black transition-all"
-                      />
-                      <datalist id="existing-subcategories">
-                        {Array.from(new Set(products.filter(p => p.store === newProduct.store && p.category === newProduct.category && p.subcategory).map(p => p.subcategory))).map(sub => (
-                          <option key={sub} value={sub} />
-                        ))}
-                      </datalist>
-                    </div>
-                  )}
-                </div>
 
                 {!formEmpresa && (<>
                   {/* Combo / Pack: solo si la tienda tiene el módulo 'promociones' activo (o si es superadmin) */}
