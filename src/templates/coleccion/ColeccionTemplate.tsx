@@ -525,6 +525,17 @@ export default function ColeccionTemplate({ store, initialProductId, initialTab,
 
             <button
               type="button"
+              onClick={() => { setActiveTab('perfil'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
+              aria-label="Mi perfil"
+              title="Mi perfil"
+              className={`w-9 h-9 rounded-full border hidden md:flex items-center justify-center transition-colors ${activeTab === 'perfil' ? 'bg-white border-white' : 'border-white/20 hover:bg-white/10'}`}
+              style={activeTab === 'perfil' ? { color: petroleo } : undefined}
+            >
+              <span className="material-symbols-outlined text-[19px]">person</span>
+            </button>
+
+            <button
+              type="button"
               onClick={() => setActiveTab('pedidos')}
               className="h-9 px-3.5 rounded-full bg-white text-[13.5px] font-medium flex items-center gap-1.5 hover:bg-[#e3eaec] active:scale-95 transition-all"
               style={{ color: petroleo }}

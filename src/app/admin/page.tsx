@@ -2578,11 +2578,11 @@ function AdminDashboard({ user }: { user: User }) {
           <div className="hidden md:flex flex-col md:flex-row gap-3">
             <div className="flex items-center gap-1.5">
               <select
-                value={selectedStore}
+                value={activeTab === 'products' && selectedStore === 'all' ? focusedStore : selectedStore}
                 onChange={(e) => setSelectedStore(e.target.value)}
                 className={`bg-white border border-gray-200 text-gray-900 rounded-md font-semibold shadow-sm focus:outline-none focus:ring-2 focus:ring-black/5 cursor-pointer ${activeTab === 'pos' || activeTab === 'orders' ? 'px-3 py-1.5 text-xs h-9' : 'px-4 py-2.5 text-sm'}`}
               >
-                <option value="all">Todas mis tiendas</option>
+                {activeTab !== 'products' && <option value="all">Todas mis tiendas</option>}
                 {Object.values(stores).map(s => (
                   <option key={s.slug} value={s.slug}>{s.name}</option>
                 ))}
@@ -2942,34 +2942,28 @@ function AdminDashboard({ user }: { user: User }) {
             {/* Store Selector Global for Dashboard */}
             {Object.keys(stores).length > 1 && (
               <div className="md:hidden flex gap-2 overflow-x-auto hide-scrollbar pb-2 mb-4" style={{ scrollbarWidth: 'none' }}>
-                <button
-                  onClick={() => setSelectedStore('all')}
-                  className={`px-4 py-2 rounded-md text-sm font-bold whitespace-nowrap transition-colors flex items-center gap-2 ${selectedStore === 'all'
-                    ? 'bg-[var(--tienda-color)] text-white shadow-md'
-                    : 'bg-white text-gray-600 hover:bg-gray-50 border border-gray-200'
-                    }`}
-                >
-                  <span className="material-symbols-outlined text-[18px]">grid_view</span>
-                  Todas las tiendas
-                </button>
-                {Object.values(stores).map((store) => (
-                  <button
-                    key={store.slug}
-                    onClick={() => setSelectedStore(store.slug)}
-                    className={`px-4 py-2 rounded-md text-sm font-bold whitespace-nowrap transition-colors flex items-center gap-2 border ${selectedStore === store.slug
-                      ? 'bg-[var(--tienda-color)] text-white border-[var(--tienda-color)] shadow-md'
-                      : 'bg-white text-gray-600 hover:bg-gray-50 border-gray-200'
-                      }`}
-                  >
-                    {store.name}
-                  </button>
-                ))}
+                {Object.values(stores).map((store) => {
+                  const activa = (selectedStore === 'all' ? focusedStore : selectedStore) === store.slug;
+                  return (
+                    <button
+                      key={store.slug}
+                      onClick={() => setSelectedStore(store.slug)}
+                      className={`px-4 py-2 rounded-md text-sm font-bold whitespace-nowrap transition-colors flex items-center gap-2 border ${activa
+                        ? 'bg-[var(--tienda-color)] text-white border-[var(--tienda-color)] shadow-md'
+                        : 'bg-white text-gray-600 hover:bg-gray-50 border-gray-200'
+                        }`}
+                    >
+                      {store.name}
+                    </button>
+                  );
+                })}
               </div>
             )}
 
             {/* Stats Row */}
             {(() => {
-              const storeFiltered = selectedStore === 'all' ? visibleProducts : visibleProducts.filter(p => p.store === selectedStore);
+              const tiendaProductos = selectedStore === 'all' ? focusedStore : selectedStore;
+              const storeFiltered = tiendaProductos ? visibleProducts.filter(p => p.store === tiendaProductos) : visibleProducts;
               // Sin las categorías vacías: ya salen juntas en el botón «Sin categoría».
               const normCat = (c: string) => (c || '').trim().toLowerCase();
               // Sin repetidos por mayúsculas o espacios ("Relojes" y "relojes " son la misma categoría).
