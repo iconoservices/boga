@@ -495,16 +495,7 @@ export default function TaxiSeguro() {
   const cuenta = (f: Filtro) => (f === 'Todos' ? choferes.length : choferes.filter((c) => c.tipo === f).length);
 
   if (cargandoAdmin) return <div className="min-h-screen bg-background flex items-center justify-center text-secondary text-sm">Cargando…</div>;
-  if (!esSuperadmin) {
-    return (
-      <SeccionEnPausa
-        titulo="Taxi Seguro"
-        icono="local_taxi"
-        ctaHref="/transporte/registro"
-        ctaLabel="¿Eres chofer? Postúlate aquí →"
-      />
-    );
-  }
+  if (!esSuperadmin) return <SeccionEnPausa titulo="Taxi Seguro" icono="local_taxi" />;
 
   return (
     <div style={themeVars}>

@@ -13,17 +13,7 @@ export function BannerVistaSuperadmin({ seccion }: { seccion: string }) {
   );
 }
 
-export function SeccionEnPausa({
-  titulo,
-  icono,
-  ctaHref,
-  ctaLabel,
-}: {
-  titulo: string;
-  icono: string;
-  ctaHref?: string;
-  ctaLabel?: string;
-}) {
+export function SeccionEnPausa({ titulo, icono }: { titulo: string; icono: string }) {
   const { cartCount, setIsCartOpen } = useCart();
 
   return (
@@ -41,14 +31,6 @@ export function SeccionEnPausa({
           <p className="text-xs sm:text-sm text-secondary leading-relaxed">
             Estamos mejorando esta sección para ofrecerte un mejor servicio en Pucallpa. Muy pronto volverá a estar disponible.
           </p>
-          {ctaHref && ctaLabel && (
-            <Link
-              href={ctaHref}
-              className="w-full py-3 px-5 rounded-full bg-[#00875A] text-white font-bold text-xs shadow-sm hover:opacity-95 active:scale-95 transition-all mt-1"
-            >
-              {ctaLabel}
-            </Link>
-          )}
           <div className="flex flex-col sm:flex-row gap-2.5 w-full mt-3">
             <Link
               href="/explore"
