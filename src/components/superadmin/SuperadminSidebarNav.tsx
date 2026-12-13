@@ -18,6 +18,7 @@ export const NAV_TABS = [
 export const SUBRUTAS = [
   { href: '/superadmin/network',        icon: 'hub',          label: 'Boga Network (Reventa)' },
   { href: '/superadmin/metricas',       icon: 'monitoring',   label: 'Clientes WhatsApp' },
+  { href: '/superadmin/busquedas',      icon: 'search_insights', label: 'Búsquedas y Demanda' },
   { href: '/superadmin/choferes',       icon: 'local_taxi',   label: 'Choferes' },
   { href: '/superadmin/cobros',         icon: 'payments',     label: 'Cobros' },
   { href: '/superadmin/banners',        icon: 'view_carousel', label: 'Banners de portada' },

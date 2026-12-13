@@ -25,11 +25,16 @@ export default function Home() {
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
+    const qParam = params.get('q');
+    if (qParam && qParam.trim()) {
+      router.replace(`/explore?q=${encodeURIComponent(qParam.trim())}`);
+      return;
+    }
     const catParam = params.get('cat');
     const tipoParam = params.get('tipo');
     if (catParam) setActiveCategory(catParam);
     if (tipoParam === 'servicios' || tipoParam === 'productos') setTipoFiltro(tipoParam);
-  }, []);
+  }, [router]);
 
   useEffect(() => {
     const getCols = () => {

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, Suspense } from 'react';
+import React, { useState, useEffect, useMemo, useRef, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import AppHeader from '@/components/AppHeader';
@@ -14,6 +14,7 @@ import ServiciosContenido, { RUBROS_SERVICIOS } from '@/components/ServiciosCont
 import DigitalizaNegocioBanner from '@/components/DigitalizaNegocioBanner';
 import { useFavoritos } from '@/lib/useFavoritos';
 import PedirCuentaModal from '@/components/PedirCuentaModal';
+import { analizarBusqueda, puntuarCoincidencia, trackSearch } from '@/lib/busqueda';
 
 // useSearchParams exige un Suspense a su alrededor al compilar.
 export default function Explore() {
@@ -35,6 +36,8 @@ function ExploreContenido() {
   const q = qRaw.trim().toLowerCase();
   const seccion: 'productos' | 'servicios' = vista === 'servicios' ? 'servicios' : 'productos';
   const [allProducts, setAllProducts] = useState<any[]>([]);
+  const [catalogoCargado, setCatalogoCargado] = useState(false);
+  const lastLoggedRef = useRef<string>('');
   const [showAllSubCategories, setShowAllSubCategories] = useState(false);
 
   const { addToCart, cartCount, setIsCartOpen } = useCart();
@@ -275,6 +278,7 @@ function ExploreContenido() {
           return salida;
         });
       }
+      setCatalogoCargado(true);
     };
     fetchRealData();
   }, []);
@@ -386,22 +390,62 @@ function ExploreContenido() {
     { id: 'Mercado', title: 'Mercado Fresco 🥬', products: [] },
   ]);
 
-  const productosFiltrados = q
-    ? allProducts.filter((p) =>
-      (p.name && p.name.toLowerCase().includes(q)) ||
-      (p.store && p.store.toLowerCase().includes(q)) ||
-      (p.category && p.category.toLowerCase().includes(q)) ||
-      (p.badge && p.badge.toLowerCase().includes(q))
-    )
-    : [];
+  const busquedaAnalizada = useMemo(() => analizarBusqueda(qRaw), [qRaw]);
 
-  const tiendasFiltradas = q
-    ? storeData.filter((s) =>
-      (s.name && s.name.toLowerCase().includes(q)) ||
-      (s.category && s.category.toLowerCase().includes(q)) ||
-      (s.macroCat && s.macroCat.toLowerCase().includes(q))
-    )
-    : [];
+  const productosFiltrados = useMemo(() => {
+    if (!q) return [];
+    return allProducts
+      .map((p) => ({
+        item: p,
+        score: puntuarCoincidencia(busquedaAnalizada, {
+          name: p.name,
+          store: p.store,
+          category: p.category,
+          badge: p.badge,
+        }),
+      }))
+      .filter((x) => x.score > 0)
+      .sort((a, b) => b.score - a.score)
+      .map((x) => x.item);
+  }, [q, allProducts, busquedaAnalizada]);
+
+  const tiendasFiltradas = useMemo(() => {
+    if (!q) return [];
+    return storeData
+      .map((s) => ({
+        item: s,
+        score: puntuarCoincidencia(busquedaAnalizada, {
+          name: s.name,
+          category: s.category,
+          extra: `${s.macroCat} ${(s.products || []).map((p) => p.name).join(' ')}`,
+        }),
+      }))
+      .filter((x) => x.score > 0)
+      .sort((a, b) => b.score - a.score)
+      .map((x) => x.item);
+  }, [q, storeData, busquedaAnalizada]);
+
+  // Registrar búsquedas (exitosas y fallidas) una sola vez cuando el catálogo ya cargó.
+  useEffect(() => {
+    if (!catalogoCargado || !q || qRaw.trim().length < 2) return;
+    const total = productosFiltrados.length + tiendasFiltradas.length;
+    const key = `${busquedaAnalizada.norm}|${total}|${vista || 'explore'}`;
+    if (lastLoggedRef.current === key) return;
+    lastLoggedRef.current = key;
+
+    trackSearch({
+      query: qRaw,
+      resultsCount: total,
+      productsCount: productosFiltrados.length,
+      storesCount: tiendasFiltradas.length,
+      categoriaDetectada: busquedaAnalizada.categoriaDetectada,
+      origen: vista ? `/explore?vista=${vista}` : '/explore',
+      metadata: {
+        expandedCount: busquedaAnalizada.expandedTerms.length,
+        grupos: busquedaAnalizada.matchedGroups.map((g) => g.id),
+      },
+    });
+  }, [catalogoCargado, q, qRaw, vista, busquedaAnalizada, productosFiltrados.length, tiendasFiltradas.length]);
 
   const heroConPanelDerecho = !q && seccion !== 'servicios' && activeCategory === 'Todas';
 
@@ -431,6 +475,12 @@ function ExploreContenido() {
                 {productosFiltrados.length} {productosFiltrados.length === 1 ? 'producto encontrado' : 'productos encontrados'}
                 {tiendasFiltradas.length > 0 && ` · ${tiendasFiltradas.length} ${tiendasFiltradas.length === 1 ? 'tienda' : 'tiendas'}`}
               </p>
+              {busquedaAnalizada.categoriaDetectada && (
+                <div className="inline-flex items-center gap-1.5 mt-2 px-2.5 py-1 rounded-full bg-primary/10 text-primary text-[11px] font-bold">
+                  <span className="material-symbols-outlined text-[14px]">auto_awesome</span>
+                  Intención detectada: {busquedaAnalizada.categoriaDetectada}
+                </div>
+              )}
             </div>
             <Link
               href={vista ? `/explore?vista=${vista}` : '/explore'}
@@ -550,8 +600,19 @@ function ExploreContenido() {
                 No encontramos resultados para “{qRaw}”
               </h2>
               <p className="text-xs text-secondary mt-1.5 leading-relaxed">
-                Prueba buscando por nombre de plato, producto o tienda (por ejemplo: <span className="font-semibold text-on-surface">cecina, hamburguesa, reloj, ropa, celular</span>).
+                Registramos tu búsqueda para sumar más negocios y servicios en Pucallpa. Prueba también buscando por palabras clave como <span className="font-semibold text-on-surface">masajes, spa, comida, regalos, ropa, celular</span>.
               </p>
+              <div className="flex flex-wrap items-center justify-center gap-2 mt-4">
+                {['Comida', 'Regalos', 'Belleza', 'Salud', 'Moda', 'Servicios'].map((sug) => (
+                  <Link
+                    key={sug}
+                    href={`/explore?q=${encodeURIComponent(sug)}`}
+                    className="px-3 py-1.5 rounded-full bg-surface-container border border-surface-container-highest text-xs font-semibold text-on-surface hover:border-primary hover:text-primary transition-all"
+                  >
+                    {sug}
+                  </Link>
+                ))}
+              </div>
               <Link
                 href="/explore"
                 className="mt-6 px-5 py-2.5 bg-primary text-white rounded-full text-xs font-bold shadow-sm active:scale-95 transition-all hover:opacity-90"
