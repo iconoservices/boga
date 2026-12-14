@@ -2,6 +2,8 @@
 
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { StoreConfig } from '@/lib/stores.config';
+import { analizarBusqueda, puntuarCoincidencia } from '@/lib/busqueda';
+import { useTrackStoreSearch } from '@/lib/useTrackStoreSearch';
 import { fetchProductosDeTienda } from '@/lib/catalogo';
 import OtrosPrecios, { preciosDeProducto } from '@/templates/shared/OtrosPrecios';
 import type { PreciosMoneda } from '@/lib/preciosMoneda';
@@ -385,18 +387,21 @@ export default function CarteleraTemplate({ store, initialProductId }: Cartelera
     return [...eventosLista].sort((a, b) => (a.ordenFecha || '').localeCompare(b.ordenFecha || ''));
   }, [eventosLista]);
 
+  const eventoAnalizado = useMemo(() => analizarBusqueda(searchEventoQuery), [searchEventoQuery]);
+
   // Filtrado de eventos para la vista de Cartelera Completa
   const eventosFiltradosCartelera = useMemo(() => {
-    if (!searchEventoQuery.trim()) return eventosOrdenados;
-    const q = searchEventoQuery.toLowerCase().trim();
+    if (!eventoAnalizado.norm) return eventosOrdenados;
     return eventosOrdenados.filter(
       (e) =>
-        e.titulo.toLowerCase().includes(q) ||
-        (e.genero || '').toLowerCase().includes(q) ||
-        (e.lineup || '').toLowerCase().includes(q) ||
-        e.fechaTexto.toLowerCase().includes(q)
+        puntuarCoincidencia(eventoAnalizado, {
+          name: e.titulo,
+          category: e.genero,
+          extra: `${e.lineup || ''} ${e.fechaTexto || ''}`,
+        }) > 0
     );
-  }, [eventosOrdenados, searchEventoQuery]);
+  }, [eventosOrdenados, eventoAnalizado]);
+  useTrackStoreSearch(searchEventoQuery, eventosFiltradosCartelera.length, store.slug, eventosOrdenados.length > 0);
 
   // Categorías de la carta con productos (SOLO las que realmente tienen items)
   const categoriasCarta = useMemo(() => {
@@ -427,6 +432,8 @@ export default function CarteleraTemplate({ store, initialProductId }: Cartelera
     }));
   }, [store.categories, allProducts]);
 
+  const busquedaAnalizada = useMemo(() => analizarBusqueda(searchQuery), [searchQuery]);
+
   // Filtrado de carta
   const productosFiltrados = useMemo(() => {
     return allProducts.filter((prod) => {
@@ -438,12 +445,16 @@ export default function CarteleraTemplate({ store, initialProductId }: Cartelera
           ? prodCat === activeCategory
           : prodCat === matchedCategory.id || prodCat === matchedCategory.label.toLowerCase().trim());
       const matchSearch =
-        !searchQuery.trim() ||
-        prod.title.toLowerCase().includes(searchQuery.toLowerCase().trim()) ||
-        prod.category.toLowerCase().includes(searchQuery.toLowerCase().trim());
+        !busquedaAnalizada.norm ||
+        puntuarCoincidencia(busquedaAnalizada, {
+          name: prod.title,
+          category: prod.category,
+          description: prod.description,
+        }) > 0;
       return matchCategory && matchSearch;
     });
-  }, [allProducts, activeCategory, searchQuery, categoriasCarta]);
+  }, [allProducts, activeCategory, busquedaAnalizada, categoriasCarta]);
+  useTrackStoreSearch(searchQuery, productosFiltrados.length, store.slug, allProducts.length > 0);
 
   // Scroll horizontal en carrusel
   const scrollCarrusel = (direction: 'left' | 'right') => {

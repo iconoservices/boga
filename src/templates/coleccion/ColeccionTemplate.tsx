@@ -2,6 +2,8 @@
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { StoreConfig } from '@/lib/stores.config';
+import { filtrarProductosTienda } from '@/lib/busqueda';
+import { useTrackStoreSearch } from '@/lib/useTrackStoreSearch';
 import { enviarPedidoPorWhatsApp, tieneWhatsApp } from '@/lib/whatsapp';
 import StoreFloatingActions from '@/components/StoreFloatingActions';
 import { useCatalogo } from '../shared/useCatalogo';
@@ -92,15 +94,14 @@ export default function ColeccionTemplate({ store, initialProductId, initialTab,
   }, [c.products, c.combosYOfertas, c.categoriasEfectivas]);
 
   const productosVisibles = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
-    if (!q) return c.filtered;
-    return c.filtered.filter(
-      (p) =>
-        p.name.toLowerCase().includes(q) ||
-        (p.desc || '').toLowerCase().includes(q) ||
-        (p.category || '').toLowerCase().includes(q)
-    );
+    if (!searchQuery.trim()) return c.filtered;
+    return filtrarProductosTienda(c.filtered, searchQuery, (p) => ({
+      name: p.name,
+      description: p.desc,
+      category: p.category,
+    }));
   }, [c.filtered, searchQuery]);
+  useTrackStoreSearch(searchQuery, productosVisibles.length, store.slug, !c.cargando);
 
   // Banner destacado: primero combos y ofertas en stock; si no hay, los últimos agregados.
   const destacadosBanner = useMemo(() => {

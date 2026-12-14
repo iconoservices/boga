@@ -2,6 +2,8 @@
 
 import React, { useState } from 'react';
 import { StoreConfig } from '@/lib/stores.config';
+import { filtrarProductosTienda } from '@/lib/busqueda';
+import { useTrackStoreSearch } from '@/lib/useTrackStoreSearch';
 import { enviarPedidoPorWhatsApp } from '@/lib/whatsapp';
 import StoreFloatingActions from '@/components/StoreFloatingActions';
 import StoreHeader from '../shared/StoreHeader';
@@ -78,8 +80,13 @@ export default function FichaDigitalTemplate({ store, initialProductId, initialT
   // Búsqueda en vivo: si hay texto, se muestra un grid plano de resultados en
   // vez de las secciones agrupadas por categoría.
   const resultadosBusqueda = busqueda.trim()
-    ? c.products.filter((p) => p.name.toLowerCase().includes(busqueda.trim().toLowerCase()))
+    ? filtrarProductosTienda(c.products, busqueda, (p) => ({
+        name: p.name,
+        description: p.desc,
+        category: p.category,
+      }))
     : [];
+  useTrackStoreSearch(busqueda, resultadosBusqueda.length, store.slug, !c.cargando);
 
   const seccionesHome = categoriaHome === 'all'
     ? c.categoriasEfectivas

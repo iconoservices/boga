@@ -353,6 +353,35 @@ export function puntuarCoincidencia(
 }
 
 /**
+ * Filtra y ordena por relevancia un catálogo de tienda usando análisis de consulta
+ * (normalización de tildes, stopwords, singularización y sinónimos).
+ */
+export function filtrarProductosTienda<T>(
+  items: T[],
+  query: string,
+  getCampos: (item: T) => {
+    name?: string;
+    category?: string;
+    description?: string;
+    extra?: string;
+  }
+): T[] {
+  const q = (query || '').trim();
+  if (!q) return items;
+  const analyzed = analizarBusqueda(q);
+  if (!analyzed.norm) return items;
+
+  return items
+    .map((item) => ({
+      item,
+      score: puntuarCoincidencia(analyzed, getCampos(item)),
+    }))
+    .filter((x) => x.score > 0)
+    .sort((a, b) => b.score - a.score)
+    .map((x) => x.item);
+}
+
+/**
  * Registra una búsqueda en segundo plano (sendBeacon / fetch keepalive).
  * Mismo patrón que trackWhatsappClick.
  */

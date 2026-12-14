@@ -3,6 +3,8 @@
 import CustomerAccountButton from '@/components/CustomerAccountButton';
 import React, { useState, useEffect, useMemo } from 'react';
 import { StoreConfig } from '@/lib/stores.config';
+import { analizarBusqueda, puntuarCoincidencia } from '@/lib/busqueda';
+import { useTrackStoreSearch } from '@/lib/useTrackStoreSearch';
 import OtrosPrecios, { preciosDeProducto } from '@/templates/shared/OtrosPrecios';
 import type { PreciosMoneda } from '@/lib/preciosMoneda';
 import { fetchProductosDeTienda } from '@/lib/catalogo';
@@ -174,6 +176,8 @@ export default function DiscotecaTemplate({ store, initialProductId }: Discoteca
   };
 
   // Filtrado de productos
+  const busquedaAnalizada = useMemo(() => analizarBusqueda(searchQuery), [searchQuery]);
+
   const filteredProducts = useMemo(() => {
     return allProducts.filter((prod) => {
       const prodCat = (prod.category || '').toLowerCase().trim();
@@ -184,13 +188,17 @@ export default function DiscotecaTemplate({ store, initialProductId }: Discoteca
           ? prodCat === activeCategory
           : prodCat === matchedCategory.id || prodCat === matchedCategory.label.toLowerCase().trim());
       const matchSearch =
-        !searchQuery.trim() ||
-        prod.title.toLowerCase().includes(searchQuery.toLowerCase().trim()) ||
-        prod.category.toLowerCase().includes(searchQuery.toLowerCase().trim());
+        !busquedaAnalizada.norm ||
+        puntuarCoincidencia(busquedaAnalizada, {
+          name: prod.title,
+          category: prod.category,
+          description: prod.description,
+        }) > 0;
       const matchCombo = !onlyCombos || prod.hasOffer || prod.title.toLowerCase().includes('combo') || prod.title.toLowerCase().includes('box');
       return matchCategory && matchSearch && matchCombo;
     });
-  }, [allProducts, activeCategory, searchQuery, onlyCombos, categoriasTienda]);
+  }, [allProducts, activeCategory, busquedaAnalizada, onlyCombos, categoriasTienda]);
+  useTrackStoreSearch(searchQuery, filteredProducts.length, store.slug, allProducts.length > 0);
 
   // Productos destacados de fiesta (los primeros 5)
   const productosDestacados = useMemo(() => {

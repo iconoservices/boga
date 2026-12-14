@@ -5,6 +5,8 @@ import { useCustomerSession } from '@/context/CustomerSessionContext';
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { pedirDatosCliente } from '@/components/pedirDatosCliente';
 import { StoreConfig } from '@/lib/stores.config';
+import { analizarBusqueda, puntuarCoincidencia } from '@/lib/busqueda';
+import { useTrackStoreSearch } from '@/lib/useTrackStoreSearch';
 import { getDemoProducts } from '@/lib/templates.config';
 import { debeMostrarDemo } from '@/lib/demo';
 import OtrosPrecios, { preciosDeProducto } from '@/templates/shared/OtrosPrecios';
@@ -229,6 +231,8 @@ export default function LookbookTemplate({ store, initialProductId }: LookbookTe
   ];
 
   // Filtrado
+  const busquedaAnalizada = useMemo(() => analizarBusqueda(searchQuery), [searchQuery]);
+
   const filteredProducts = useMemo(() => {
     return allProducts.filter((prod) => {
       const prodCat = (prod.category || '').toLowerCase().trim();
@@ -239,14 +243,18 @@ export default function LookbookTemplate({ store, initialProductId }: LookbookTe
           ? prodCat === activeCategory
           : prodCat === matchedCategory.id || prodCat === matchedCategory.label.toLowerCase().trim());
       const matchSearch =
-        !searchQuery.trim() ||
-        prod.title.toLowerCase().includes(searchQuery.toLowerCase().trim()) ||
-        prod.category.toLowerCase().includes(searchQuery.toLowerCase().trim());
+        !busquedaAnalizada.norm ||
+        puntuarCoincidencia(busquedaAnalizada, {
+          name: prod.title,
+          category: prod.category,
+          description: prod.description,
+        }) > 0;
       const matchOffer = !onlyOffers || prod.hasOffer;
       const matchFav = !onlyFavs || esFavorito(store.slug, prod.id);
       return matchCategory && matchSearch && matchOffer && matchFav;
     });
-  }, [allProducts, activeCategory, searchQuery, onlyOffers, onlyFavs, esFavorito, store.slug, categoriasTienda]);
+  }, [allProducts, activeCategory, busquedaAnalizada, onlyOffers, onlyFavs, esFavorito, store.slug, categoriasTienda]);
+  useTrackStoreSearch(searchQuery, filteredProducts.length, store.slug, allProducts.length > 0);
 
   // Wishlist toggle
   const toggleWishlist = (product: ProductItem, e: React.MouseEvent) => {

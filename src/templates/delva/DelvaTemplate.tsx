@@ -2,6 +2,8 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import { StoreConfig } from '@/lib/stores.config';
+import { analizarBusqueda, puntuarCoincidencia } from '@/lib/busqueda';
+import { useTrackStoreSearch } from '@/lib/useTrackStoreSearch';
 import { enviarPedidoPorWhatsApp } from '@/lib/whatsapp';
 import StoreFloatingActions from '@/components/StoreFloatingActions';
 import { useCatalogo } from '../shared/useCatalogo';
@@ -333,8 +335,15 @@ export default function DelvaTemplate({ store, initialProductId, initialTab, ini
   };
 
   const nombreCategoria = (id: string) => c.categoryTabs.find((x) => x.id === id)?.label ?? '';
-  const q = sinAcentos(busqueda.trim());
-  const coincide = (p: Producto) => !q || sinAcentos(`${p.name} ${p.desc} ${nombreCategoria(p.category)}`).includes(q);
+  const q = busqueda.trim();
+  const busquedaAnalizada = analizarBusqueda(busqueda);
+  const coincide = (p: Producto) =>
+    !busquedaAnalizada.norm ||
+    puntuarCoincidencia(busquedaAnalizada, {
+      name: p.name,
+      description: p.desc,
+      category: nombreCategoria(p.category),
+    }) > 0;
 
   // Lo reservable no va en las filas destacadas: sale en «Reserva» y al final de la tienda.
   const enStock = c.products.filter((p) => !p.reservable && !p.agotado);
@@ -359,6 +368,7 @@ export default function DelvaTemplate({ store, initialProductId, initialTab, ini
   const tituloResultados = filtro === 'promos' ? '🔥 Promos' : filtro === 'novedad' ? '✨ Lo más nuevo' : filtro === 'reserva' ? '🗓️ Reserva' : q ? `Resultados para «${busqueda.trim()}»` : nombreCategoria(c.activeCategory) || 'Resultados';
 
   const sugerencias = q ? c.products.filter(coincide) : [];
+  useTrackStoreSearch(busqueda, sugerencias.length, store.slug, !c.cargando);
 
   const hayPortada = !!store.heroImage && (store.heroImage !== PORTADA_DELVA || store.demoDePlantilla);
   const slides: Slide[] = [

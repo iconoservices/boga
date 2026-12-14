@@ -2,6 +2,8 @@
 
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { StoreConfig } from '@/lib/stores.config';
+import { filtrarProductosTienda } from '@/lib/busqueda';
+import { useTrackStoreSearch } from '@/lib/useTrackStoreSearch';
 import { enviarPedidoPorWhatsApp, tieneWhatsApp } from '@/lib/whatsapp';
 import StoreFloatingActions from '@/components/StoreFloatingActions';
 import CustomerAccountButton from '@/components/CustomerAccountButton';
@@ -112,8 +114,13 @@ export default function MercadoTemplate({ store, initialProductId }: MercadoTemp
 
   // Categorias (las de la tienda, o las que se deducen del catalogo) y filtro por categoria + busqueda.
   const categorias = c.categoriasEfectivas;
-  const filtrados = c.filtered.filter((p) => p.name.toLowerCase().includes(busqueda.toLowerCase()));
   const nombreCategoria = (id: string) => categorias.find((x) => x.id === id)?.label ?? id;
+  const filtrados = filtrarProductosTienda(c.filtered, busqueda, (p) => ({
+    name: p.name,
+    description: p.desc,
+    category: nombreCategoria(p.category),
+  }));
+  useTrackStoreSearch(busqueda, filtrados.length, store.slug, !c.cargando);
 
   // "+" de la tarjeta: agrega directo. Con medidas (100 g / 250 g / 1 kg) va la más chica, que es la del precio "Desde";
   // para otra medida se toca el producto (se abre a pantalla completa con el selector).

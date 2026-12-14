@@ -2,6 +2,8 @@
 
 import React, { useState, useEffect, useMemo } from 'react';
 import type { StoreConfig } from '@/lib/stores.config';
+import { analizarBusqueda, puntuarCoincidencia } from '@/lib/busqueda';
+import { useTrackStoreSearch } from '@/lib/useTrackStoreSearch';
 import { supabase } from '@/lib/supabase';
 import IconoWhatsApp from '@/templates/shared/IconoWhatsApp';
 import CustomerAccountButton from '@/components/CustomerAccountButton';
@@ -304,6 +306,8 @@ export default function NetworkTemplate({ store, initialProductId }: Props) {
     enviarPorWhatsApp(texto);
   };
 
+  const busquedaAnalizada = useMemo(() => analizarBusqueda(busqueda), [busqueda]);
+
   // Filtrar productos seleccionados por el revendedor
   const productosVisibles = useMemo(() => {
     return productos.filter((p) => {
@@ -313,15 +317,18 @@ export default function NetworkTemplate({ store, initialProductId }: Props) {
       if (categoriaSeleccionada !== 'todas' && p.category !== categoriaSeleccionada) {
         return false;
       }
-      if (busqueda.trim()) {
-        const q = busqueda.toLowerCase().trim();
-        const enNombre = p.name.toLowerCase().includes(q);
-        const enCat = p.category.toLowerCase().includes(q);
-        if (!enNombre && !enCat) return false;
+      if (busquedaAnalizada.norm) {
+        const score = puntuarCoincidencia(busquedaAnalizada, {
+          name: p.name,
+          category: p.category,
+          description: p.description,
+        });
+        if (score <= 0) return false;
       }
       return true;
     });
-  }, [productos, productosFiltradosIds, categoriaSeleccionada, busqueda]);
+  }, [productos, productosFiltradosIds, categoriaSeleccionada, busquedaAnalizada]);
+  useTrackStoreSearch(busqueda, productosVisibles.length, store.slug, productos.length > 0);
 
   // Categorías dinámicas
   const categorias = useMemo(() => {

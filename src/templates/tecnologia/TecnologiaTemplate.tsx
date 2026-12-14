@@ -2,6 +2,8 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import { StoreConfig } from '@/lib/stores.config';
+import { filtrarProductosTienda } from '@/lib/busqueda';
+import { useTrackStoreSearch } from '@/lib/useTrackStoreSearch';
 import { enviarPedidoPorWhatsApp } from '@/lib/whatsapp';
 import StoreFloatingActions from '@/components/StoreFloatingActions';
 import StoreHeader from '../shared/StoreHeader';
@@ -107,12 +109,14 @@ export default function TecnologiaTemplate({ store, initialProductId, initialTab
     }
   };
 
-  // La búsqueda ignora mayúsculas y acentos ("audifonos" encuentra "Audífonos").
-  const sinAcentos = (x: string) => x.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
-  const q = sinAcentos(busqueda.trim());
-  // Busca en el nombre, la descripción y el nombre de la categoría del producto.
+  const q = busqueda.trim();
   const nombreCategoria = (id: string) => c.categoryTabs.find((x) => x.id === id)?.label ?? '';
-  const resultados = c.filtered.filter((p) => !q || sinAcentos(`${p.name} ${p.desc} ${nombreCategoria(p.category)}`).includes(q));
+  const resultados = filtrarProductosTienda(c.filtered, busqueda, (p) => ({
+    name: p.name,
+    description: p.desc,
+    category: nombreCategoria(p.category),
+  }));
+  useTrackStoreSearch(busqueda, resultados.length, store.slug, !c.cargando);
   const categorias = c.categoryTabs.filter((x) => x.id !== 'all' && x.id !== '__combos__');
   const hayPortada = store.heroImage !== PORTADA_DE_FABRICA || store.demoDePlantilla;
 
