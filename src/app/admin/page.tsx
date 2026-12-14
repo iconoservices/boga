@@ -4503,12 +4503,19 @@ function AdminDashboard({ user }: { user: User }) {
               {/* Grid */}
               {(() => {
                 const posFilteredStoreProducts = visibleProducts.filter(p => p.store === focusedStore);
-                const posProducts = posFilteredStoreProducts.filter(p => {
-                  const matchesSearch = p.name.toLowerCase().includes(posProductSearch.toLowerCase()) ||
-                    p.category.toLowerCase().includes(posProductSearch.toLowerCase());
-                  const matchesCategory = posProductCategory === 'all' || p.category === posProductCategory;
-                  return matchesSearch && matchesCategory;
-                });
+                const esAgotado = (p: Product) => {
+                  const conInventario = tiendaTiene(p.store, 'inventario');
+                  const limitado = conInventario && !stockIlimitado(p);
+                  return p.status === 'Agotado' || (limitado && p.stock <= 0);
+                };
+                const posProducts = posFilteredStoreProducts
+                  .filter(p => {
+                    const matchesSearch = p.name.toLowerCase().includes(posProductSearch.toLowerCase()) ||
+                      p.category.toLowerCase().includes(posProductSearch.toLowerCase());
+                    const matchesCategory = posProductCategory === 'all' || p.category === posProductCategory;
+                    return matchesSearch && matchesCategory;
+                  })
+                  .sort((a, b) => Number(esAgotado(a)) - Number(esAgotado(b)));
 
                 if (posProducts.length === 0) {
                   return (
@@ -4526,7 +4533,7 @@ function AdminDashboard({ user }: { user: User }) {
                       const quantity = cartItem?.quantity || 0;
                       const conInventario = tiendaTiene(p.store, 'inventario');
                       const limitado = conInventario && !stockIlimitado(p);
-                      const agotado = p.status === 'Agotado' || (limitado && p.stock <= 0);
+                      const agotado = esAgotado(p);
                       const enMaximo = limitado && quantity >= p.stock;
                       return (
                         <div
