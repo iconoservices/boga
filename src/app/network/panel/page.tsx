@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/context/AuthContext';
+import { useEsSuperadmin } from '@/lib/superadmin';
 import { CIUDADES } from '@/lib/ciudades';
 import { detectarCiudad } from '@/lib/geo';
 import IconoWhatsApp from '@/templates/shared/IconoWhatsApp';
@@ -42,6 +43,13 @@ function RevendedorPanelContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { user, loading: authLoading } = useAuth();
+  const { esSuperadmin, cargando: cargandoSuperadmin } = useEsSuperadmin();
+
+  // "Ver como afiliado": el superadmin abre /network/panel?como=<email> o ?como_wsp=<wsp>
+  const comoEmail = searchParams?.get('como')?.trim() || '';
+  const comoWsp = searchParams?.get('como_wsp')?.trim() || '';
+  const viendoComo = esSuperadmin && (comoEmail || comoWsp) ? (comoEmail || comoWsp) : null;
+  const emailEfectivo = viendoComo ? comoEmail : (user?.email || '');
 
   // Datos del perfil y tienda del revendedor
   const [nombre, setNombre] = useState('');
@@ -215,26 +223,35 @@ function RevendedorPanelContent() {
 
   // Cargar datos de la tienda vinculada
   useEffect(() => {
-    if (authLoading) return;
+    if (authLoading || ((comoEmail || comoWsp) && cargandoSuperadmin)) return;
 
-    const userDraftKey = user ? `boga_network_perfil_${user.id}` : null;
+    const userDraftKey = !viendoComo && user ? `boga_network_perfil_${user.id}` : null;
 
-    // Si el usuario tiene sesión, la base de datos es la única fuente de la verdad
-    if (user?.email) {
-      supabase
+    // Si hay usuario o el superadmin está viendo un perfil (?como= / ?como_wsp=), la base de datos es la fuente de la verdad
+    const targetEmail = viendoComo ? comoEmail : (user?.email || '');
+    const targetWspClean = viendoComo && !comoEmail ? comoWsp.replace(/\D/g, '').slice(-9) : '';
+
+    if (targetEmail || targetWspClean) {
+      let query = supabase
         .from('store_requests')
         .select('id, business_name, contact_name, whatsapp, city, description, category, status, created_at')
-        .eq('email', user.email)
         .eq('interest', 'revendedor')
-        .order('created_at', { ascending: false })
-        .then(({ data, error }) => {
+        .order('created_at', { ascending: false });
+
+      if (targetEmail) {
+        query = query.eq('email', targetEmail);
+      } else {
+        query = query.ilike('whatsapp', `%${targetWspClean}%`);
+      }
+
+      query.then(({ data, error }) => {
           if (!error && data && data.length > 0) {
             // El usuario ya activó su cuenta en Boga Network
             setCuentaActiva(true);
 
             // Obtener datos personales del perfil
             const regPerfil = data.find((d: any) => d.category === 'perfil' || d.business_name?.startsWith('[Perfil]')) || data[0];
-            setNombre(regPerfil.contact_name || user.user_metadata?.full_name || '');
+            setNombre(regPerfil.contact_name || (!viendoComo ? user?.user_metadata?.full_name : '') || '');
             setWhatsapp(regPerfil.whatsapp || '');
             if (regPerfil.city) setCiudad(regPerfil.city);
 
@@ -257,25 +274,27 @@ function RevendedorPanelContent() {
               else setEstadoTienda('desactivada');
               setTieneTienda(true);
 
-              // Cargar preferencias locales (márgenes y productos elegidos)
-              try {
-                const legacyKey = user ? `boga_revendedor_draft_${user.id}` : null;
-                const raw = typeof window !== 'undefined'
-                  ? ((legacyKey && localStorage.getItem(legacyKey)) || localStorage.getItem('boga_revendedor_draft'))
-                  : null;
-                if (raw) {
-                  const p = JSON.parse(raw);
-                  if (p.margenPorcentaje !== undefined) setMargenPorcentaje(p.margenPorcentaje);
-                  if (p.tiendaSeleccionada) setTiendaSeleccionada(p.tiendaSeleccionada);
-                  if (p.productosSeleccionados && Array.isArray(p.productosSeleccionados)) {
-                    setProductosSeleccionados(new Set(p.productosSeleccionados));
+              // Cargar preferencias locales (márgenes y productos elegidos) solo si no es vista superadmin
+              if (!viendoComo) {
+                try {
+                  const legacyKey = user ? `boga_revendedor_draft_${user.id}` : null;
+                  const raw = typeof window !== 'undefined'
+                    ? ((legacyKey && localStorage.getItem(legacyKey)) || localStorage.getItem('boga_revendedor_draft'))
+                    : null;
+                  if (raw) {
+                    const p = JSON.parse(raw);
+                    if (p.margenPorcentaje !== undefined) setMargenPorcentaje(p.margenPorcentaje);
+                    if (p.tiendaSeleccionada) setTiendaSeleccionada(p.tiendaSeleccionada);
+                    if (p.productosSeleccionados && Array.isArray(p.productosSeleccionados)) {
+                      setProductosSeleccionados(new Set(p.productosSeleccionados));
+                    }
+                    if (p.preciosPersonalizados && typeof p.preciosPersonalizados === 'object') {
+                      setPreciosPersonalizados(p.preciosPersonalizados);
+                    }
                   }
-                  if (p.preciosPersonalizados && typeof p.preciosPersonalizados === 'object') {
-                    setPreciosPersonalizados(p.preciosPersonalizados);
-                  }
+                } catch (e) {
+                  console.warn('Error leyendo preferencias locales:', e);
                 }
-              } catch (e) {
-                console.warn('Error leyendo preferencias locales:', e);
               }
 
               // Sincronizar también con la configuración guardada en el servidor
@@ -310,7 +329,7 @@ function RevendedorPanelContent() {
               setTieneTienda(false);
               setNombreTienda('');
             }
-          } else {
+          } else if (!viendoComo) {
             // No existe en Supabase: revisar si tiene perfil guardado localmente
             try {
               const perfilRaw = typeof window !== 'undefined'
@@ -328,6 +347,11 @@ function RevendedorPanelContent() {
             } catch {
               setCuentaActiva(false);
             }
+            setTieneTienda(false);
+            setNombreTienda('');
+            setTiendasUsuario([]);
+          } else {
+            setCuentaActiva(false);
             setTieneTienda(false);
             setNombreTienda('');
             setTiendasUsuario([]);
@@ -355,7 +379,7 @@ function RevendedorPanelContent() {
       setTiendasUsuario([]);
       setCargandoDatos(false);
     }
-  }, [user, authLoading]);
+  }, [user, authLoading, cargandoSuperadmin, viendoComo, comoEmail, comoWsp]);
 
   // Guardar configuración en la base de datos (para que la tienda pública la use siempre)
   const guardarEnServidor = useCallback(async () => {
@@ -697,7 +721,7 @@ function RevendedorPanelContent() {
 
   // Inicializar código de afiliado único por perfil
   useEffect(() => {
-    if (authLoading) return;
+    if (authLoading || ((comoEmail || comoWsp) && cargandoSuperadmin)) return;
     const limpiar = (val: string) =>
       val
         .toLowerCase()
@@ -706,6 +730,16 @@ function RevendedorPanelContent() {
         .replace(/[^a-z0-9-]+/g, '-')
         .replace(/^-+|-+$/g, '')
         .slice(0, 24);
+
+    if (viendoComo) {
+      const baseRaw = nombre || emailEfectivo?.split('@')[0] || comoWsp || 'boga';
+      const baseSlug = limpiar(baseRaw).split('-')[0] || 'boga';
+      const sufijo = (emailEfectivo || comoWsp || 'net').replace(/[^a-z0-9]/gi, '').slice(0, 4).toLowerCase() || 'net';
+      const generado = `${baseSlug}-${sufijo}`;
+      setCodigoAfiliado(generado);
+      setCodigoAfiliadoInput(generado);
+      return;
+    }
 
     const metaCode = typeof user?.user_metadata?.boga_ref_code === 'string'
       ? limpiar(user.user_metadata.boga_ref_code)
@@ -733,7 +767,7 @@ function RevendedorPanelContent() {
     setCodigoAfiliado(generado);
     setCodigoAfiliadoInput(generado);
     if (typeof window !== 'undefined') localStorage.setItem(lsKey, generado);
-  }, [authLoading, user, nombre]);
+  }, [authLoading, cargandoSuperadmin, user, nombre, viendoComo, emailEfectivo, comoWsp]);
 
   const guardarCodigoAfiliado = async () => {
     const limpio = codigoAfiliadoInput
@@ -751,10 +785,12 @@ function RevendedorPanelContent() {
 
     setGuardandoCodigoAfiliado(true);
     try {
-      const lsKey = user ? `boga_network_ref_code_${user.id}` : 'boga_network_ref_code';
-      if (typeof window !== 'undefined') localStorage.setItem(lsKey, limpio);
-      if (user) {
-        await supabase.auth.updateUser({ data: { boga_ref_code: limpio } });
+      if (!viendoComo) {
+        const lsKey = user ? `boga_network_ref_code_${user.id}` : 'boga_network_ref_code';
+        if (typeof window !== 'undefined') localStorage.setItem(lsKey, limpio);
+        if (user) {
+          await supabase.auth.updateUser({ data: { boga_ref_code: limpio } });
+        }
       }
       setCodigoAfiliado(limpio);
       setCodigoAfiliadoInput(limpio);
@@ -889,15 +925,17 @@ function RevendedorPanelContent() {
     try {
       if (tiendaAEliminar.id) {
         await supabase.from('store_requests').delete().eq('id', tiendaAEliminar.id);
-      } else if (user?.email && tNombre) {
-        await supabase.from('store_requests').delete().eq('email', user.email).eq('business_name', tNombre);
+      } else if (emailEfectivo && tNombre) {
+        await supabase.from('store_requests').delete().eq('email', emailEfectivo).eq('business_name', tNombre);
       }
 
-      try {
-        const uKey = user ? `boga_revendedor_draft_${user.id}` : null;
-        if (uKey) localStorage.removeItem(uKey);
-        localStorage.removeItem('boga_revendedor_draft');
-      } catch { }
+      if (!viendoComo) {
+        try {
+          const uKey = user ? `boga_revendedor_draft_${user.id}` : null;
+          if (uKey) localStorage.removeItem(uKey);
+          localStorage.removeItem('boga_revendedor_draft');
+        } catch { }
+      }
 
       setTiendasUsuario((prev) => {
         const rest = prev.filter((item) => (tiendaAEliminar.id ? item.id !== tiendaAEliminar.id : (item.business_name || item.name) !== tNombre));
@@ -1115,14 +1153,14 @@ function RevendedorPanelContent() {
 
     let nuevaFilaId: any = null;
     try {
-      if (user?.email) {
+      if (emailEfectivo) {
         const { data: insData } = await supabase.from('store_requests').insert({
-          contact_name: nombre.trim() || user.user_metadata?.full_name || 'Revendedor',
+          contact_name: nombre.trim() || (!viendoComo ? user?.user_metadata?.full_name : '') || 'Revendedor',
           business_name: nombreFinal,
           whatsapp: whatsapp.trim(),
           city: ciudad,
           interest: 'revendedor',
-          email: user.email,
+          email: emailEfectivo,
           category: 'tienda_revendedor',
           description: 'Tienda creada desde el Panel de Revendedor',
         }).select();
@@ -1137,7 +1175,7 @@ function RevendedorPanelContent() {
     const nuevaTiendaObj = {
       id: nuevaFilaId || `local_${Date.now()}`,
       business_name: nombreFinal,
-      contact_name: nombre.trim() || user?.user_metadata?.full_name || 'Revendedor',
+      contact_name: nombre.trim() || (!viendoComo ? user?.user_metadata?.full_name : '') || 'Revendedor',
       whatsapp: whatsapp.trim(),
       city: ciudad,
       status: 'desactivada',
@@ -1208,7 +1246,7 @@ function RevendedorPanelContent() {
         whatsapp: whatsapp.trim(),
         city: ciudad,
         interest: 'revendedor',
-        email: user.email || '',
+        email: emailEfectivo || '',
         category: 'perfil',
         description: 'Perfil de usuario activado en Boga Network',
       });
@@ -1217,21 +1255,23 @@ function RevendedorPanelContent() {
       console.warn('Error no bloqueante al registrar perfil:', err?.message);
     }
 
-    try {
-      const perfilData = {
-        nombre: nombre.trim(),
-        whatsapp: whatsapp.trim(),
-        ciudad,
-        email: user.email,
-        cuentaActiva: true,
-        createdAt: new Date().toISOString(),
-      };
-      localStorage.setItem('boga_network_perfil', JSON.stringify(perfilData));
-      if (user?.id) localStorage.setItem(`boga_network_perfil_${user.id}`, JSON.stringify(perfilData));
-      // Limpiar cualquier borrador viejo que forzaba tiendas falsas
-      localStorage.removeItem('boga_revendedor_draft');
-      if (user?.id) localStorage.removeItem(`boga_revendedor_draft_${user.id}`);
-    } catch { }
+    if (!viendoComo) {
+      try {
+        const perfilData = {
+          nombre: nombre.trim(),
+          whatsapp: whatsapp.trim(),
+          ciudad,
+          email: user.email,
+          cuentaActiva: true,
+          createdAt: new Date().toISOString(),
+        };
+        localStorage.setItem('boga_network_perfil', JSON.stringify(perfilData));
+        if (user?.id) localStorage.setItem(`boga_network_perfil_${user.id}`, JSON.stringify(perfilData));
+        // Limpiar cualquier borrador viejo que forzaba tiendas falsas
+        localStorage.removeItem('boga_revendedor_draft');
+        if (user?.id) localStorage.removeItem(`boga_revendedor_draft_${user.id}`);
+      } catch { }
+    }
 
     setCuentaActiva(true);
     // IMPORTANTE: NO se crea tienda automáticamente aquí.
@@ -1244,7 +1284,7 @@ function RevendedorPanelContent() {
   };
 
   // ── ESTADO DE CARGA ──
-  if (authLoading || cargandoDatos) {
+  if (authLoading || cargandoDatos || ((comoEmail || comoWsp) && cargandoSuperadmin)) {
     return (
       <div className="min-h-screen bg-slate-50 flex flex-col items-center justify-center p-4">
         <span className="w-10 h-10 border-4 border-emerald-600 border-t-transparent rounded-full animate-spin mb-3" />
@@ -1259,6 +1299,20 @@ function RevendedorPanelContent() {
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col selection:bg-emerald-500 selection:text-white">
+      {viendoComo && (
+        <div className="bg-amber-400 text-amber-950 text-xs font-semibold px-4 py-2 flex items-center justify-between gap-3 flex-wrap z-40">
+          <span>
+            Modo superadmin: estás viendo el perfil de <b>{nombre || viendoComo}</b>
+            {emailEfectivo ? ` (${emailEfectivo})` : ''}
+          </span>
+          <Link
+            href="/superadmin/network"
+            className="underline font-bold hover:text-amber-900 shrink-0"
+          >
+            Volver a Boga Network Admin →
+          </Link>
+        </div>
+      )}
       {/* ── Barra Superior Slim Unificada (Solo un header ordenado) ── */}
       <header className="sticky top-0 z-30 w-full bg-white/95 backdrop-blur-md border-b border-slate-200/80 shrink-0">
         <div className="w-full max-w-7xl mx-auto px-3 sm:px-6 h-14 flex items-center justify-between gap-2">
@@ -1582,7 +1636,7 @@ function RevendedorPanelContent() {
                 <div className="lg:col-span-5 lg:sticky lg:top-20 flex flex-col items-start gap-2.5 sm:gap-4 text-left">
                   <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-50 border border-sky-200 text-sky-800 text-xs font-bold">
                     <span className="w-1.5 h-1.5 rounded-full bg-sky-500 animate-pulse" />
-                    <span>{user ? `¡Hola, ${nombre || user.user_metadata?.full_name || 'Emprendedor'}! 👋` : 'Oportunidades de Ingresos · Pucallpa'}</span>
+                    <span>{user ? `¡Hola, ${nombre || (!viendoComo ? user.user_metadata?.full_name : '') || 'Emprendedor'}! 👋` : 'Oportunidades de Ingresos · Pucallpa'}</span>
                   </div>
 
                   <h2 className="text-xl sm:text-3xl lg:text-4xl font-black text-slate-900 tracking-tight leading-tight">
@@ -3284,7 +3338,7 @@ function RevendedorPanelContent() {
                   {/* Tarjeta de Perfil del Usuario */}
                   <div className="bg-gradient-to-r from-slate-900 to-slate-800 rounded-3xl p-5 sm:p-6 shadow-md text-white flex items-center gap-4">
                     <div className="w-14 h-14 rounded-full bg-emerald-600 flex items-center justify-center shrink-0 overflow-hidden border-2 border-white/20 shadow-sm">
-                      {user?.user_metadata?.avatar_url || user?.user_metadata?.picture ? (
+                      {!viendoComo && (user?.user_metadata?.avatar_url || user?.user_metadata?.picture) ? (
                         <img
                           src={user.user_metadata.avatar_url || user.user_metadata.picture}
                           alt={user.user_metadata?.name || 'Perfil'}
@@ -3293,16 +3347,16 @@ function RevendedorPanelContent() {
                         />
                       ) : (
                         <span className="font-bold text-lg text-white">
-                          {(user?.user_metadata?.name || user?.email || 'U').slice(0, 2).toUpperCase()}
+                          {(nombre || emailEfectivo || (!viendoComo ? user?.user_metadata?.name : '') || 'U').slice(0, 2).toUpperCase()}
                         </span>
                       )}
                     </div>
                     <div className="flex-1 min-w-0">
                       <p className="text-emerald-300 text-[10px] uppercase tracking-wider font-bold">Perfil de Revendedor</p>
                       <h3 className="font-bold text-base text-white truncate">
-                        {user?.user_metadata?.name || user?.email?.split('@')[0] || 'Usuario'}
+                        {nombre || (!viendoComo ? user?.user_metadata?.name : '') || emailEfectivo?.split('@')[0] || 'Usuario'}
                       </h3>
-                      <p className="text-white/60 text-xs truncate">{user?.email}</p>
+                      <p className="text-white/60 text-xs truncate">{emailEfectivo || (viendoComo ? comoWsp : '')}</p>
                     </div>
                     <Link
                       href="/profile"
@@ -3411,7 +3465,7 @@ function RevendedorPanelContent() {
                       </div>
                       <div>
                         <label className="block font-bold text-slate-500 mb-1">Cuenta vinculada (Correo)</label>
-                        <p className="font-bold text-emerald-800 text-sm">{user?.email || 'Guardado local'}</p>
+                        <p className="font-bold text-emerald-800 text-sm">{emailEfectivo || 'Guardado local'}</p>
                       </div>
                       <div className="sm:col-span-2 bg-slate-50 p-3.5 rounded-2xl border border-slate-200/80">
                         <div className="flex items-center justify-between mb-1.5">
@@ -3458,7 +3512,7 @@ function RevendedorPanelContent() {
                       </div>
                       <div>
                         <label className="block font-bold text-slate-500 mb-1">ID de Usuario Boga Network</label>
-                        <p className="font-mono text-slate-600 text-xs truncate">{user?.id || 'Sesión anónima'}</p>
+                        <p className="font-mono text-slate-600 text-xs truncate">{viendoComo ? 'Vista Superadmin' : (user?.id || 'Sesión anónima')}</p>
                       </div>
                     </div>
 
@@ -3580,10 +3634,10 @@ function RevendedorPanelContent() {
                   <span className="text-slate-500">Responsable:</span>
                   <span className="font-bold text-slate-900">{nombre}</span>
                 </div>
-                {user?.email && (
+                {emailEfectivo && (
                   <div className="flex justify-between">
                     <span className="text-slate-500">Cuenta / Correo:</span>
-                    <span className="font-bold text-emerald-700">{user.email}</span>
+                    <span className="font-bold text-emerald-700">{emailEfectivo}</span>
                   </div>
                 )}
                 <div className="flex justify-between">
@@ -3604,7 +3658,7 @@ function RevendedorPanelContent() {
                 <a
                   href={waLink(
                     wspBoga,
-                    `Hola Boga Network! Acabo de crear mi tienda de reventa "${nombreTienda}" a nombre de ${nombre} (Correo: ${user?.email || 'N/A'}, WhatsApp: ${whatsapp}, Ciudad: ${ciudad}). Quiero asegurar la activación de mi tienda para que pase de gris a activa y empezar a vender.`
+                    `Hola Boga Network! Acabo de crear mi tienda de reventa "${nombreTienda}" a nombre de ${nombre} (Correo: ${emailEfectivo || 'N/A'}, WhatsApp: ${whatsapp}, Ciudad: ${ciudad}). Quiero asegurar la activación de mi tienda para que pase de gris a activa y empezar a vender.`
                   )}
                   target="_blank"
                   rel="noopener noreferrer"

@@ -783,6 +783,22 @@ export default function SuperadminNetworkPage() {
 
                         {/* Botones a nivel de perfil */}
                         <div className="flex items-center gap-2 shrink-0 self-end md:self-center flex-wrap">
+                          {(af.email || af.whatsapp) && (
+                            <Link
+                              href={
+                                af.email
+                                  ? `/network/panel?como=${encodeURIComponent(af.email)}`
+                                  : `/network/panel?como_wsp=${encodeURIComponent(af.whatsapp)}`
+                              }
+                              target="_blank"
+                              className="px-2.5 py-1.5 rounded-xl border border-indigo-200 bg-indigo-50/70 hover:bg-indigo-100 text-indigo-700 text-xs font-bold transition flex items-center gap-1 shadow-2xs"
+                              title="Ingresar al panel de este perfil como lo ve el afiliado"
+                            >
+                              <span className="material-symbols-outlined text-[15px]">space_dashboard</span>
+                              <span>Ingresar</span>
+                            </Link>
+                          )}
+
                           {af.whatsapp && (
                             <a
                               href={`https://wa.me/${numWsp}?text=${encodeURIComponent(
