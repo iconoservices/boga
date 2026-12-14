@@ -239,31 +239,89 @@ function RevendedorPanelContent() {
         .order('created_at', { ascending: false });
 
       if (targetEmail) {
-        query = query.eq('email', targetEmail);
+        query = query.ilike('email', targetEmail);
       } else {
         query = query.ilike('whatsapp', `%${targetWspClean}%`);
       }
 
-      query.then(({ data, error }) => {
-          if (!error && data && data.length > 0) {
+      query.then(async ({ data, error }) => {
+          const rows = !error && data ? data : [];
+          const regPerfil = rows.find((d: any) => d.category === 'perfil' || d.business_name?.startsWith('[Perfil]')) || rows[0];
+          const wspParaBuscar = (regPerfil?.whatsapp || targetWspClean || '').replace(/\D/g, '').slice(-9);
+
+          // Filtrar SOLO las tiendas de reventa reales creadas explícitamente desde la pestaña de tiendas
+          // (Excluyendo perfiles y tiendas generadas automáticamente en el registro de cuenta)
+          const tiendasReales: any[] = rows.filter((d: any) => {
+            if (d.category === 'perfil') return false;
+            if (d.description === 'Perfil de usuario activado en Boga Network') return false;
+            if (d.description === 'Cuenta de dropshipping / revendedor activada desde Boga Network') return false;
+            if (d.business_name?.startsWith('[Perfil]')) return false;
+            return !!d.business_name;
+          });
+
+          // Complementar con tiendas ya creadas en la tabla `stores` (por user_id o WhatsApp del perfil)
+          try {
+            let storesExtra: any[] = [];
+            if (!viendoComo && user?.id) {
+              const { data: stByUser } = await supabase
+                .from('stores')
+                .select('id, name, slug, status, whatsapp, tagline, zona, created_at, es_revendedor, plan, template')
+                .eq('user_id', user.id)
+                .or('es_revendedor.eq.true,plan.eq.revendedor,template.eq.network');
+              if (stByUser) storesExtra = [...storesExtra, ...stByUser];
+            }
+            if (wspParaBuscar.length >= 9) {
+              const { data: stByWsp } = await supabase
+                .from('stores')
+                .select('id, name, slug, status, whatsapp, tagline, zona, created_at, es_revendedor, plan, template')
+                .ilike('whatsapp', `%${wspParaBuscar}%`)
+                .or('es_revendedor.eq.true,plan.eq.revendedor,template.eq.network');
+              if (stByWsp) storesExtra = [...storesExtra, ...stByWsp];
+            }
+
+            const normSlug = (val: string) =>
+              (val || '')
+                .toLowerCase()
+                .normalize('NFD')
+                .replace(/[\u0300-\u036f]/g, '')
+                .replace(/[^a-z0-9]+/g, '-')
+                .replace(/(^-|-$)/g, '')
+                .replace(/-bm$/, '');
+
+            storesExtra.forEach((st) => {
+              if (!st?.name || st.name.startsWith('[Perfil]')) return;
+              const stSlugBase = normSlug(st.slug || st.name);
+              const yaEnLista = tiendasReales.some(
+                (t: any) => normSlug(t.slug || t.business_name) === stSlugBase
+              );
+              if (!yaEnLista) {
+                tiendasReales.push({
+                  id: st.id,
+                  business_name: st.name,
+                  slug: st.slug,
+                  contact_name: regPerfil?.contact_name || st.name.replace(/\s+bm$/i, ''),
+                  whatsapp: st.whatsapp || regPerfil?.whatsapp || '',
+                  city: st.zona || regPerfil?.city || 'pucallpa',
+                  description: st.tagline || '',
+                  tagline: st.tagline || '',
+                  category: 'tienda_revendedor',
+                  status: st.status === 'active' ? 'approved' : 'desactivada',
+                  created_at: st.created_at,
+                });
+              }
+            });
+          } catch (e) {
+            console.warn('Aviso al sincronizar tiendas desde stores:', e);
+          }
+
+          if (rows.length > 0 || tiendasReales.length > 0) {
             // El usuario ya activó su cuenta en Boga Network
             setCuentaActiva(true);
 
             // Obtener datos personales del perfil
-            const regPerfil = data.find((d: any) => d.category === 'perfil' || d.business_name?.startsWith('[Perfil]')) || data[0];
-            setNombre(regPerfil.contact_name || (!viendoComo ? user?.user_metadata?.full_name : '') || '');
-            setWhatsapp(regPerfil.whatsapp || '');
-            if (regPerfil.city) setCiudad(regPerfil.city);
-
-            // Filtrar SOLO las tiendas de reventa reales creadas explícitamente desde la pestaña de tiendas
-            // (Excluyendo perfiles y tiendas generadas automáticamente en el registro de cuenta)
-            const tiendasReales = data.filter((d: any) => {
-              if (d.category === 'perfil') return false;
-              if (d.description === 'Perfil de usuario activado en Boga Network') return false;
-              if (d.description === 'Cuenta de dropshipping / revendedor activada desde Boga Network') return false;
-              if (d.business_name?.startsWith('[Perfil]')) return false;
-              return !!d.business_name;
-            });
+            setNombre(regPerfil?.contact_name || (!viendoComo ? user?.user_metadata?.full_name : '') || '');
+            setWhatsapp(regPerfil?.whatsapp || tiendasReales[0]?.whatsapp || '');
+            if (regPerfil?.city) setCiudad(regPerfil.city);
 
             setTiendasUsuario(tiendasReales);
 
@@ -2547,7 +2605,7 @@ function RevendedorPanelContent() {
                     ) : (
                       tiendasUsuario.map((t, idx) => {
                         const tNombre = t.business_name || t.name || nombreTienda || 'Mi Tienda bm';
-                        const tSlug = (tNombre || 'tienda')
+                        const tSlug = t.slug || (tNombre || 'tienda')
                           .toLowerCase()
                           .normalize('NFD')
                           .replace(/[\u0300-\u036f]/g, '')
@@ -3369,8 +3427,15 @@ function RevendedorPanelContent() {
 
                   <div className="bg-white rounded-3xl border border-slate-200 p-6 sm:p-7 shadow-xs flex flex-col gap-4">
                     <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-                      <h3 className="text-base font-extrabold text-slate-900">Estado de tu Tienda</h3>
-                      {estadoTienda === 'desactivada' ? (
+                      <h3 className="text-base font-extrabold text-slate-900">
+                        {tiendasUsuario.length === 0 ? 'Estado de tu Cuenta y Tienda' : 'Estado de tu Tienda'}
+                      </h3>
+                      {tiendasUsuario.length === 0 ? (
+                        <span className="bg-emerald-100 text-emerald-800 border border-emerald-300 text-xs font-bold px-3 py-1 rounded-full flex items-center gap-1.5">
+                          <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
+                          Cuenta Activa · Sin tienda creada
+                        </span>
+                      ) : estadoTienda === 'desactivada' ? (
                         <span className="bg-slate-100 text-slate-700 border border-slate-300 text-xs font-bold px-3 py-1 rounded-full flex items-center gap-1.5">
                           <span className="w-2 h-2 rounded-full bg-slate-400"></span>
                           Desactivada (En gris / Borrador)
@@ -3383,7 +3448,28 @@ function RevendedorPanelContent() {
                       )}
                     </div>
 
-                    {estadoTienda === 'activa' ? (
+                    {tiendasUsuario.length === 0 ? (
+                      <div className="p-4 rounded-2xl bg-sky-50/70 border border-sky-200 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div className="flex gap-3 items-start text-slate-700 leading-relaxed">
+                          <span className="material-symbols-outlined text-sky-600 text-2xl shrink-0">storefront</span>
+                          <div>
+                            <p className="font-bold text-slate-900 mb-1">
+                              Tu cuenta está activa como promotor de Boga Network
+                            </p>
+                            <p>
+                              Aún no has creado ninguna tienda virtual de reventa. Puedes seguir recomendando productos con tus enlaces de afiliado o crear tu tienda propia cuando quieras.
+                            </p>
+                          </div>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => setPestañaActiva('preview')}
+                          className="shrink-0 px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs shadow-xs transition cursor-pointer"
+                        >
+                          Ir a Mis Tiendas
+                        </button>
+                      </div>
+                    ) : estadoTienda === 'activa' ? (
                       <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs flex flex-col gap-3">
                         <div className="flex items-center justify-between">
                           <span className="font-bold text-emerald-900 flex items-center gap-1.5">

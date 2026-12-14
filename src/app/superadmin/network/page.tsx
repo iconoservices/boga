@@ -28,6 +28,7 @@ type TiendaStore = {
   status?: string;
   whatsapp?: string;
   user_id?: string;
+  owner_email?: string;
   plan?: string;
   created_at?: string;
   tienda_proveedora?: string;
@@ -134,14 +135,19 @@ export default function SuperadminNetworkPage() {
   };
 
   const encontrarStore = (nombreTienda: string, slugDeseado: string, email?: string, wsp?: string) => {
+    const emailNorm = email?.trim().toLowerCase();
     return stores.find((st) => {
+      const stEmail = st.owner_email?.trim().toLowerCase();
+      if (emailNorm && stEmail && emailNorm !== stEmail) {
+        return false;
+      }
       if (st.slug && slugDeseado && (st.slug === slugDeseado || st.slug === `${slugDeseado}-bm` || st.slug.replace(/-bm$/, '') === slugDeseado)) {
         return true;
       }
       if (st.name && nombreTienda && st.name.toLowerCase() === nombreTienda.toLowerCase()) {
         return true;
       }
-      if (st.whatsapp && wsp && st.whatsapp.replace(/\D/g, '') === wsp.replace(/\D/g, '')) {
+      if (!emailNorm && st.whatsapp && wsp && st.whatsapp.replace(/\D/g, '') === wsp.replace(/\D/g, '')) {
         return true;
       }
       return false;
@@ -175,8 +181,12 @@ export default function SuperadminNetworkPage() {
       const email = sol.email?.trim().toLowerCase();
       const wsp = cleanWsp(sol.whatsapp);
 
-      // Buscar si ya existe un grupo por email o por WhatsApp
-      let grupoId = (email && indexByEmail.get(email)) || (wsp && indexByWsp.get(wsp));
+      // Si la fila tiene email, agrupar EXCLUSIVAMENTE por email para no mezclar
+      // dos cuentas con distinto correo aunque compartan número de WhatsApp.
+      // Solo usar WhatsApp como respaldo cuando la solicitud no tiene email.
+      let grupoId = email
+        ? indexByEmail.get(email)
+        : (wsp ? indexByWsp.get(wsp) : undefined);
       let grupo = grupoId ? afiliadosMap.get(grupoId) : undefined;
 
       if (!grupo) {
@@ -244,9 +254,12 @@ export default function SuperadminNetworkPage() {
 
       const slug = st.slug || obtenerSlug(st.name);
       const wsp = cleanWsp(st.whatsapp);
+      const ownerEmail = st.owner_email?.trim().toLowerCase();
 
-      // Buscar si ya pertenece a un afiliado existente por WhatsApp
-      let grupoId = wsp ? indexByWsp.get(wsp) : undefined;
+      // Priorizar el correo del propietario (user_id -> email); usar WhatsApp solo si no hay correo
+      let grupoId =
+        (ownerEmail && indexByEmail.get(ownerEmail)) ||
+        (!ownerEmail && wsp ? indexByWsp.get(wsp) : undefined);
       let grupo = grupoId ? afiliadosMap.get(grupoId) : undefined;
 
       if (grupo) {
@@ -272,7 +285,7 @@ export default function SuperadminNetworkPage() {
           id: nuevoId,
           key: nuevoId,
           contact_name: st.name.replace(/\s+bm$/i, ''),
-          email: '',
+          email: ownerEmail || '',
           whatsapp: st.whatsapp || '',
           city: 'Pucallpa',
           estadoPerfil: 'approved',
@@ -289,7 +302,8 @@ export default function SuperadminNetworkPage() {
           ],
         };
         afiliadosMap.set(nuevoId, nuevoGrupo);
-        if (wsp) indexByWsp.set(wsp, nuevoId);
+        if (ownerEmail) indexByEmail.set(ownerEmail, nuevoId);
+        if (wsp && !indexByWsp.has(wsp)) indexByWsp.set(wsp, nuevoId);
       }
     });
 

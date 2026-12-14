@@ -42,9 +42,32 @@ export async function GET(request: Request) {
     return NextResponse.json({ error: errSol.message }, { status: 500 });
   }
 
+  // Resolver user_id -> email desde auth.users para asociar tiendas por correo real y no mezclar por WhatsApp
+  const emailByUserId = new Map<string, string>();
+  const userIds = Array.from(
+    new Set((stores || []).map((s: any) => s.user_id).filter(Boolean))
+  );
+  if (userIds.length > 0) {
+    try {
+      const { data: usersData } = await admin.auth.admin.listUsers({ perPage: 1000 });
+      (usersData?.users || []).forEach((u) => {
+        if (u.id && u.email) {
+          emailByUserId.set(u.id, u.email.trim().toLowerCase());
+        }
+      });
+    } catch (e) {
+      console.warn('No se pudo resolver emails de auth.users:', e);
+    }
+  }
+
+  const storesConEmail = (stores || []).map((s: any) => ({
+    ...s,
+    owner_email: s.user_id ? emailByUserId.get(s.user_id) || undefined : undefined,
+  }));
+
   return NextResponse.json({
     solicitudes: solicitudes || [],
-    stores: stores || [],
+    stores: storesConEmail,
   });
 }
 
