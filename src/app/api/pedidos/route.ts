@@ -80,8 +80,9 @@ export async function POST(request: Request) {
       : {};
 
   // Con inventario, antes de mirar el stock: los pedidos de la carta que nunca se concretaron (Pendiente hace más de
-  // 24 h) se cancelan y devuelven lo que apartaron.
-  if (moduloActivo(tienda.modulos, 'inventario')) await liberarPedidosVencidos(db, slug).catch(() => 0);
+  // 24 h) se cancelan y devuelven lo que apartaron. En tiendas revendedoras (Boga Network) el stock del proveedor
+  // no se aparta al crear el pedido: se descuenta recién cuando el proveedor lo marca como Entregado.
+  if (!esTiendaRevendedora && moduloActivo(tienda.modulos, 'inventario')) await liberarPedidosVencidos(db, slug).catch(() => 0);
 
   // El precio se lee de la base (nunca del cliente) y es el vigente: si el producto está en oferta se cobra la oferta.
   const ids = Array.from(new Set(Array.from(pedidas.values(), (l) => l.id)));
@@ -96,7 +97,12 @@ export async function POST(request: Request) {
   const lineas: { id: string; name: string; price: number; costPrice?: number; quantity: number; conPres: boolean; sinStock?: boolean }[] = [];
   // Con inventario se revisa si alcanza: el pedido sale igual por WhatsApp (el navegador no espera esta respuesta), pero
   // la línea queda marcada «sin stock» para que el dueño lo vea en su panel antes de confirmarlo.
-  const conInventario = moduloActivo(tienda.modulos, 'inventario');
+  let modulosInventario = tienda.modulos;
+  if (esTiendaRevendedora && storeProductos !== slug) {
+    const { data: prov } = await db.from('stores').select('modulos').eq('slug', storeProductos).maybeSingle();
+    modulosInventario = prov?.modulos ?? null;
+  }
+  const conInventario = moduloActivo(modulosInventario, 'inventario');
   for (const { id, pres, q } of pedidas.values()) {
     const p = porId.get(id);
     if (!p) continue;
@@ -167,25 +173,25 @@ export async function POST(request: Request) {
   }
 
   const fila = {
-      store: slug,
-      customer_name: texto(cliente?.nombre, 80) || 'Cliente de la carta',
-      customer_phone: texto(cliente?.telefono, 30).replace(/\D/g, '') || null,
-      customer_address: entrega === 'delivery' ? (direccion || 'Delivery (sin dirección)') : 'Recojo en tienda',
-      items: lineas.map(({ id, name, price, costPrice, quantity, sinStock }) => ({
-        id,
-        name,
-        price,
-        ...(typeof costPrice === 'number' ? { cost_price: costPrice } : {}),
-        quantity,
-        ...(sinStock ? { sin_stock: true } : {}),
-        ...(comisionPorId.has(id) ? { afiliado_pct: comisionPorId.get(id) } : {}),
-      })),
-      total_amount: lineas.reduce((s, l) => s + l.price * l.quantity, 0),
-      status: 'Pendiente',
-      ...(esTiendaRevendedora ? { payment_method: 'Revendedor · Pago pendiente al proveedor' } : {}),
-      order_source: esTiendaRevendedora
-        ? 'Boga Network · Revendedor'
-        : afiliadoRef && tieneProductoAfiliado
+    store: slug,
+    customer_name: texto(cliente?.nombre, 80) || 'Cliente de la carta',
+    customer_phone: texto(cliente?.telefono, 30).replace(/\D/g, '') || null,
+    customer_address: entrega === 'delivery' ? (direccion || 'Delivery (sin dirección)') : 'Recojo en tienda',
+    items: lineas.map(({ id, name, price, costPrice, quantity, sinStock }) => ({
+      id,
+      name,
+      price,
+      ...(typeof costPrice === 'number' ? { cost_price: costPrice } : {}),
+      quantity,
+      ...(sinStock ? { sin_stock: true } : {}),
+      ...(comisionPorId.has(id) ? { afiliado_pct: comisionPorId.get(id) } : {}),
+    })),
+    total_amount: lineas.reduce((s, l) => s + l.price * l.quantity, 0),
+    status: 'Pendiente',
+    ...(esTiendaRevendedora ? { payment_method: 'Revendedor · Pago pendiente al proveedor' } : {}),
+    order_source: esTiendaRevendedora
+      ? 'Boga Network · Revendedor'
+      : afiliadoRef && tieneProductoAfiliado
         ? `Afiliado · ${afiliadoRef}`
         : 'Carta',
   };
@@ -200,7 +206,8 @@ export async function POST(request: Request) {
   }
 
   // Con inventario, el pedido descuenta stock (si se cancela, el panel lo devuelve).
-  if (conInventario) {
+  // En tiendas revendedoras (Boga Network) el descuento ocurre recién cuando el proveedor marca el pedido como Entregado.
+  if (conInventario && !esTiendaRevendedora) {
     await moverStock(db, {
       store: slug,
       motivo: 'venta_carta',

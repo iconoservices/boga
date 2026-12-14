@@ -1068,6 +1068,10 @@ function AdminDashboard({ user }: { user: User }) {
               : p
           )
         );
+        if (nuevoEstado === 'Entregado' || nuevoEstado === 'Cancelado') {
+          if (supplierStore) refrescarTienda(supplierStore);
+          await fetchProducts();
+        }
       } else {
         const d = await res.json().catch(() => ({}));
         alert('No se pudo actualizar el pedido de revendedor: ' + (d.error || 'Error'));

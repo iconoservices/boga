@@ -1,5 +1,9 @@
 import { NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
+import { moduloActivo } from '@/lib/modulos';
+import { devolverStockDePedido, moverStock } from '@/lib/stock';
+import { descontarStockEnLoyverse } from '@/lib/loyverse';
+import { leerCredencialesLoyverse } from '@/lib/loyverseServidor';
 
 export const dynamic = 'force-dynamic';
 
@@ -24,9 +28,9 @@ async function verificarAccesoTienda(request: Request, supplierSlugs: string[]) 
     comoUsuario.rpc('is_superadmin'),
   ]);
 
-  if (esSuperadmin === true) return { ok: true, esSuperadmin: true };
+  if (esSuperadmin === true) return { ok: true, esSuperadmin: true, userEmail: userRes?.user?.email ?? null };
   const user = userRes?.user;
-  if (!user || supplierSlugs.length === 0) return { ok: false };
+  if (!user || supplierSlugs.length === 0) return { ok: false, userEmail: null };
 
   const admin = getAdminClient();
   const { data: stores } = await admin
@@ -41,7 +45,7 @@ async function verificarAccesoTienda(request: Request, supplierSlugs: string[]) 
     return co.some((e: string) => String(e).trim().toLowerCase() === emailLower);
   });
 
-  return { ok: autorizado, esSuperadmin: false };
+  return { ok: autorizado, esSuperadmin: false, userEmail: user.email ?? null };
 }
 
 // GET: Listar pedidos provenientes de tiendas revendedoras para uno o más proveedores (ej: ?stores=delva)
@@ -156,7 +160,7 @@ export async function PATCH(request: Request) {
     const admin = getAdminClient();
     const { data: orderRow } = await admin
       .from('orders')
-      .select('id, store')
+      .select('id, store, status, items')
       .eq('id', id)
       .maybeSingle();
 
@@ -191,6 +195,68 @@ export async function PATCH(request: Request) {
 
     if (error) {
       return NextResponse.json({ error: error.message }, { status: 500 });
+    }
+
+    // Al marcar como Entregado, descontar del inventario del proveedor (si tiene inventario activo y aún no se descontó).
+    if (status === 'Entregado' && orderRow.status !== 'Entregado') {
+      const { data: provStore } = await admin
+        .from('stores')
+        .select('modulos')
+        .eq('slug', proveedorSlug)
+        .maybeSingle();
+
+      if (moduloActivo(provStore?.modulos, 'inventario')) {
+        const { data: movs } = await admin
+          .from('stock_movements')
+          .select('delta')
+          .eq('pedido_id', id);
+        const netDelta = (movs || []).reduce((acc, m: any) => acc + (Number(m.delta) || 0), 0);
+
+        if (netDelta >= 0) {
+          const itemsArr = Array.isArray(orderRow.items) ? orderRow.items : [];
+          const lineas = itemsArr
+            .map((it: any) => ({
+              id: typeof it?.id === 'string' || typeof it?.id === 'number' ? String(it.id).trim() : '',
+              name: String(it?.name || it?.id || 'Producto'),
+              quantity: Math.max(0, Math.floor(Number(it?.quantity) || 0)),
+            }))
+            .filter((l) => l.id.length > 0 && l.quantity > 0);
+
+          if (lineas.length > 0) {
+            await moverStock(admin, {
+              store: proveedorSlug,
+              motivo: 'venta_carta',
+              pedidoId: id,
+              usuario: acceso.userEmail,
+              lineas: lineas.map((l) => ({ id: l.id, name: l.name, delta: -l.quantity })),
+            });
+
+            const credLoyverse = provStore?.modulos?.loyverse ? await leerCredencialesLoyverse(admin, proveedorSlug) : null;
+            if (credLoyverse) {
+              const ids = Array.from(new Set(lineas.map((l) => l.id)));
+              const { data: prods } = await admin
+                .from('products')
+                .select('id, name, sku, stock')
+                .eq('store', proveedorSlug)
+                .in('id', ids);
+              if (prods && prods.length > 0) {
+                descontarStockEnLoyverse({
+                  token: credLoyverse.token,
+                  itemsVendidos: lineas.map((l) => ({ id: l.id, name: l.name, quantity: l.quantity })),
+                  productosDb: prods.map((p: any) => ({
+                    id: p.id,
+                    name: p.name,
+                    sku: p.sku,
+                    stock: p.stock ?? 0,
+                  })),
+                }).catch((err) => console.error('[Loyverse Network Order Sync Error]:', err));
+              }
+            }
+          }
+        }
+      }
+    } else if (status === 'Cancelado' && orderRow.status !== 'Cancelado') {
+      await devolverStockDePedido(admin, { id, store: proveedorSlug }, acceso.userEmail);
     }
 
     return NextResponse.json({ ok: true, id, ...updatePayload });
