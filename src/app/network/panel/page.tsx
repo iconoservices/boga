@@ -62,7 +62,7 @@ function RevendedorPanelContent() {
   const [wspBoga, setWspBoga] = useState('51987911213');
 
   // Estado del panel (Pestañas limpias por tienda)
-  const [pestañaActiva, setPestañaActiva] = useState<'inicio' | 'productos' | 'preview' | 'afiliados' | 'cuenta'>('inicio');
+  const [pestañaActiva, setPestañaActiva] = useState<'inicio' | 'productos' | 'preview' | 'pedidos' | 'afiliados' | 'cuenta'>('inicio');
   const [modalAvisoAsesor, setModalAvisoAsesor] = useState(false);
   const [modalGrupoWsp, setModalGrupoWsp] = useState(false);
   const [modalCrearTienda, setModalCrearTienda] = useState(false);
@@ -245,177 +245,177 @@ function RevendedorPanelContent() {
       }
 
       query.then(async ({ data, error }) => {
-          const rows = !error && data ? data : [];
-          const regPerfil = rows.find((d: any) => d.category === 'perfil' || d.business_name?.startsWith('[Perfil]')) || rows[0];
-          const wspParaBuscar = (regPerfil?.whatsapp || targetWspClean || '').replace(/\D/g, '').slice(-9);
+        const rows = !error && data ? data : [];
+        const regPerfil = rows.find((d: any) => d.category === 'perfil' || d.business_name?.startsWith('[Perfil]')) || rows[0];
+        const wspParaBuscar = (regPerfil?.whatsapp || targetWspClean || '').replace(/\D/g, '').slice(-9);
 
-          // Filtrar SOLO las tiendas de reventa reales creadas explícitamente desde la pestaña de tiendas
-          // (Excluyendo perfiles y tiendas generadas automáticamente en el registro de cuenta)
-          const tiendasReales: any[] = rows.filter((d: any) => {
-            if (d.category === 'perfil') return false;
-            if (d.description === 'Perfil de usuario activado en Boga Network') return false;
-            if (d.description === 'Cuenta de dropshipping / revendedor activada desde Boga Network') return false;
-            if (d.business_name?.startsWith('[Perfil]')) return false;
-            return !!d.business_name;
-          });
+        // Filtrar SOLO las tiendas de reventa reales creadas explícitamente desde la pestaña de tiendas
+        // (Excluyendo perfiles y tiendas generadas automáticamente en el registro de cuenta)
+        const tiendasReales: any[] = rows.filter((d: any) => {
+          if (d.category === 'perfil') return false;
+          if (d.description === 'Perfil de usuario activado en Boga Network') return false;
+          if (d.description === 'Cuenta de dropshipping / revendedor activada desde Boga Network') return false;
+          if (d.business_name?.startsWith('[Perfil]')) return false;
+          return !!d.business_name;
+        });
 
-          // Complementar con tiendas ya creadas en la tabla `stores` (por user_id o WhatsApp del perfil)
-          try {
-            let storesExtra: any[] = [];
-            if (!viendoComo && user?.id) {
-              const { data: stByUser } = await supabase
-                .from('stores')
-                .select('id, name, slug, status, whatsapp, tagline, zona, created_at, es_revendedor, plan, template')
-                .eq('user_id', user.id)
-                .or('es_revendedor.eq.true,plan.eq.revendedor,template.eq.network');
-              if (stByUser) storesExtra = [...storesExtra, ...stByUser];
-            }
-            if (wspParaBuscar.length >= 9) {
-              const { data: stByWsp } = await supabase
-                .from('stores')
-                .select('id, name, slug, status, whatsapp, tagline, zona, created_at, es_revendedor, plan, template')
-                .ilike('whatsapp', `%${wspParaBuscar}%`)
-                .or('es_revendedor.eq.true,plan.eq.revendedor,template.eq.network');
-              if (stByWsp) storesExtra = [...storesExtra, ...stByWsp];
-            }
-
-            const normSlug = (val: string) =>
-              (val || '')
-                .toLowerCase()
-                .normalize('NFD')
-                .replace(/[\u0300-\u036f]/g, '')
-                .replace(/[^a-z0-9]+/g, '-')
-                .replace(/(^-|-$)/g, '')
-                .replace(/-bm$/, '');
-
-            storesExtra.forEach((st) => {
-              if (!st?.name || st.name.startsWith('[Perfil]')) return;
-              const stSlugBase = normSlug(st.slug || st.name);
-              const yaEnLista = tiendasReales.some(
-                (t: any) => normSlug(t.slug || t.business_name) === stSlugBase
-              );
-              if (!yaEnLista) {
-                tiendasReales.push({
-                  id: st.id,
-                  business_name: st.name,
-                  slug: st.slug,
-                  contact_name: regPerfil?.contact_name || st.name.replace(/\s+bm$/i, ''),
-                  whatsapp: st.whatsapp || regPerfil?.whatsapp || '',
-                  city: st.zona || regPerfil?.city || 'pucallpa',
-                  description: st.tagline || '',
-                  tagline: st.tagline || '',
-                  category: 'tienda_revendedor',
-                  status: st.status === 'active' ? 'approved' : 'desactivada',
-                  created_at: st.created_at,
-                });
-              }
-            });
-          } catch (e) {
-            console.warn('Aviso al sincronizar tiendas desde stores:', e);
+        // Complementar con tiendas ya creadas en la tabla `stores` (por user_id o WhatsApp del perfil)
+        try {
+          let storesExtra: any[] = [];
+          if (!viendoComo && user?.id) {
+            const { data: stByUser } = await supabase
+              .from('stores')
+              .select('id, name, slug, status, whatsapp, tagline, zona, created_at, es_revendedor, plan, template')
+              .eq('user_id', user.id)
+              .or('es_revendedor.eq.true,plan.eq.revendedor,template.eq.network');
+            if (stByUser) storesExtra = [...storesExtra, ...stByUser];
+          }
+          if (wspParaBuscar.length >= 9) {
+            const { data: stByWsp } = await supabase
+              .from('stores')
+              .select('id, name, slug, status, whatsapp, tagline, zona, created_at, es_revendedor, plan, template')
+              .ilike('whatsapp', `%${wspParaBuscar}%`)
+              .or('es_revendedor.eq.true,plan.eq.revendedor,template.eq.network');
+            if (stByWsp) storesExtra = [...storesExtra, ...stByWsp];
           }
 
-          if (rows.length > 0 || tiendasReales.length > 0) {
-            // El usuario ya activó su cuenta en Boga Network
-            setCuentaActiva(true);
+          const normSlug = (val: string) =>
+            (val || '')
+              .toLowerCase()
+              .normalize('NFD')
+              .replace(/[\u0300-\u036f]/g, '')
+              .replace(/[^a-z0-9]+/g, '-')
+              .replace(/(^-|-$)/g, '')
+              .replace(/-bm$/, '');
 
-            // Obtener datos personales del perfil
-            setNombre(regPerfil?.contact_name || (!viendoComo ? user?.user_metadata?.full_name : '') || '');
-            setWhatsapp(regPerfil?.whatsapp || tiendasReales[0]?.whatsapp || '');
-            if (regPerfil?.city) setCiudad(regPerfil.city);
-
-            setTiendasUsuario(tiendasReales);
-
-            if (tiendasReales.length > 0) {
-              const req = tiendasReales[0];
-              setNombreTienda(req.business_name);
-              if (req.status === 'approved') setEstadoTienda('activa');
-              else setEstadoTienda('desactivada');
-              setTieneTienda(true);
-
-              // Cargar preferencias locales (márgenes y productos elegidos) solo si no es vista superadmin
-              if (!viendoComo) {
-                try {
-                  const legacyKey = user ? `boga_revendedor_draft_${user.id}` : null;
-                  const raw = typeof window !== 'undefined'
-                    ? ((legacyKey && localStorage.getItem(legacyKey)) || localStorage.getItem('boga_revendedor_draft'))
-                    : null;
-                  if (raw) {
-                    const p = JSON.parse(raw);
-                    if (p.margenPorcentaje !== undefined) setMargenPorcentaje(p.margenPorcentaje);
-                    if (p.tiendaSeleccionada) setTiendaSeleccionada(p.tiendaSeleccionada);
-                    if (p.productosSeleccionados && Array.isArray(p.productosSeleccionados)) {
-                      setProductosSeleccionados(new Set(p.productosSeleccionados));
-                    }
-                    if (p.preciosPersonalizados && typeof p.preciosPersonalizados === 'object') {
-                      setPreciosPersonalizados(p.preciosPersonalizados);
-                    }
-                  }
-                } catch (e) {
-                  console.warn('Error leyendo preferencias locales:', e);
-                }
-              }
-
-              // Sincronizar también con la configuración guardada en el servidor
-              const sSlug = (req.business_name || '')
-                .toLowerCase()
-                .normalize('NFD')
-                .replace(/[\u0300-\u036f]/g, '')
-                .replace(/[^a-z0-9]+/g, '-')
-                .replace(/(^-|-$)/g, '');
-
-              fetch(`/api/network/tienda?slug=${sSlug}`)
-                .then((r) => r.json())
-                .then((res) => {
-                  if (res.ok && res.tienda) {
-                    if (typeof res.tienda.margenPorcentaje === 'number') {
-                      setMargenPorcentaje(res.tienda.margenPorcentaje);
-                    }
-                    if (res.tienda.tiendaProveedora) {
-                      setTiendaSeleccionada(res.tienda.tiendaProveedora);
-                    }
-                    if (Array.isArray(res.tienda.productosSeleccionados) && res.tienda.productosSeleccionados.length > 0) {
-                      setProductosSeleccionados(new Set(res.tienda.productosSeleccionados));
-                    }
-                    if (res.tienda.preciosPersonalizados && typeof res.tienda.preciosPersonalizados === 'object') {
-                      setPreciosPersonalizados(res.tienda.preciosPersonalizados);
-                    }
-                  }
-                })
-                .catch(() => { });
-            } else {
-              // El usuario tiene perfil activo pero NO tiene tiendas creadas
-              setTieneTienda(false);
-              setNombreTienda('');
+          storesExtra.forEach((st) => {
+            if (!st?.name || st.name.startsWith('[Perfil]')) return;
+            const stSlugBase = normSlug(st.slug || st.name);
+            const yaEnLista = tiendasReales.some(
+              (t: any) => normSlug(t.slug || t.business_name) === stSlugBase
+            );
+            if (!yaEnLista) {
+              tiendasReales.push({
+                id: st.id,
+                business_name: st.name,
+                slug: st.slug,
+                contact_name: regPerfil?.contact_name || st.name.replace(/\s+bm$/i, ''),
+                whatsapp: st.whatsapp || regPerfil?.whatsapp || '',
+                city: st.zona || regPerfil?.city || 'pucallpa',
+                description: st.tagline || '',
+                tagline: st.tagline || '',
+                category: 'tienda_revendedor',
+                status: st.status === 'active' ? 'approved' : 'desactivada',
+                created_at: st.created_at,
+              });
             }
-          } else if (!viendoComo) {
-            // No existe en Supabase: revisar si tiene perfil guardado localmente
-            try {
-              const perfilRaw = typeof window !== 'undefined'
-                ? ((userDraftKey && localStorage.getItem(userDraftKey)) || localStorage.getItem('boga_network_perfil'))
-                : null;
-              if (perfilRaw) {
-                const p = JSON.parse(perfilRaw);
-                if (p.nombre) setNombre(p.nombre);
-                if (p.whatsapp) setWhatsapp(p.whatsapp);
-                if (p.ciudad) setCiudad(p.ciudad);
-                setCuentaActiva(true);
-              } else {
-                setCuentaActiva(false);
+          });
+        } catch (e) {
+          console.warn('Aviso al sincronizar tiendas desde stores:', e);
+        }
+
+        if (rows.length > 0 || tiendasReales.length > 0) {
+          // El usuario ya activó su cuenta en Boga Network
+          setCuentaActiva(true);
+
+          // Obtener datos personales del perfil
+          setNombre(regPerfil?.contact_name || (!viendoComo ? user?.user_metadata?.full_name : '') || '');
+          setWhatsapp(regPerfil?.whatsapp || tiendasReales[0]?.whatsapp || '');
+          if (regPerfil?.city) setCiudad(regPerfil.city);
+
+          setTiendasUsuario(tiendasReales);
+
+          if (tiendasReales.length > 0) {
+            const req = tiendasReales[0];
+            setNombreTienda(req.business_name);
+            if (req.status === 'approved') setEstadoTienda('activa');
+            else setEstadoTienda('desactivada');
+            setTieneTienda(true);
+
+            // Cargar preferencias locales (márgenes y productos elegidos) solo si no es vista superadmin
+            if (!viendoComo) {
+              try {
+                const legacyKey = user ? `boga_revendedor_draft_${user.id}` : null;
+                const raw = typeof window !== 'undefined'
+                  ? ((legacyKey && localStorage.getItem(legacyKey)) || localStorage.getItem('boga_revendedor_draft'))
+                  : null;
+                if (raw) {
+                  const p = JSON.parse(raw);
+                  if (p.margenPorcentaje !== undefined) setMargenPorcentaje(p.margenPorcentaje);
+                  if (p.tiendaSeleccionada) setTiendaSeleccionada(p.tiendaSeleccionada);
+                  if (p.productosSeleccionados && Array.isArray(p.productosSeleccionados)) {
+                    setProductosSeleccionados(new Set(p.productosSeleccionados));
+                  }
+                  if (p.preciosPersonalizados && typeof p.preciosPersonalizados === 'object') {
+                    setPreciosPersonalizados(p.preciosPersonalizados);
+                  }
+                }
+              } catch (e) {
+                console.warn('Error leyendo preferencias locales:', e);
               }
-            } catch {
+            }
+
+            // Sincronizar también con la configuración guardada en el servidor
+            const sSlug = (req.business_name || '')
+              .toLowerCase()
+              .normalize('NFD')
+              .replace(/[\u0300-\u036f]/g, '')
+              .replace(/[^a-z0-9]+/g, '-')
+              .replace(/(^-|-$)/g, '');
+
+            fetch(`/api/network/tienda?slug=${sSlug}`)
+              .then((r) => r.json())
+              .then((res) => {
+                if (res.ok && res.tienda) {
+                  if (typeof res.tienda.margenPorcentaje === 'number') {
+                    setMargenPorcentaje(res.tienda.margenPorcentaje);
+                  }
+                  if (res.tienda.tiendaProveedora) {
+                    setTiendaSeleccionada(res.tienda.tiendaProveedora);
+                  }
+                  if (Array.isArray(res.tienda.productosSeleccionados) && res.tienda.productosSeleccionados.length > 0) {
+                    setProductosSeleccionados(new Set(res.tienda.productosSeleccionados));
+                  }
+                  if (res.tienda.preciosPersonalizados && typeof res.tienda.preciosPersonalizados === 'object') {
+                    setPreciosPersonalizados(res.tienda.preciosPersonalizados);
+                  }
+                }
+              })
+              .catch(() => { });
+          } else {
+            // El usuario tiene perfil activo pero NO tiene tiendas creadas
+            setTieneTienda(false);
+            setNombreTienda('');
+          }
+        } else if (!viendoComo) {
+          // No existe en Supabase: revisar si tiene perfil guardado localmente
+          try {
+            const perfilRaw = typeof window !== 'undefined'
+              ? ((userDraftKey && localStorage.getItem(userDraftKey)) || localStorage.getItem('boga_network_perfil'))
+              : null;
+            if (perfilRaw) {
+              const p = JSON.parse(perfilRaw);
+              if (p.nombre) setNombre(p.nombre);
+              if (p.whatsapp) setWhatsapp(p.whatsapp);
+              if (p.ciudad) setCiudad(p.ciudad);
+              setCuentaActiva(true);
+            } else {
               setCuentaActiva(false);
             }
-            setTieneTienda(false);
-            setNombreTienda('');
-            setTiendasUsuario([]);
-          } else {
+          } catch {
             setCuentaActiva(false);
-            setTieneTienda(false);
-            setNombreTienda('');
-            setTiendasUsuario([]);
           }
-          setCargandoDatos(false);
-        });
+          setTieneTienda(false);
+          setNombreTienda('');
+          setTiendasUsuario([]);
+        } else {
+          setCuentaActiva(false);
+          setTieneTienda(false);
+          setNombreTienda('');
+          setTiendasUsuario([]);
+        }
+        setCargandoDatos(false);
+      });
     } else {
       // Usuario anónimo / sin sesión: revisar perfil local
       try {
@@ -542,6 +542,35 @@ function RevendedorPanelContent() {
       cargarPedidos();
     }
   }, [tieneTienda, slugTienda, cargarPedidos]);
+
+  // Reportar pago al proveedor (Opción A: el revendedor cobra al cliente y paga el costo proveedor)
+  const handleReportarPagoProveedor = async (id: string) => {
+    setCambiandoEstadoId(id);
+    try {
+      const res = await fetch('/api/network/pedidos', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id, accion: 'reportar_pago' }),
+      });
+      const data = await res.json();
+      if (data.ok) {
+        setPedidos((prev) =>
+          prev.map((p) =>
+            p.id === id
+              ? { ...p, pago_reportado: true, payment_method: 'Pago enviado al proveedor' }
+              : p
+          )
+        );
+        cargarPedidos();
+      } else {
+        alert('No se pudo reportar el pago: ' + (data.error || 'Error'));
+      }
+    } catch {
+      alert('Error de conexión');
+    } finally {
+      setCambiandoEstadoId(null);
+    }
+  };
 
   // Cambiar estado de un pedido (ej: marcar como Entregado y sumar dinero en mano)
   const handleCambiarEstadoPedido = async (id: string, nuevoEstado: string) => {
@@ -1555,6 +1584,33 @@ function RevendedorPanelContent() {
               )}
             </button>
 
+            {/* PESTAÑA 3.5: PEDIDOS DE MIS TIENDAS */}
+            <button
+              type="button"
+              onClick={() => {
+                if (!cuentaActiva) {
+                  setPasoRegistro('form');
+                  setModalRegistro(true);
+                  return;
+                }
+                setPestañaActiva('pedidos');
+              }}
+              className={`w-full px-3 py-2.5 rounded-2xl text-xs font-bold flex items-center gap-2.5 transition-all active:scale-[0.98] cursor-pointer text-left ${pestañaActiva === 'pedidos'
+                ? 'bg-sky-600 text-white shadow-sm'
+                : cuentaActiva
+                  ? 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                  : 'text-slate-400 opacity-75 hover:bg-slate-50 hover:opacity-100'
+                }`}
+            >
+              <span className="material-symbols-outlined text-[19px]" style={pestañaActiva === 'pedidos' ? { fontVariationSettings: "'FILL' 1" } : {}}>receipt_long</span>
+              <span className="flex-1">Pedidos</span>
+              {cuentaActiva && (
+                <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-bold ${pestañaActiva === 'pedidos' ? 'bg-white/20 text-white' : resumenVentas.pedidosPendientes > 0 ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-500'}`}>
+                  {resumenVentas.pedidosPendientes > 0 ? resumenVentas.pedidosPendientes : pedidos.length}
+                </span>
+              )}
+            </button>
+
             {/* PESTAÑA 4: BONOS POR RECOMENDACIÓN */}
             <button
               type="button"
@@ -1644,6 +1700,7 @@ function RevendedorPanelContent() {
                   { key: 'inicio', label: 'Inicio', icon: 'home', activeClass: 'bg-sky-100 text-sky-700', requiresAccount: false },
                   { key: 'productos', label: 'Productos', icon: 'loyalty', activeClass: 'bg-sky-100 text-sky-700', requiresAccount: false },
                   { key: 'preview', label: 'Tiendas', icon: 'store', activeClass: 'bg-sky-100 text-sky-700', requiresAccount: true },
+                  { key: 'pedidos', label: 'Pedidos', icon: 'receipt_long', activeClass: 'bg-sky-100 text-sky-700', requiresAccount: true },
                   { key: 'afiliados', label: 'Bonos', icon: 'volunteer_activism', activeClass: 'bg-slate-200 text-slate-800', requiresAccount: true },
                   { key: 'cuenta', label: 'Mi Cuenta', icon: 'account_circle', activeClass: 'bg-sky-100 text-sky-700', requiresAccount: false },
                 ].map((tab) => {
@@ -2742,8 +2799,8 @@ function RevendedorPanelContent() {
             </div>
           )}
 
-          {/* ══ PESTAÑA 4: MI CUENTA (MIS VENTAS, CÓMO COBRAR & AJUSTES EN EL MISMO APARTADO) ══ */}
-          {pestañaActiva === 'cuenta' && (
+          {/* ══ PESTAÑA: PEDIDOS (OPCIÓN A: REVENDEDOR COBRA Y PAGA COSTO PROVEEDOR) ══ */}
+          {pestañaActiva === 'pedidos' && (
             <div className="w-full flex flex-col gap-6 animate-in fade-in">
               <div className="w-full flex flex-col gap-6">
                 {!cuentaActiva ? (
@@ -2897,7 +2954,7 @@ function RevendedorPanelContent() {
                             ¿Cómo funciona la entrega y el cobro de tu ganancia?
                           </h3>
                           <p className="text-[11px] sm:text-xs text-slate-600 mt-0.5 leading-relaxed">
-                            1. El cliente pide por WhatsApp → 2. El proveedor despacha o coordinas la entrega → 3. Tocas <b>"✓ Marcar como Entregado"</b> aquí y el dinero de tu margen se suma inmediatamente a tus ganancias en mano.
+                            1. El cliente te pide desde tu tienda → 2. Cobras el total al cliente, te quedas con tu margen y pagas el <b>costo proveedor</b> a la tienda → 3. Tocas <b>&quot;Confirmar pago al proveedor&quot;</b> y el proveedor actualiza el estado (<b>En camino → Entregado</b>).
                           </p>
                         </div>
                       </div>
@@ -3089,56 +3146,82 @@ function RevendedorPanelContent() {
                                   </div>
                                 </div>
 
-                                {/* Caja de Total y Ganancia */}
-                                <div className="bg-gradient-to-r from-emerald-50 to-teal-50 rounded-2xl p-3 border border-emerald-200/80 flex items-center justify-between gap-2">
+                                {/* Caja de Total, Costo Proveedor y Ganancia */}
+                                <div className="bg-gradient-to-r from-emerald-50 to-teal-50 rounded-2xl p-3 border border-emerald-200/80 grid grid-cols-3 gap-2 text-center">
                                   <div>
-                                    <span className="text-[10px] text-slate-500 block">Total a Cobrar</span>
-                                    <span className="text-base font-black text-slate-900 font-mono leading-tight">
+                                    <span className="text-[9px] text-slate-500 block">Cliente paga</span>
+                                    <span className="text-xs sm:text-sm font-black text-slate-900 font-mono leading-tight">
                                       S/ {total.toFixed(2)}
                                     </span>
                                   </div>
-                                  <div className="text-right">
-                                    <span className="text-[9px] font-extrabold text-emerald-800 uppercase tracking-wider block">
-                                      Tu Ganancia Neta
+                                  <div className="border-x border-emerald-200/80 px-1">
+                                    <span className="text-[9px] font-bold text-sky-800 block">Pagas a {ped.proveedor_nombre || 'Delva'}</span>
+                                    <span className="text-xs sm:text-sm font-black text-sky-700 font-mono leading-tight">
+                                      S/ {Number(ped.costo_proveedor ?? (total - ganancia)).toFixed(2)}
                                     </span>
-                                    <span className="text-sm font-black text-emerald-700 font-mono leading-tight">
+                                  </div>
+                                  <div>
+                                    <span className="text-[9px] font-extrabold text-emerald-800 block">Tu ganancia</span>
+                                    <span className="text-xs sm:text-sm font-black text-emerald-700 font-mono leading-tight">
                                       +S/ {ganancia.toFixed(2)}
                                     </span>
                                   </div>
                                 </div>
                               </div>
 
-                              {/* Botón de acción */}
-                              <div className="pt-1">
+                              {/* Botón de acción (Opción A: el revendedor reporta pago; el proveedor cambia estado) */}
+                              <div className="pt-1 flex flex-col gap-2">
                                 {esEntregado ? (
-                                  <div className="w-full py-2 px-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold flex items-center justify-between">
-                                    <span className="flex items-center gap-1.5">
-                                      <span className="material-symbols-outlined text-[16px] text-emerald-600">
-                                        check_circle
-                                      </span>
-                                      <span>Entregado & Cobrado</span>
+                                  <div className="w-full py-2 px-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold flex items-center justify-center gap-1.5">
+                                    <span className="material-symbols-outlined text-[16px] text-emerald-600">
+                                      check_circle
                                     </span>
-                                    <button
-                                      type="button"
-                                      onClick={() => handleCambiarEstadoPedido(ped.id, 'Pendiente')}
-                                      disabled={cambiandoEstadoId === ped.id}
-                                      className="text-[10px] text-slate-400 hover:text-slate-700 underline cursor-pointer"
-                                    >
-                                      Cambiar
-                                    </button>
+                                    <span>Entregado por {ped.proveedor_nombre || 'Delva'} · Ganancia cerrada</span>
+                                  </div>
+                                ) : ped.status === 'Cancelado' ? (
+                                  <div className="w-full py-2 px-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-bold flex items-center justify-center gap-1.5">
+                                    <span className="material-symbols-outlined text-[16px]">cancel</span>
+                                    <span>Pedido cancelado por proveedor</span>
+                                  </div>
+                                ) : ped.pago_reportado ? (
+                                  <div className="w-full py-2 px-3 rounded-xl bg-sky-50 border border-sky-200 text-sky-800 text-xs font-bold flex items-center justify-center gap-1.5">
+                                    <span className="material-symbols-outlined text-[16px] text-sky-600">schedule</span>
+                                    <span>
+                                      {ped.status === 'Pendiente'
+                                        ? `Pago reportado · Esperando a ${ped.proveedor_nombre || 'Delva'}`
+                                        : `Estado: ${ped.status}`}
+                                    </span>
                                   </div>
                                 ) : (
-                                  <button
-                                    type="button"
-                                    onClick={() => handleCambiarEstadoPedido(ped.id, 'Entregado')}
-                                    disabled={cambiandoEstadoId === ped.id}
-                                    className="w-full py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs transition flex items-center justify-center gap-1.5 cursor-pointer shadow-xs active:scale-95 disabled:opacity-50"
-                                  >
-                                    <span className="material-symbols-outlined text-[16px]">check</span>
-                                    <span>
-                                      {cambiandoEstadoId === ped.id ? 'Guardando...' : '✓ Marcar como Entregado'}
-                                    </span>
-                                  </button>
+                                  <>
+                                    <button
+                                      type="button"
+                                      onClick={() => handleReportarPagoProveedor(ped.id)}
+                                      disabled={cambiandoEstadoId === ped.id}
+                                      className="w-full py-2.5 px-3 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-black text-xs transition flex items-center justify-center gap-1.5 cursor-pointer shadow-xs active:scale-95 disabled:opacity-50"
+                                    >
+                                      <span className="material-symbols-outlined text-[16px]">payments</span>
+                                      <span>
+                                        {cambiandoEstadoId === ped.id
+                                          ? 'Reportando...'
+                                          : `Confirmar pago a ${ped.proveedor_nombre || 'Delva'} (S/ ${Number(ped.costo_proveedor ?? (total - ganancia)).toFixed(2)})`}
+                                      </span>
+                                    </button>
+                                    {ped.proveedor_whatsapp && (
+                                      <a
+                                        href={waLink(
+                                          ped.proveedor_whatsapp,
+                                          `Hola ${ped.proveedor_nombre || 'Delva'}! Te envío el pago del pedido #${String(ped.codigo || ped.id).slice(0, 8).toUpperCase()} de mi tienda ${ped.store}. Monto proveedor: S/ ${Number(ped.costo_proveedor ?? (total - ganancia)).toFixed(2)}.`
+                                        )}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="w-full py-2 px-3 rounded-xl border border-emerald-200 bg-emerald-50/70 hover:bg-emerald-100 text-emerald-800 text-[11px] font-bold flex items-center justify-center gap-1.5 transition"
+                                      >
+                                        <IconoWhatsApp className="w-3.5 h-3.5" />
+                                        <span>Enviar constancia por WhatsApp</span>
+                                      </a>
+                                    )}
+                                  </>
                                 )}
                               </div>
                             </div>
@@ -3166,6 +3249,50 @@ function RevendedorPanelContent() {
                 >
                   Consultar con Asesor
                 </button>
+              </div>
+            </div>
+          )}
+
+          {/* ══ PESTAÑA 5: MI CUENTA (PERFIL, ESTADO Y AJUSTES) ══ */}
+          {pestañaActiva === 'cuenta' && (
+            <div className="w-full flex flex-col gap-6 animate-in fade-in">
+              <div className="w-full flex flex-col gap-6">
+                {!cuentaActiva ? (
+                  <div className="bg-white rounded-3xl border border-slate-200/90 p-8 sm:p-12 text-center flex flex-col items-center justify-center max-w-lg mx-auto shadow-xs">
+                    <div className="w-16 h-16 rounded-2xl bg-sky-50 text-sky-600 flex items-center justify-center mb-4">
+                      <span className="material-symbols-outlined text-3xl">account_circle</span>
+                    </div>
+                    <h3 className="text-base font-black text-slate-800">Activa tu cuenta Network</h3>
+                    <p className="text-xs text-slate-500 mt-1 max-w-sm">
+                      Activa tu perfil de revendedor para crear tus tiendas y gestionar tus pedidos.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => { setPasoRegistro('form'); setModalRegistro(true); }}
+                      className="mt-5 px-5 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-black shadow-md transition cursor-pointer flex items-center gap-2 active:scale-95"
+                    >
+                      <span className="material-symbols-outlined text-[18px]">badge</span>
+                      <span>Activar Mi Cuenta Network</span>
+                    </button>
+                  </div>
+                ) : (
+                  <div className="bg-sky-50/70 border border-sky-200/80 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div className="flex items-center gap-3">
+                      <span className="material-symbols-outlined text-sky-600 text-2xl">receipt_long</span>
+                      <div className="text-xs">
+                        <p className="font-bold text-slate-900">¿Buscas tus pedidos y ganancias?</p>
+                        <p className="text-slate-600">Ahora tienen su propia pestaña dedicada en el menú.</p>
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setPestañaActiva('pedidos')}
+                      className="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold transition cursor-pointer shrink-0"
+                    >
+                      Ver Mis Pedidos ({pedidos.length})
+                    </button>
+                  </div>
+                )}
               </div>
             </div>
           )}

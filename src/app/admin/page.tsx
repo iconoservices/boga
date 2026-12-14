@@ -206,6 +206,8 @@ function AdminDashboard({ user }: { user: User }) {
   const [isDeleting, setIsDeleting] = useState<string | null>(null);
   const [products, setProducts] = useState<Product[]>([]);
   const [orders, setOrders] = useState<any[]>([]);
+  const [networkPedidos, setNetworkPedidos] = useState<any[]>([]);
+  const [cambiandoNetworkPedidoId, setCambiandoNetworkPedidoId] = useState<string | null>(null);
   const [pedidoOcupado, setPedidoOcupado] = useState<string | null>(null);
   const [isHistorialOpen, setIsHistorialOpen] = useState(false);
   const [isLoyverseOpen, setIsLoyverseOpen] = useState(false);
@@ -1007,6 +1009,71 @@ function AdminDashboard({ user }: { user: User }) {
     } else {
       setOrders(data || []);
       pedidosYaCargados.current = true;
+    }
+
+    // Cargar también pedidos provenientes de tiendas revendedoras (Boga Network)
+    try {
+      const slugsTarget = selectedStore === 'all' ? myStoreSlugs : [selectedStore];
+      if (slugsTarget.length > 0) {
+        const { data: sessionData } = await supabase.auth.getSession();
+        const token = sessionData?.session?.access_token;
+        if (token) {
+          const resNet = await fetch(
+            `/api/admin/network-pedidos?stores=${encodeURIComponent(slugsTarget.join(','))}`,
+            { headers: { Authorization: `Bearer ${token}` } }
+          );
+          if (resNet.ok) {
+            const dNet = await resNet.json();
+            if (Array.isArray(dNet.pedidos)) setNetworkPedidos(dNet.pedidos);
+          }
+        }
+      }
+    } catch (e) {
+      console.warn('Error cargando pedidos de revendedores:', e);
+    }
+  };
+
+  const cambiarEstadoNetworkPedido = async (
+    pedidoId: string,
+    nuevoEstado: string,
+    supplierStore: string,
+    confirmarPago?: boolean
+  ) => {
+    setCambiandoNetworkPedidoId(pedidoId);
+    try {
+      const { data: sessionData } = await supabase.auth.getSession();
+      const token = sessionData?.session?.access_token;
+      const res = await fetch('/api/admin/network-pedidos', {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+        body: JSON.stringify({
+          id: pedidoId,
+          status: nuevoEstado,
+          supplierStore,
+          ...(confirmarPago ? { payment_method: 'Pago verificado por proveedor' } : {}),
+        }),
+      });
+      if (res.ok) {
+        setNetworkPedidos((prev) =>
+          prev.map((p) =>
+            p.id === pedidoId
+              ? {
+                  ...p,
+                  status: nuevoEstado,
+                  ...(confirmarPago ? { pago_reportado: true, payment_method: 'Pago verificado por proveedor' } : {}),
+                }
+              : p
+          )
+        );
+      } else {
+        const d = await res.json().catch(() => ({}));
+        alert('No se pudo actualizar el pedido de revendedor: ' + (d.error || 'Error'));
+      }
+    } finally {
+      setCambiandoNetworkPedidoId(null);
     }
   };
 
@@ -3491,18 +3558,148 @@ function AdminDashboard({ user }: { user: User }) {
         })()}
 
         {activeTab === 'orders' && (
-          <PedidosTab
-            pedidos={visibleOrders as Pedido[]}
-            nombreTienda={(slug) => stores[slug]?.name || slug}
-            colorTienda={(slug) => stores[slug]?.theme?.primary}
-            mostrarTienda={selectedStore === 'all' && Object.keys(stores).length > 1}
-            cambiarEstado={cambiarEstadoPedido}
-            eliminar={eliminarPedido}
-            puedeEliminar={esSuperadmin}
-            silencio={silencio}
-            alternarSilencio={alternarSilencio}
-            ocupado={pedidoOcupado}
-          />
+          <div className="flex flex-col gap-6">
+            {networkPedidos.length > 0 && (
+              <div className="bg-white rounded-2xl border border-sky-200 p-4 sm:p-5 shadow-xs">
+                <div className="flex flex-wrap items-center justify-between gap-2 pb-3 mb-4 border-b border-slate-100">
+                  <div>
+                    <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-sky-50 border border-sky-200 text-sky-800 text-[11px] font-bold mb-1">
+                      <span className="w-1.5 h-1.5 rounded-full bg-sky-500 animate-pulse" />
+                      Boga Network · Pedidos de Revendedores
+                    </div>
+                    <h3 className="text-base font-black text-slate-900">
+                      Pedidos de tiendas revendedoras ({networkPedidos.length})
+                    </h3>
+                    <p className="text-xs text-slate-500">
+                      El revendedor cobra al cliente y te transfiere el costo proveedor. Cambia el estado aquí y se refleja en su panel.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-3.5">
+                  {networkPedidos.map((np) => {
+                    const ocupado = cambiandoNetworkPedidoId === np.id;
+                    const itemsArr = Array.isArray(np.items) ? np.items : [];
+                    return (
+                      <div
+                        key={np.id}
+                        className={`rounded-2xl border p-4 flex flex-col gap-3 ${
+                          np.status === 'Entregado'
+                            ? 'border-emerald-200 bg-emerald-50/30'
+                            : np.status === 'Cancelado'
+                            ? 'border-red-200 bg-red-50/20'
+                            : 'border-slate-200 bg-slate-50/40'
+                        }`}
+                      >
+                        <div className="flex items-start justify-between gap-2">
+                          <div>
+                            <div className="flex items-center gap-2 flex-wrap">
+                              <span className="font-mono text-xs font-black text-slate-900">
+                                #{String(np.codigo || np.id).slice(0, 8).toUpperCase()}
+                              </span>
+                              <span className="px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800 text-[10px] font-extrabold">
+                                Tienda: {np.revendedor_nombre}
+                              </span>
+                              {np.pago_reportado ? (
+                                <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-extrabold">
+                                  ✓ Pago reportado
+                                </span>
+                              ) : (
+                                <span className="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold">
+                                  Pago pendiente
+                                </span>
+                              )}
+                            </div>
+                            <p className="text-xs text-slate-600 mt-1">
+                              Cliente: <b>{np.customer_name}</b> · {np.customer_address}
+                            </p>
+                          </div>
+                          <span
+                            className={`text-[10px] font-extrabold px-2.5 py-1 rounded-full shrink-0 ${
+                              np.status === 'Entregado'
+                                ? 'bg-emerald-100 text-emerald-800'
+                                : np.status === 'En camino'
+                                ? 'bg-sky-100 text-sky-800'
+                                : np.status === 'Cancelado'
+                                ? 'bg-red-100 text-red-800'
+                                : 'bg-amber-100 text-amber-800'
+                            }`}
+                          >
+                            {np.status}
+                          </span>
+                        </div>
+
+                        <div className="bg-white rounded-xl border border-slate-200/80 p-2.5 text-xs flex flex-col gap-1">
+                          {itemsArr.map((it: any, i: number) => (
+                            <div key={i} className="flex justify-between gap-2 text-[11px]">
+                              <span className="text-slate-700 truncate">
+                                {it.quantity || 1}x {it.name || it.id}
+                              </span>
+                              <span className="font-mono font-bold text-slate-800 shrink-0">
+                                Costo: S/ {(Number(it.cost_price ?? it.price ?? 0) * (Number(it.quantity) || 1)).toFixed(2)}
+                              </span>
+                            </div>
+                          ))}
+                          <div className="border-t border-slate-100 pt-1.5 mt-1 flex items-center justify-between text-xs">
+                            <span className="text-slate-500">
+                              Venta cliente: <b className="text-slate-800">S/ {Number(np.total_amount).toFixed(2)}</b>
+                            </span>
+                            <span className="font-extrabold text-sky-700">
+                              Tu cobro proveedor: S/ {Number(np.costo_proveedor).toFixed(2)}
+                            </span>
+                          </div>
+                        </div>
+
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          {['Pendiente', 'En camino', 'Entregado', 'Cancelado'].map((st) => (
+                            <button
+                              key={st}
+                              type="button"
+                              disabled={ocupado || np.status === st}
+                              onClick={() =>
+                                cambiarEstadoNetworkPedido(
+                                  np.id,
+                                  st,
+                                  np.tienda_proveedora,
+                                  st === 'En camino' || st === 'Entregado'
+                                )
+                              }
+                              className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition cursor-pointer disabled:opacity-50 ${
+                                np.status === st
+                                  ? st === 'Entregado'
+                                    ? 'bg-emerald-600 text-white'
+                                    : st === 'Cancelado'
+                                    ? 'bg-red-600 text-white'
+                                    : st === 'En camino'
+                                    ? 'bg-sky-600 text-white'
+                                    : 'bg-amber-500 text-white'
+                                  : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-100'
+                              }`}
+                            >
+                              {st}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
+            <PedidosTab
+              pedidos={visibleOrders as Pedido[]}
+              nombreTienda={(slug) => stores[slug]?.name || slug}
+              colorTienda={(slug) => stores[slug]?.theme?.primary}
+              mostrarTienda={selectedStore === 'all' && Object.keys(stores).length > 1}
+              cambiarEstado={cambiarEstadoPedido}
+              eliminar={eliminarPedido}
+              puedeEliminar={esSuperadmin}
+              silencio={silencio}
+              alternarSilencio={alternarSilencio}
+              ocupado={pedidoOcupado}
+            />
+          </div>
         )}
 
         {activeTab === 'afiliados' && (

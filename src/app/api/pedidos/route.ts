@@ -60,8 +60,24 @@ export async function POST(request: Request) {
 
   const db = createClient(url, key, { auth: { persistSession: false } });
 
-  const { data: tienda } = await db.from('stores').select('slug,status,modulos').eq('slug', slug).maybeSingle();
+  const { data: tienda } = await db
+    .from('stores')
+    .select('slug,status,modulos,es_revendedor,plan,template,tienda_proveedora')
+    .eq('slug', slug)
+    .maybeSingle();
   if (!tienda || tienda.status !== 'active') return NextResponse.json({ ok: false, motivo: 'tienda' }, { status: 404 });
+
+  const esTiendaRevendedora =
+    tienda.es_revendedor === true ||
+    tienda.plan === 'revendedor' ||
+    tienda.template === 'network';
+  const storeProductos = esTiendaRevendedora ? (tienda.tienda_proveedora || 'delva') : slug;
+  const modTienda = tienda.modulos && typeof tienda.modulos === 'object' ? tienda.modulos : {};
+  const margenRevendedor = typeof modTienda.margenPorcentaje === 'number' ? modTienda.margenPorcentaje : 15;
+  const preciosPersRevendedor =
+    modTienda.preciosPersonalizados && typeof modTienda.preciosPersonalizados === 'object'
+      ? modTienda.preciosPersonalizados
+      : {};
 
   // Con inventario, antes de mirar el stock: los pedidos de la carta que nunca se concretaron (Pendiente hace más de
   // 24 h) se cancelan y devuelven lo que apartaron.
@@ -71,13 +87,13 @@ export async function POST(request: Request) {
   const ids = Array.from(new Set(Array.from(pedidas.values(), (l) => l.id)));
   // Las columnas extra (ofertas, presentaciones) son opcionales: si su SQL aún no se corrió, cae al conjunto anterior.
   const baseCols = 'id,name,price,stock,status';
-  const consulta = (cols: string) => db.from('products').select(cols).eq('store', slug).in('id', ids);
+  const consulta = (cols: string) => db.from('products').select(cols).eq('store', storeProductos).in('id', ids);
   let { data: productos, error: errProductos } = await consulta(`${baseCols},${COLS_OFERTA},${COL_PRESENTACIONES}`);
   if (errProductos) ({ data: productos, error: errProductos } = await consulta(`${baseCols},${COLS_OFERTA}`) as any);
   if (errProductos) ({ data: productos } = await consulta(baseCols) as any);
 
   const porId = new Map(((productos ?? []) as any[]).map((p) => [String(p.id), aplicarOferta(p) as any]));
-  const lineas: { id: string; name: string; price: number; quantity: number; conPres: boolean; sinStock?: boolean }[] = [];
+  const lineas: { id: string; name: string; price: number; costPrice?: number; quantity: number; conPres: boolean; sinStock?: boolean }[] = [];
   // Con inventario se revisa si alcanza: el pedido sale igual por WhatsApp (el navegador no espera esta respuesta), pero
   // la línea queda marcada «sin stock» para que el dueño lo vea en su panel antes de confirmarlo.
   const conInventario = moduloActivo(tienda.modulos, 'inventario');
@@ -88,10 +104,32 @@ export async function POST(request: Request) {
       // Con presentación el precio sale de la lista guardada en la base; una etiqueta que ya no existe se descarta.
       const elegida = presentacionPorEtiqueta(leerPresentaciones(p.presentaciones), pres);
       if (!elegida) continue;
-      lineas.push({ id, name: nombreConPresentacion(p.name as string, elegida.label), price: elegida.price, quantity: q, conPres: true });
+      const precioFinal = esTiendaRevendedora
+        ? Number((preciosPersRevendedor[id] ?? elegida.price * (1 + margenRevendedor / 100)).toFixed(2))
+        : elegida.price;
+      lineas.push({
+        id,
+        name: nombreConPresentacion(p.name as string, elegida.label),
+        price: precioFinal,
+        ...(esTiendaRevendedora ? { costPrice: elegida.price } : {}),
+        quantity: q,
+        conPres: true,
+      });
     } else {
       const sinStock = conInventario && (p.status === 'Agotado' || (!stockIlimitado(p) && Number(p.stock) < q));
-      lineas.push({ id, name: p.name as string, price: Number(p.price) || 0, quantity: q, conPres: false, ...(sinStock ? { sinStock } : {}) });
+      const costoBase = Number(p.price) || 0;
+      const precioFinal = esTiendaRevendedora
+        ? Number((preciosPersRevendedor[id] ?? costoBase * (1 + margenRevendedor / 100)).toFixed(2))
+        : costoBase;
+      lineas.push({
+        id,
+        name: p.name as string,
+        price: precioFinal,
+        ...(esTiendaRevendedora ? { costPrice: costoBase } : {}),
+        quantity: q,
+        conPres: false,
+        ...(sinStock ? { sinStock } : {}),
+      });
     }
   }
   if (lineas.length === 0) return NextResponse.json({ ok: false, motivo: 'sin_productos' });
@@ -133,17 +171,23 @@ export async function POST(request: Request) {
       customer_name: texto(cliente?.nombre, 80) || 'Cliente de la carta',
       customer_phone: texto(cliente?.telefono, 30).replace(/\D/g, '') || null,
       customer_address: entrega === 'delivery' ? (direccion || 'Delivery (sin dirección)') : 'Recojo en tienda',
-      items: lineas.map(({ id, name, price, quantity, sinStock }) => ({
+      items: lineas.map(({ id, name, price, costPrice, quantity, sinStock }) => ({
         id,
         name,
         price,
+        ...(typeof costPrice === 'number' ? { cost_price: costPrice } : {}),
         quantity,
         ...(sinStock ? { sin_stock: true } : {}),
         ...(comisionPorId.has(id) ? { afiliado_pct: comisionPorId.get(id) } : {}),
       })),
       total_amount: lineas.reduce((s, l) => s + l.price * l.quantity, 0),
       status: 'Pendiente',
-      order_source: afiliadoRef && tieneProductoAfiliado ? `Afiliado · ${afiliadoRef}` : 'Carta',
+      ...(esTiendaRevendedora ? { payment_method: 'Revendedor · Pago pendiente al proveedor' } : {}),
+      order_source: esTiendaRevendedora
+        ? 'Boga Network · Revendedor'
+        : afiliadoRef && tieneProductoAfiliado
+        ? `Afiliado · ${afiliadoRef}`
+        : 'Carta',
   };
   const guardar = (f: Record<string, unknown>) => db.from('orders').insert(f).select('id').single();
   let { data: pedido, error } = await guardar(codigo ? { ...fila, codigo } : fila);

@@ -20,17 +20,33 @@ export async function GET(request: Request) {
   const admin = getAdminClient();
 
   try {
-    // 1. Obtener información de las tiendas para conocer los márgenes configurados
+    // 1. Obtener información de las tiendas para conocer los márgenes y proveedor
     const { data: storesData } = await admin
       .from('stores')
-      .select('slug, modulos')
+      .select('slug, name, modulos, tienda_proveedora')
       .in('slug', slugs);
 
     const margenesPorTienda: Record<string, number> = {};
+    const proveedorPorTienda: Record<string, string> = {};
+    const provSlugs = new Set<string>();
     (storesData || []).forEach((st) => {
       const mod = st.modulos && typeof st.modulos === 'object' ? st.modulos : {};
       margenesPorTienda[st.slug] = typeof mod.margenPorcentaje === 'number' ? mod.margenPorcentaje : 15;
+      const prov = st.tienda_proveedora || mod.tiendaSeleccionada || 'delva';
+      proveedorPorTienda[st.slug] = prov;
+      if (prov) provSlugs.add(prov);
     });
+
+    const provInfo: Record<string, { name: string; whatsapp: string }> = {};
+    if (provSlugs.size > 0) {
+      const { data: provRows } = await admin
+        .from('stores')
+        .select('slug, name, whatsapp')
+        .in('slug', Array.from(provSlugs));
+      (provRows || []).forEach((p) => {
+        provInfo[p.slug] = { name: p.name || p.slug, whatsapp: p.whatsapp || '' };
+      });
+    }
 
     // 2. Obtener pedidos de estas tiendas
     const { data: orders, error: errOrders } = await admin
@@ -47,22 +63,43 @@ export async function GET(request: Request) {
     const pedidosProcesados = (orders || []).map((o) => {
       const total = Number(o.total_amount) || 0;
       const margen = margenesPorTienda[o.store] || 15;
-      // Ganancia neta calculada sobre el margen: Ganancia = Total * (Margen / (100 + Margen))
-      const ganancia = Math.round(total * (margen / (100 + margen)) * 100) / 100;
+      const itemsArr = Array.isArray(o.items) ? o.items : [];
+      const tieneCostoExacto = itemsArr.some((it: any) => typeof it?.cost_price === 'number');
+      const costoProveedor = tieneCostoExacto
+        ? Math.round(
+            itemsArr.reduce((acc: number, it: any) => {
+              const q = Number(it?.quantity) || 1;
+              const c = typeof it?.cost_price === 'number' ? it.cost_price : Number(it?.price || 0) / (1 + margen / 100);
+              return acc + c * q;
+            }, 0) * 100
+          ) / 100
+        : Math.round((total / (1 + margen / 100)) * 100) / 100;
+
+      const ganancia = Math.max(0, Math.round((total - costoProveedor) * 100) / 100);
+      const pm = String(o.payment_method || '');
+      const pagoReportado =
+        /pago enviado|verificado|pagado al proveedor/i.test(pm) ||
+        (o.status && o.status !== 'Pendiente' && o.status !== 'Cancelado');
+      const provSlug = proveedorPorTienda[o.store] || 'delva';
 
       return {
         id: o.id,
         codigo: o.codigo || o.id.slice(0, 8),
         store: o.store,
+        tienda_proveedora: provSlug,
+        proveedor_nombre: provInfo[provSlug]?.name || provSlug,
+        proveedor_whatsapp: provInfo[provSlug]?.whatsapp || '',
         customer_name: o.customer_name || 'Cliente de WhatsApp',
         customer_phone: o.customer_phone || '',
         customer_address: o.customer_address || '',
-        items: Array.isArray(o.items) ? o.items : [],
+        items: itemsArr,
         total_amount: total,
+        costo_proveedor: costoProveedor,
         ganancia_estimada: ganancia,
+        pago_reportado: pagoReportado,
         status: o.status || 'Pendiente',
         order_source: o.order_source || 'Catálogo Virtual',
-        payment_method: o.payment_method || 'WhatsApp / Contraentrega',
+        payment_method: pm || 'Revendedor · Pago pendiente al proveedor',
         created_at: o.created_at,
       };
     });
@@ -103,27 +140,35 @@ export async function GET(request: Request) {
   }
 }
 
-// PATCH: Actualizar estado de un pedido (ej: pasar a 'Entregado' o 'Cancelado')
+// PATCH: Reportar pago al proveedor (revendedor) o actualizar estado
 export async function PATCH(request: Request) {
   try {
     const body = await request.json();
-    const { id, status } = body;
+    const { id, status, accion } = body;
 
-    if (!id || !status) {
+    if (!id || (!status && accion !== 'reportar_pago')) {
       return NextResponse.json({ error: 'Faltan campos id o status' }, { status: 400 });
     }
 
     const admin = getAdminClient();
+    const updatePayload =
+      accion === 'reportar_pago'
+        ? {
+            payment_method: 'Pago enviado al proveedor',
+            order_source: 'Boga Network · Pago reportado',
+          }
+        : { status };
+
     const { error } = await admin
       .from('orders')
-      .update({ status })
+      .update(updatePayload)
       .eq('id', id);
 
     if (error) {
       return NextResponse.json({ error: error.message }, { status: 500 });
     }
 
-    return NextResponse.json({ ok: true, id, status });
+    return NextResponse.json({ ok: true, id, ...updatePayload });
   } catch (err: any) {
     return NextResponse.json({ error: err?.message || 'Error del servidor' }, { status: 500 });
   }
