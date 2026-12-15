@@ -43,8 +43,8 @@ export default function BannersAdmin() {
   // market_banners (via el mismo endpoint cacheado /api/catalog).
   const [marketBanners, setMarketBanners] = useState<any[]>([]);
   const [isLoadingMarketBanners, setIsLoadingMarketBanners] = useState(true);
-  // Que carrusel o recurso visual se esta editando: /market, Inicio "/", /negocios, /productos o logo De la Selva.
-  const [bannerPageTab, setBannerPageTab] = useState<'market' | 'home' | 'lo_que_se_pide' | 'negocios' | 'productos' | 'logos'>('home');
+  // Que carrusel o recurso visual se esta editando: /market, Inicio "/", /negocios, /trabajos, /productos o logo De la Selva.
+  const [bannerPageTab, setBannerPageTab] = useState<'market' | 'home' | 'lo_que_se_pide' | 'negocios' | 'trabajos' | 'productos' | 'logos'>('home');
   const [revistaLogo, setRevistaLogo] = useState<string>('');
   const [revistaBanner, setRevistaBanner] = useState<string>('');
   const fetchRevistaLogo = async () => {
@@ -710,7 +710,7 @@ export default function BannersAdmin() {
                         {guardandoTodo ? 'Guardando...' : guardadoExito ? '¡Guardado!' : hayCambios ? 'Guardar Cambios' : 'Guardar Cambios'}
                       </button>
                     )}
-                    {(bannerPageTab === 'home' || bannerPageTab === 'market' || bannerPageTab === 'negocios') && (
+                    {(bannerPageTab === 'home' || bannerPageTab === 'market' || bannerPageTab === 'negocios' || bannerPageTab === 'trabajos') && (
                       <>
                         <button
                           type="button"
@@ -751,7 +751,7 @@ export default function BannersAdmin() {
 
               <div className="px-5 pt-3 flex items-center justify-between flex-wrap gap-2">
                 <div className="flex gap-1.5 flex-wrap">
-                  {([['home', 'Inicio (Banners)'], ['lo_que_se_pide', '«Lo que se pide» (Inicio)'], ['market', 'Market'], ['negocios', 'Foto de /negocios'], ['productos', 'Productos (/productos)'], ['logos', 'De la Selva']] as const).map(([id, label]) => (
+                  {([['home', 'Inicio (Banners)'], ['lo_que_se_pide', '«Lo que se pide» (Inicio)'], ['market', 'Market'], ['negocios', 'Foto de /negocios'], ['trabajos', 'Trabajos (/trabajos)'], ['productos', 'Productos (/productos)'], ['logos', 'De la Selva']] as const).map(([id, label]) => (
                     <button
                       key={id}
                       onClick={() => { setBannerPageTab(id); setHayCambios(false); setGuardadoExito(false); }}
@@ -790,7 +790,7 @@ export default function BannersAdmin() {
                 </div>
               ) : bannerPageTab !== 'productos' && bannerPageTab !== 'lo_que_se_pide' ? (
                 <p className="px-5 pb-1 text-[10px] text-[#727785] font-semibold">
-                  Afecta a TODOS los banners de {{ market: '/market', home: 'el Inicio', negocios: 'la portada de /negocios (se usa la primera foto activa)' }[bannerPageTab]}, no solo al que estés editando.
+                  Afecta a TODOS los banners de {{ market: '/market', home: 'el Inicio', negocios: 'la portada de /negocios (se usa la primera foto activa)', trabajos: 'el banner entre empleos en /trabajos' }[bannerPageTab]}, no solo al que estés editando.
                 </p>
               ) : bannerPageTab === 'productos' ? (
                 <div className="px-5 pb-2 pt-1 flex items-center justify-between gap-2 flex-wrap border-b border-[#ecedf7]">
@@ -1341,7 +1341,7 @@ export default function BannersAdmin() {
                       <p className="text-xs text-[#727785] italic py-3 text-center">Cargando…</p>
                     ) : visibleMarketBanners.length === 0 ? (
                       <p className="text-xs text-[#727785] italic py-3 text-center">
-                        Sin banners cargados para {{ market: '/market', home: 'el Inicio', negocios: 'la portada de /negocios (se usa la primera foto activa)' }[bannerPageTab]} — muestra los de ejemplo por defecto.
+                        Sin banners cargados para {{ market: '/market', home: 'el Inicio', negocios: 'la portada de /negocios (se usa la primera foto activa)', trabajos: 'el banner entre empleos en /trabajos' }[bannerPageTab]} — muestra los de ejemplo por defecto.
                       </p>
                     ) : (
                       <div className="space-y-3">

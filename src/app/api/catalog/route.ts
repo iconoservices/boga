@@ -31,7 +31,7 @@ const conDireccionPropia = <T extends { slug: string; external_url?: string | nu
 // productos — pedirlos igual seria egress de mas por nada).
 // Sin fila en banner_page_settings para una pagina, cae al estilo que esa
 // pagina ya tenia hardcodeado antes de que esto fuera editable.
-const ESTILO_DEFECTO: Record<string, string> = { market: 'center', home: 'bottom' };
+const ESTILO_DEFECTO: Record<string, string> = { market: 'center', home: 'bottom', trabajos: 'center' };
 
 // Productos con su precio de oferta (ver lib/ofertas.ts). Si las columnas todavía no existen en la base
 // (SQL de ofertas sin correr), pide las de siempre para que el catálogo no quede vacío.
@@ -139,7 +139,7 @@ export async function GET(request: Request) {
   if (configRow?.data?.valor) {
     try {
       homeMarketConfig = typeof configRow.data.valor === 'string' ? JSON.parse(configRow.data.valor) : configRow.data.valor;
-    } catch {}
+    } catch { }
   }
 
   if (stores.error || products.error) return falloSupabase();

@@ -8,6 +8,7 @@ import { useRouter } from 'next/navigation';
 import { fetchChamba, haceCuanto, fechaAviso, slugEmpleo } from '@/lib/chamba';
 import PixelEvent from '@/components/PixelEvent';
 import { CitySwitcher } from '@/components/CityWaitlist';
+import TrabajosBanner from '@/components/TrabajosBanner';
 
 // Servicios = tablero local de trabajo, oficios y empleos. Por ahora es un DIRECTORIO curado a mano
 // (sin tabla en Supabase todavía): gente que ofrece su oficio y avisos de
@@ -394,7 +395,7 @@ export default function Servicios() {
                 )}
               </div>
             )}
-            {listaEmpleosVista.map((e) => (
+            {listaEmpleosVista.map((e, idx) => (
               <React.Fragment key={e.id}>
                 {/* ── Móvil: tarjeta compacta con miniatura a sangre a la izquierda ── */}
                 <Link
@@ -538,6 +539,9 @@ export default function Servicios() {
 
                   </div>
                 </div>
+                {vista === 'empleos' && idx === Math.min(2, listaEmpleosVista.length - 1) && (
+                  <TrabajosBanner wspBoga={wspBoga} />
+                )}
               </React.Fragment>
             ))}
           </div>
