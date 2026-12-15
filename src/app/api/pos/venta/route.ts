@@ -7,7 +7,7 @@ import { moverStock, stockIlimitado } from '@/lib/stock';
 // Venta de la caja (POS) del panel. Antes la guardaba el navegador y después, aparte, descontaba el stock: si se
 // cortaba el internet entre las dos cosas, la venta quedaba registrada y el stock no bajaba. Ahora el servidor hace
 // las dos seguidas, con los precios (y ofertas) y el stock leídos de la base en ese momento.
-//   POST { store, items: [{ id, quantity }], cliente?, telefono?, metodo, vendedor? }  → { ok, venta }
+//   POST { store, items: [{ id, quantity, price? }], cliente?, telefono?, metodo, vendedor? }  → { ok, venta }
 // Solo el dueño de la tienda, un co-administrador o el superadmin, y solo con el módulo POS activo.
 
 export const dynamic = 'force-dynamic';
@@ -42,12 +42,21 @@ export async function POST(request: Request) {
   if (!metodo) return error('Elige cómo pagó el cliente', 400);
 
   // Líneas: ids válidos, cantidades de 1 a 999, hasta 100 productos; los repetidos se suman.
-  const pedidas = new Map<string, number>();
-  for (const l of (Array.isArray(body?.items) ? body!.items.slice(0, 100) : []) as { id?: unknown; quantity?: unknown }[]) {
+  const pedidas = new Map<string, { quantity: number; customPrice?: number }>();
+  for (const l of (Array.isArray(body?.items) ? body!.items.slice(0, 100) : []) as { id?: unknown; quantity?: unknown; price?: unknown }[]) {
     const id = texto(l?.id, 64);
     const q = Math.floor(Number(l?.quantity));
     if (!ID_VALIDO.test(id) || !(q >= 1)) continue;
-    pedidas.set(id, Math.min(999, (pedidas.get(id) ?? 0) + q));
+    const rawPrice = l?.price;
+    const parsedPrice = rawPrice !== undefined && rawPrice !== null && rawPrice !== '' ? Number(rawPrice) : NaN;
+    const customPrice = Number.isFinite(parsedPrice) && parsedPrice >= 0 && parsedPrice <= 1_000_000
+      ? Math.round(parsedPrice * 100) / 100
+      : undefined;
+    const prev = pedidas.get(id);
+    pedidas.set(id, {
+      quantity: Math.min(999, (prev?.quantity ?? 0) + q),
+      customPrice: customPrice ?? prev?.customPrice,
+    });
   }
   if (pedidas.size === 0) return error('El carrito está vacío', 400);
 
@@ -60,7 +69,7 @@ export async function POST(request: Request) {
 
   const conInventario = moduloActivo(tienda.modulos, 'inventario');
   const lineas: { id: string; name: string; price: number; quantity: number }[] = [];
-  for (const [id, quantity] of pedidas) {
+  for (const [id, { quantity, customPrice }] of pedidas) {
     const p = porId.get(id);
     if (!p) return error('Un producto del carrito ya no existe. Vuelve a cargar la caja.', 409);
     const nombre = String(p.name);
@@ -68,7 +77,8 @@ export async function POST(request: Request) {
     if (conInventario && !stockIlimitado(p as { stock?: number | null; status?: string | null }) && Number(p.stock) < quantity) {
       return error(`Solo quedan ${Number(p.stock)} de «${nombre}».`, 409, { producto: nombre, quedan: Number(p.stock) });
     }
-    lineas.push({ id, name: nombre, price: Number(p.price) || 0, quantity });
+    const unitPrice = customPrice !== undefined ? customPrice : (Number(p.price) || 0);
+    lineas.push({ id, name: nombre, price: unitPrice, quantity });
   }
   const total = Math.round(lineas.reduce((s, l) => s + l.price * l.quantity, 0) * 100) / 100;
 

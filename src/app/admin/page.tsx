@@ -247,6 +247,8 @@ function AdminDashboard({ user }: { user: User }) {
 
   // POS (Caja Rápida) States
   const [posCart, setPosCart] = useState<{ product: Product; quantity: number }[]>([]);
+  const [editingPosPriceId, setEditingPosPriceId] = useState<string | null>(null);
+  const [editingPosPriceValue, setEditingPosPriceValue] = useState('');
   const [posPaymentMethod, setPosPaymentMethod] = useState<'Efectivo' | 'Yape/Plin' | 'Tarjeta'>('Efectivo');
   const [posSeller, setPosSeller] = useState('Administrador');
   const [customSeller, setCustomSeller] = useState('');
@@ -1164,6 +1166,55 @@ function AdminDashboard({ user }: { user: User }) {
     });
   };
 
+  const updatePosItemPrice = (productId: string, raw: string) => {
+    const parsed = Number(raw);
+    if (raw.trim() !== '' && Number.isFinite(parsed) && parsed >= 0 && parsed <= 1_000_000) {
+      const rounded = Math.round(parsed * 100) / 100;
+      setPosCart(prev => prev.map(item => item.product.id === productId ? { ...item, product: { ...item.product, price: rounded } } : item));
+    }
+    setEditingPosPriceId(null);
+  };
+
+  const renderPosItemPrice = (item: { product: Product; quantity: number }, textSizeClass: string) => {
+    if (editingPosPriceId === item.product.id) {
+      return (
+        <div className="flex items-center gap-1 mt-0.5">
+          <span className={`${textSizeClass} text-gray-500`}>S/</span>
+          <input
+            type="number"
+            step="0.01"
+            min="0"
+            autoFocus
+            value={editingPosPriceValue}
+            onChange={(e) => setEditingPosPriceValue(e.target.value)}
+            onBlur={() => updatePosItemPrice(item.product.id, editingPosPriceValue)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') updatePosItemPrice(item.product.id, editingPosPriceValue);
+              if (e.key === 'Escape') setEditingPosPriceId(null);
+            }}
+            className="w-16 px-1 py-0.5 text-[11px] font-bold text-[#191c1d] bg-white border border-[var(--tienda-color)] rounded outline-none"
+          />
+          <span className={`${textSizeClass} text-gray-500`}>x {item.quantity}</span>
+        </div>
+      );
+    }
+    return (
+      <button
+        type="button"
+        title="Clic para cambiar precio en esta venta"
+        onClick={() => {
+          setEditingPosPriceId(item.product.id);
+          setEditingPosPriceValue(item.product.price.toFixed(2));
+        }}
+        className={`${textSizeClass} text-gray-500 hover:text-[var(--tienda-color)] inline-flex items-center gap-1 cursor-pointer group/price`}
+      >
+        <span className="underline decoration-dotted underline-offset-2">S/ {item.product.price.toFixed(2)}</span>
+        <span className="material-symbols-outlined text-[11px] opacity-60 group-hover/price:opacity-100">edit</span>
+        <span>x {item.quantity}</span>
+      </button>
+    );
+  };
+
   const handlePosCheckout = async () => {
     if (posCart.length === 0 || !focusedStore || !posDisponible) return;
     setIsPosSaving(true);
@@ -1177,7 +1228,7 @@ function AdminDashboard({ user }: { user: User }) {
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${session?.access_token ?? ''}` },
         body: JSON.stringify({
           store: focusedStore,
-          items: posCart.map(item => ({ id: item.product.id, quantity: item.quantity })),
+          items: posCart.map(item => ({ id: item.product.id, quantity: item.quantity, price: item.product.price })),
           cliente: posCustomerName.trim(),
           telefono: posCustomerPhone.trim(),
           metodo: posPaymentMethod,
@@ -4679,7 +4730,7 @@ function AdminDashboard({ user }: { user: User }) {
                     <div key={item.product.id} className="flex items-center justify-between gap-2 pb-1.5 border-b border-gray-100 last:border-0 last:pb-0">
                       <div className="flex-1 min-w-0">
                         <h4 className="font-semibold text-xs text-[#191c1d] truncate">{item.product.name}</h4>
-                        <p className="text-[10px] text-gray-500">S/ {item.product.price.toFixed(2)} x {item.quantity}</p>
+                        {renderPosItemPrice(item, 'text-[10px]')}
                       </div>
                       <div className="flex items-center gap-1.5 shrink-0">
                         <span className="font-bold text-xs text-[#191c1d]">S/ {(item.product.price * item.quantity).toFixed(2)}</span>
@@ -4892,7 +4943,7 @@ function AdminDashboard({ user }: { user: User }) {
                         <div key={item.product.id} className="flex items-center justify-between gap-3 group">
                           <div className="flex-1 min-w-0">
                             <h4 className="font-semibold text-xs text-[#191c1d] truncate">{item.product.name}</h4>
-                            <p className="text-[11px] text-gray-500 mt-0.5">S/ {item.product.price.toFixed(2)} x {item.quantity}</p>
+                            {renderPosItemPrice(item, 'text-[11px] mt-0.5')}
                           </div>
                           <div className="flex items-center gap-2 shrink-0">
                             <span className="font-bold text-xs text-[#191c1d]">S/ {(item.product.price * item.quantity).toFixed(2)}</span>
