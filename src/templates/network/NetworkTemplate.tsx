@@ -8,6 +8,8 @@ import { supabase } from '@/lib/supabase';
 import IconoWhatsApp from '@/templates/shared/IconoWhatsApp';
 import CustomerAccountButton from '@/components/CustomerAccountButton';
 import { registrarPedido, generarCodigoPedido, guardarMiPedido } from '@/lib/pedidos';
+import { pedirDatosCliente } from '@/components/pedirDatosCliente';
+import { leerCliente } from '@/lib/cliente';
 import { stockIlimitado } from '@/lib/stock';
 import { esReservable } from '@/lib/reserva';
 
@@ -52,7 +54,14 @@ export default function NetworkTemplate({ store, initialProductId }: Props) {
   const [modalCarritoAbierto, setModalCarritoAbierto] = useState(false);
   const [toastMensaje, setToastMensaje] = useState<string | null>(null);
   const [nombreCliente, setNombreCliente] = useState('');
+  const [telefonoCliente, setTelefonoCliente] = useState('');
   const [direccionCliente, setDireccionCliente] = useState('');
+
+  useEffect(() => {
+    const previo = leerCliente();
+    if (previo?.nombre) setNombreCliente((n) => n || previo.nombre);
+    if (previo?.telefono) setTelefonoCliente((t) => t || previo.telefono);
+  }, []);
 
   // Datos dinámicos del revendedor
   const [nombreContacto, setNombreContacto] = useState<string>(
@@ -266,9 +275,45 @@ export default function NetworkTemplate({ store, initialProductId }: Props) {
     }
   };
 
+  const obtenerDatosCliente = async (
+    titulo: string,
+    usarDatosFormulario: boolean
+  ): Promise<{ nombre: string; telefono: string; entrega: 'delivery' | 'recojo'; direccion: string } | null> => {
+    if (usarDatosFormulario && nombreCliente.trim() && telefonoCliente.trim()) {
+      return {
+        nombre: nombreCliente.trim(),
+        telefono: telefonoCliente.trim(),
+        entrega: entregaModal,
+        direccion: direccionCliente.trim(),
+      };
+    }
+
+    const datos = await pedirDatosCliente({
+      color: '#059669',
+      pedirEntrega: true,
+      titulo,
+    });
+    if (!datos) return null;
+
+    setNombreCliente(datos.nombre);
+    setTelefonoCliente(datos.telefono);
+    if (datos.entrega) setEntregaModal(datos.entrega);
+    if (datos.direccion !== undefined) setDireccionCliente(datos.direccion);
+
+    return {
+      nombre: datos.nombre,
+      telefono: datos.telefono,
+      entrega: datos.entrega || 'delivery',
+      direccion: datos.direccion || '',
+    };
+  };
+
   // Enviar pedido completo del carrito por WhatsApp y registrar en el sistema
-  const enviarPedidoCarritoWhatsApp = () => {
+  const enviarPedidoCarritoWhatsApp = async () => {
     if (itemsCarrito.length === 0) return;
+
+    const datos = await obtenerDatosCliente('Antes de enviar tu pedido', true);
+    if (!datos) return;
 
     const codigo = generarCodigoPedido();
     registrarPedido(
@@ -279,10 +324,10 @@ export default function NetworkTemplate({ store, initialProductId }: Props) {
           quantity: it.qty,
         })),
         cliente: {
-          nombre: nombreCliente.trim() || undefined,
-          telefono: '',
-          direccion: direccionCliente.trim() || undefined,
-          entrega: 'delivery',
+          nombre: datos.nombre,
+          telefono: datos.telefono,
+          direccion: datos.entrega === 'delivery' ? datos.direccion || undefined : undefined,
+          entrega: datos.entrega,
         },
       },
       codigo
@@ -295,11 +340,11 @@ export default function NetworkTemplate({ store, initialProductId }: Props) {
     });
     texto += `\n💰 *TOTAL A PAGAR:* S/ ${totalPrecio.toFixed(2)}`;
     texto += `\n📍 *Ciudad de entrega:* ${ciudad}`;
-    if (nombreCliente.trim()) {
-      texto += `\n👤 *Cliente:* ${nombreCliente.trim()}`;
-    }
-    if (direccionCliente.trim()) {
-      texto += `\n🏠 *Dirección:* ${direccionCliente.trim()}`;
+    texto += `\n👤 *Cliente:* ${datos.nombre}`;
+    texto += `\n📱 *Celular:* ${datos.telefono}`;
+    texto += `\n🚚 *Entrega:* ${datos.entrega === 'delivery' ? 'Delivery' : 'Recojo en tienda'}`;
+    if (datos.entrega === 'delivery' && datos.direccion) {
+      texto += `\n🏠 *Dirección:* ${datos.direccion}`;
     }
     texto += `\n\n_Pedido registrado en Boga Network (Ref: #${codigo.toUpperCase()})_`;
 
@@ -342,12 +387,19 @@ export default function NetworkTemplate({ store, initialProductId }: Props) {
   }, [productos, productosFiltradosIds]);
 
   // Enviar mensaje directo de producto por WhatsApp y registrar pedido
-  const pedirPorWhatsApp = (
+  const pedirPorWhatsApp = async (
     prod: ProductoRed,
     e?: React.MouseEvent,
     opts?: { cantidad?: number; incluirDatosModal?: boolean }
   ) => {
     if (e) e.stopPropagation();
+
+    const datos = await obtenerDatosCliente(
+      prod.reservable ? 'Antes de enviar tu reserva' : 'Antes de enviar tu pedido',
+      Boolean(opts?.incluirDatosModal)
+    );
+    if (!datos) return;
+
     const qty = opts?.cantidad && opts.cantidad > 0 ? opts.cantidad : 1;
     const precioUnit = Number(calcularPrecio(prod.price, prod.id));
     const total = (precioUnit * qty).toFixed(2);
@@ -358,12 +410,10 @@ export default function NetworkTemplate({ store, initialProductId }: Props) {
       {
         items: [{ id: String(prod.id), quantity: qty }],
         cliente: {
-          nombre: opts?.incluirDatosModal ? nombreCliente.trim() || undefined : undefined,
-          direccion:
-            opts?.incluirDatosModal && entregaModal === 'delivery'
-              ? direccionCliente.trim() || undefined
-              : undefined,
-          entrega: opts?.incluirDatosModal ? entregaModal : 'delivery',
+          nombre: datos.nombre,
+          telefono: datos.telefono,
+          direccion: datos.entrega === 'delivery' ? datos.direccion || undefined : undefined,
+          entrega: datos.entrega,
         },
       },
       codigo
@@ -374,12 +424,11 @@ export default function NetworkTemplate({ store, initialProductId }: Props) {
       ? `¡Hola ${store.name}! Quiero *reservar (a pedido)*: *${qty}x ${prod.name}* (Total ref.: S/ ${total}).\n📦 *Reserva N°:* ${codigo.toUpperCase()}`
       : `¡Hola ${store.name}! Quiero pedir: *${qty}x ${prod.name}* (Total: S/ ${total}).\n📦 *Pedido N°:* ${codigo.toUpperCase()}`;
 
-    if (opts?.incluirDatosModal) {
-      if (nombreCliente.trim()) texto += `\n👤 *Cliente:* ${nombreCliente.trim()}`;
-      texto += `\n🚚 *Entrega:* ${entregaModal === 'delivery' ? 'Delivery' : 'Recojo en tienda'}`;
-      if (entregaModal === 'delivery' && direccionCliente.trim()) {
-        texto += `\n📍 *Dirección:* ${direccionCliente.trim()}`;
-      }
+    texto += `\n👤 *Cliente:* ${datos.nombre}`;
+    texto += `\n📱 *Celular:* ${datos.telefono}`;
+    texto += `\n🚚 *Entrega:* ${datos.entrega === 'delivery' ? 'Delivery' : 'Recojo en tienda'}`;
+    if (datos.entrega === 'delivery' && datos.direccion) {
+      texto += `\n📍 *Dirección:* ${datos.direccion}`;
     }
 
     texto += `\n\n¿Tienen disponibilidad para entrega en ${ciudadLabel}?`;
@@ -469,11 +518,10 @@ export default function NetworkTemplate({ store, initialProductId }: Props) {
             <button
               type="button"
               onClick={() => setCategoriaSeleccionada('todas')}
-              className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition cursor-pointer ${
-                categoriaSeleccionada === 'todas'
-                  ? 'bg-emerald-600 text-white shadow-xs'
-                  : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
-              }`}
+              className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition cursor-pointer ${categoriaSeleccionada === 'todas'
+                ? 'bg-emerald-600 text-white shadow-xs'
+                : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                }`}
             >
               Todos ({productos.filter((p) => productosFiltradosIds.size === 0 || productosFiltradosIds.has(p.id)).length})
             </button>
@@ -483,11 +531,10 @@ export default function NetworkTemplate({ store, initialProductId }: Props) {
                 key={cat.nombre}
                 type="button"
                 onClick={() => setCategoriaSeleccionada(cat.nombre)}
-                className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition cursor-pointer ${
-                  categoriaSeleccionada === cat.nombre
-                    ? 'bg-emerald-600 text-white shadow-xs'
-                    : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
-                }`}
+                className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition cursor-pointer ${categoriaSeleccionada === cat.nombre
+                  ? 'bg-emerald-600 text-white shadow-xs'
+                  : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                  }`}
               >
                 {cat.nombre} ({cat.count})
               </button>
@@ -555,9 +602,8 @@ export default function NetworkTemplate({ store, initialProductId }: Props) {
                 <div
                   key={prod.id}
                   onClick={() => abrirProductoModal(prod)}
-                  className={`bg-white rounded-2xl border p-2.5 sm:p-3.5 flex flex-col justify-between gap-2.5 transition-all hover:shadow-md group select-none cursor-pointer active:scale-[0.99] ${
-                    prod.agotado ? 'opacity-70 border-slate-200' : 'border-slate-200/90 hover:border-emerald-400'
-                  }`}
+                  className={`bg-white rounded-2xl border p-2.5 sm:p-3.5 flex flex-col justify-between gap-2.5 transition-all hover:shadow-md group select-none cursor-pointer active:scale-[0.99] ${prod.agotado ? 'opacity-70 border-slate-200' : 'border-slate-200/90 hover:border-emerald-400'
+                    }`}
                 >
                   <div>
                     {/* Imagen del Producto */}
@@ -644,11 +690,10 @@ export default function NetworkTemplate({ store, initialProductId }: Props) {
                           <button
                             type="button"
                             onClick={(e) => agregarAlCarrito(prod, e)}
-                            className={`w-9 h-9 shrink-0 rounded-xl font-bold flex items-center justify-center shadow-xs transition active:scale-95 cursor-pointer relative ${
-                              enCarrito
-                                ? 'bg-emerald-600 text-white ring-2 ring-emerald-200'
-                                : 'bg-slate-900 hover:bg-slate-800 text-white'
-                            }`}
+                            className={`w-9 h-9 shrink-0 rounded-xl font-bold flex items-center justify-center shadow-xs transition active:scale-95 cursor-pointer relative ${enCarrito
+                              ? 'bg-emerald-600 text-white ring-2 ring-emerald-200'
+                              : 'bg-slate-900 hover:bg-slate-800 text-white'
+                              }`}
                             title="Agregar al carrito (+)"
                           >
                             <span className="material-symbols-outlined text-[18px]">add_shopping_cart</span>
@@ -801,22 +846,20 @@ export default function NetworkTemplate({ store, initialProductId }: Props) {
                     <button
                       type="button"
                       onClick={() => setEntregaModal('delivery')}
-                      className={`py-1.5 rounded-xl text-xs font-bold border cursor-pointer transition ${
-                        entregaModal === 'delivery'
-                          ? 'bg-emerald-600 text-white border-emerald-600'
-                          : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-100'
-                      }`}
+                      className={`py-1.5 rounded-xl text-xs font-bold border cursor-pointer transition ${entregaModal === 'delivery'
+                        ? 'bg-emerald-600 text-white border-emerald-600'
+                        : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-100'
+                        }`}
                     >
                       Delivery
                     </button>
                     <button
                       type="button"
                       onClick={() => setEntregaModal('recojo')}
-                      className={`py-1.5 rounded-xl text-xs font-bold border cursor-pointer transition ${
-                        entregaModal === 'recojo'
-                          ? 'bg-emerald-600 text-white border-emerald-600'
-                          : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-100'
-                      }`}
+                      className={`py-1.5 rounded-xl text-xs font-bold border cursor-pointer transition ${entregaModal === 'recojo'
+                        ? 'bg-emerald-600 text-white border-emerald-600'
+                        : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-100'
+                        }`}
                     >
                       Recojo en tienda
                     </button>
