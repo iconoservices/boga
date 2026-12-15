@@ -231,191 +231,129 @@ function RevendedorPanelContent() {
     const targetEmail = viendoComo ? comoEmail : (user?.email || '');
     const targetWspClean = viendoComo && !comoEmail ? comoWsp.replace(/\D/g, '').slice(-9) : '';
 
-    if (targetEmail || targetWspClean) {
-      let query = supabase
-        .from('store_requests')
-        .select('id, business_name, contact_name, whatsapp, city, description, category, status, created_at')
-        .eq('interest', 'revendedor')
-        .order('created_at', { ascending: false });
-
-      if (targetEmail) {
-        query = query.ilike('email', targetEmail);
-      } else {
-        query = query.ilike('whatsapp', `%${targetWspClean}%`);
-      }
-
-      query.then(async ({ data, error }) => {
-        const rows = !error && data ? data : [];
-        const regPerfil = rows.find((d: any) => d.category === 'perfil' || d.business_name?.startsWith('[Perfil]')) || rows[0];
-        const wspParaBuscar = (regPerfil?.whatsapp || targetWspClean || '').replace(/\D/g, '').slice(-9);
-
-        // Filtrar SOLO las tiendas de reventa reales creadas explícitamente desde la pestaña de tiendas
-        // (Excluyendo perfiles y tiendas generadas automáticamente en el registro de cuenta)
-        const tiendasReales: any[] = rows.filter((d: any) => {
-          if (d.category === 'perfil') return false;
-          if (d.description === 'Perfil de usuario activado en Boga Network') return false;
-          if (d.description === 'Cuenta de dropshipping / revendedor activada desde Boga Network') return false;
-          if (d.business_name?.startsWith('[Perfil]')) return false;
-          return !!d.business_name;
-        });
-
-        // Complementar con tiendas ya creadas en la tabla `stores` (por user_id o WhatsApp del perfil)
+    if (user || targetEmail || targetWspClean) {
+      (async () => {
         try {
-          let storesExtra: any[] = [];
-          if (!viendoComo && user?.id) {
-            const { data: stByUser } = await supabase
-              .from('stores')
-              .select('id, name, slug, status, whatsapp, tagline, zona, created_at, es_revendedor, plan, template')
-              .eq('user_id', user.id)
-              .or('es_revendedor.eq.true,plan.eq.revendedor,template.eq.network');
-            if (stByUser) storesExtra = [...storesExtra, ...stByUser];
-          }
-          if (wspParaBuscar.length >= 9) {
-            const { data: stByWsp } = await supabase
-              .from('stores')
-              .select('id, name, slug, status, whatsapp, tagline, zona, created_at, es_revendedor, plan, template')
-              .ilike('whatsapp', `%${wspParaBuscar}%`)
-              .or('es_revendedor.eq.true,plan.eq.revendedor,template.eq.network');
-            if (stByWsp) storesExtra = [...storesExtra, ...stByWsp];
-          }
+          const { data: sess } = await supabase.auth.getSession();
+          const token = sess?.session?.access_token || '';
+          const params = new URLSearchParams();
+          if (viendoComo && comoEmail) params.set('como', comoEmail);
+          if (viendoComo && comoWsp) params.set('como_wsp', comoWsp);
 
-          const normSlug = (val: string) =>
-            (val || '')
-              .toLowerCase()
-              .normalize('NFD')
-              .replace(/[\u0300-\u036f]/g, '')
-              .replace(/[^a-z0-9]+/g, '-')
-              .replace(/(^-|-$)/g, '')
-              .replace(/-bm$/, '');
-
-          storesExtra.forEach((st) => {
-            if (!st?.name || st.name.startsWith('[Perfil]')) return;
-            const stSlugBase = normSlug(st.slug || st.name);
-            const yaEnLista = tiendasReales.some(
-              (t: any) => normSlug(t.slug || t.business_name) === stSlugBase
-            );
-            if (!yaEnLista) {
-              tiendasReales.push({
-                id: st.id,
-                business_name: st.name,
-                slug: st.slug,
-                contact_name: regPerfil?.contact_name || st.name.replace(/\s+bm$/i, ''),
-                whatsapp: st.whatsapp || regPerfil?.whatsapp || '',
-                city: st.zona || regPerfil?.city || 'pucallpa',
-                description: st.tagline || '',
-                tagline: st.tagline || '',
-                category: 'tienda_revendedor',
-                status: st.status === 'active' ? 'approved' : 'desactivada',
-                created_at: st.created_at,
-              });
-            }
+          const res = await fetch(`/api/network/panel${params.toString() ? `?${params.toString()}` : ''}`, {
+            headers: token ? { Authorization: `Bearer ${token}` } : {},
           });
-        } catch (e) {
-          console.warn('Aviso al sincronizar tiendas desde stores:', e);
-        }
+          const payload = res.ok ? await res.json() : null;
+          const rows: any[] = payload?.ok && Array.isArray(payload.rows) ? payload.rows : [];
+          const regPerfil: any = payload?.regPerfil || null;
+          const tiendasReales: any[] = payload?.ok && Array.isArray(payload.tiendasReales) ? payload.tiendasReales : [];
 
-        if (rows.length > 0 || tiendasReales.length > 0) {
-          // El usuario ya activó su cuenta en Boga Network
-          setCuentaActiva(true);
+          if (rows.length > 0 || tiendasReales.length > 0) {
+            // El usuario ya activó su cuenta en Boga Network
+            setCuentaActiva(true);
 
-          // Obtener datos personales del perfil
-          setNombre(regPerfil?.contact_name || (!viendoComo ? user?.user_metadata?.full_name : '') || '');
-          setWhatsapp(regPerfil?.whatsapp || tiendasReales[0]?.whatsapp || '');
-          if (regPerfil?.city) setCiudad(regPerfil.city);
+            // Obtener datos personales del perfil
+            setNombre(regPerfil?.contact_name || (!viendoComo ? user?.user_metadata?.full_name : '') || '');
+            setWhatsapp(regPerfil?.whatsapp || tiendasReales[0]?.whatsapp || '');
+            if (regPerfil?.city) setCiudad(regPerfil.city);
 
-          setTiendasUsuario(tiendasReales);
+            setTiendasUsuario(tiendasReales);
 
-          if (tiendasReales.length > 0) {
-            const req = tiendasReales[0];
-            setNombreTienda(req.business_name);
-            if (req.status === 'approved') setEstadoTienda('activa');
-            else setEstadoTienda('desactivada');
-            setTieneTienda(true);
+            if (tiendasReales.length > 0) {
+              const req = tiendasReales[0];
+              setNombreTienda(req.business_name);
+              if (req.status === 'approved') setEstadoTienda('activa');
+              else setEstadoTienda('desactivada');
+              setTieneTienda(true);
 
-            // Cargar preferencias locales (márgenes y productos elegidos) solo si no es vista superadmin
-            if (!viendoComo) {
-              try {
-                const legacyKey = user ? `boga_revendedor_draft_${user.id}` : null;
-                const raw = typeof window !== 'undefined'
-                  ? ((legacyKey && localStorage.getItem(legacyKey)) || localStorage.getItem('boga_revendedor_draft'))
-                  : null;
-                if (raw) {
-                  const p = JSON.parse(raw);
-                  if (p.margenPorcentaje !== undefined) setMargenPorcentaje(p.margenPorcentaje);
-                  if (p.tiendaSeleccionada) setTiendaSeleccionada(p.tiendaSeleccionada);
-                  if (p.productosSeleccionados && Array.isArray(p.productosSeleccionados)) {
-                    setProductosSeleccionados(new Set(p.productosSeleccionados));
+              // Cargar preferencias locales (márgenes y productos elegidos) solo si no es vista superadmin
+              if (!viendoComo) {
+                try {
+                  const legacyKey = user ? `boga_revendedor_draft_${user.id}` : null;
+                  const raw = typeof window !== 'undefined'
+                    ? ((legacyKey && localStorage.getItem(legacyKey)) || localStorage.getItem('boga_revendedor_draft'))
+                    : null;
+                  if (raw) {
+                    const p = JSON.parse(raw);
+                    if (p.margenPorcentaje !== undefined) setMargenPorcentaje(p.margenPorcentaje);
+                    if (p.tiendaSeleccionada) setTiendaSeleccionada(p.tiendaSeleccionada);
+                    if (p.productosSeleccionados && Array.isArray(p.productosSeleccionados)) {
+                      setProductosSeleccionados(new Set(p.productosSeleccionados));
+                    }
+                    if (p.preciosPersonalizados && typeof p.preciosPersonalizados === 'object') {
+                      setPreciosPersonalizados(p.preciosPersonalizados);
+                    }
                   }
-                  if (p.preciosPersonalizados && typeof p.preciosPersonalizados === 'object') {
-                    setPreciosPersonalizados(p.preciosPersonalizados);
-                  }
+                } catch (e) {
+                  console.warn('Error leyendo preferencias locales:', e);
                 }
-              } catch (e) {
-                console.warn('Error leyendo preferencias locales:', e);
               }
-            }
 
-            // Sincronizar también con la configuración guardada en el servidor
-            const sSlug = (req.business_name || '')
-              .toLowerCase()
-              .normalize('NFD')
-              .replace(/[\u0300-\u036f]/g, '')
-              .replace(/[^a-z0-9]+/g, '-')
-              .replace(/(^-|-$)/g, '');
+              // Sincronizar también con la configuración guardada en el servidor
+              const sSlug = (req.slug || req.business_name || '')
+                .toLowerCase()
+                .normalize('NFD')
+                .replace(/[\u0300-\u036f]/g, '')
+                .replace(/[^a-z0-9]+/g, '-')
+                .replace(/(^-|-$)/g, '');
 
-            fetch(`/api/network/tienda?slug=${sSlug}`)
-              .then((r) => r.json())
-              .then((res) => {
-                if (res.ok && res.tienda) {
-                  if (typeof res.tienda.margenPorcentaje === 'number') {
-                    setMargenPorcentaje(res.tienda.margenPorcentaje);
+              fetch(`/api/network/tienda?slug=${sSlug}`)
+                .then((r) => r.json())
+                .then((resTienda) => {
+                  if (resTienda.ok && resTienda.tienda) {
+                    if (typeof resTienda.tienda.margenPorcentaje === 'number') {
+                      setMargenPorcentaje(resTienda.tienda.margenPorcentaje);
+                    }
+                    if (resTienda.tienda.tiendaProveedora) {
+                      setTiendaSeleccionada(resTienda.tienda.tiendaProveedora);
+                    }
+                    if (Array.isArray(resTienda.tienda.productosSeleccionados) && resTienda.tienda.productosSeleccionados.length > 0) {
+                      setProductosSeleccionados(new Set(resTienda.tienda.productosSeleccionados));
+                    }
+                    if (resTienda.tienda.preciosPersonalizados && typeof resTienda.tienda.preciosPersonalizados === 'object') {
+                      setPreciosPersonalizados(resTienda.tienda.preciosPersonalizados);
+                    }
                   }
-                  if (res.tienda.tiendaProveedora) {
-                    setTiendaSeleccionada(res.tienda.tiendaProveedora);
-                  }
-                  if (Array.isArray(res.tienda.productosSeleccionados) && res.tienda.productosSeleccionados.length > 0) {
-                    setProductosSeleccionados(new Set(res.tienda.productosSeleccionados));
-                  }
-                  if (res.tienda.preciosPersonalizados && typeof res.tienda.preciosPersonalizados === 'object') {
-                    setPreciosPersonalizados(res.tienda.preciosPersonalizados);
-                  }
-                }
-              })
-              .catch(() => { });
-          } else {
-            // El usuario tiene perfil activo pero NO tiene tiendas creadas
-            setTieneTienda(false);
-            setNombreTienda('');
-          }
-        } else if (!viendoComo) {
-          // No existe en Supabase: revisar si tiene perfil guardado localmente
-          try {
-            const perfilRaw = typeof window !== 'undefined'
-              ? ((userDraftKey && localStorage.getItem(userDraftKey)) || localStorage.getItem('boga_network_perfil'))
-              : null;
-            if (perfilRaw) {
-              const p = JSON.parse(perfilRaw);
-              if (p.nombre) setNombre(p.nombre);
-              if (p.whatsapp) setWhatsapp(p.whatsapp);
-              if (p.ciudad) setCiudad(p.ciudad);
-              setCuentaActiva(true);
+                })
+                .catch(() => { });
             } else {
+              // El usuario tiene perfil activo pero NO tiene tiendas creadas
+              setTieneTienda(false);
+              setNombreTienda('');
+            }
+          } else if (!viendoComo) {
+            // No existe en Supabase: revisar si tiene perfil guardado localmente
+            try {
+              const perfilRaw = typeof window !== 'undefined'
+                ? ((userDraftKey && localStorage.getItem(userDraftKey)) || localStorage.getItem('boga_network_perfil'))
+                : null;
+              if (perfilRaw) {
+                const p = JSON.parse(perfilRaw);
+                if (p.nombre) setNombre(p.nombre);
+                if (p.whatsapp) setWhatsapp(p.whatsapp);
+                if (p.ciudad) setCiudad(p.ciudad);
+                setCuentaActiva(true);
+              } else {
+                setCuentaActiva(false);
+              }
+            } catch {
               setCuentaActiva(false);
             }
-          } catch {
+            setTieneTienda(false);
+            setNombreTienda('');
+            setTiendasUsuario([]);
+          } else {
             setCuentaActiva(false);
+            setTieneTienda(false);
+            setNombreTienda('');
+            setTiendasUsuario([]);
           }
-          setTieneTienda(false);
-          setNombreTienda('');
-          setTiendasUsuario([]);
-        } else {
-          setCuentaActiva(false);
-          setTieneTienda(false);
-          setNombreTienda('');
-          setTiendasUsuario([]);
+        } catch (err) {
+          console.warn('Error cargando datos de Boga Network:', err);
+        } finally {
+          setCargandoDatos(false);
         }
-        setCargandoDatos(false);
-      });
+      })();
     } else {
       // Usuario anónimo / sin sesión: revisar perfil local
       try {
@@ -444,9 +382,14 @@ function RevendedorPanelContent() {
     if (!tieneTienda || !nombreTienda) return;
     setGuardandoEnNube(true);
     try {
+      const { data: sess } = await supabase.auth.getSession();
+      const token = sess?.session?.access_token || '';
       await fetch('/api/network/tienda', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          ...(!viendoComo && token ? { Authorization: `Bearer ${token}` } : {}),
+        },
         body: JSON.stringify({
           slug: slugTienda,
           nombreTienda,
@@ -629,9 +572,14 @@ function RevendedorPanelContent() {
     try {
       const nuevo = whatsappEditando.trim();
       setWhatsapp(nuevo);
+      const { data: sess } = await supabase.auth.getSession();
+      const token = sess?.session?.access_token || '';
       await fetch('/api/network/tienda', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          ...(!viendoComo && token ? { Authorization: `Bearer ${token}` } : {}),
+        },
         body: JSON.stringify({
           slug: slugTienda,
           nombreTienda,
@@ -1010,10 +958,25 @@ function RevendedorPanelContent() {
     }
 
     try {
-      if (tiendaAEliminar.id) {
-        await supabase.from('store_requests').delete().eq('id', tiendaAEliminar.id);
-      } else if (emailEfectivo && tNombre) {
-        await supabase.from('store_requests').delete().eq('email', emailEfectivo).eq('business_name', tNombre);
+      const { data: sess } = await supabase.auth.getSession();
+      const token = sess?.session?.access_token || '';
+      const res = await fetch('/api/network/panel', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+        body: JSON.stringify({
+          accion: 'eliminar_tienda',
+          id: tiendaAEliminar.id,
+          business_name: tNombre,
+          como: viendoComo ? comoEmail : undefined,
+          como_wsp: viendoComo ? comoWsp : undefined,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.ok) {
+        throw new Error(data.error || 'No se pudo eliminar la tienda');
       }
 
       if (!viendoComo) {
@@ -1193,9 +1156,14 @@ function RevendedorPanelContent() {
       .replace(/(^-|-$)/g, '');
 
     try {
+      const { data: sess } = await supabase.auth.getSession();
+      const token = sess?.session?.access_token || '';
       await fetch('/api/network/tienda', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          ...(!viendoComo && token ? { Authorization: `Bearer ${token}` } : {}),
+        },
         body: JSON.stringify({
           slug: targetSlug,
           nombreTienda: targetNombre,
@@ -1234,51 +1202,61 @@ function RevendedorPanelContent() {
       return;
     }
 
+    if (!user) {
+      setErrorTiendaModal('Debes iniciar sesión para crear tu tienda.');
+      return;
+    }
+
     setGuardandoTienda(true);
     const nombreTiendaSinBm = nuevoNombreTienda.replace(/\s+bm$/i, '').trim();
     const nombreFinal = `${nombreTiendaSinBm} bm`;
 
-    let nuevaFilaId: any = null;
     try {
-      if (emailEfectivo) {
-        const { data: insData } = await supabase.from('store_requests').insert({
-          contact_name: nombre.trim() || (!viendoComo ? user?.user_metadata?.full_name : '') || 'Revendedor',
-          business_name: nombreFinal,
+      const { data: sess } = await supabase.auth.getSession();
+      const token = sess?.session?.access_token || '';
+
+      const res = await fetch('/api/network/panel', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+        body: JSON.stringify({
+          accion: 'crear_tienda',
+          nombreTienda: nombreFinal,
+          nombre: nombre.trim() || (!viendoComo ? user?.user_metadata?.full_name : '') || 'Revendedor',
           whatsapp: whatsapp.trim(),
-          city: ciudad,
-          interest: 'revendedor',
-          email: emailEfectivo,
-          category: 'tienda_revendedor',
-          description: 'Tienda creada desde el Panel de Revendedor',
-        }).select();
-        if (insData && insData.length > 0) {
-          nuevaFilaId = insData[0].id;
-        }
+          ciudad,
+          como: viendoComo ? comoEmail : undefined,
+          como_wsp: viendoComo ? comoWsp : undefined,
+        }),
+      });
+
+      const data = await res.json();
+      if (!res.ok || !data.ok || !data.tienda) {
+        setErrorTiendaModal(data?.error || 'No se pudo guardar la tienda en el servidor.');
+        setGuardandoTienda(false);
+        return;
       }
+
+      const nuevaTiendaObj = {
+        ...data.tienda,
+        status: data.tienda.status === 'approved' ? 'approved' : 'desactivada',
+      };
+
+      setTiendasUsuario((prev) => [nuevaTiendaObj, ...prev.filter((t) => t.business_name !== nombreFinal)]);
+      setNombreTienda(nombreFinal);
+      setTieneTienda(true);
+      setCuentaActiva(true);
+      setModalCrearTienda(false);
+      setNuevoNombreTienda('');
+      setGuardadoExitoso(true);
+      setTimeout(() => setGuardadoExitoso(false), 2500);
     } catch (e: any) {
-      console.warn('Error al guardar en Supabase:', e);
+      setErrorTiendaModal(e?.message || 'Error de conexión al crear la tienda.');
+    } finally {
+      setGuardandoTienda(false);
     }
-
-    const nuevaTiendaObj = {
-      id: nuevaFilaId || `local_${Date.now()}`,
-      business_name: nombreFinal,
-      contact_name: nombre.trim() || (!viendoComo ? user?.user_metadata?.full_name : '') || 'Revendedor',
-      whatsapp: whatsapp.trim(),
-      city: ciudad,
-      status: 'desactivada',
-      category: 'tienda_revendedor',
-      description: 'Tienda creada desde el Panel de Revendedor',
-    };
-
-    setTiendasUsuario((prev) => [nuevaTiendaObj, ...prev.filter(t => t.business_name !== nombreFinal)]);
-    setNombreTienda(nombreFinal);
-    setTieneTienda(true);
-    setCuentaActiva(true);
-    setGuardandoTienda(false);
-    setModalCrearTienda(false);
-    setNuevoNombreTienda('');
-    setGuardadoExitoso(true);
-    setTimeout(() => setGuardadoExitoso(false), 2500);
   };
 
   const handleRegistrarOtra = () => {
@@ -1326,20 +1304,33 @@ function RevendedorPanelContent() {
     setIsActivating(true);
 
     try {
-      // Guardar el registro de perfil de promotor / afiliado Network en Supabase (SIN crear tienda virtual)
-      const { error } = await supabase.from('store_requests').insert({
-        contact_name: nombre.trim(),
-        business_name: `[Perfil] ${nombre.trim()}`,
-        whatsapp: whatsapp.trim(),
-        city: ciudad,
-        interest: 'revendedor',
-        email: emailEfectivo || '',
-        category: 'perfil',
-        description: 'Perfil de usuario activado en Boga Network',
+      const { data: sess } = await supabase.auth.getSession();
+      const token = sess?.session?.access_token || '';
+      const res = await fetch('/api/network/panel', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+        body: JSON.stringify({
+          accion: 'activar_perfil',
+          nombre: nombre.trim(),
+          whatsapp: whatsapp.trim(),
+          ciudad,
+          como: viendoComo ? comoEmail : undefined,
+          como_wsp: viendoComo ? comoWsp : undefined,
+        }),
       });
-      if (error) console.warn('Aviso al guardar perfil en Supabase:', error.message);
+      const data = await res.json();
+      if (!res.ok || !data.ok) {
+        setErrorMsgActivacion(data?.error || 'No se pudo activar tu perfil en el servidor.');
+        setIsActivating(false);
+        return;
+      }
     } catch (err: any) {
-      console.warn('Error no bloqueante al registrar perfil:', err?.message);
+      setErrorMsgActivacion(err?.message || 'Error de conexión al activar el perfil.');
+      setIsActivating(false);
+      return;
     }
 
     if (!viendoComo) {

@@ -95,6 +95,20 @@ export async function POST(request: Request) {
 
   const admin = getAdminClient();
 
+  let callerUserId: string | null = null;
+  const token = (request.headers.get('authorization') || '').replace(/^Bearer\s+/i, '').trim();
+  if (token) {
+    try {
+      const comoUsuario = createClient(
+        process.env.NEXT_PUBLIC_SUPABASE_URL!,
+        process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+        { global: { headers: { Authorization: `Bearer ${token}` } } }
+      );
+      const { data: uData } = await comoUsuario.auth.getUser();
+      if (uData?.user?.id) callerUserId = uData.user.id;
+    } catch {}
+  }
+
   const modulosPayload = {
     margenPorcentaje: typeof margenPorcentaje === 'number' ? margenPorcentaje : 15,
     productosSeleccionados: Array.isArray(productosSeleccionados) ? productosSeleccionados : [],
@@ -116,7 +130,7 @@ export async function POST(request: Request) {
   // Actualizar o insertar en stores (reconociendo con o sin -bm)
   const { data: existing } = await admin
     .from('stores')
-    .select('id, slug')
+    .select('id, slug, user_id')
     .or(`slug.eq.${cleanSlug},slug.eq.${slugSinBm},slug.eq.${slugConBm}`)
     .limit(1)
     .maybeSingle();
@@ -134,6 +148,7 @@ export async function POST(request: Request) {
         es_revendedor: true,
         tienda_proveedora: tiendaSeleccionada || 'delva',
         modulos: modulosPayload,
+        ...(callerUserId && !existing.user_id ? { user_id: callerUserId } : {}),
       })
       .eq('id', existing.id);
   } else {
@@ -150,6 +165,7 @@ export async function POST(request: Request) {
       status: 'active',
       marketplace_category: 'Tienda de Reventa',
       modulos: modulosPayload,
+      ...(callerUserId ? { user_id: callerUserId } : {}),
     });
   }
 

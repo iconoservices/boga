@@ -114,10 +114,23 @@ export async function POST(request: Request) {
     const slugSinBm = baseSlug.replace(/-bm$/, '');
     const nameSinBm = (business_name || '').replace(/\s+bm$/i, '').trim();
 
+    // 2.5 Resolver user_id del propietario por correo (si se proporcionó email)
+    let ownerUserId: string | null = null;
+    if (typeof email === 'string' && email.trim()) {
+      const emailNorm = email.trim().toLowerCase();
+      try {
+        const { data: usersData } = await admin.auth.admin.listUsers({ perPage: 1000 });
+        const match = (usersData?.users || []).find(
+          (u) => (u.email || '').trim().toLowerCase() === emailNorm
+        );
+        if (match?.id) ownerUserId = match.id;
+      } catch {}
+    }
+
     // 3. Revisar si existe en stores
     const { data: existing } = await admin
       .from('stores')
-      .select('id, slug, status')
+      .select('id, slug, status, user_id')
       .or(`name.ilike.${business_name},name.ilike.${nameSinBm},slug.eq.${baseSlug},slug.eq.${slugSinBm},slug.eq.${slugSinBm}-bm`)
       .limit(1);
 
@@ -131,6 +144,7 @@ export async function POST(request: Request) {
           es_revendedor: true,
           tienda_proveedora: 'delva',
           whatsapp: whatsapp || undefined,
+          ...(ownerUserId && !existing[0].user_id ? { user_id: ownerUserId } : {}),
         })
         .eq('id', existing[0].id);
     } else {
@@ -146,6 +160,7 @@ export async function POST(request: Request) {
         tagline: `Catálogo Oficial · Envíos en ${(city || 'Pucallpa').replace(/\b\w/g, (l: string) => l.toUpperCase())}`,
         template: 'network',
         zona: city || 'pucallpa',
+        ...(ownerUserId ? { user_id: ownerUserId } : {}),
       };
       const { error: insErr } = await admin.from('stores').insert(payload);
       if (insErr) {
