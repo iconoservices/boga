@@ -276,6 +276,48 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: true, mensaje: `Registro eliminado con éxito` });
   }
 
+  if (accion === 'eliminar_perfil') {
+    const solicitudIds: string[] = Array.isArray(body.solicitudIds)
+      ? body.solicitudIds.filter((s: unknown): s is string => typeof s === 'string' && s.length > 0)
+      : [];
+    const storeIds: string[] = Array.isArray(body.storeIds)
+      ? body.storeIds.filter((s: unknown): s is string => typeof s === 'string' && s.length > 0)
+      : [];
+    const storeSlugs: string[] = Array.isArray(body.storeSlugs)
+      ? body.storeSlugs.filter((s: unknown): s is string => typeof s === 'string' && s.length > 0)
+      : [];
+
+    if (solicitudIds.length === 0 && storeIds.length === 0) {
+      return NextResponse.json({ error: 'No se encontraron registros para eliminar' }, { status: 400 });
+    }
+
+    if (solicitudIds.length > 0) {
+      const { error: delSolErr } = await admin.from('store_requests').delete().in('id', solicitudIds);
+      if (delSolErr) {
+        return NextResponse.json({ error: delSolErr.message }, { status: 500 });
+      }
+    }
+
+    if (storeIds.length > 0) {
+      const { error: delStoreErr } = await admin.from('stores').delete().in('id', storeIds);
+      if (delStoreErr) {
+        return NextResponse.json({ error: delStoreErr.message }, { status: 500 });
+      }
+    }
+
+    try {
+      if (storeIds.length > 0 || storeSlugs.length > 0) {
+        revalidateTag('stores', { expire: 0 });
+        for (const slug of storeSlugs) {
+          revalidatePath(`/${slug}`);
+          await purgeCloudflare(rutasCatalogo(slug));
+        }
+      }
+    } catch {}
+
+    return NextResponse.json({ ok: true, mensaje: 'Perfil de afiliado eliminado con éxito' });
+  }
+
   return NextResponse.json({ error: 'Acción no reconocida' }, { status: 400 });
 }
 

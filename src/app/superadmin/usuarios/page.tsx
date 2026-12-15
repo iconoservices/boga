@@ -10,6 +10,7 @@ import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/context/AuthContext';
 import { useEsSuperadmin } from '@/lib/superadmin';
 import SuperadminSubheader from '@/components/SuperadminSubheader';
+import SuperadminSidebarNav from '@/components/superadmin/SuperadminSidebarNav';
 import { useUsuariosAdmin } from './useUsuariosAdmin';
 
 export default function UsuariosAdmin() {
@@ -43,9 +44,13 @@ export default function UsuariosAdmin() {
   if (!esSuperadmin) return null;
 
   return (
-    <div className="min-h-screen bg-[#f9f9ff]">
-      <SuperadminSubheader title="Usuarios" icon="group" />
-      <main className="max-w-[1100px] mx-auto px-4 py-8">
+    <div className="min-h-screen bg-[#f9f9ff] flex">
+      <aside className="hidden md:flex flex-col h-screen w-64 bg-[#f2f3fd] border-r border-[#c2c6d6] p-4 gap-2 shrink-0 sticky top-0">
+        <SuperadminSidebarNav />
+      </aside>
+      <div className="flex-1 min-w-0">
+        <SuperadminSubheader title="Usuarios" icon="group" />
+        <main className="max-w-[1100px] mx-auto px-4 py-8">
             <div className="flex flex-col lg:flex-row gap-6 items-start animate-fade-in">
               {/* Left: User Table */}
               <div className="flex-1 w-full min-w-0 space-y-3">
@@ -296,7 +301,8 @@ export default function UsuariosAdmin() {
                 </div>
               </div>
             </div>
-      </main>
+        </main>
+      </div>
     </div>
   );
 }

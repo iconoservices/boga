@@ -59,6 +59,7 @@ function CatalogoAfiliadoContent() {
   const [entrega, setEntrega] = useState<'delivery' | 'recojo'>('delivery');
   const [direccion, setDireccion] = useState('');
   const [pedidoEnviado, setPedidoEnviado] = useState(false);
+  const [errorForm, setErrorForm] = useState('');
 
   useEffect(() => {
     let vivo = true;
@@ -158,9 +159,19 @@ function CatalogoAfiliadoContent() {
     setProductoActivo(p);
     setCantidad(1);
     setPedidoEnviado(false);
+    setErrorForm('');
   };
 
   const hacerPedidoWhatsApp = (prod: ProductoAfiliado) => {
+    if (!nombreCliente.trim()) {
+      setErrorForm('Ingresa tu nombre para registrar el pedido.');
+      return;
+    }
+    if (telefonoCliente.replace(/\D/g, '').length < 6) {
+      setErrorForm('Ingresa tu número de WhatsApp o teléfono para contactarte.');
+      return;
+    }
+    setErrorForm('');
     const tienda = tiendasMap[prod.store];
     const precio = precioVigente(prod);
     const total = (precio * cantidad).toFixed(2);
@@ -204,6 +215,7 @@ function CatalogoAfiliadoContent() {
       `🛒 *Pedido:* ${cantidad}x ${prod.name}`,
       `💰 *Total:* S/ ${total}`,
       nombreCliente.trim() ? `👤 *Nombre:* ${nombreCliente.trim()}` : '',
+      telefonoCliente.trim() ? `📱 *WhatsApp:* ${telefonoCliente.trim()}` : '',
       entrega === 'delivery'
         ? `🚚 *Entrega:* Delivery${direccion.trim() ? ` (${direccion.trim()})` : ''}`
         : `🏪 *Entrega:* Recojo en tienda`,
@@ -464,8 +476,16 @@ function CatalogoAfiliadoContent() {
                 <input
                   type="text"
                   value={nombreCliente}
-                  onChange={(e) => setNombreCliente(e.target.value)}
-                  placeholder="Tu nombre (opcional)"
+                  onChange={(e) => { setNombreCliente(e.target.value); if (errorForm) setErrorForm(''); }}
+                  placeholder="Tu nombre completo *"
+                  className="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs"
+                />
+
+                <input
+                  type="tel"
+                  value={telefonoCliente}
+                  onChange={(e) => { setTelefonoCliente(e.target.value); if (errorForm) setErrorForm(''); }}
+                  placeholder="Tu WhatsApp / teléfono *"
                   className="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs"
                 />
 
@@ -504,6 +524,12 @@ function CatalogoAfiliadoContent() {
                   />
                 )}
               </div>
+
+              {errorForm && (
+                <div className="p-2.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-bold text-center">
+                  {errorForm}
+                </div>
+              )}
 
               {pedidoEnviado && (
                 <div className="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold text-center">

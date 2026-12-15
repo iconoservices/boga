@@ -524,6 +524,61 @@ export default function SuperadminNetworkPage() {
     }
   };
 
+  const handleEliminarPerfil = async (af: PerfilAfiliadoGroup) => {
+    const msgConfirm =
+      af.tiendas.length > 0
+        ? `¿Eliminar definitivamente el perfil de "${af.contact_name}" y sus ${af.tiendas.length} tienda(s) de reventa asociadas? Esta acción no se puede deshacer.`
+        : `¿Eliminar definitivamente el perfil de "${af.contact_name}" de Boga Network?`;
+    if (!confirm(msgConfirm)) return;
+
+    setAccionEnCurso(`perfil_${af.id}`);
+    setMensajeExito('');
+
+    try {
+      const token = await getAuthToken();
+      const solicitudIds = Array.from(
+        new Set(
+          [
+            af.perfilSolicitud?.id,
+            ...af.tiendas.map((t) => t.solicitud?.id),
+            // Si el grupo viene de una solicitud sin perfilSolicitud separado, incluir af.id si no es store.id
+            !af.perfilSolicitud && !af.tiendas.some((t) => t.store?.id === af.id) ? af.id : undefined,
+          ].filter((x): x is string => Boolean(x))
+        )
+      );
+      const storeIds = Array.from(
+        new Set(af.tiendas.map((t) => t.store?.id).filter((x): x is string => Boolean(x)))
+      );
+      const storeSlugs = Array.from(
+        new Set(af.tiendas.map((t) => t.store?.slug || t.slug).filter((x): x is string => Boolean(x)))
+      );
+
+      const res = await fetch('/api/superadmin/network', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          accion: 'eliminar_perfil',
+          solicitudIds,
+          storeIds,
+          storeSlugs,
+        }),
+      });
+
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Error al eliminar perfil');
+
+      setMensajeExito(`Perfil de "${af.contact_name}" eliminado de Boga Network.`);
+      await cargarDatos();
+    } catch (err: any) {
+      alert('Error al eliminar perfil: ' + err.message);
+    } finally {
+      setAccionEnCurso(null);
+    }
+  };
+
   const copiarLinkTienda = (slug: string) => {
     const url = typeof window !== 'undefined' ? `${window.location.origin}/${slug}` : `/${slug}`;
     navigator.clipboard.writeText(url);
@@ -849,6 +904,16 @@ export default function SuperadminNetworkPage() {
                               Pausar Perfil
                             </button>
                           )}
+
+                          <button
+                            type="button"
+                            disabled={accionEnCurso === `perfil_${af.id}`}
+                            onClick={() => handleEliminarPerfil(af)}
+                            className="p-1.5 rounded-xl border border-slate-200 bg-white text-slate-400 hover:text-red-600 hover:bg-red-50 hover:border-red-200 transition cursor-pointer disabled:opacity-50"
+                            title="Eliminar perfil de afiliado"
+                          >
+                            <span className="material-symbols-outlined text-[16px]">delete</span>
+                          </button>
                         </div>
                       </div>
 

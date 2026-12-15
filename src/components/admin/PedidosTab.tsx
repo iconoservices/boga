@@ -227,7 +227,7 @@ export default function PedidosTab({
   const tablero = useMemo(() => {
     const q = busca.trim().toLowerCase();
     return pedidos
-      .filter((p) => !q || p.id.toLowerCase().includes(q) || (p.codigo || '').toLowerCase().includes(q) || (p.customer_name || '').toLowerCase().includes(q) || (p.customer_phone || '').includes(q))
+      .filter((p) => !q || p.id.toLowerCase().includes(q) || (p.codigo || '').toLowerCase().includes(q) || (p.customer_name || '').toLowerCase().includes(q) || (p.customer_phone || '').includes(q) || (p.order_source || '').toLowerCase().includes(q))
       .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
   }, [pedidos, busca]);
 
@@ -236,7 +236,7 @@ export default function PedidosTab({
     return pedidos.filter((p) => {
       const okEstado =
         filtro === 'all' ? true : filtro === 'proceso' ? EN_PROCESO.includes(p.status) : p.status === filtro;
-      const okBusca = !q || p.id.toLowerCase().includes(q) || (p.customer_name || '').toLowerCase().includes(q) || (p.customer_phone || '').includes(q);
+      const okBusca = !q || p.id.toLowerCase().includes(q) || (p.customer_name || '').toLowerCase().includes(q) || (p.customer_phone || '').includes(q) || (p.order_source || '').toLowerCase().includes(q);
       return okEstado && okBusca;
     });
   }, [pedidos, filtro, busca]);
@@ -384,6 +384,11 @@ export default function PedidosTab({
                           <p className="text-sm font-extrabold text-gray-900 leading-tight truncate">{o.customer_name || 'Cliente'}</p>
                           {o.customer_phone && <p className="text-[11px] font-semibold text-gray-500">{o.customer_phone}</p>}
                           {mostrarTienda && <p className="text-[10px] font-bold text-gray-400">{nombreTienda(o.store)}</p>}
+                          {o.order_source && o.order_source !== 'Carta' && (
+                            <span className="inline-flex items-center gap-1 mt-1 px-1.5 py-0.5 rounded-md bg-indigo-50 text-indigo-700 border border-indigo-200 text-[10px] font-extrabold">
+                              {o.order_source}
+                            </span>
+                          )}
                         </div>
                         <ul className="text-xs text-gray-700 font-medium border-y border-gray-100 py-1.5 flex flex-col gap-0.5">
                           {items.slice(0, 4).map((it, i) => <li key={i} className="flex gap-1.5"><span className="font-black text-gray-900">{it.quantity}×</span><span className="truncate">{it.name}</span></li>)}
