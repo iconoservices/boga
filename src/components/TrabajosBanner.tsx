@@ -1,8 +1,42 @@
 'use client';
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import Link from 'next/link';
 import { fetchBanners } from '@/lib/catalogo';
 import { BannerOverlay, type BannerStyle } from '@/components/BannerOverlay';
+
+/**
+ * Mantiene dentro de BogaHub cualquier enlace a bogahub.app o a un subdominio
+ * propio (<tienda>.bogahub.app), igual que src/lib/tiendaUrl.ts. Solo los
+ * dominios externos abren en otra pestaña/navegador.
+ */
+function resolverLinkBanner(raw: string): { href: string; externo: boolean } {
+  const limpio = raw.trim();
+  if (!/^https?:\/\//i.test(limpio)) {
+    return { href: limpio, externo: false };
+  }
+  try {
+    const u = new URL(limpio);
+    const host = u.hostname.toLowerCase();
+    const match = host.match(/^(?:([a-z0-9-]+)\.)?bogahub\.app$/);
+    if (!match) {
+      return { href: limpio, externo: true };
+    }
+    const sub = match[1];
+    const path = u.pathname || '/';
+    const rest = `${u.search}${u.hash}`;
+    if (!sub || sub === 'www') {
+      return { href: `${path}${rest}`, externo: false };
+    }
+    // Si ya trae /<subdominio>/... no lo duplicamos; si no, lo anteponemos para ruta interna.
+    if (path === `/${sub}` || path.startsWith(`/${sub}/`)) {
+      return { href: `${path}${rest}`, externo: false };
+    }
+    return { href: `/${sub}${path === '/' ? '' : path}${rest}`, externo: false };
+  } catch {
+    return { href: limpio, externo: true };
+  }
+}
 
 export type TrabajosBannerItem = {
   id: string;
@@ -220,12 +254,12 @@ export default function TrabajosBanner({
           }
         >
           {banners.map((b) => {
-            const Slide = (b.link ? 'a' : 'div') as any;
-            const slideProps = b.link
-              ? {
-                  href: b.link,
-                  ...(b.link.startsWith('http') ? { target: '_blank', rel: 'noreferrer' } : {}),
-                }
+            const destino = b.link ? resolverLinkBanner(b.link) : null;
+            const Slide = (destino ? (destino.externo ? 'a' : Link) : 'div') as any;
+            const slideProps = destino
+              ? destino.externo
+                ? { href: destino.href, target: '_blank', rel: 'noreferrer' }
+                : { href: destino.href }
               : {};
             return (
               <Slide
