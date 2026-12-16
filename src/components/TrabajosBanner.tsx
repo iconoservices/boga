@@ -195,16 +195,29 @@ export default function TrabajosBanner({
 
   return (
     <div className="sm:col-span-full my-0.5">
-      <div className="relative rounded-2xl overflow-hidden shadow-sm border border-surface-container-highest bg-surface-container-low">
+      <div
+        className="relative w-full max-h-[220px] sm:max-h-[260px] rounded-2xl overflow-hidden shadow-sm border border-surface-container-highest bg-surface-container-low"
+        style={{ aspectRatio: String(ratioActual) }}
+      >
+        {/* Etiqueta fija estilo anuncio */}
+        <span className="pointer-events-none absolute top-2.5 left-2.5 z-20 inline-flex items-center rounded-md bg-black/55 backdrop-blur-sm text-white text-[10px] font-bold tracking-wide px-2 py-0.5 shadow-sm border border-white/15">
+          Anuncio
+        </span>
+
         <div
           ref={sliderRef}
-          className="flex overflow-x-auto hide-scrollbar w-full max-h-[220px] sm:max-h-[260px] transition-[aspect-ratio] duration-300"
-          style={{
-            aspectRatio: String(ratioActual),
-            scrollSnapType: 'x mandatory',
-            scrollbarWidth: 'none',
-            msOverflowStyle: 'none',
-          } as React.CSSProperties}
+          className={`flex w-full h-full hide-scrollbar touch-pan-y overscroll-y-auto ${
+            bannerCount > 1 ? 'overflow-x-auto overflow-y-hidden' : 'overflow-hidden'
+          }`}
+          style={
+            bannerCount > 1
+              ? ({
+                  scrollSnapType: 'x mandatory',
+                  scrollbarWidth: 'none',
+                  msOverflowStyle: 'none',
+                } as React.CSSProperties)
+              : undefined
+          }
         >
           {banners.map((b) => {
             const Slide = (b.link ? 'a' : 'div') as any;
@@ -218,18 +231,25 @@ export default function TrabajosBanner({
               <Slide
                 key={b.id}
                 {...slideProps}
-                className="relative w-full h-full overflow-hidden shrink-0 group block"
+                className="relative w-full h-full overflow-hidden shrink-0 group block select-none"
                 style={{ scrollSnapAlign: 'start', flex: '0 0 100%' }}
               >
                 {b.pura ? (
                   <>
-                    <img alt="" aria-hidden className="absolute inset-0 w-full h-full object-cover blur-2xl scale-110 opacity-60" src={b.img} />
+                    <img
+                      alt=""
+                      aria-hidden
+                      draggable={false}
+                      className="absolute inset-0 w-full h-full object-cover blur-2xl scale-110 opacity-60 pointer-events-none"
+                      src={b.img}
+                    />
                     <img
                       ref={(el) => {
                         registrarRatio(b.id, el);
                       }}
                       alt=""
-                      className="relative w-full h-full object-contain"
+                      draggable={false}
+                      className="relative w-full h-full object-contain pointer-events-none"
                       src={b.img}
                     />
                   </>
@@ -239,23 +259,30 @@ export default function TrabajosBanner({
                       registrarRatio(b.id, el);
                     }}
                     alt=""
-                    className="w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-700"
+                    draggable={false}
+                    className="w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-700 pointer-events-none"
                     src={b.img}
                   />
                 )}
                 <BannerOverlay style={bannerStyle} tag={b.tag} title1={b.title1} title2={b.title2} sub={b.sub} />
+                {b.link && (
+                  <span className="absolute bottom-2.5 right-2.5 z-20 inline-flex items-center gap-1 rounded-full bg-white/95 text-[#141b2d] text-[11px] font-extrabold px-3 py-1.5 shadow-[0_4px_14px_rgba(0,0,0,0.22)] border border-black/10 group-hover:bg-primary group-hover:text-white transition-colors">
+                    Más información
+                    <span className="material-symbols-outlined text-[14px]">arrow_forward</span>
+                  </span>
+                )}
               </Slide>
             );
           })}
         </div>
 
         {bannerCount > 1 && (
-          <div className="absolute bottom-2.5 right-2.5 flex gap-1.5 z-20">
+          <>
             <button
               type="button"
               aria-label="Banner anterior"
               onClick={() => scrollToBanner((bannerIdxRef.current - 1 + bannerCount) % bannerCount)}
-              className="flex w-7 h-7 rounded-full bg-white/90 items-center justify-center shadow-md active:scale-90 transition-transform"
+              className="absolute left-2 top-1/2 -translate-y-1/2 z-20 flex w-7 h-7 rounded-full bg-white/90 items-center justify-center shadow-md active:scale-90 transition-transform"
             >
               <span className="material-symbols-outlined text-[17px] text-on-surface">chevron_left</span>
             </button>
@@ -263,11 +290,11 @@ export default function TrabajosBanner({
               type="button"
               aria-label="Banner siguiente"
               onClick={() => scrollToBanner((bannerIdxRef.current + 1) % bannerCount)}
-              className="flex w-7 h-7 rounded-full bg-white/90 items-center justify-center shadow-md active:scale-90 transition-transform"
+              className="absolute right-2 top-1/2 -translate-y-1/2 z-20 flex w-7 h-7 rounded-full bg-white/90 items-center justify-center shadow-md active:scale-90 transition-transform"
             >
               <span className="material-symbols-outlined text-[17px] text-on-surface">chevron_right</span>
             </button>
-          </div>
+          </>
         )}
       </div>
 
