@@ -116,7 +116,7 @@ export default async function NegociosPage() {
                 </li>
                 <li className="flex items-center gap-1.5">
                   <span className="material-symbols-outlined text-primary text-[16px]">check_circle</span>
-                  Sin contratos
+                  Sin contratos forzosos
                 </li>
               </ul>
             </div>
