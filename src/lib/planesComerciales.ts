@@ -111,3 +111,56 @@ export function planDeTienda(t: { modulos?: { google?: boolean } | null; subdomi
   const nivel: NivelPlan = t.plan === 'carta' || t.plan === 'app' || t.plan === 'app_google' ? t.plan : t.subdominio_activo ? 'app' : 'carta';
   return planes.find((p) => p.nivel === nivel);
 }
+
+export type FilaPrecioRaw = {
+  clave: string;
+  monto: number;
+  periodo?: string | null;
+  monto_anual?: number | null;
+  monto_oferta?: number | null;
+  oferta_hasta?: string | null;
+  nombre?: string | null;
+  ayuda?: string | null;
+  por?: string | null;
+};
+
+/** Carga en una sola tanda planes + plan_precios (anual, ofertas, módulos y vista por defecto) sin race conditions. */
+export async function cargarDatosNegocios(db: SupabaseClient): Promise<{
+  planes: PlanComercial[];
+  vistaAnualDefault: boolean;
+  filasPrecios: FilaPrecioRaw[];
+  deDb: boolean;
+}> {
+  const [resPlanes, resPreciosInicial] = await Promise.all([
+    cargarPlanes(db),
+    db.from('plan_precios').select('clave,monto,periodo,monto_anual,monto_oferta,oferta_hasta,nombre,ayuda,por'),
+  ]);
+  let resPrecios = resPreciosInicial;
+  if (resPrecios.error) {
+    resPrecios = (await db.from('plan_precios').select('clave,monto')) as unknown as typeof resPreciosInicial;
+  }
+  const filasPrecios = (!resPrecios.error && resPrecios.data ? resPrecios.data : []) as unknown as FilaPrecioRaw[];
+  const porClave = Object.fromEntries(filasPrecios.map((f) => [f.clave, f]));
+
+  const vistaAnualDefault = Number(porClave['config:vista_anual_default']?.monto ?? 0) === 1;
+
+  const planes = resPlanes.planes.map((p) => {
+    const ex = porClave[`plan_anual:${p.id}`];
+    if (!ex) return p;
+    let mods = p.modulos_incluidos ?? [];
+    if (mods.length === 0 && ex.ayuda) {
+      try {
+        const parsed = JSON.parse(ex.ayuda);
+        if (Array.isArray(parsed)) mods = parsed.map(String);
+      } catch {}
+    }
+    return {
+      ...p,
+      precio_anual: p.precio_anual ?? (Number(ex.monto) > 0 ? Number(ex.monto) : null),
+      precio_anual_oferta: p.precio_anual_oferta ?? (ex.monto_oferta != null && Number(ex.monto_oferta) > 0 ? Number(ex.monto_oferta) : null),
+      modulos_incluidos: mods,
+    };
+  });
+
+  return { planes, vistaAnualDefault, filasPrecios, deDb: resPlanes.deDb };
+}

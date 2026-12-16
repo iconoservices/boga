@@ -1,13 +1,20 @@
 'use client';
 
 // Sección de planes de /negocios. Cliente porque tiene el toggle mensual/anual.
-// El resto de la landing (/negocios/page.tsx) sigue siendo Server Component.
+// Recibe datos iniciales del Server Component (/negocios/page.tsx) para pintar sin destello.
 
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 
 import { CAPACIDADES_PLAN, MODULOS_VENTA, POR_DEFINIR, planIncluye } from '@/lib/planesNegocios';
-import { PLANES_BASE, cargarPlanes, enOferta, precioVigente, type PlanComercial } from '@/lib/planesComerciales';
+import {
+  PLANES_BASE,
+  cargarDatosNegocios,
+  enOferta,
+  precioVigente,
+  type FilaPrecioRaw,
+  type PlanComercial,
+} from '@/lib/planesComerciales';
 import { supabase } from '@/lib/supabase';
 
 const REGISTRO = '/negocios/registro';
@@ -46,97 +53,76 @@ const modulosIniciales = (): ModuloPublico[] =>
       visible: !it.pronto && !it.enDesarrollo,
     }));
 
-export default function NegociosPlanes() {
-  const [anual, setAnual] = useState(false);
+function construirModulos(filas: FilaPrecioRaw[], hoyLocal: string): ModuloPublico[] {
+  if (filas.length === 0) return modulosIniciales();
+  const porClave = Object.fromEntries(filas.map((f) => [f.clave, f]));
+
+  const baseActualizados = modulosIniciales().map((m) => {
+    const f = porClave[CLAVE_MODULO[m.id] ?? `modulo:${m.id}`];
+    if (!f) return m;
+    const oferta = f.monto_oferta != null && Number(f.monto_oferta) > 0 && (!f.oferta_hasta || f.oferta_hasta >= hoyLocal);
+    const mes = oferta ? Number(f.monto_oferta) : Number(f.monto);
+    return {
+      ...m,
+      nombre: f.nombre?.trim() || m.nombre,
+      body: f.ayuda?.trim() || m.body,
+      icon: f.por && f.por !== 'oculto' ? f.por : m.icon,
+      precioMes: mes > 0 ? mes : m.precioMes,
+      precioAnual: f.monto_anual != null && Number(f.monto_anual) > 0 ? Number(f.monto_anual) : m.precioAnual,
+      visible: f.por === 'oculto' ? false : m.visible,
+    };
+  });
+
+  const customModulos: ModuloPublico[] = filas
+    .filter((f) => f.clave.startsWith('modulo:'))
+    .map((f) => ({
+      id: f.clave.replace('modulo:', ''),
+      nombre: f.nombre?.trim() || 'Módulo',
+      body: f.ayuda?.trim() || '',
+      icon: f.por && f.por !== 'oculto' ? f.por : 'extension',
+      precioMes: Number(f.monto) > 0 ? Number(f.monto) : null,
+      precioAnual: f.monto_anual != null && Number(f.monto_anual) > 0 ? Number(f.monto_anual) : null,
+      precioTextoFallback: 'Incluido',
+      visible: f.por !== 'oculto',
+    }));
+
+  return [...baseActualizados, ...customModulos];
+}
+
+export default function NegociosPlanes({
+  initialPlanes,
+  initialAnual = false,
+  initialFilas,
+}: {
+  initialPlanes?: PlanComercial[];
+  initialAnual?: boolean;
+  initialFilas?: FilaPrecioRaw[];
+}) {
+  const hoy = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Lima' });
+  const [anual, setAnual] = useState(initialAnual);
   const [detalle, setDetalle] = useState(false);
   const [elegido, setElegido] = useState<string | null>(null);
-  const [planes, setPlanes] = useState<PlanComercial[]>(PLANES_BASE);
-  const [modulos, setModulos] = useState<ModuloPublico[]>(modulosIniciales);
+  const [planes, setPlanes] = useState<PlanComercial[]>(() =>
+    initialPlanes ? initialPlanes.filter((p) => p.activo) : PLANES_BASE
+  );
+  const [modulos, setModulos] = useState<ModuloPublico[]>(() =>
+    construirModulos(initialFilas ?? [], hoy)
+  );
 
   useEffect(() => {
-    cargarPlanes(supabase).then((r) => setPlanes(r.planes.filter((p) => p.activo)));
-  }, []);
+    // Si ya vinieron del servidor, no hace falta re-fetchear en cliente (evita parpadeo).
+    if (initialPlanes && initialFilas) return;
+    cargarDatosNegocios(supabase).then(({ planes: cargados, vistaAnualDefault, filasPrecios }) => {
+      const hoyLocal = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Lima' });
+      setPlanes(cargados.filter((p) => p.activo));
+      setAnual(vistaAnualDefault);
+      setModulos(construirModulos(filasPrecios, hoyLocal));
+    });
+  }, [initialPlanes, initialFilas]);
 
-  const hoy = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Lima' });
   const planesDisponibles = planes.filter((p) => !p.pronto);
   const planesVisibles = planesDisponibles.length > 0 ? planesDisponibles : planes;
   const idVisible = elegido ?? (planesVisibles.find((x) => x.recomendado) ?? planesVisibles[0])?.id;
-
-  useEffect(() => {
-    (async () => {
-      type Fila = {
-        clave: string;
-        monto: number;
-        periodo?: string | null;
-        monto_anual?: number | null;
-        monto_oferta?: number | null;
-        oferta_hasta?: string | null;
-        nombre?: string | null;
-        ayuda?: string | null;
-        por?: string | null;
-      };
-      let res = await supabase.from('plan_precios').select('clave,monto,periodo,monto_anual,monto_oferta,oferta_hasta,nombre,ayuda,por');
-      if (res.error) res = (await supabase.from('plan_precios').select('clave,monto')) as unknown as typeof res;
-      if (res.error || !res.data) return;
-      const filas = res.data as unknown as Fila[];
-      const porClave = Object.fromEntries(filas.map((f) => [f.clave, f]));
-
-      // Vista por defecto (Mensual / Anual) configurada desde el superadmin
-      if (porClave['config:vista_anual_default']) {
-        setAnual(Number(porClave['config:vista_anual_default'].monto) === 1);
-      }
-
-      // Respaldo de precio anual, oferta anual y módulos por plan guardados en plan_precios
-      setPlanes((prev) =>
-        prev.map((p) => {
-          const ex = porClave[`plan_anual:${p.id}`];
-          if (!ex) return p;
-          let mods = p.modulos_incluidos ?? [];
-          if (mods.length === 0 && ex.ayuda) {
-            try { const parsed = JSON.parse(ex.ayuda); if (Array.isArray(parsed)) mods = parsed.map(String); } catch {}
-          }
-          return {
-            ...p,
-            precio_anual: p.precio_anual ?? (Number(ex.monto) > 0 ? Number(ex.monto) : null),
-            precio_anual_oferta: p.precio_anual_oferta ?? (ex.monto_oferta != null && Number(ex.monto_oferta) > 0 ? Number(ex.monto_oferta) : null),
-            modulos_incluidos: mods,
-          };
-        })
-      );
-
-      const hoyLocal = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Lima' });
-      const baseActualizados = modulosIniciales().map((m) => {
-        const f = porClave[CLAVE_MODULO[m.id] ?? `modulo:${m.id}`];
-        if (!f) return m;
-        const oferta = f.monto_oferta != null && Number(f.monto_oferta) > 0 && (!f.oferta_hasta || f.oferta_hasta >= hoyLocal);
-        const mes = oferta ? Number(f.monto_oferta) : Number(f.monto);
-        return {
-          ...m,
-          nombre: f.nombre?.trim() || m.nombre,
-          body: f.ayuda?.trim() || m.body,
-          icon: f.por && f.por !== 'oculto' ? f.por : m.icon,
-          precioMes: mes > 0 ? mes : m.precioMes,
-          precioAnual: f.monto_anual != null && Number(f.monto_anual) > 0 ? Number(f.monto_anual) : m.precioAnual,
-          visible: f.por === 'oculto' ? false : m.visible,
-        };
-      });
-
-      const customModulos: ModuloPublico[] = filas
-        .filter((f) => f.clave.startsWith('modulo:'))
-        .map((f) => ({
-          id: f.clave.replace('modulo:', ''),
-          nombre: f.nombre?.trim() || 'Módulo',
-          body: f.ayuda?.trim() || '',
-          icon: f.por && f.por !== 'oculto' ? f.por : 'extension',
-          precioMes: Number(f.monto) > 0 ? Number(f.monto) : null,
-          precioAnual: f.monto_anual != null && Number(f.monto_anual) > 0 ? Number(f.monto_anual) : null,
-          precioTextoFallback: 'Incluido',
-          visible: f.por !== 'oculto',
-        }));
-
-      setModulos([...baseActualizados, ...customModulos]);
-    })();
-  }, []);
 
   const nombreModuloPorId = Object.fromEntries(modulos.map((m) => [m.id, m.nombre]));
   const modulosOpcionales = modulos.filter((m) => m.visible);

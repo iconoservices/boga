@@ -8,6 +8,10 @@ import NegociosPlanes from '@/components/NegociosPlanes';
 import WhatsAppAsesor from '@/components/WhatsAppAsesor';
 import PrecioDesde from '@/components/PrecioDesde';
 import NegociosHeroImagen from '@/components/NegociosHeroImagen';
+import { cargarDatosNegocios, precioVigente } from '@/lib/planesComerciales';
+import { supabase } from '@/lib/supabase';
+
+export const dynamic = 'force-dynamic';
 
 const REGISTRO = '/negocios/registro';
 
@@ -35,7 +39,12 @@ const STEPS = [
   { n: '3', title: 'Empiezas a vender', body: 'Comparte tu link en redes y recibe pedidos desde el primer día.' },
 ];
 
-export default function NegociosPage() {
+export default async function NegociosPage() {
+  const { planes, vistaAnualDefault, filasPrecios } = await cargarDatosNegocios(supabase);
+  const hoy = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Lima' });
+  const preciosActivos = planes.filter((p) => p.activo && !p.pronto).map((p) => precioVigente(p, hoy)).filter((n) => n > 0);
+  const precioDesde = preciosActivos.length ? Math.min(...preciosActivos) : undefined;
+
   return (
     <div className="min-h-screen bg-background text-on-background font-body-md overflow-x-hidden">
       {/* Header limpio */}
@@ -88,7 +97,7 @@ export default function NegociosPage() {
 
               <p className="text-secondary text-base md:text-lg max-w-[460px] leading-relaxed">
                 Crea tu catálogo digital con tu propia app instalable y recibe pedidos sin intermediarios.{' '}
-                <PrecioDesde />.
+                <PrecioDesde initialPrecio={precioDesde} />.
               </p>
 
               <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 mt-1 w-full sm:w-auto">
@@ -151,7 +160,7 @@ export default function NegociosPage() {
           </section>
 
           {/* Planes */}
-          <NegociosPlanes />
+          <NegociosPlanes initialPlanes={planes} initialAnual={vistaAnualDefault} initialFilas={filasPrecios} />
 
           {/* Cómo funciona en 3 pasos */}
           <section id="como-funciona" className="scroll-mt-24 py-10 md:py-14 border-t border-surface-container-highest/60">
