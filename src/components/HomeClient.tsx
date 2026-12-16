@@ -172,7 +172,7 @@ function PortadaCarrusel({ notas, promos, style, cargando }: { notas: NotaHome[]
   // Mientras llegan los datos reales: recuadro gris neutro (nunca un flyer de muestra).
   if (cargando) {
     return (
-      <div className="w-screen mx-[calc(50%-50vw)] lg:w-full lg:mx-0">
+      <div className="w-full">
         <div className="bg-surface-container-low animate-pulse aspect-video lg:rounded-2xl" aria-hidden="true" />
       </div>
     );
@@ -183,7 +183,7 @@ function PortadaCarrusel({ notas, promos, style, cargando }: { notas: NotaHome[]
   const linkActual = slideActual?.href?.trim() || '';
 
   return (
-    <div className="w-screen mx-[calc(50%-50vw)] lg:w-full lg:mx-0">
+    <div className="w-full">
       <div
         onTouchStart={onTouchStart}
         onTouchMove={onTouchMove}
@@ -210,41 +210,41 @@ function PortadaCarrusel({ notas, promos, style, cargando }: { notas: NotaHome[]
                       className="absolute inset-0 w-full h-full object-cover blur-2xl scale-125 brightness-95 saturate-150 pointer-events-none"
                     />
                     {/* Degradado suave para asegurar lectura perfecta del texto en el lado izquierdo */}
-                    <div className="absolute inset-0 bg-gradient-to-r from-black/75 via-black/40 to-transparent pointer-events-none" />
+                    <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/45 to-black/15 pointer-events-none" />
 
                     {/* 2 Columnas: Izquierda texto y detalles, Derecha flyer completo */}
-                    <div className="relative z-10 w-full h-full flex items-center justify-between px-5 py-4 sm:p-7 lg:p-10 gap-3 sm:gap-6">
-                      <div className="flex-1 min-w-0 max-w-[62%] sm:max-w-[58%] flex flex-col justify-center gap-1 sm:gap-2.5">
+                    <div className="relative z-10 w-full h-full flex items-center justify-between px-4 pt-3.5 pb-7 sm:px-8 sm:pt-7 sm:pb-9 lg:px-10 lg:pt-8 lg:pb-10 gap-3.5 sm:gap-6">
+                      <div className="flex-1 min-w-0 flex flex-col justify-center gap-1.5 sm:gap-2.5">
                         {s.kicker && (
-                          <div className="inline-flex items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-full bg-emerald-500/25 border border-emerald-400/50 text-emerald-200 font-extrabold text-[9px] sm:text-xs tracking-wider uppercase w-fit truncate backdrop-blur-xs shadow-xs">
-                            <span className="material-symbols-outlined text-[11px] sm:text-[14px]">celebration</span>
+                          <div className="inline-flex items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-full bg-emerald-500/25 border border-emerald-400/50 text-emerald-200 font-extrabold text-[9px] sm:text-xs tracking-wider uppercase w-fit max-w-full truncate backdrop-blur-xs shadow-xs">
+                            <span className="material-symbols-outlined text-[11px] sm:text-[14px] shrink-0">celebration</span>
                             <span className="truncate">{s.kicker}</span>
                           </div>
                         )}
-                        <h2 className="font-extrabold text-white text-sm sm:text-2xl lg:text-3xl leading-tight line-clamp-2 drop-shadow-[0_2px_10px_rgba(0,0,0,0.8)]">
+                        <h2 className="font-extrabold text-white text-[14px] sm:text-2xl lg:text-3xl leading-snug sm:leading-tight line-clamp-2 drop-shadow-[0_2px_10px_rgba(0,0,0,0.8)]">
                           {s.title}
                         </h2>
                         {s.sub && (
-                          <p className="text-white/90 text-[10px] sm:text-sm line-clamp-1 sm:line-clamp-2 max-w-md drop-shadow-[0_1px_4px_rgba(0,0,0,0.8)]">
+                          <p className="text-white/85 text-[11px] sm:text-sm line-clamp-1 sm:line-clamp-2 max-w-md drop-shadow-[0_1px_4px_rgba(0,0,0,0.8)]">
                             {s.sub}
                           </p>
                         )}
                         <div className="pt-0.5 sm:pt-1">
-                          <span className="inline-flex items-center gap-1 px-2.5 py-1 sm:px-4 sm:py-2 rounded-full bg-white text-slate-900 font-extrabold text-[10px] sm:text-xs lg:text-sm group-hover:bg-emerald-400 group-hover:text-slate-950 transition-colors shadow-lg">
+                          <span className="inline-flex items-center gap-1 px-3 py-1 sm:px-4 sm:py-2 rounded-full bg-white text-slate-900 font-extrabold text-[10px] sm:text-xs lg:text-sm group-hover:bg-emerald-400 group-hover:text-slate-950 transition-colors shadow-lg">
                             <span>Ver evento</span>
                             <span className="material-symbols-outlined text-[13px] sm:text-[16px]">arrow_forward</span>
                           </span>
                         </div>
                       </div>
 
-                      {/* Flyer completo a la derecha, sin recortar */}
-                      <div className="h-full max-h-full max-w-[36%] sm:max-w-[40%] flex items-center justify-center shrink-0">
+                      {/* Flyer completo a la derecha, sin recortar y ajustado a su proporción real */}
+                      <div className="w-[34%] sm:w-[36%] h-full flex items-center justify-center shrink-0">
                         <img
                           src={s.img}
                           alt={s.title}
                           loading={idx === 0 ? 'eager' : 'lazy'}
                           fetchPriority={idx === 0 ? 'high' : 'auto'}
-                          className="h-full w-auto max-h-[90%] object-contain rounded-lg sm:rounded-2xl shadow-2xl border border-white/25 group-hover:scale-105 transition-transform duration-500"
+                          className="max-h-full max-w-full w-auto h-auto object-contain rounded-xl sm:rounded-2xl shadow-[0_10px_28px_rgba(0,0,0,0.55)] ring-1 ring-white/25 group-hover:scale-[1.03] transition-transform duration-500"
                         />
                       </div>
                     </div>
@@ -300,8 +300,8 @@ function PortadaCarrusel({ notas, promos, style, cargando }: { notas: NotaHome[]
           })}
         </div>
 
-        {/* Botón "Ir" donde iban los controles de cambio, visible solo si el banner tiene link activado */}
-        {linkActual && (
+        {/* Botón "Ir" donde iban los controles de cambio, visible solo si el banner tiene link activado y no es evento (eventos ya tienen "Ver evento") */}
+        {linkActual && !slideActual?.esEvento && (
           esFuera(linkActual) ? (
             <a
               href={linkActual}
