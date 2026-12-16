@@ -120,8 +120,7 @@ export default function NegociosPlanes({
     });
   }, [initialPlanes, initialFilas]);
 
-  const planesDisponibles = planes.filter((p) => !p.pronto);
-  const planesVisibles = planesDisponibles.length > 0 ? planesDisponibles : planes;
+  const planesVisibles = planes;
   const idVisible = elegido ?? (planesVisibles.find((x) => x.recomendado) ?? planesVisibles[0])?.id;
 
   const nombreModuloPorId = Object.fromEntries(modulos.map((m) => [m.id, m.nombre]));
@@ -220,9 +219,14 @@ export default function NegociosPlanes({
                   : 'border border-surface-container-highest'
               }`}
             >
-              {plan.recomendado && (
+              {plan.recomendado && !plan.pronto && (
                 <span className="absolute -top-3 right-5 text-[10px] font-bold text-on-primary bg-primary px-2.5 py-1 rounded-full uppercase tracking-wide shadow-sm">
                   Más popular
+                </span>
+              )}
+              {plan.pronto && (
+                <span className="absolute -top-3 right-5 text-[10px] font-bold text-secondary bg-surface-container border border-surface-container-highest px-2.5 py-1 rounded-full uppercase tracking-wide">
+                  Próximamente
                 </span>
               )}
 
@@ -293,16 +297,22 @@ export default function NegociosPlanes({
                 ))}
               </ul>
 
-              <Link
-                href={`${REGISTRO}?i=tienda&nivel=${plan.id}${anual ? '&plan=anual' : ''}`}
-                className={`w-full mt-auto py-3 rounded-full font-bold text-sm text-center transition-all active:scale-95 ${
-                  plan.recomendado
-                    ? 'bg-primary text-on-primary hover:opacity-90 shadow-sm'
-                    : 'border-[1.5px] border-primary text-primary hover:bg-primary/5'
-                }`}
-              >
-                Empezar con {plan.nombre}
-              </Link>
+              {plan.pronto ? (
+                <span className="w-full mt-auto py-3 rounded-full font-bold text-sm text-center border border-surface-container-highest text-secondary cursor-default">
+                  Próximamente
+                </span>
+              ) : (
+                <Link
+                  href={`${REGISTRO}?i=tienda&nivel=${plan.id}${anual ? '&plan=anual' : ''}`}
+                  className={`w-full mt-auto py-3 rounded-full font-bold text-sm text-center transition-all active:scale-95 ${
+                    plan.recomendado
+                      ? 'bg-primary text-on-primary hover:opacity-90 shadow-sm'
+                      : 'border-[1.5px] border-primary text-primary hover:bg-primary/5'
+                  }`}
+                >
+                  Empezar con {plan.nombre}
+                </Link>
+              )}
             </div>
           );
         })}
