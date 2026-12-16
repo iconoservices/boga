@@ -2376,3 +2376,10 @@ ALTER TABLE public.drivers ADD COLUMN IF NOT EXISTS email TEXT;
 ALTER TABLE public.driver_requests ADD COLUMN IF NOT EXISTS email TEXT;
 CREATE INDEX IF NOT EXISTS drivers_email_idx ON public.drivers (email);
 
+-- ============================================================
+-- PLANES COMERCIALES: PRECIO ANUAL Y MÓDULOS POR PAQUETE
+-- ============================================================
+ALTER TABLE public.planes_comerciales ADD COLUMN IF NOT EXISTS precio_anual NUMERIC;
+ALTER TABLE public.planes_comerciales ADD COLUMN IF NOT EXISTS precio_anual_oferta NUMERIC;
+ALTER TABLE public.planes_comerciales ADD COLUMN IF NOT EXISTS modulos_incluidos JSONB NOT NULL DEFAULT '[]'::jsonb;
+

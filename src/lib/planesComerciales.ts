@@ -15,6 +15,10 @@ export interface PlanComercial {
   caracteristicas: string[];
   /** Lo que paga una tienda por este plan en total, por mes. */
   precio_mes: number;
+  /** Precio anual opcional (si es null/0, /negocios usa 10 × precio_mes). */
+  precio_anual?: number | null;
+  /** Precio anual en oferta opcional (antes precio_anual → ahora precio_anual_oferta). */
+  precio_anual_oferta?: number | null;
   precio_oferta: number | null;
   oferta_hasta: string | null;
   recomendado: boolean;
@@ -24,6 +28,8 @@ export interface PlanComercial {
   max_productos: number | null;
   pronto: boolean;
   nivel: NivelPlan;
+  /** IDs de módulos incluidos en este plan/paquete (seleccionables en Superadmin). */
+  modulos_incluidos?: string[];
 }
 
 export const PLANES_BASE: PlanComercial[] = [
@@ -60,7 +66,16 @@ export const precioVigente = (p: Pick<PlanComercial, 'precio_mes' | 'precio_ofer
 export const enOferta = (p: Pick<PlanComercial, 'precio_mes' | 'precio_oferta' | 'oferta_hasta'>, hoy: string) =>
   precioVigente(p, hoy) < p.precio_mes;
 
-type Fila = Partial<Omit<PlanComercial, 'caracteristicas' | 'precio_mes' | 'precio_oferta' | 'max_productos'>> & { max_productos?: number | string | null } & { id: string; caracteristicas?: unknown; precio_mes?: number | string; precio_oferta?: number | string | null };
+type Fila = Partial<Omit<PlanComercial, 'caracteristicas' | 'precio_mes' | 'precio_anual' | 'precio_anual_oferta' | 'precio_oferta' | 'max_productos' | 'modulos_incluidos'>> & {
+  id: string;
+  caracteristicas?: unknown;
+  modulos_incluidos?: unknown;
+  precio_mes?: number | string;
+  precio_anual?: number | string | null;
+  precio_anual_oferta?: number | string | null;
+  precio_oferta?: number | string | null;
+  max_productos?: number | string | null;
+};
 
 const aPlan = (f: Fila, base?: PlanComercial): PlanComercial => ({
   id: f.id,
@@ -71,6 +86,8 @@ const aPlan = (f: Fila, base?: PlanComercial): PlanComercial => ({
   descripcion: f.descripcion ?? base?.descripcion ?? '',
   caracteristicas: Array.isArray(f.caracteristicas) ? (f.caracteristicas as unknown[]).map(String) : base?.caracteristicas ?? [],
   precio_mes: Number(f.precio_mes ?? base?.precio_mes ?? 0) || 0,
+  precio_anual: f.precio_anual == null || Number(f.precio_anual) <= 0 ? (base?.precio_anual ?? null) : Number(f.precio_anual),
+  precio_anual_oferta: f.precio_anual_oferta == null || Number(f.precio_anual_oferta) <= 0 ? (base?.precio_anual_oferta ?? null) : Number(f.precio_anual_oferta),
   precio_oferta: f.precio_oferta == null ? null : Number(f.precio_oferta) || 0,
   oferta_hasta: f.oferta_hasta ?? null,
   recomendado: f.recomendado === true,
@@ -79,6 +96,7 @@ const aPlan = (f: Fila, base?: PlanComercial): PlanComercial => ({
   max_productos: f.max_productos == null ? (base?.max_productos ?? null) : Number(f.max_productos),
   pronto: f.pronto === true,
   nivel: (f.nivel ?? base?.nivel ?? null) as NivelPlan,
+  modulos_incluidos: Array.isArray(f.modulos_incluidos) ? (f.modulos_incluidos as unknown[]).map(String) : base?.modulos_incluidos ?? [],
 });
 
 /** Lee los planes de la base. Si la tabla no existe o está vacía, devuelve los de respaldo (`deDb: false`). */

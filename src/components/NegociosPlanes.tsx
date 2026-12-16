@@ -12,56 +12,134 @@ import { supabase } from '@/lib/supabase';
 
 const REGISTRO = '/negocios/registro';
 
+type ModuloPublico = {
+  id: string;
+  nombre: string;
+  body: string;
+  icon: string;
+  precioMes: number | null;
+  precioAnual: number | null;
+  precioTextoFallback: string;
+  visible: boolean;
+};
+
+const CLAVE_MODULO: Record<string, string> = {
+  dominio_propio: 'extra:dominio_propio',
+  google: 'extra:google',
+  loyverse: 'extra:loyverse',
+  caja: 'operacion:ventas',
+  inventario: 'operacion:inventario',
+  market: 'mod:marketplace',
+};
+
+const modulosIniciales = (): ModuloPublico[] =>
+  MODULOS_VENTA.flatMap((g) => g.items)
+    .filter((it) => it.id !== 'app')
+    .map((it) => ({
+      id: it.id,
+      nombre: it.nombre,
+      body: it.body,
+      icon: it.icon,
+      precioMes: it.precio.startsWith('S/') ? Number(it.precio.replace(/[^\d.]/g, '')) || null : null,
+      precioAnual: null,
+      precioTextoFallback: it.precio === POR_DEFINIR ? 'Incluido en lanzamiento' : `${it.precio}${it.unidad ?? ' /mes'}`,
+      visible: !it.pronto && !it.enDesarrollo,
+    }));
+
 export default function NegociosPlanes() {
   const [anual, setAnual] = useState(false);
   const [detalle, setDetalle] = useState(false);
   const [elegido, setElegido] = useState<string | null>(null);
   const [planes, setPlanes] = useState<PlanComercial[]>(PLANES_BASE);
+  const [modulos, setModulos] = useState<ModuloPublico[]>(modulosIniciales);
 
   useEffect(() => {
     cargarPlanes(supabase).then((r) => setPlanes(r.planes.filter((p) => p.activo)));
   }, []);
 
   const hoy = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Lima' });
-  // Mostramos primero los planes disponibles para contratar hoy; los "pronto" no compiten por atención.
   const planesDisponibles = planes.filter((p) => !p.pronto);
   const planesVisibles = planesDisponibles.length > 0 ? planesDisponibles : planes;
   const idVisible = elegido ?? (planesVisibles.find((x) => x.recomendado) ?? planesVisibles[0])?.id;
 
-  const [preciosMod, setPreciosMod] = useState<Record<string, string>>({});
   useEffect(() => {
     (async () => {
-      type Fila = { clave: string; monto: number; periodo?: string | null; monto_anual?: number | null; monto_oferta?: number | null; oferta_hasta?: string | null };
-      let res = await supabase.from('plan_precios').select('clave,monto,periodo,monto_anual,monto_oferta,oferta_hasta');
+      type Fila = {
+        clave: string;
+        monto: number;
+        periodo?: string | null;
+        monto_anual?: number | null;
+        monto_oferta?: number | null;
+        oferta_hasta?: string | null;
+        nombre?: string | null;
+        ayuda?: string | null;
+        por?: string | null;
+      };
+      let res = await supabase.from('plan_precios').select('clave,monto,periodo,monto_anual,monto_oferta,oferta_hasta,nombre,ayuda,por');
       if (res.error) res = (await supabase.from('plan_precios').select('clave,monto')) as unknown as typeof res;
       if (res.error || !res.data) return;
       const filas = res.data as unknown as Fila[];
-      const hoyLocal = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Lima' });
-      const out: Record<string, string> = {};
-      for (const f of filas) {
-        const esAnual = f.periodo === 'anio' && f.monto_anual != null && Number(f.monto_anual) > 0;
-        const oferta = f.monto_oferta != null && Number(f.monto_oferta) > 0 && (!f.oferta_hasta || f.oferta_hasta >= hoyLocal);
-        const monto = esAnual ? Number(f.monto_anual) : Number(f.monto);
-        const vigente = oferta ? Number(f.monto_oferta) : monto;
-        if (vigente > 0) out[f.clave] = `S/ ${vigente.toLocaleString('es-PE', { maximumFractionDigits: 2 })} ${esAnual ? '/año' : '/mes'}`;
+      const porClave = Object.fromEntries(filas.map((f) => [f.clave, f]));
+
+      // Vista por defecto (Mensual / Anual) configurada desde el superadmin
+      if (porClave['config:vista_anual_default']) {
+        setAnual(Number(porClave['config:vista_anual_default'].monto) === 1);
       }
-      setPreciosMod(out);
+
+      // Respaldo de precio anual, oferta anual y módulos por plan guardados en plan_precios
+      setPlanes((prev) =>
+        prev.map((p) => {
+          const ex = porClave[`plan_anual:${p.id}`];
+          if (!ex) return p;
+          let mods = p.modulos_incluidos ?? [];
+          if (mods.length === 0 && ex.ayuda) {
+            try { const parsed = JSON.parse(ex.ayuda); if (Array.isArray(parsed)) mods = parsed.map(String); } catch {}
+          }
+          return {
+            ...p,
+            precio_anual: p.precio_anual ?? (Number(ex.monto) > 0 ? Number(ex.monto) : null),
+            precio_anual_oferta: p.precio_anual_oferta ?? (ex.monto_oferta != null && Number(ex.monto_oferta) > 0 ? Number(ex.monto_oferta) : null),
+            modulos_incluidos: mods,
+          };
+        })
+      );
+
+      const hoyLocal = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Lima' });
+      const baseActualizados = modulosIniciales().map((m) => {
+        const f = porClave[CLAVE_MODULO[m.id] ?? `modulo:${m.id}`];
+        if (!f) return m;
+        const oferta = f.monto_oferta != null && Number(f.monto_oferta) > 0 && (!f.oferta_hasta || f.oferta_hasta >= hoyLocal);
+        const mes = oferta ? Number(f.monto_oferta) : Number(f.monto);
+        return {
+          ...m,
+          nombre: f.nombre?.trim() || m.nombre,
+          body: f.ayuda?.trim() || m.body,
+          icon: f.por && f.por !== 'oculto' ? f.por : m.icon,
+          precioMes: mes > 0 ? mes : m.precioMes,
+          precioAnual: f.monto_anual != null && Number(f.monto_anual) > 0 ? Number(f.monto_anual) : m.precioAnual,
+          visible: f.por === 'oculto' ? false : m.visible,
+        };
+      });
+
+      const customModulos: ModuloPublico[] = filas
+        .filter((f) => f.clave.startsWith('modulo:'))
+        .map((f) => ({
+          id: f.clave.replace('modulo:', ''),
+          nombre: f.nombre?.trim() || 'Módulo',
+          body: f.ayuda?.trim() || '',
+          icon: f.por && f.por !== 'oculto' ? f.por : 'extension',
+          precioMes: Number(f.monto) > 0 ? Number(f.monto) : null,
+          precioAnual: f.monto_anual != null && Number(f.monto_anual) > 0 ? Number(f.monto_anual) : null,
+          precioTextoFallback: 'Incluido',
+          visible: f.por !== 'oculto',
+        }));
+
+      setModulos([...baseActualizados, ...customModulos]);
     })();
   }, []);
 
-  const CLAVE_MODULO: Record<string, string> = {
-    dominio_propio: 'extra:dominio_propio',
-    google: 'extra:google',
-    loyverse: 'extra:loyverse',
-    caja: 'operacion:ventas',
-    inventario: 'operacion:inventario',
-    market: 'mod:marketplace',
-  };
-
-  // Solo módulos listos para vender (sin "Próximamente" ni "enDesarrollo", ni "app" que ya viene incluida).
-  const modulosOpcionales = MODULOS_VENTA
-    .flatMap((g) => g.items)
-    .filter((it) => !it.pronto && !it.enDesarrollo && it.id !== 'app');
+  const nombreModuloPorId = Object.fromEntries(modulos.map((m) => [m.id, m.nombre]));
+  const modulosOpcionales = modulos.filter((m) => m.visible);
 
   return (
     <section id="precios" className="scroll-mt-24 py-10 md:py-14 border-t border-surface-container-highest/60">
@@ -95,7 +173,7 @@ export default function NegociosPlanes() {
           >
             Anual
             <span className="text-[10px] font-bold text-primary bg-primary/10 px-1.5 py-0.5 rounded uppercase tracking-wide">
-              2 meses gratis
+              Ahorra
             </span>
           </button>
         </div>
@@ -132,8 +210,19 @@ export default function NegociosPlanes() {
         {planesVisibles.map((plan) => {
           const vigente = precioVigente(plan, hoy);
           const rebajado = enOferta(plan, hoy);
-          const precio = anual ? vigente * 10 : vigente;
+          const anualNormal = plan.precio_anual != null && plan.precio_anual > 0 ? plan.precio_anual : plan.precio_mes * 12;
+          const anualBase = plan.precio_anual != null && plan.precio_anual > 0 ? plan.precio_anual : vigente * 10;
+          const ofertaAnualVigente =
+            plan.precio_anual_oferta != null &&
+            plan.precio_anual_oferta > 0 &&
+            (!plan.oferta_hasta || plan.oferta_hasta >= hoy) &&
+            plan.precio_anual_oferta < anualNormal;
+          const anualCalculado = ofertaAnualVigente ? (plan.precio_anual_oferta as number) : anualBase;
+          const precio = anual ? anualCalculado : vigente;
+          const ahorroAnual = Math.max(0, anualNormal - anualCalculado);
           const fmt = (n: number) => `S/ ${n.toLocaleString('es-PE', { maximumFractionDigits: 0 })}`;
+          const modsDelPlan = (plan.modulos_incluidos ?? []).map((id) => nombreModuloPorId[id]).filter(Boolean);
+
           return (
             <div
               key={plan.id}
@@ -165,20 +254,28 @@ export default function NegociosPlanes() {
                 <div className="flex items-baseline gap-1.5">
                   <span className="font-headline-md text-4xl font-extrabold text-on-background">{fmt(precio)}</span>
                   <span className="text-secondary text-sm font-medium">{anual ? '/año' : '/mes'}</span>
-                  {rebajado && (
-                    <span className="ml-1 text-sm text-secondary line-through">
-                      {fmt(anual ? plan.precio_mes * 10 : plan.precio_mes)}
-                    </span>
+                  {!anual && rebajado && (
+                    <span className="ml-1 text-sm text-secondary line-through">{fmt(plan.precio_mes)}</span>
+                  )}
+                  {anual && ahorroAnual > 0 && (
+                    <span className="ml-1 text-sm text-secondary line-through">{fmt(anualNormal)}</span>
                   )}
                 </div>
-                {rebajado && (
+                {!anual && rebajado && (
                   <p className="text-primary text-[11px] font-bold uppercase tracking-wide mt-0.5">
                     Oferta{plan.oferta_hasta ? ` hasta el ${plan.oferta_hasta.split('-').reverse().join('/')}` : ' de lanzamiento'}
                   </p>
                 )}
-                {anual && !rebajado && (
+                {anual && ofertaAnualVigente && (
+                  <p className="text-primary text-[11px] font-bold uppercase tracking-wide mt-0.5">
+                    Oferta anual · Ahorras {fmt(ahorroAnual)} (≈ {fmt(anualCalculado / 12)}/mes)
+                  </p>
+                )}
+                {anual && !ofertaAnualVigente && ahorroAnual > 0 && (
                   <p className="text-primary text-[11px] font-bold mt-0.5">
-                    2 meses gratis (≈ {fmt((vigente * 10) / 12)}/mes)
+                    {anualCalculado === vigente * 10
+                      ? `2 meses gratis (≈ ${fmt(anualCalculado / 12)}/mes)`
+                      : `Ahorras ${fmt(ahorroAnual)} al año (≈ ${fmt(anualCalculado / 12)}/mes)`}
                   </p>
                 )}
               </div>
@@ -188,6 +285,17 @@ export default function NegociosPlanes() {
                   <span className="material-symbols-outlined text-[15px] text-primary">inventory_2</span>
                   {plan.limite_productos}
                 </p>
+              )}
+
+              {modsDelPlan.length > 0 && (
+                <div className="flex flex-wrap gap-1.5">
+                  {modsDelPlan.map((nombreMod) => (
+                    <span key={nombreMod} className="inline-flex items-center gap-1 text-[11px] font-bold text-primary bg-primary/10 px-2.5 py-0.5 rounded-full">
+                      <span className="material-symbols-outlined text-[13px]">extension</span>
+                      {nombreMod}
+                    </span>
+                  ))}
+                </div>
               )}
 
               <ul className="flex flex-col gap-2 my-1">
@@ -272,7 +380,7 @@ export default function NegociosPlanes() {
         </div>
       )}
 
-      {/* Extras opcionales compactos (solo los listos para vender) */}
+      {/* Extras opcionales compactos (módulos listos para vender + personalizados) */}
       {modulosOpcionales.length > 0 && (
         <div className="mt-10 max-w-[900px] mx-auto">
           <div className="text-center mb-4">
@@ -281,7 +389,12 @@ export default function NegociosPlanes() {
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             {modulosOpcionales.map((it) => {
-              const precioTexto = preciosMod[CLAVE_MODULO[it.id] ?? ''] ?? (it.precio === POR_DEFINIR ? 'Incluido en lanzamiento' : `${it.precio}${it.unidad ?? ' /mes'}`);
+              const fmtMod = (n: number) => `S/ ${n.toLocaleString('es-PE', { maximumFractionDigits: 2 })}`;
+              const precioTexto = anual && it.precioAnual
+                ? `${fmtMod(it.precioAnual)} /año`
+                : it.precioMes
+                  ? `${fmtMod(it.precioMes)} /mes`
+                  : it.precioTextoFallback;
               return (
                 <div key={it.id} className="bg-surface-container-lowest border border-surface-container-highest rounded-xl p-4 flex items-start gap-3">
                   <div className="w-9 h-9 shrink-0 rounded-lg bg-primary/10 flex items-center justify-center">
