@@ -254,7 +254,8 @@ export default function BannersAdmin() {
 
       // 2. Eliminar banners marcados para borrar en la base de datos
       if (bannersEliminados.length > 0) {
-        await supabase.from('market_banners').delete().in('id', bannersEliminados);
+        const { error: errDel } = await supabase.from('market_banners').delete().in('id', bannersEliminados);
+        if (errDel) throw errDel;
       }
 
       // 3. Guardar / insertar banners de esta pestaña con su orden normalizado 1, 2, 3...
@@ -274,9 +275,11 @@ export default function BannersAdmin() {
         };
 
         if (item.id && !item.id.startsWith('temp-')) {
-          await supabase.from('market_banners').update(payload).eq('id', item.id);
+          const { error: errUpd } = await supabase.from('market_banners').update(payload).eq('id', item.id);
+          if (errUpd) throw errUpd;
         } else {
-          await supabase.from('market_banners').insert([payload]);
+          const { error: errIns } = await supabase.from('market_banners').insert([payload]);
+          if (errIns) throw errIns;
         }
       }
 

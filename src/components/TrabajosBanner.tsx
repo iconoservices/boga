@@ -4,7 +4,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { fetchBanners } from '@/lib/catalogo';
 import { BannerOverlay, type BannerStyle } from '@/components/BannerOverlay';
 
-type BannerItem = {
+export type TrabajosBannerItem = {
   id: string;
   img: string;
   tag: string | null;
@@ -15,16 +15,54 @@ type BannerItem = {
   pura: boolean;
 };
 
-export default function TrabajosBanner({ wspBoga = '51987911213' }: { wspBoga?: string }) {
+export function mapearBannersTrabajos(dbBanners: any[]): TrabajosBannerItem[] {
+  return (dbBanners || []).map((b: any) => {
+    const conTexto = b.show_text !== false && (b.tag || b.title1 || b.title2 || b.sub);
+    return {
+      id: b.id,
+      img: b.image,
+      link: b.link,
+      tag: conTexto ? b.tag : null,
+      title1: conTexto ? b.title1 : null,
+      title2: conTexto ? b.title2 : null,
+      sub: conTexto ? b.sub : null,
+      pura: !conTexto,
+    };
+  });
+}
+
+type TrabajosBannerProps = {
+  wspBoga?: string;
+  /** Lista ya cargada desde la página padre para evitar peticiones duplicadas cuando se repite cada 5 avisos. */
+  bannersProp?: TrabajosBannerItem[];
+  bannerStyleProp?: BannerStyle;
+  cargadoProp?: boolean;
+  /** Índice inicial del carrusel para rotar banners entre slots si hay varios configurados. */
+  startIndex?: number;
+};
+
+export default function TrabajosBanner({
+  wspBoga = '51987911213',
+  bannersProp,
+  bannerStyleProp,
+  cargadoProp,
+  startIndex = 0,
+}: TrabajosBannerProps) {
   const sliderRef = useRef<HTMLDivElement>(null);
-  const [bannerIdx, setBannerIdx] = useState(0);
-  const bannerIdxRef = useRef(0);
-  const [banners, setBanners] = useState<BannerItem[]>([]);
-  const [bannerStyle, setBannerStyle] = useState<BannerStyle>('center');
-  const [cargado, setCargado] = useState(false);
+  const usandoProps = bannersProp !== undefined;
+  const [bannersLocal, setBannersLocal] = useState<TrabajosBannerItem[]>([]);
+  const [bannerStyleLocal, setBannerStyleLocal] = useState<BannerStyle>('center');
+  const [cargadoLocal, setCargadoLocal] = useState(false);
   const [ratios, setRatios] = useState<Record<string, number>>({});
 
+  const banners = usandoProps ? bannersProp : bannersLocal;
+  const bannerStyle = usandoProps ? (bannerStyleProp || 'center') : bannerStyleLocal;
+  const cargado = usandoProps ? (cargadoProp ?? true) : cargadoLocal;
+
   const bannerCount = banners.length;
+  const initialIdx = bannerCount > 0 ? startIndex % bannerCount : 0;
+  const [bannerIdx, setBannerIdx] = useState(initialIdx);
+  const bannerIdxRef = useRef(initialIdx);
 
   const registrarRatio = useCallback((id: string, img: HTMLImageElement | null) => {
     if (!img) return;
@@ -39,37 +77,24 @@ export default function TrabajosBanner({ wspBoga = '51987911213' }: { wspBoga?: 
   }, []);
 
   useEffect(() => {
+    if (usandoProps) return;
     let vivo = true;
     fetchBanners('trabajos')
       .then(({ banners: dbBanners, style }) => {
         if (!vivo) return;
-        setBannerStyle(style || 'center');
+        setBannerStyleLocal(style || 'center');
         if (dbBanners && dbBanners.length > 0) {
-          setBanners(
-            dbBanners.map((b: any) => {
-              const conTexto = b.show_text !== false && (b.tag || b.title1 || b.title2 || b.sub);
-              return {
-                id: b.id,
-                img: b.image,
-                link: b.link,
-                tag: conTexto ? b.tag : null,
-                title1: conTexto ? b.title1 : null,
-                title2: conTexto ? b.title2 : null,
-                sub: conTexto ? b.sub : null,
-                pura: !conTexto,
-              };
-            }),
-          );
+          setBannersLocal(mapearBannersTrabajos(dbBanners));
         }
       })
       .catch(() => {})
       .finally(() => {
-        if (vivo) setCargado(true);
+        if (vivo) setCargadoLocal(true);
       });
     return () => {
       vivo = false;
     };
-  }, []);
+  }, [usandoProps]);
 
   const scrollToBanner = useCallback((idx: number, smooth = true) => {
     const slider = sliderRef.current;
@@ -79,6 +104,11 @@ export default function TrabajosBanner({ wspBoga = '51987911213' }: { wspBoga?: 
     bannerIdxRef.current = idx;
     setBannerIdx(idx);
   }, []);
+
+  useEffect(() => {
+    if (bannerCount <= 1 || initialIdx === 0) return;
+    scrollToBanner(initialIdx, false);
+  }, [bannerCount, initialIdx, scrollToBanner]);
 
   useEffect(() => {
     if (bannerCount <= 1) return;

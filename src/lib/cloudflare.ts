@@ -54,6 +54,7 @@ export function rutasCatalogo(slug?: string): string[] {
     '/api/catalog?page=market',
     '/api/catalog?page=home',
     '/api/catalog?page=negocios',
+    '/api/catalog?page=trabajos',
     ...(slug ? [`/api/catalog/${encodeURIComponent(slug)}`] : []),
   ];
 }

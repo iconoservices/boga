@@ -8,7 +8,9 @@ import { useRouter } from 'next/navigation';
 import { fetchChamba, haceCuanto, fechaAviso, slugEmpleo } from '@/lib/chamba';
 import PixelEvent from '@/components/PixelEvent';
 import { CitySwitcher } from '@/components/CityWaitlist';
-import TrabajosBanner from '@/components/TrabajosBanner';
+import TrabajosBanner, { mapearBannersTrabajos, type TrabajosBannerItem } from '@/components/TrabajosBanner';
+import { fetchBanners } from '@/lib/catalogo';
+import type { BannerStyle } from '@/components/BannerOverlay';
 
 // Servicios = tablero local de trabajo, oficios y empleos. Por ahora es un DIRECTORIO curado a mano
 // (sin tabla en Supabase todavía): gente que ofrece su oficio y avisos de
@@ -77,6 +79,9 @@ export default function Servicios() {
   const [busqueda, setBusqueda] = useState('');
   const [guardadosSlugs, setGuardadosSlugs] = useState<string[]>([]);
   const [wspBoga, setWspBoga] = useState('51987911213');
+  const [bannersTrabajos, setBannersTrabajos] = useState<TrabajosBannerItem[]>([]);
+  const [bannerStyleTrabajos, setBannerStyleTrabajos] = useState<BannerStyle>('center');
+  const [bannersCargado, setBannersCargado] = useState(false);
 
   useEffect(() => {
     const cargarGuardados = () => {
@@ -148,6 +153,13 @@ export default function Servicios() {
       setEmpleos(e);
       setCargado(true);
     });
+    fetchBanners('trabajos')
+      .then(({ banners: dbBanners, style }) => {
+        setBannerStyleTrabajos(style || 'center');
+        setBannersTrabajos(mapearBannersTrabajos(dbBanners || []));
+      })
+      .catch(() => {})
+      .finally(() => setBannersCargado(true));
   }, []);
 
   return (
@@ -539,8 +551,17 @@ export default function Servicios() {
 
                   </div>
                 </div>
-                {vista === 'empleos' && idx === Math.min(2, listaEmpleosVista.length - 1) && (
-                  <TrabajosBanner wspBoga={wspBoga} />
+                {vista === 'empleos' &&
+                  (listaEmpleosVista.length < 3
+                    ? idx === listaEmpleosVista.length - 1
+                    : idx >= 2 && (idx - 2) % 5 === 0) && (
+                  <TrabajosBanner
+                    wspBoga={wspBoga}
+                    bannersProp={bannersTrabajos}
+                    bannerStyleProp={bannerStyleTrabajos}
+                    cargadoProp={bannersCargado}
+                    startIndex={listaEmpleosVista.length < 3 ? 0 : Math.floor((idx - 2) / 5)}
+                  />
                 )}
               </React.Fragment>
             ))}
