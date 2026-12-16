@@ -8,6 +8,7 @@ import NegociosPlanes from '@/components/NegociosPlanes';
 import WhatsAppAsesor from '@/components/WhatsAppAsesor';
 import PrecioDesde from '@/components/PrecioDesde';
 import NegociosHeroImagen from '@/components/NegociosHeroImagen';
+import NegociosHeaderAcciones from '@/components/NegociosHeaderAcciones';
 import { cargarDatosNegocios, precioVigente } from '@/lib/planesComerciales';
 import { supabase } from '@/lib/supabase';
 
@@ -57,25 +58,12 @@ export default async function NegociosPage() {
           </Link>
 
           <nav className="hidden md:flex items-center gap-6">
-            <a href="#beneficios" className="font-label-md text-label-md text-secondary hover:text-primary transition-colors">Beneficios</a>
             <a href="#precios" className="font-label-md text-label-md text-secondary hover:text-primary transition-colors">Planes</a>
+            <a href="#beneficios" className="font-label-md text-label-md text-secondary hover:text-primary transition-colors">Beneficios</a>
             <a href="#como-funciona" className="font-label-md text-label-md text-secondary hover:text-primary transition-colors">Cómo funciona</a>
           </nav>
 
-          <div className="flex items-center gap-3">
-            <Link
-              href="/login?redirect=/admin"
-              className="hidden sm:inline-block font-label-md text-label-md text-secondary hover:text-primary transition-colors"
-            >
-              Iniciar sesión
-            </Link>
-            <Link
-              href={REGISTRO}
-              className="font-label-md text-label-md px-4 py-2 rounded-full bg-primary text-on-primary font-bold hover:opacity-90 transition-opacity shadow-sm"
-            >
-              Crear tienda
-            </Link>
-          </div>
+          <NegociosHeaderAcciones />
         </div>
       </header>
 
@@ -96,9 +84,10 @@ export default async function NegociosPage() {
               </h1>
 
               <p className="text-secondary text-base md:text-lg max-w-[460px] leading-relaxed">
-                Crea tu catálogo digital con tu propia app instalable y recibe pedidos sin intermediarios.{' '}
-                <PrecioDesde initialPrecio={precioDesde} />.
+                Crea tu catálogo digital con tu propia app instalable y recibe pedidos sin intermediarios.
               </p>
+
+              <PrecioDesde initialPrecio={precioDesde} />
 
               <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 mt-1 w-full sm:w-auto">
                 <Link
@@ -141,6 +130,9 @@ export default async function NegociosPage() {
         </section>
 
         <div className="max-w-[1120px] mx-auto px-container-margin">
+          {/* Planes */}
+          <NegociosPlanes initialPlanes={planes} initialAnual={vistaAnualDefault} initialFilas={filasPrecios} />
+
           {/* 3 beneficios clave */}
           <section id="beneficios" className="scroll-mt-24 py-8 md:py-12 border-t border-surface-container-highest/60">
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-5">
@@ -158,9 +150,6 @@ export default async function NegociosPage() {
               ))}
             </div>
           </section>
-
-          {/* Planes */}
-          <NegociosPlanes initialPlanes={planes} initialAnual={vistaAnualDefault} initialFilas={filasPrecios} />
 
           {/* Cómo funciona en 3 pasos */}
           <section id="como-funciona" className="scroll-mt-24 py-10 md:py-14 border-t border-surface-container-highest/60">
