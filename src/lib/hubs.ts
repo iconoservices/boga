@@ -7,9 +7,9 @@ export type Hub = { href: string; label: string; long?: string; icon: string; ap
 // Explorar y "Tiendas y servicios" son pestañas DENTRO del Market (components/MarketSecciones.tsx), no ítems del menú.
 export const HUBS: Hub[] = [
   { href: '/',            label: 'Inicio',      icon: 'home' },
-  { href: '/market',      label: 'Market',      icon: 'storefront' },
-  { href: '/revista',     label: 'Revista',     icon: 'menu_book' },
   { href: '/eventos',     label: 'Eventos',     icon: 'celebration' },
+  { href: '/revista',     label: 'Revista',     icon: 'menu_book' },
+  { href: '/market',      label: 'Market',      icon: 'storefront' },
   // Taxi Seguro y Sorteos pausados temporalmente para clientes (los ve solo el superadmin):
   // { href: '/transporte',  label: 'Taxi Seguro', icon: 'local_taxi' },
   { href: '/trabajos',    label: 'Trabajos',    icon: 'construction' },
