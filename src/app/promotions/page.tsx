@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import AppHeader from '@/components/AppHeader';
+import MarketSecciones from '@/components/MarketSecciones';
 import { useCart } from '@/context/CartContext';
 import { fetchCatalogo } from '@/lib/catalogo';
 import { hrefTienda, hrefProducto, esFuera } from '@/lib/tiendaUrl';
@@ -60,8 +61,9 @@ export default function Promotions() {
   return (
     <>
       <AppHeader cartCount={cartCount} onCartClick={() => setIsCartOpen(true)} />
+      <MarketSecciones />
 
-      <main className="max-w-[1440px] mx-auto px-container-margin w-full pt-6 flex flex-col gap-6 lg:gap-8 pb-12">
+      <main className="max-w-[1440px] mx-auto px-container-margin w-full pt-4 flex flex-col gap-5 lg:gap-6 pb-12">
         <div className="flex flex-col gap-1">
           <h1 className="font-headline-lg text-on-surface">Promociones</h1>
           <p className="text-secondary font-body-md text-sm">Ofertas y combos de las tiendas de Pucallpa</p>

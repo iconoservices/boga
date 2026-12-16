@@ -1,8 +1,8 @@
 "use client";
 
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+import React, { useState, useEffect, useRef, useCallback, Suspense } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import AppHeader from '@/components/AppHeader';
 import { useCart } from '@/context/CartContext';
 import { useAuth } from '@/context/AuthContext';
@@ -16,7 +16,16 @@ import ServiciosContenido from '@/components/ServiciosContenido';
 import { hrefTienda, hrefProducto, esFuera } from '@/lib/tiendaUrl';
 
 export default function Home() {
+  return (
+    <Suspense fallback={null}>
+      <MarketHomeContenido />
+    </Suspense>
+  );
+}
+
+function MarketHomeContenido() {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const { user } = useAuth();
   const [activeCategory, setActiveCategory] = useState('Todas');
   const [tipoFiltro, setTipoFiltro] = useState<'todos' | 'productos' | 'servicios'>('todos');
@@ -24,17 +33,25 @@ export default function Home() {
   const [numCols, setNumCols] = useState(2);
 
   useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    const qParam = params.get('q');
+    const qParam = searchParams.get('q');
     if (qParam && qParam.trim()) {
       router.replace(`/explore?q=${encodeURIComponent(qParam.trim())}`);
       return;
     }
-    const catParam = params.get('cat');
-    const tipoParam = params.get('tipo');
-    if (catParam) setActiveCategory(catParam);
-    if (tipoParam === 'servicios' || tipoParam === 'productos') setTipoFiltro(tipoParam);
-  }, [router]);
+    const catParam = searchParams.get('cat');
+    const tipoParam = searchParams.get('tipo');
+    if (tipoParam === 'servicios') {
+      setTipoFiltro('servicios');
+      setActiveCategory('Todas');
+    } else if (tipoParam === 'productos') {
+      setTipoFiltro('productos');
+      setActiveCategory(catParam || 'Todas');
+    } else {
+      setTipoFiltro('todos');
+      setActiveCategory(catParam || 'Todas');
+    }
+    setShowAllSubCategories(false);
+  }, [searchParams, router]);
 
   useEffect(() => {
     const getCols = () => {
@@ -282,15 +299,13 @@ export default function Home() {
     }, 1000);
   };
 
+  // Categorías rápidas en la fila inferior de Inicio (Comida, Servicios y Promos ahora son pestañas principales arriba).
   const macroCategories = [
     { id: 'Todas', name: 'Descubrir', icon: 'explore' },
-    { id: 'Combos & Promos', name: 'Promos y Combos', icon: 'loyalty' },
-    { id: 'Comida', name: 'Comida', icon: 'restaurant' },
     { id: 'Bebidas', name: 'Bebidas', icon: 'local_bar' },
     { id: 'Mercado', name: 'Mercado', icon: 'storefront' },
     { id: 'Salud', name: 'Salud', icon: 'medical_services' },
     { id: 'Moda', name: 'Moda', icon: 'apparel' },
-    { id: 'Servicios', name: 'Servicios', icon: 'handyman' },
   ];
 
   const subCategories: Record<string, { name: string, icon: string }[]> = {
@@ -420,86 +435,63 @@ export default function Home() {
         <MarketCityBanner />
       </div>
 
-      <main className="max-w-[1440px] mx-auto w-full flex flex-col gap-4 lg:gap-6 mt-2 lg:mt-4 pb-12">
-        {/* Filtro rápido: Productos | Servicios */}
-        <div className="px-container-margin lg:px-6 flex items-center gap-2">
-          <button
-            type="button"
-            onClick={() => setTipoFiltro((prev) => (prev === 'productos' ? 'todos' : 'productos'))}
-            className={`inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-label-md font-bold transition-all border active:scale-95 ${
-              tipoFiltro === 'productos'
-                ? 'bg-slate-900 text-white border-slate-900 shadow-sm'
-                : 'bg-white text-on-surface border-surface-container-highest hover:border-slate-400'
-            }`}
-          >
-            <span className="material-symbols-outlined text-[16px]">shopping_bag</span>
-            Productos
-          </button>
-          <button
-            type="button"
-            onClick={() => setTipoFiltro((prev) => (prev === 'servicios' ? 'todos' : 'servicios'))}
-            className={`inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-label-md font-bold transition-all border active:scale-95 ${
-              tipoFiltro === 'servicios'
-                ? 'bg-slate-900 text-white border-slate-900 shadow-sm'
-                : 'bg-white text-on-surface border-surface-container-highest hover:border-slate-400'
-            }`}
-          >
-            <span className="material-symbols-outlined text-[16px]">handyman</span>
-            Servicios
-          </button>
-        </div>
-
+      <main className="max-w-[1440px] mx-auto w-full flex flex-col gap-3 lg:gap-5 mt-1.5 lg:mt-3 pb-12">
         {tipoFiltro === 'servicios' ? (
           <div className="px-container-margin lg:px-6">
             <ServiciosContenido />
           </div>
         ) : (
         <>
-        {/* Categorías y productos (el banner ahora vive en Explorar: components/MarketBannerSlider.tsx) */}
+        {/* Categorías compactas (el banner ahora vive en Explorar: components/MarketBannerSlider.tsx).
+            En el apartado Comida se oculta esta fila y se muestran directo sus subcategorías. */}
         <div className="lg:px-6">
-          <div className="flex flex-col gap-3 lg:gap-4">
+          <div className="flex flex-col gap-2 lg:gap-3">
             {/* Adaptive Macro-Categories Selector (sticky al hacer scroll, igual que Revista) */}
-            <style>{`
-              .mk-cat-sticky { position: sticky; top: 64px; z-index: 30; transition: top 0.3s ease-out; }
-              html[data-header-hidden='1'] .mk-cat-sticky { top: 0; }
-              @media (min-width: 1024px) {
-                .mk-cat-sticky { top: 56px; }
-                html[data-sidebar='open'] .mk-cat-sticky { top: 0; }
-              }
-            `}</style>
-            <section className="mk-cat-sticky bg-[#F8FAFC]/95 backdrop-blur-md border-b border-surface-container-highest/60 py-2 px-container-margin lg:px-0">
-              <div className="flex gap-2.5 overflow-x-auto hide-scrollbar transition-all duration-500 ease-in-out"
-                style={{ scrollbarWidth: 'none' }}
-              >
-                {macroCategories.map((cat) => {
-                  const isActive = activeCategory === cat.id;
-                  return (
-                    <button
-                      key={cat.id}
-                      onClick={() => {
-                        setActiveCategory(cat.id);
-                        setShowAllSubCategories(false);
-                      }}
-                      className={`
-                      flex flex-row items-center gap-1.5 px-4 py-1.5 rounded-full shadow-sm
-                      transition-all duration-300 active:scale-95 shrink-0 group
-                      ${isActive
-                          ? 'bg-primary text-white border-primary shadow-md'
-                          : 'bg-white border border-surface-container-highest text-secondary'
-                        }
-                    `}
-                    >
-                      <span className={`material-symbols-outlined shrink-0 transition-all text-[18px] ${isActive ? 'text-white' : 'text-primary'}`}>
-                        {cat.icon}
-                      </span>
-                      <span className={`font-label-md transition-all text-[11px] whitespace-nowrap ${isActive ? 'text-white' : 'text-secondary group-hover:text-on-primary-container'}`}>
-                        {cat.name}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-            </section>
+            {activeCategory !== 'Comida' && (
+              <>
+                <style>{`
+                  .mk-cat-sticky { position: sticky; top: 64px; z-index: 30; transition: top 0.3s ease-out; }
+                  html[data-header-hidden='1'] .mk-cat-sticky { top: 0; }
+                  @media (min-width: 1024px) {
+                    .mk-cat-sticky { top: 56px; }
+                    html[data-sidebar='open'] .mk-cat-sticky { top: 0; }
+                  }
+                `}</style>
+                <section className="mk-cat-sticky bg-[#F8FAFC]/95 backdrop-blur-md border-b border-surface-container-highest/60 py-1.5 px-container-margin lg:px-0">
+                  <div className="flex gap-2 overflow-x-auto hide-scrollbar transition-all duration-500 ease-in-out"
+                    style={{ scrollbarWidth: 'none' }}
+                  >
+                    {macroCategories.map((cat) => {
+                      const isActive = activeCategory === cat.id;
+                      return (
+                        <button
+                          key={cat.id}
+                          onClick={() => {
+                            setActiveCategory(cat.id);
+                            setShowAllSubCategories(false);
+                          }}
+                          className={`
+                          flex flex-row items-center gap-1 px-3 py-1 rounded-full shadow-sm
+                          transition-all duration-300 active:scale-95 shrink-0 group
+                          ${isActive
+                              ? 'bg-primary text-white border-primary shadow-md'
+                              : 'bg-white border border-surface-container-highest text-secondary'
+                            }
+                        `}
+                        >
+                          <span className={`material-symbols-outlined shrink-0 transition-all text-[16px] ${isActive ? 'text-white' : 'text-primary'}`}>
+                            {cat.icon}
+                          </span>
+                          <span className={`font-label-md transition-all text-[11px] whitespace-nowrap ${isActive ? 'text-white' : 'text-secondary group-hover:text-on-primary-container'}`}>
+                            {cat.name}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </section>
+              </>
+            )}
 
             {/* Specific Sub-Categories (Filtered): solo salen cuando eligen una categoría; con «Todas» estorban. */}
             {activeCategory !== 'Todas' && currentSubCategories.length > 0 && (

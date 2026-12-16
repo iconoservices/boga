@@ -1,10 +1,12 @@
 'use client';
 
-// Las tres partes del Market, como pestañas arriba de la página + buscador en la misma fila:
+// Las secciones principales del Market, como pestañas compactas arriba de la página + buscador:
+//  · Inicio    → /market: feed general y categorías (Bebidas, Mercado, Salud, Moda)
 //  · Explorar  → /explore: categorías principales y tiendas destacadas
-//  · Tiendas   → /market: el banner, las categorías y los recomendados (el Market de siempre)
-//  · Servicios → /explore?vista=servicios: abogados, salud, gimnasios… (los negocios "serios")
-// Cada una sigue siendo su propia página; esta barra las une y agrega el buscador del Market al costado.
+//  · Comida    → /market?cat=Comida: apartado directo de comida y sus subcategorías
+//  · Servicios → /market?tipo=servicios: servicios locales y negocios
+//  · Promos    → /promotions: apartado dedicado de promociones y combos
+// Cada una se sincroniza con esta barra para que el encabezado quede compacto y sin filas duplicadas.
 
 import { Suspense, useState, useEffect } from 'react';
 import Link from 'next/link';
@@ -12,8 +14,11 @@ import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { CitySwitcher } from '@/components/CityWaitlist';
 
 const PESTANAS = [
-  { id: 'tiendas', href: '/market', label: 'Inicio', icon: 'home' },
+  { id: 'inicio', href: '/market', label: 'Inicio', icon: 'home' },
   { id: 'explorar', href: '/explore', label: 'Explorar', icon: 'explore' },
+  { id: 'comida', href: '/market?cat=Comida', label: 'Comida', icon: 'restaurant' },
+  { id: 'servicios', href: '/market?tipo=servicios', label: 'Servicios', icon: 'handyman' },
+  { id: 'promos', href: '/promotions', label: 'Promos', icon: 'loyalty' },
 ];
 
 function Barra({ embebido = false }: { embebido?: boolean }) {
@@ -21,6 +26,8 @@ function Barra({ embebido = false }: { embebido?: boolean }) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const vista = searchParams.get('vista');
+  const catParam = searchParams.get('cat');
+  const tipoParam = searchParams.get('tipo');
   const qParam = searchParams.get('q') || '';
   const [texto, setTexto] = useState(qParam);
 
@@ -28,7 +35,15 @@ function Barra({ embebido = false }: { embebido?: boolean }) {
     setTexto(qParam);
   }, [qParam]);
 
-  const activa = pathname.startsWith('/explore') ? 'explorar' : 'tiendas';
+  const activa = pathname.startsWith('/promotions')
+    ? 'promos'
+    : pathname.startsWith('/explore')
+    ? 'explorar'
+    : tipoParam === 'servicios'
+    ? 'servicios'
+    : catParam === 'Comida'
+    ? 'comida'
+    : 'inicio';
 
   const manejarBuscar = (e: React.FormEvent) => {
     e.preventDefault();
@@ -48,8 +63,8 @@ function Barra({ embebido = false }: { embebido?: boolean }) {
   };
 
   const contenido = (
-    <div className={embebido ? 'flex flex-col gap-2.5' : 'flex flex-col lg:flex-row lg:items-center gap-3'}>
-      {/* Pestañas: Explorar | Productos | Servicios (mismo estilo de Trabajos) */}
+    <div className={embebido ? 'flex flex-col gap-2' : 'flex flex-col lg:flex-row lg:items-center gap-2 lg:gap-3'}>
+      {/* Pestañas compactas: Inicio | Explorar | Comida | Servicios | Promos */}
       <div
         className={
           embebido
@@ -57,47 +72,49 @@ function Barra({ embebido = false }: { embebido?: boolean }) {
             : '-mx-2 sm:mx-0 bg-white sm:rounded-2xl sm:border sm:border-surface-container-highest border-b border-surface-container-high shadow-[0_2px_8px_rgba(0,0,0,0.02)] lg:shrink-0'
         }
       >
-        <div className={embebido ? 'grid grid-cols-2' : 'grid grid-cols-2 lg:flex lg:items-center lg:gap-1 lg:px-2'}>
+        <div className={embebido ? 'grid grid-cols-5' : 'grid grid-cols-5 lg:flex lg:items-center lg:gap-0.5 lg:px-1.5'}>
           {PESTANAS.map((p) => {
             const isActiva = activa === p.id;
+            const targetPath = p.href.split('?')[0];
             return (
               <Link
                 key={p.id}
                 href={p.href}
                 onClick={(e) => {
-                  // Explorar y Servicios son la MISMA página (/explore) con distinto ?vista. En producción el router de Next
-                  // no navegaba de /explore?vista=servicios a /explore (el clic en Explorar no hacía nada), así que dentro
-                  // de /explore se cambia la URL directamente; Next la sincroniza con useSearchParams.
-                  if (p.href.startsWith('/explore') && pathname.startsWith('/explore') && !e.metaKey && !e.ctrlKey && !e.shiftKey && e.button === 0) {
+                  if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+                  // Misma página (/explore o /market) con distintos parámetros: actualizar la URL al instante;
+                  // Next sincroniza useSearchParams automáticamente.
+                  if (
+                    ((targetPath === '/explore' && pathname.startsWith('/explore')) ||
+                      (targetPath === '/market' && pathname === '/market'))
+                  ) {
                     e.preventDefault();
                     window.history.pushState(null, '', p.href);
                     return;
                   }
-                  // Después de cambiar entre Explorar y Servicios (que cambia la URL a mano), el router de Next a veces no sigue un enlace a OTRA
-                  // página (Productos): el toque no hacía nada. Se navega con el router y, si en un instante la dirección no cambió, se entra normal.
-                  if (!p.href.startsWith('/explore') && !e.metaKey && !e.ctrlKey && !e.shiftKey && e.button === 0) {
+                  if (!p.href.startsWith('/explore')) {
                     e.preventDefault();
                     router.push(p.href);
-                    window.setTimeout(() => { if (window.location.pathname !== p.href.split('?')[0]) window.location.assign(p.href); }, 700);
+                    window.setTimeout(() => { if (window.location.pathname !== targetPath) window.location.assign(p.href); }, 700);
                   }
                 }}
                 aria-current={isActiva ? 'page' : undefined}
-                className={`relative flex flex-col items-center justify-center gap-1 transition-colors active:scale-95 whitespace-nowrap ${embebido
-                    ? 'py-2 px-2'
-                    : 'py-2.5 lg:flex-row lg:gap-2 lg:py-3 lg:px-4'
+                className={`relative flex flex-col items-center justify-center gap-0.5 transition-colors active:scale-95 whitespace-nowrap ${embebido
+                    ? 'py-1.5 px-1'
+                    : 'py-2 px-0.5 sm:px-2 lg:flex-row lg:gap-1.5 lg:py-2.5 lg:px-3.5'
                   } ${isActiva ? 'text-primary' : 'text-secondary hover:text-on-surface'
                   }`}
               >
                 <span
-                  className="material-symbols-outlined text-[21px]"
+                  className="material-symbols-outlined text-[19px] lg:text-[20px]"
                   style={isActiva ? { fontVariationSettings: "'FILL' 1" } : undefined}
                 >
                   {p.icon}
                 </span>
-                <span className="font-label-md text-[10px] lg:text-xs font-extrabold uppercase tracking-wider">
+                <span className="font-label-md text-[9.5px] sm:text-[10px] lg:text-xs font-extrabold uppercase tracking-tight lg:tracking-wider">
                   {p.label}
                 </span>
-                {isActiva && <span className="absolute bottom-0 inset-x-3 h-[2.5px] rounded-full bg-primary" />}
+                {isActiva && <span className="absolute bottom-0 inset-x-2 lg:inset-x-3 h-[2.5px] rounded-full bg-primary" />}
               </Link>
             );
           })}
@@ -111,7 +128,7 @@ function Barra({ embebido = false }: { embebido?: boolean }) {
           className="flex-1 min-w-0"
         >
           <div className="relative flex items-center w-full">
-            <span className="material-symbols-outlined absolute left-4 text-secondary/70 text-[20px] pointer-events-none">
+            <span className="material-symbols-outlined absolute left-3.5 text-secondary/70 text-[19px] pointer-events-none">
               search
             </span>
             <input
@@ -125,7 +142,7 @@ function Barra({ embebido = false }: { embebido?: boolean }) {
                 }
               }}
               placeholder="Buscar productos, tiendas o servicios…"
-              className={`w-full pl-11 pr-10 rounded-2xl bg-white border border-surface-container-highest text-on-surface placeholder:text-secondary/70 focus:outline-none focus:border-primary/60 focus:ring-2 focus:ring-primary/15 transition-all shadow-[0_2px_10px_rgba(0,0,0,0.03)] ${embebido ? 'h-11 text-sm' : 'h-12 text-sm'
+              className={`w-full pl-10 pr-9 rounded-2xl bg-white border border-surface-container-highest text-on-surface placeholder:text-secondary/70 focus:outline-none focus:border-primary/60 focus:ring-2 focus:ring-primary/15 transition-all shadow-[0_2px_10px_rgba(0,0,0,0.03)] ${embebido ? 'h-10 text-sm' : 'h-10 lg:h-11 text-sm'
                 }`}
             />
             {texto ? (
@@ -161,7 +178,7 @@ function Barra({ embebido = false }: { embebido?: boolean }) {
   return (
     <nav
       aria-label="Secciones del Market"
-      className="max-w-[1440px] mx-auto w-full px-2 sm:px-container-margin lg:px-6 pt-0 sm:pt-4"
+      className="max-w-[1440px] mx-auto w-full px-2 sm:px-container-margin lg:px-6 pt-0 sm:pt-3"
     >
       {contenido}
     </nav>
