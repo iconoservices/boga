@@ -17,6 +17,7 @@ import { slugEmpleo, haceCuanto, fechaAviso } from '@/lib/chamba';
 import PixelEvent from '@/components/PixelEvent';
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://bogahub.app';
+const OG_IMAGE_FALLBACK = 'https://fotos.bogahub.app/store-assets/market-banners/1790019276178-759z8w.webp';
 
 export const revalidate = 300;
 
@@ -33,12 +34,26 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!e) return { title: 'Aviso no encontrado' };
   const titulo = `${e.puesto}${e.negocio ? ` · ${e.negocio}` : ''}`;
   const desc = e.descripcion?.slice(0, 160) || `${e.puesto} en ${e.negocio || 'Pucallpa'}. ${e.tipo || ''} · ${e.pago || 'Pago a convenir'}.`;
+  const ogImg = e.img || OG_IMAGE_FALLBACK;
   return {
     title: titulo,
     description: desc,
     alternates: { canonical: `/trabajos/${slug}` },
-    openGraph: { type: 'website', locale: 'es_PE', url: `/trabajos/${slug}`, siteName: 'BogaHub', title: `${titulo} · BogaHub`, description: desc },
-    twitter: { card: 'summary', title: `${titulo} · BogaHub`, description: desc },
+    openGraph: {
+      type: 'website',
+      locale: 'es_PE',
+      url: `/trabajos/${slug}`,
+      siteName: 'BogaHub',
+      title: `${titulo} · BogaHub`,
+      description: desc,
+      images: [{ url: ogImg, alt: `${titulo} · BogaHub` }],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: `${titulo} · BogaHub`,
+      description: desc,
+      images: [ogImg],
+    },
   };
 }
 
