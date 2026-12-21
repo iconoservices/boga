@@ -225,11 +225,19 @@ export function singularizarToken(token: string): string {
 export type AnalyzedQuery = {
   raw: string;
   norm: string;
-  tokens: string[]; // Tokens útiles sin stopwords
+  baseTokens: string[]; // Tokens originales sin stopwords (antes de singularizar)
+  tokens: string[]; // Tokens útiles sin stopwords (incluye singulares)
   expandedTerms: string[]; // Sinónimos e intenciones expandidas
   matchedGroups: SearchGroup[];
   categoriaDetectada: string | null;
   suggestedCategories: string[];
+};
+
+export type MatchEvaluation = {
+  score: number;
+  directMatch: boolean; // Al menos 1 token directo o frase completa coincidió
+  exactMatch: boolean; // Todos los baseTokens (o su singular) o la frase completa coincidieron
+  synonymOnly: boolean; // Solo coincidió por sinónimos/expansión de categoría
 };
 
 /** Analiza la consulta del usuario, extrae tokens y expande sinónimos/intenciones. */
@@ -239,7 +247,7 @@ export function analizarBusqueda(raw: string): AnalyzedQuery {
 
   const sinStop = rawTokens.filter((t) => !STOPWORDS.has(t));
   // Si toda la frase eran stopwords, conservamos los tokens originales.
-  const baseTokens = sinStop.length > 0 ? sinStop : rawTokens;
+  const baseTokens = Array.from(new Set(sinStop.length > 0 ? sinStop : rawTokens));
   const tokens = Array.from(new Set(baseTokens.flatMap((t) => [t, singularizarToken(t)])));
 
   const matchedGroups: SearchGroup[] = [];
@@ -268,6 +276,7 @@ export function analizarBusqueda(raw: string): AnalyzedQuery {
   return {
     raw: raw.trim(),
     norm,
+    baseTokens,
     tokens,
     expandedTerms: Array.from(expandedSet),
     matchedGroups,
@@ -277,10 +286,10 @@ export function analizarBusqueda(raw: string): AnalyzedQuery {
 }
 
 /**
- * Puntúa un elemento (producto o tienda) contra una consulta analizada.
- * Retorna 0 si no coincide; mayor número = más relevante.
+ * Evalúa un elemento (producto o tienda) contra una consulta analizada,
+ * distinguiendo coincidencias exactas/directas de coincidencias solo por sinónimos.
  */
-export function puntuarCoincidencia(
+export function evaluarCoincidencia(
   analyzed: AnalyzedQuery,
   campos: {
     name?: string;
@@ -290,8 +299,10 @@ export function puntuarCoincidencia(
     description?: string;
     extra?: string;
   }
-): number {
-  if (!analyzed.norm) return 0;
+): MatchEvaluation {
+  if (!analyzed.norm) {
+    return { score: 0, directMatch: false, exactMatch: false, synonymOnly: false };
+  }
 
   const name = normalizarTexto(campos.name || '');
   const category = normalizarTexto(campos.category || '');
@@ -301,15 +312,27 @@ export function puntuarCoincidencia(
   const extra = normalizarTexto(campos.extra || '');
   const todo = `${name} ${category} ${store} ${badge} ${description} ${extra}`.trim();
 
-  if (!todo) return 0;
+  if (!todo) {
+    return { score: 0, directMatch: false, exactMatch: false, synonymOnly: false };
+  }
 
   let score = 0;
+  let phraseMatch = false;
 
   // 1. Coincidencia exacta de frase completa (máxima prioridad)
-  if (name.includes(analyzed.norm)) score += 100;
-  else if (category.includes(analyzed.norm)) score += 70;
-  else if (store.includes(analyzed.norm)) score += 65;
-  else if (todo.includes(analyzed.norm)) score += 45;
+  if (name.includes(analyzed.norm)) {
+    score += 100;
+    phraseMatch = true;
+  } else if (category.includes(analyzed.norm)) {
+    score += 70;
+    phraseMatch = true;
+  } else if (store.includes(analyzed.norm)) {
+    score += 65;
+    phraseMatch = true;
+  } else if (todo.includes(analyzed.norm)) {
+    score += 45;
+    phraseMatch = true;
+  }
 
   // 2. Coincidencia por tokens originales (sin stopwords)
   let tokenHits = 0;
@@ -335,6 +358,14 @@ export function puntuarCoincidencia(
   // Bonus si coincidieron múltiples tokens
   if (tokenHits >= 2) score += tokenHits * 8;
 
+  // Verificar si todos los conceptos base (tokens sin stopwords) aparecen en el elemento
+  const allBaseTokensMatched =
+    analyzed.baseTokens.length > 0 &&
+    analyzed.baseTokens.every((bt) => {
+      const sing = singularizarToken(bt);
+      return todo.includes(bt) || todo.includes(sing);
+    });
+
   // 3. Coincidencia por sinónimos / intención (ej: "lugares para relajarse" -> spa, masaje, hotel, piscina)
   for (const syn of analyzed.expandedTerms) {
     if (syn.length < 3) continue;
@@ -349,7 +380,29 @@ export function puntuarCoincidencia(
     }
   }
 
-  return score;
+  const exactMatch = phraseMatch || allBaseTokensMatched;
+  const directMatch = exactMatch || tokenHits > 0;
+  const synonymOnly = score > 0 && !directMatch;
+
+  return { score, directMatch, exactMatch, synonymOnly };
+}
+
+/**
+ * Puntúa un elemento (producto o tienda) contra una consulta analizada.
+ * Retorna 0 si no coincide; mayor número = más relevante.
+ */
+export function puntuarCoincidencia(
+  analyzed: AnalyzedQuery,
+  campos: {
+    name?: string;
+    category?: string;
+    store?: string;
+    badge?: string;
+    description?: string;
+    extra?: string;
+  }
+): number {
+  return evaluarCoincidencia(analyzed, campos).score;
 }
 
 /**

@@ -18,16 +18,43 @@ type SearchLogRow = {
   created_at: string;
 };
 
+type MatchQuality = 'exact' | 'partial' | 'synonym_only' | 'none' | 'unknown';
+
 type SearchStat = {
   queryNorm: string;
   ejemplo: string;
   total: number;
   fallidas: number;
+  sinExactos: number;
   exitosas: number;
+  exactas: number;
   promedioResultados: number;
+  promedioExactos: number | null;
   categoria: string | null;
   ultimaFecha: string;
+  calidadDominante: MatchQuality;
 };
+
+function getMatchQuality(row: SearchLogRow): MatchQuality {
+  if (row.results_count === 0) return 'none';
+  const meta = row.metadata || {};
+  const mq = meta.matchQuality;
+  if (mq === 'exact' || mq === 'partial' || mq === 'synonym_only' || mq === 'none') {
+    return mq;
+  }
+  if (typeof meta.exactCount === 'number') {
+    if (meta.exactCount > 0) return 'exact';
+    if (typeof meta.directCount === 'number' && meta.directCount > 0) return 'partial';
+    return 'synonym_only';
+  }
+  return 'unknown';
+}
+
+function getExactCount(row: SearchLogRow): number | null {
+  if (row.results_count === 0) return 0;
+  const meta = row.metadata || {};
+  return typeof meta.exactCount === 'number' ? meta.exactCount : null;
+}
 
 const SQL_SETUP = `create table if not exists public.search_logs (
   id bigint generated always as identity primary key,
@@ -66,7 +93,7 @@ export default function SuperadminBusquedasPage() {
   const [copiadoSql, setCopiadoSql] = useState(false);
 
   const [periodo, setPeriodo] = useState<'hoy' | 'semana' | 'mes' | 'todo'>('mes');
-  const [estadoFiltro, setEstadoFiltro] = useState<'todas' | 'fallidas' | 'exitosas'>('todas');
+  const [estadoFiltro, setEstadoFiltro] = useState<'todas' | 'oportunidades' | 'fallidas' | 'sin_exactos' | 'exitosas'>('todas');
   const [busquedaFiltro, setBusquedaFiltro] = useState('');
 
   const cargarDatos = useCallback(async () => {
@@ -123,26 +150,136 @@ export default function SuperadminBusquedasPage() {
   const resumen = useMemo(() => {
     const total = logsPeriodo.length;
     const fallidas = logsPeriodo.filter((l) => l.results_count === 0).length;
+    const sinExactos = logsPeriodo.filter((l) => {
+      const mq = getMatchQuality(l);
+      return mq === 'synonym_only' || mq === 'partial';
+    }).length;
+    const oportunidades = fallidas + sinExactos;
     const exitosas = total - fallidas;
     const unicas = new Set(logsPeriodo.map((l) => l.query_norm)).size;
     const tasaExito = total > 0 ? Math.round((exitosas / total) * 100) : 0;
-    return { total, fallidas, exitosas, unicas, tasaExito };
+    const tasaExacta = total > 0 ? Math.round(((exitosas - sinExactos) / total) * 100) : 0;
+    return { total, fallidas, sinExactos, oportunidades, exitosas, unicas, tasaExito, tasaExacta };
   }, [logsPeriodo]);
 
   const porCategoria = useMemo(() => {
-    const map: Record<string, { label: string; total: number; fallidas: number }> = {};
+    const map: Record<string, { label: string; total: number; fallidas: number; sinExactos: number }> = {};
     logsPeriodo.forEach((l) => {
       const key = l.categoria_detectada || 'Sin intención detectada';
-      if (!map[key]) map[key] = { label: key, total: 0, fallidas: 0 };
+      if (!map[key]) map[key] = { label: key, total: 0, fallidas: 0, sinExactos: 0 };
       map[key].total++;
       if (l.results_count === 0) map[key].fallidas++;
+      else {
+        const mq = getMatchQuality(l);
+        if (mq === 'synonym_only' || mq === 'partial') map[key].sinExactos++;
+      }
     });
     return Object.values(map).sort((a, b) => b.total - a.total);
   }, [logsPeriodo]);
 
+  const construirRanking = useCallback((rows: SearchLogRow[]): SearchStat[] => {
+    const map: Record<
+      string,
+      SearchStat & { sumRes: number; sumExact: number; exactTrackedCount: number }
+    > = {};
+
+    rows.forEach((l) => {
+      const k = l.query_norm || l.query_raw.toLowerCase();
+      if (!map[k]) {
+        map[k] = {
+          queryNorm: k,
+          ejemplo: l.query_raw,
+          total: 0,
+          fallidas: 0,
+          sinExactos: 0,
+          exitosas: 0,
+          exactas: 0,
+          promedioResultados: 0,
+          promedioExactos: null,
+          categoria: l.categoria_detectada,
+          ultimaFecha: l.created_at,
+          calidadDominante: 'unknown',
+          sumRes: 0,
+          sumExact: 0,
+          exactTrackedCount: 0,
+        };
+      }
+      const mq = getMatchQuality(l);
+      const ex = getExactCount(l);
+
+      map[k].total++;
+      map[k].sumRes += l.results_count;
+      if (ex !== null) {
+        map[k].sumExact += ex;
+        map[k].exactTrackedCount++;
+      }
+
+      if (l.results_count === 0) {
+        map[k].fallidas++;
+      } else {
+        map[k].exitosas++;
+        if (mq === 'synonym_only' || mq === 'partial') {
+          map[k].sinExactos++;
+        } else if (mq === 'exact') {
+          map[k].exactas++;
+        }
+      }
+
+      if (new Date(l.created_at) > new Date(map[k].ultimaFecha)) {
+        map[k].ultimaFecha = l.created_at;
+        map[k].ejemplo = l.query_raw;
+      }
+      if (!map[k].categoria && l.categoria_detectada) {
+        map[k].categoria = l.categoria_detectada;
+      }
+    });
+
+    return Object.values(map)
+      .map((s) => {
+        let calidadDominante: MatchQuality = 'unknown';
+        if (s.exactas > 0) calidadDominante = 'exact';
+        else if (s.sinExactos > 0) calidadDominante = 'synonym_only';
+        else if (s.fallidas === s.total) calidadDominante = 'none';
+
+        return {
+          queryNorm: s.queryNorm,
+          ejemplo: s.ejemplo,
+          total: s.total,
+          fallidas: s.fallidas,
+          sinExactos: s.sinExactos,
+          exitosas: s.exitosas,
+          exactas: s.exactas,
+          promedioResultados: s.total > 0 ? Math.round((s.sumRes / s.total) * 10) / 10 : 0,
+          promedioExactos:
+            s.exactTrackedCount > 0
+              ? Math.round((s.sumExact / s.exactTrackedCount) * 10) / 10
+              : null,
+          categoria: s.categoria,
+          ultimaFecha: s.ultimaFecha,
+          calidadDominante,
+        };
+      })
+      .sort((a, b) => b.total - a.total);
+  }, []);
+
+  const oportunidadesLista = useMemo(() => {
+    const oppRows = logsPeriodo.filter((l) => {
+      if (l.results_count === 0) return true;
+      const mq = getMatchQuality(l);
+      return mq === 'synonym_only' || mq === 'partial';
+    });
+    return construirRanking(oppRows)
+      .sort((a, b) => b.fallidas + b.sinExactos - (a.fallidas + a.sinExactos))
+      .slice(0, 12);
+  }, [logsPeriodo, construirRanking]);
+
   const rankingTerminos = useMemo(() => {
     const filtrados = logsPeriodo.filter((l) => {
+      const mq = getMatchQuality(l);
+      const esSinExacto = mq === 'synonym_only' || mq === 'partial';
       if (estadoFiltro === 'fallidas' && l.results_count > 0) return false;
+      if (estadoFiltro === 'sin_exactos' && !esSinExacto) return false;
+      if (estadoFiltro === 'oportunidades' && l.results_count > 0 && !esSinExacto) return false;
       if (estadoFiltro === 'exitosas' && l.results_count === 0) return false;
       if (busquedaFiltro.trim()) {
         const f = busquedaFiltro.trim().toLowerCase();
@@ -155,48 +292,8 @@ export default function SuperadminBusquedasPage() {
       return true;
     });
 
-    const map: Record<string, SearchStat & { sumRes: number }> = {};
-    filtrados.forEach((l) => {
-      const k = l.query_norm || l.query_raw.toLowerCase();
-      if (!map[k]) {
-        map[k] = {
-          queryNorm: k,
-          ejemplo: l.query_raw,
-          total: 0,
-          fallidas: 0,
-          exitosas: 0,
-          promedioResultados: 0,
-          categoria: l.categoria_detectada,
-          ultimaFecha: l.created_at,
-          sumRes: 0,
-        };
-      }
-      map[k].total++;
-      map[k].sumRes += l.results_count;
-      if (l.results_count === 0) map[k].fallidas++;
-      else map[k].exitosas++;
-      if (new Date(l.created_at) > new Date(map[k].ultimaFecha)) {
-        map[k].ultimaFecha = l.created_at;
-        map[k].ejemplo = l.query_raw;
-      }
-      if (!map[k].categoria && l.categoria_detectada) {
-        map[k].categoria = l.categoria_detectada;
-      }
-    });
-
-    return Object.values(map)
-      .map((s) => ({
-        queryNorm: s.queryNorm,
-        ejemplo: s.ejemplo,
-        total: s.total,
-        fallidas: s.fallidas,
-        exitosas: s.exitosas,
-        promedioResultados: s.total > 0 ? Math.round((s.sumRes / s.total) * 10) / 10 : 0,
-        categoria: s.categoria,
-        ultimaFecha: s.ultimaFecha,
-      }))
-      .sort((a, b) => b.total - a.total);
-  }, [logsPeriodo, estadoFiltro, busquedaFiltro]);
+    return construirRanking(filtrados);
+  }, [logsPeriodo, estadoFiltro, busquedaFiltro, construirRanking]);
 
   const copiarSql = async () => {
     try {
@@ -297,7 +394,7 @@ export default function SuperadminBusquedasPage() {
         )}
 
         {/* KPIs */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
           <div className="bg-white rounded-xl border border-[#c2c6d6]/40 p-4">
             <div className="text-[11px] uppercase tracking-wider text-[#424754]/60 font-semibold">Total búsquedas</div>
             <div className="text-2xl font-bold text-[#0058be] mt-1">{resumen.total}</div>
@@ -306,19 +403,83 @@ export default function SuperadminBusquedasPage() {
           <div className="bg-white rounded-xl border border-red-200 p-4">
             <div className="text-[11px] uppercase tracking-wider text-red-700/80 font-semibold">Fallidas (0 resultados)</div>
             <div className="text-2xl font-bold text-red-600 mt-1">{resumen.fallidas}</div>
-            <div className="text-[11px] text-red-700/70 mt-1">Oportunidad de catálogo o sinónimos</div>
+            <div className="text-[11px] text-red-700/70 mt-1">Sin ningún resultado</div>
+          </div>
+          <div className="bg-white rounded-xl border border-amber-200 p-4">
+            <div className="text-[11px] uppercase tracking-wider text-amber-800/80 font-semibold">Sin match exacto</div>
+            <div className="text-2xl font-bold text-amber-600 mt-1">{resumen.sinExactos}</div>
+            <div className="text-[11px] text-amber-800/70 mt-1">Solo mostró sinónimos/aprox.</div>
           </div>
           <div className="bg-white rounded-xl border border-emerald-200 p-4">
             <div className="text-[11px] uppercase tracking-wider text-emerald-700/80 font-semibold">Exitosas</div>
             <div className="text-2xl font-bold text-emerald-600 mt-1">{resumen.exitosas}</div>
             <div className="text-[11px] text-emerald-700/70 mt-1">Con al menos 1 resultado</div>
           </div>
-          <div className="bg-white rounded-xl border border-[#c2c6d6]/40 p-4">
+          <div className="bg-white rounded-xl border border-[#c2c6d6]/40 p-4 col-span-2 lg:col-span-1">
             <div className="text-[11px] uppercase tracking-wider text-[#424754]/60 font-semibold">Tasa de éxito</div>
             <div className="text-2xl font-bold text-[#1c1f26] mt-1">{resumen.tasaExito}%</div>
-            <div className="text-[11px] text-[#424754]/60 mt-1">Meta sugerida: &gt;85%</div>
+            <div className="text-[11px] text-[#424754]/60 mt-1">
+              Exactitud real: <span className="font-semibold text-[#1c1f26]">{resumen.tasaExacta}%</span>
+            </div>
           </div>
         </div>
+
+        {/* Oportunidades de catálogo (0 resultados o sin coincidencia exacta) */}
+        {oportunidadesLista.length > 0 && (
+          <section className="bg-amber-50/60 rounded-xl border border-amber-200/80 p-5 space-y-3">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <h2 className="text-sm font-bold text-amber-950 flex items-center gap-1.5">
+                  <span className="material-symbols-outlined text-[18px] text-amber-600">lightbulb</span>
+                  Oportunidades de catálogo (qué busca la gente y no encuentra exacto)
+                </h2>
+                <p className="text-[11px] text-amber-900/75 mt-0.5">
+                  Incluye búsquedas con 0 resultados y búsquedas donde el sistema solo mostró sinónimos o categoría general (0 productos exactos).
+                </p>
+              </div>
+              <button
+                onClick={() => setEstadoFiltro('oportunidades')}
+                className="text-xs font-bold text-amber-800 hover:underline self-start sm:self-center shrink-0"
+              >
+                Ver todas en la tabla →
+              </button>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+              {oportunidadesLista.map((op) => {
+                const esSoloAprox = op.fallidas === 0 && op.sinExactos > 0;
+                return (
+                  <div
+                    key={op.queryNorm}
+                    className="bg-white rounded-lg border border-amber-200/70 p-3 flex items-start justify-between gap-3"
+                  >
+                    <div className="min-w-0">
+                      <div className="text-xs font-bold text-[#1c1f26] truncate">{op.ejemplo}</div>
+                      <div className="text-[11px] text-[#424754]/70 mt-0.5">
+                        {op.categoria || 'Sin clasificar'}
+                      </div>
+                      <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+                        {op.fallidas > 0 && (
+                          <span className="px-2 py-0.5 rounded-full bg-red-100 text-red-700 font-bold text-[10px]">
+                            0 resultados ({op.fallidas})
+                          </span>
+                        )}
+                        {op.sinExactos > 0 && (
+                          <span className="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold text-[10px]">
+                            {esSoloAprox ? `Solo aprox. (${op.promedioResultados} res, 0 exactos)` : `Sin exactos (${op.sinExactos})`}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                    <div className="text-right shrink-0">
+                      <div className="text-base font-bold text-[#0058be]">{op.fallidas + op.sinExactos}</div>
+                      <div className="text-[10px] text-[#424754]/60">búsquedas</div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </section>
+        )}
 
         {/* Segmentación por intención/categoría */}
         {porCategoria.length > 0 && (
@@ -329,11 +490,14 @@ export default function SuperadminBusquedasPage() {
                 <div key={c.label} className="rounded-lg bg-[#f7f8ff] border border-[#c2c6d6]/40 p-3 flex items-center justify-between">
                   <div className="min-w-0">
                     <div className="text-xs font-bold text-[#1c1f26] truncate">{c.label}</div>
-                    <div className="text-[11px] text-[#424754]/70">
+                    <div className="text-[11px] text-[#424754]/70 flex items-center gap-2 flex-wrap">
                       {c.fallidas > 0 ? (
                         <span className="text-red-600 font-semibold">{c.fallidas} fallidas</span>
                       ) : (
                         <span className="text-emerald-600">0 fallidas</span>
+                      )}
+                      {c.sinExactos > 0 && (
+                        <span className="text-amber-700 font-semibold">· {c.sinExactos} sin exactos</span>
                       )}
                     </div>
                   </div>
@@ -347,20 +511,30 @@ export default function SuperadminBusquedasPage() {
         {/* Tabla ranking de términos */}
         <section className="bg-white rounded-xl border border-[#c2c6d6]/40 overflow-hidden">
           <div className="p-4 border-b border-[#c2c6d6]/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div className="flex items-center gap-2">
-              {(['todas', 'fallidas', 'exitosas'] as const).map((est) => (
+            <div className="flex items-center gap-2 flex-wrap">
+              {(
+                [
+                  { id: 'todas', label: 'Todas' },
+                  { id: 'oportunidades', label: `Oportunidades (${resumen.oportunidades})` },
+                  { id: 'fallidas', label: `Fallidas (${resumen.fallidas})` },
+                  { id: 'sin_exactos', label: `Sin exactos (${resumen.sinExactos})` },
+                  { id: 'exitosas', label: 'Exitosas' },
+                ] as const
+              ).map((est) => (
                 <button
-                  key={est}
-                  onClick={() => setEstadoFiltro(est)}
-                  className={`px-3 py-1.5 rounded-full text-xs font-bold capitalize transition-all ${
-                    estadoFiltro === est
-                      ? est === 'fallidas'
+                  key={est.id}
+                  onClick={() => setEstadoFiltro(est.id)}
+                  className={`px-3 py-1.5 rounded-full text-xs font-bold transition-all ${
+                    estadoFiltro === est.id
+                      ? est.id === 'fallidas'
                         ? 'bg-red-600 text-white'
-                        : 'bg-[#2170e4] text-white'
+                        : est.id === 'sin_exactos' || est.id === 'oportunidades'
+                          ? 'bg-amber-600 text-white'
+                          : 'bg-[#2170e4] text-white'
                       : 'bg-[#f2f3fd] text-[#424754] hover:bg-[#e6e7f2]'
                   }`}
                 >
-                  {est === 'fallidas' ? `Fallidas (${resumen.fallidas})` : est}
+                  {est.label}
                 </button>
               ))}
             </div>
@@ -388,6 +562,7 @@ export default function SuperadminBusquedasPage() {
                     <th className="px-4 py-3">Intención / Categoría</th>
                     <th className="px-4 py-3 text-right">Búsquedas</th>
                     <th className="px-4 py-3 text-right">Fallidas</th>
+                    <th className="px-4 py-3">Calidad de match</th>
                     <th className="px-4 py-3 text-right">Prom. resultados</th>
                     <th className="px-4 py-3">Última vez</th>
                   </tr>
@@ -415,7 +590,31 @@ export default function SuperadminBusquedasPage() {
                           <span className="text-[#424754]/40">0</span>
                         )}
                       </td>
-                      <td className="px-4 py-3 text-right font-mono">{item.promedioResultados}</td>
+                      <td className="px-4 py-3">
+                        {item.calidadDominante === 'none' ? (
+                          <span className="px-2 py-0.5 rounded-full bg-red-100 text-red-700 font-bold text-[11px]">
+                            Sin resultados
+                          </span>
+                        ) : item.calidadDominante === 'synonym_only' || item.calidadDominante === 'partial' ? (
+                          <span className="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold text-[11px]">
+                            Solo aproximados (0 exactos)
+                          </span>
+                        ) : item.calidadDominante === 'exact' ? (
+                          <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-bold text-[11px]">
+                            Exacta
+                          </span>
+                        ) : (
+                          <span className="text-[#424754]/45 text-[11px]">Sin detalle</span>
+                        )}
+                      </td>
+                      <td className="px-4 py-3 text-right font-mono">
+                        {item.promedioResultados}
+                        {item.promedioExactos !== null && item.promedioResultados > 0 && (
+                          <span className="text-[10px] text-[#424754]/60 ml-1">
+                            ({item.promedioExactos} ex.)
+                          </span>
+                        )}
+                      </td>
                       <td className="px-4 py-3 text-[#424754]/70">{formatearFecha(item.ultimaFecha)}</td>
                     </tr>
                   ))}

@@ -14,7 +14,7 @@ import ServiciosContenido, { RUBROS_SERVICIOS } from '@/components/ServiciosCont
 import DigitalizaNegocioBanner from '@/components/DigitalizaNegocioBanner';
 import { useFavoritos } from '@/lib/useFavoritos';
 import PedirCuentaModal from '@/components/PedirCuentaModal';
-import { analizarBusqueda, puntuarCoincidencia, trackSearch } from '@/lib/busqueda';
+import { analizarBusqueda, evaluarCoincidencia, trackSearch } from '@/lib/busqueda';
 
 // useSearchParams exige un Suspense a su alrededor al compilar.
 export default function Explore() {
@@ -392,60 +392,88 @@ function ExploreContenido() {
 
   const busquedaAnalizada = useMemo(() => analizarBusqueda(qRaw), [qRaw]);
 
-  const productosFiltrados = useMemo(() => {
+  const productosEvaluados = useMemo(() => {
     if (!q) return [];
     return allProducts
-      .map((p) => ({
-        item: p,
-        score: puntuarCoincidencia(busquedaAnalizada, {
+      .map((p) => {
+        const ev = evaluarCoincidencia(busquedaAnalizada, {
           name: p.name,
           store: p.store,
           category: p.category,
           badge: p.badge,
-        }),
-      }))
+        });
+        return { item: p, ...ev };
+      })
       .filter((x) => x.score > 0)
-      .sort((a, b) => b.score - a.score)
-      .map((x) => x.item);
+      .sort((a, b) => b.score - a.score);
   }, [q, allProducts, busquedaAnalizada]);
 
-  const tiendasFiltradas = useMemo(() => {
+  const productosFiltrados = useMemo(
+    () => productosEvaluados.map((x) => x.item),
+    [productosEvaluados]
+  );
+
+  const tiendasEvaluadas = useMemo(() => {
     if (!q) return [];
     return storeData
-      .map((s) => ({
-        item: s,
-        score: puntuarCoincidencia(busquedaAnalizada, {
+      .map((s) => {
+        const ev = evaluarCoincidencia(busquedaAnalizada, {
           name: s.name,
           category: s.category,
           extra: `${s.macroCat} ${(s.products || []).map((p) => p.name).join(' ')}`,
-        }),
-      }))
+        });
+        return { item: s, ...ev };
+      })
       .filter((x) => x.score > 0)
-      .sort((a, b) => b.score - a.score)
-      .map((x) => x.item);
+      .sort((a, b) => b.score - a.score);
   }, [q, storeData, busquedaAnalizada]);
 
-  // Registrar búsquedas (exitosas y fallidas) una sola vez cuando el catálogo ya cargó.
+  const tiendasFiltradas = useMemo(
+    () => tiendasEvaluadas.map((x) => x.item),
+    [tiendasEvaluadas]
+  );
+
+  // Registrar búsquedas (exitosas, aproximadas y fallidas) una sola vez cuando el catálogo ya cargó.
   useEffect(() => {
     if (!catalogoCargado || !q || qRaw.trim().length < 2) return;
-    const total = productosFiltrados.length + tiendasFiltradas.length;
-    const key = `${busquedaAnalizada.norm}|${total}|${vista || 'explore'}`;
+    const total = productosEvaluados.length + tiendasEvaluadas.length;
+    const exactCount =
+      productosEvaluados.filter((x) => x.exactMatch).length +
+      tiendasEvaluadas.filter((x) => x.exactMatch).length;
+    const directCount =
+      productosEvaluados.filter((x) => x.directMatch).length +
+      tiendasEvaluadas.filter((x) => x.directMatch).length;
+    const synonymOnlyCount = total - directCount;
+    const matchQuality =
+      total === 0
+        ? 'none'
+        : exactCount > 0
+          ? 'exact'
+          : directCount > 0
+            ? 'partial'
+            : 'synonym_only';
+
+    const key = `${busquedaAnalizada.norm}|${total}|${exactCount}|${vista || 'explore'}`;
     if (lastLoggedRef.current === key) return;
     lastLoggedRef.current = key;
 
     trackSearch({
       query: qRaw,
       resultsCount: total,
-      productsCount: productosFiltrados.length,
-      storesCount: tiendasFiltradas.length,
+      productsCount: productosEvaluados.length,
+      storesCount: tiendasEvaluadas.length,
       categoriaDetectada: busquedaAnalizada.categoriaDetectada,
       origen: vista ? `/explore?vista=${vista}` : '/explore',
       metadata: {
         expandedCount: busquedaAnalizada.expandedTerms.length,
         grupos: busquedaAnalizada.matchedGroups.map((g) => g.id),
+        exactCount,
+        directCount,
+        synonymOnlyCount,
+        matchQuality,
       },
     });
-  }, [catalogoCargado, q, qRaw, vista, busquedaAnalizada, productosFiltrados.length, tiendasFiltradas.length]);
+  }, [catalogoCargado, q, qRaw, vista, busquedaAnalizada, productosEvaluados, tiendasEvaluadas]);
 
   const heroConPanelDerecho = !q && seccion !== 'servicios' && activeCategory === 'Todas';
 
