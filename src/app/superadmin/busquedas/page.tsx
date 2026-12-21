@@ -4,6 +4,8 @@ import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import SuperadminSidebarNav from '@/components/superadmin/SuperadminSidebarNav';
 import { useEsSuperadmin } from '@/lib/superadmin';
 import { supabase } from '@/lib/supabase';
+import { fetchCatalogo } from '@/lib/catalogo';
+import { analizarBusqueda, evaluarCoincidencia } from '@/lib/busqueda';
 
 type SearchLogRow = {
   id: number;
@@ -88,6 +90,8 @@ create policy "Lectura de busquedas para superadmin y anon"
 export default function SuperadminBusquedasPage() {
   const { esSuperadmin, cargando: cargandoAuth } = useEsSuperadmin();
   const [logs, setLogs] = useState<SearchLogRow[]>([]);
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const [catalogo, setCatalogo] = useState<{ stores: any[]; products: any[] } | null>(null);
   const [cargando, setCargando] = useState(true);
   const [tablaExiste, setTablaExiste] = useState(true);
   const [copiadoSql, setCopiadoSql] = useState(false);
@@ -99,11 +103,16 @@ export default function SuperadminBusquedasPage() {
   const cargarDatos = useCallback(async () => {
     setCargando(true);
     try {
-      const { data, error } = await supabase
-        .from('search_logs')
-        .select('*')
-        .order('created_at', { ascending: false })
-        .limit(2000);
+      const [{ data, error }, cat] = await Promise.all([
+        supabase
+          .from('search_logs')
+          .select('*')
+          .order('created_at', { ascending: false })
+          .limit(2000),
+        fetchCatalogo(),
+      ]);
+
+      setCatalogo({ stores: cat.stores || [], products: cat.products || [] });
 
       if (error) {
         if (error.code === '42P01') {
@@ -147,11 +156,94 @@ export default function SuperadminBusquedasPage() {
     });
   }, [logs, periodo]);
 
+  // Para búsquedas antiguas sin metadata.matchQuality, evaluamos contra el catálogo actual
+  const liveQualityByQuery = useMemo(() => {
+    const map: Record<string, { quality: MatchQuality; exactCount: number }> = {};
+    if (!catalogo) return map;
+
+    const terminosSinDetalle = new Map<string, string>();
+    logsPeriodo.forEach((l) => {
+      if (l.results_count > 0 && getMatchQuality(l) === 'unknown') {
+        const k = l.query_norm || l.query_raw.toLowerCase();
+        if (!terminosSinDetalle.has(k)) terminosSinDetalle.set(k, l.query_raw);
+      }
+    });
+
+    terminosSinDetalle.forEach((raw, k) => {
+      const analyzed = analizarBusqueda(raw);
+      if (!analyzed.norm) return;
+
+      let total = 0;
+      let exactCount = 0;
+      let directCount = 0;
+
+      for (const p of catalogo.products) {
+        const ev = evaluarCoincidencia(analyzed, {
+          name: p.name,
+          category: p.category,
+          badge: p.badge,
+          store: p.store_name || p.store_slug,
+        });
+        if (ev.score > 0) {
+          total++;
+          if (ev.exactMatch) exactCount++;
+          if (ev.directMatch) directCount++;
+        }
+      }
+
+      for (const s of catalogo.stores) {
+        const ev = evaluarCoincidencia(analyzed, {
+          name: s.name,
+          category: s.marketplace_category || s.category,
+          extra: s.tagline || '',
+        });
+        if (ev.score > 0) {
+          total++;
+          if (ev.exactMatch) exactCount++;
+          if (ev.directMatch) directCount++;
+        }
+      }
+
+      const quality: MatchQuality =
+        exactCount > 0
+          ? 'exact'
+          : directCount > 0
+            ? 'partial'
+            : total > 0
+              ? 'synonym_only'
+              : 'synonym_only';
+
+      map[k] = { quality, exactCount };
+    });
+
+    return map;
+  }, [catalogo, logsPeriodo]);
+
+  const resolverMatchQuality = useCallback(
+    (row: SearchLogRow): MatchQuality => {
+      const mq = getMatchQuality(row);
+      if (mq !== 'unknown') return mq;
+      const k = row.query_norm || row.query_raw.toLowerCase();
+      return liveQualityByQuery[k]?.quality ?? 'unknown';
+    },
+    [liveQualityByQuery]
+  );
+
+  const resolverExactCount = useCallback(
+    (row: SearchLogRow): number | null => {
+      const ex = getExactCount(row);
+      if (ex !== null) return ex;
+      const k = row.query_norm || row.query_raw.toLowerCase();
+      return liveQualityByQuery[k] ? liveQualityByQuery[k].exactCount : null;
+    },
+    [liveQualityByQuery]
+  );
+
   const resumen = useMemo(() => {
     const total = logsPeriodo.length;
     const fallidas = logsPeriodo.filter((l) => l.results_count === 0).length;
     const sinExactos = logsPeriodo.filter((l) => {
-      const mq = getMatchQuality(l);
+      const mq = resolverMatchQuality(l);
       return mq === 'synonym_only' || mq === 'partial';
     }).length;
     const oportunidades = fallidas + sinExactos;
@@ -160,7 +252,7 @@ export default function SuperadminBusquedasPage() {
     const tasaExito = total > 0 ? Math.round((exitosas / total) * 100) : 0;
     const tasaExacta = total > 0 ? Math.round(((exitosas - sinExactos) / total) * 100) : 0;
     return { total, fallidas, sinExactos, oportunidades, exitosas, unicas, tasaExito, tasaExacta };
-  }, [logsPeriodo]);
+  }, [logsPeriodo, resolverMatchQuality]);
 
   const porCategoria = useMemo(() => {
     const map: Record<string, { label: string; total: number; fallidas: number; sinExactos: number }> = {};
@@ -170,12 +262,12 @@ export default function SuperadminBusquedasPage() {
       map[key].total++;
       if (l.results_count === 0) map[key].fallidas++;
       else {
-        const mq = getMatchQuality(l);
+        const mq = resolverMatchQuality(l);
         if (mq === 'synonym_only' || mq === 'partial') map[key].sinExactos++;
       }
     });
     return Object.values(map).sort((a, b) => b.total - a.total);
-  }, [logsPeriodo]);
+  }, [logsPeriodo, resolverMatchQuality]);
 
   const construirRanking = useCallback((rows: SearchLogRow[]): SearchStat[] => {
     const map: Record<
@@ -204,8 +296,8 @@ export default function SuperadminBusquedasPage() {
           exactTrackedCount: 0,
         };
       }
-      const mq = getMatchQuality(l);
-      const ex = getExactCount(l);
+      const mq = resolverMatchQuality(l);
+      const ex = resolverExactCount(l);
 
       map[k].total++;
       map[k].sumRes += l.results_count;
@@ -260,22 +352,22 @@ export default function SuperadminBusquedasPage() {
         };
       })
       .sort((a, b) => b.total - a.total);
-  }, []);
+  }, [resolverMatchQuality, resolverExactCount]);
 
   const oportunidadesLista = useMemo(() => {
     const oppRows = logsPeriodo.filter((l) => {
       if (l.results_count === 0) return true;
-      const mq = getMatchQuality(l);
+      const mq = resolverMatchQuality(l);
       return mq === 'synonym_only' || mq === 'partial';
     });
     return construirRanking(oppRows)
       .sort((a, b) => b.fallidas + b.sinExactos - (a.fallidas + a.sinExactos))
       .slice(0, 12);
-  }, [logsPeriodo, construirRanking]);
+  }, [logsPeriodo, construirRanking, resolverMatchQuality]);
 
   const rankingTerminos = useMemo(() => {
     const filtrados = logsPeriodo.filter((l) => {
-      const mq = getMatchQuality(l);
+      const mq = resolverMatchQuality(l);
       const esSinExacto = mq === 'synonym_only' || mq === 'partial';
       if (estadoFiltro === 'fallidas' && l.results_count > 0) return false;
       if (estadoFiltro === 'sin_exactos' && !esSinExacto) return false;
@@ -293,7 +385,7 @@ export default function SuperadminBusquedasPage() {
     });
 
     return construirRanking(filtrados);
-  }, [logsPeriodo, estadoFiltro, busquedaFiltro, construirRanking]);
+  }, [logsPeriodo, estadoFiltro, busquedaFiltro, construirRanking, resolverMatchQuality]);
 
   const copiarSql = async () => {
     try {
