@@ -15,18 +15,23 @@ function emitirCambio(clave: string, lsKey: string, evt: string, url: string | n
   } catch {}
 }
 
-function useImagenSiteSetting(clave: string, lsKey: string, evt: string, fallback: string): string {
-  const [url, setUrl] = useState<string>(() => cacheMemoria[clave] || fallback);
+function useImagenSiteSetting(clave: string, lsKey: string, evt: string, fallback: string, inicial?: string): string {
+  const [url, setUrl] = useState<string>(() => (inicial?.trim() || cacheMemoria[clave] || fallback));
 
   useEffect(() => {
     let vivo = true;
-    try {
-      const guardado = localStorage.getItem(lsKey);
-      if (guardado) {
-        cacheMemoria[clave] = guardado;
-        setUrl(guardado);
-      }
-    } catch {}
+    if (inicial?.trim()) {
+      cacheMemoria[clave] = inicial.trim();
+      try { localStorage.setItem(lsKey, inicial.trim()); } catch {}
+    } else {
+      try {
+        const guardado = localStorage.getItem(lsKey);
+        if (guardado) {
+          cacheMemoria[clave] = guardado;
+          setUrl(guardado);
+        }
+      } catch {}
+    }
 
     supabase
       .from('site_settings')
@@ -53,7 +58,7 @@ function useImagenSiteSetting(clave: string, lsKey: string, evt: string, fallbac
       vivo = false;
       window.removeEventListener(evt, onCambio);
     };
-  }, [clave, lsKey, evt, fallback]);
+  }, [clave, lsKey, evt, fallback, inicial]);
 
   return url;
 }
@@ -67,11 +72,11 @@ export function actualizarCacheBannerRevista(url: string | null) {
 }
 
 /** Lee el logo personalizado de la revista «De la Selva» (site_settings: revista_logo). */
-export function useLogoRevista(): string {
-  return useImagenSiteSetting('revista_logo', 'boga_revista_logo', 'boga:revista-logo', '/logo-mark.svg');
+export function useLogoRevista(inicial?: string): string {
+  return useImagenSiteSetting('revista_logo', 'boga_revista_logo', 'boga:revista-logo', '/logo-mark.svg', inicial);
 }
 
 /** Lee el banner opcional de fondo para la cabecera editorial de «De la Selva» (site_settings: revista_banner). */
-export function useBannerRevista(): string {
-  return useImagenSiteSetting('revista_banner', 'boga_revista_banner', 'boga:revista-banner', '');
+export function useBannerRevista(inicial?: string): string {
+  return useImagenSiteSetting('revista_banner', 'boga_revista_banner', 'boga:revista-banner', '', inicial);
 }

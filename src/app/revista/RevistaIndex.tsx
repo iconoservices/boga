@@ -224,10 +224,10 @@ function AnuncioGuia2025Sticky() {
 }
 
 // ── Componente principal ──────────────────────────────────────────────────
-export default function RevistaIndex({ notas }: { notas: Nota[] }) {
+export default function RevistaIndex({ notas, bannerInicial }: { notas: Nota[]; bannerInicial?: string }) {
   const [seccion, setSeccion] = useState<string>("Portada");
   const [guardadasSlugs, setGuardadasSlugs] = useState<string[]>([]);
-  const bannerRevista = useBannerRevista();
+  const bannerRevista = useBannerRevista(bannerInicial);
 
   useEffect(() => {
     try {

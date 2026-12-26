@@ -41,17 +41,27 @@ export default function SplashInicial({ tienda }: { tienda?: Tienda }) {
       return;
     }
 
-    // En PWA instalada el sistema operativo ya mostró su splash nativo: no bloquear 3s esperando imágenes.
-    // Apenas React hidrata la pantalla inicial, se desvanece suave de inmediato.
+    // Esperar brevemente a que las fuentes (incl. Material Symbols) estén listas
+    // antes de retirar el splash, con tope de 1.4s para no bloquear en redes muy lentas.
     w.__bogaSplashVisto = true;
-    const raf = requestAnimationFrame(() => {
+    let cancelado = false;
+    const salir = () => {
+      if (cancelado) return;
       setFase((f) => (f === 'visible' ? 'saliendo' : f));
+    };
+
+    const tope = setTimeout(salir, 1400);
+    const fontsReady =
+      typeof document !== 'undefined' && document.fonts?.ready
+        ? document.fonts.ready
+        : Promise.resolve();
+
+    fontsReady.then(() => {
+      if (!cancelado) requestAnimationFrame(salir);
     });
-    const tope = setTimeout(() => {
-      setFase((f) => (f === 'visible' ? 'saliendo' : f));
-    }, 350);
+
     return () => {
-      cancelAnimationFrame(raf);
+      cancelado = true;
       clearTimeout(tope);
     };
   }, [activo, esTienda]);

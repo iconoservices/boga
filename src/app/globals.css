@@ -79,13 +79,13 @@
   --radius-3xl: 1.25rem;   /* 20px */
 
   /* Typography */
-  --font-headline-lg: "Plus Jakarta Sans", sans-serif;
-  --font-headline-md: "Plus Jakarta Sans", sans-serif;
-  --font-headline-sm: "Plus Jakarta Sans", sans-serif;
-  --font-body-lg: "Inter", sans-serif;
-  --font-body-md: "Inter", sans-serif;
-  --font-label-md: "Inter", sans-serif;
-  --font-price-lg: "Plus Jakarta Sans", sans-serif;
+  --font-headline-lg: var(--font-plus-jakarta-sans), "Plus Jakarta Sans", sans-serif;
+  --font-headline-md: var(--font-plus-jakarta-sans), "Plus Jakarta Sans", sans-serif;
+  --font-headline-sm: var(--font-plus-jakarta-sans), "Plus Jakarta Sans", sans-serif;
+  --font-body-lg: var(--font-inter), "Inter", sans-serif;
+  --font-body-md: var(--font-inter), "Inter", sans-serif;
+  --font-label-md: var(--font-inter), "Inter", sans-serif;
+  --font-price-lg: var(--font-plus-jakarta-sans), "Plus Jakarta Sans", sans-serif;
 
   --text-headline-lg: 24px;
   --text-headline-lg--line-height: 32px;
@@ -117,6 +117,21 @@
   --text-price-lg--font-weight: 800;
 }
 
+/* Evita que los nombres de íconos ("location_on", "storefront"...) se desborden
+   y rompan el layout mientras termina de bajar Material Symbols con internet lento. */
+@layer base {
+  .material-symbols-outlined {
+    display: inline-block;
+    width: 1em;
+    height: 1em;
+    overflow: hidden;
+    white-space: nowrap;
+    line-height: 1;
+    vertical-align: middle;
+    flex-shrink: 0;
+  }
+}
+
 /* Custom base styles */
 body {
   -webkit-tap-highlight-color: transparent;
@@ -132,8 +147,11 @@ body:has([data-admin-root]) { min-height: 100dvh; }
    al montar y lo empuja el contenido; en móvil no aplica (es overlay). */
 body { transition: padding-left 0.2s ease; }
 @media (min-width: 1024px) {
-  html[data-sidebar='rail'] body { padding-left: 56px; }  /* solo íconos (por defecto) */
-  html[data-sidebar='open'] body { padding-left: 248px; } /* expandido */
+  html[data-sidebar='rail'] body { padding-left: 56px; }  /* solo íconos */
+  html[data-sidebar='open'] body { padding-left: 248px; } /* expandido (por defecto) */
+  /* Si el usuario guardó el menú colapsado, se aplica antes de hidratar JS para evitar saltos. */
+  html[data-sidebar='rail'] [data-market-sidebar] { width: 56px; align-items: center; }
+  html[data-sidebar='rail'] [data-sidebar-only-open] { display: none; }
 
   /* Dentro de una tienda con dirección propia (<tienda>.bogahub.app) no hay barra lateral de BogaHub:
      sin esto la portada ("/") heredaba su margen y la página quedaba corrida a la derecha. */

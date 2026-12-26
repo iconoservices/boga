@@ -37,15 +37,22 @@ export default async function RevistaPage({ searchParams }: Props) {
     const n = await getNotaPublicadaById(nota);
     if (n) permanentRedirect(notaHref(n));
   }
-  const [notas, fbRes] = await Promise.all([
+  const [notas, settingsRes] = await Promise.all([
     getNotasPublicadas(),
-    supabase.from('site_settings').select('valor').eq('clave', 'facebook_post_urls').maybeSingle(),
+    supabase
+      .from('site_settings')
+      .select('clave, valor')
+      .in('clave', ['facebook_post_urls', 'revista_banner']),
   ]);
-  const fbUrls = fbRes.data ? String(fbRes.data.valor ?? '').trim() : '';
+  const settingsMap = new Map<string, string>(
+    (settingsRes.data ?? []).map((r: { clave: string; valor: unknown }) => [r.clave, String(r.valor ?? '').trim()]),
+  );
+  const fbUrls = settingsMap.get('facebook_post_urls') ?? '';
+  const bannerRevista = settingsMap.get('revista_banner') ?? '';
 
   return (
     <>
-      <RevistaIndex notas={notas} />
+      <RevistaIndex notas={notas} bannerInicial={bannerRevista} />
       {fbUrls && (
         <div className="max-w-[1440px] mx-auto px-4 lg:px-6 pb-12">
           <FacebookFeedEmbed postUrls={fbUrls} />
