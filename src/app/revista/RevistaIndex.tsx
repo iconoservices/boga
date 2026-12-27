@@ -544,135 +544,180 @@ function VistaBiblioteca({
 }) {
   return (
     <div className="space-y-10">
-      {/* Repisa editorial verde selva con estante de madera */}
-      <section className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#082d1a] via-[#0d4427] to-[#061f12] text-white p-6 sm:p-8 lg:p-10 shadow-md">
-        <div className="flex flex-wrap items-end justify-between gap-4 border-b border-white/15 pb-4">
-          <div>
-            <span className="text-[10px] font-extrabold uppercase tracking-[0.26em] text-[#f4d978]">
-              Mi Colección · De la Selva
+      {/* Repisa editorial verde selva a ancho completo (sin recuadro ni márgenes desperdiciados) */}
+      <section className="relative overflow-hidden bg-gradient-to-br from-[#082d1a] via-[#0d4427] to-[#061f12] text-white border-b border-white/10">
+        <div className="max-w-[1260px] mx-auto px-container-margin lg:px-8 py-8 sm:py-10 lg:py-12">
+          <div className="grid grid-cols-1 lg:grid-cols-[1fr_1.15fr] gap-8 lg:gap-10 items-center">
+          {/* Columna izquierda: info editorial + métricas doradas */}
+          <div className="min-w-0">
+            <span className="inline-block text-[10px] font-extrabold uppercase tracking-[0.24em] text-[#f4d978] px-3 py-1 rounded-full border border-[#e0a72e]/35 bg-white/5">
+              Colección Personal · De la Selva
             </span>
-            <h2 className="font-serif font-black text-2xl sm:text-3xl tracking-tight mt-1">
-              Mi Biblioteca
+            <h2 className="font-serif font-black text-3xl sm:text-4xl lg:text-[42px] leading-[1.06] tracking-tight mt-4">
+              Mi <span style={{ color: ORO_CLARO }}>Biblioteca</span>
             </h2>
-            <p className="font-body-md text-xs sm:text-sm text-white/75 mt-1">
-              Guarda tus ediciones, libros y guías favoritas para volver a leerlas cuando quieras.
+            <p className="font-serif italic text-white/85 text-base sm:text-lg mt-2">
+              Tus libros, guías y notas · <span style={{ color: ORO }}>{EDICION}</span>
             </p>
-          </div>
-          <span className="text-xs font-mono uppercase tracking-widest text-[#f4d978]/90">
-            {libros.length} {libros.length === 1 ? "edición guardada" : "ediciones guardadas"}
-          </span>
-        </div>
-
-        {libros.length === 0 ? (
-          <div className="py-12 text-center flex flex-col items-center">
-            <span className="w-12 h-12 rounded-full border border-white/20 bg-white/5 flex items-center justify-center text-[#f4d978] mb-3">
-              <span className="material-symbols-outlined text-[24px]">auto_stories</span>
-            </span>
-            <p className="font-serif font-bold text-lg text-white">Tu repisa aún está vacía</p>
-            <p className="text-xs sm:text-sm text-white/70 mt-1 max-w-md">
-              Toca el ícono de marcador en cualquier edición o libro de <strong>De la Selva</strong> para guardarlo
-              aquí.
+            <p className="font-body-md text-xs sm:text-sm text-white/75 mt-3 max-w-[44ch] leading-relaxed">
+              Guarda tus ediciones especiales, libros ilustrados y guías oficiales de Pucallpa para releerlos cuando
+              quieras en un solo lugar.
             </p>
-            <button
-              type="button"
-              onClick={onExplorarEdiciones}
-              className="mt-5 inline-flex items-center gap-2 px-5 py-2.5 bg-[#e0a72e] text-[#071f12] text-xs font-bold uppercase tracking-[0.16em] hover:brightness-105 transition cursor-pointer"
-            >
-              <span>Explorar ediciones</span>
-              <span className="material-symbols-outlined text-[15px]">arrow_forward</span>
-            </button>
+
+            <div className="mt-6 pt-5 border-t border-white/15 flex flex-wrap items-center gap-7 sm:gap-9">
+              <div>
+                <span className="block font-serif font-black text-2xl sm:text-3xl leading-none" style={{ color: ORO_CLARO }}>
+                  {libros.length}
+                </span>
+                <span className="block text-[9.5px] font-mono uppercase tracking-[0.18em] text-white/60 mt-1.5">
+                  {libros.length === 1 ? "Edición guardada" : "Ediciones guardadas"}
+                </span>
+              </div>
+              <div>
+                <span className="block font-serif font-black text-2xl sm:text-3xl leading-none" style={{ color: ORO_CLARO }}>
+                  {notasGuardadas.length}
+                </span>
+                <span className="block text-[9.5px] font-mono uppercase tracking-[0.18em] text-white/60 mt-1.5">
+                  {notasGuardadas.length === 1 ? "Nota guardada" : "Notas guardadas"}
+                </span>
+              </div>
+              <div>
+                <span className="block font-serif font-black text-2xl sm:text-3xl leading-none" style={{ color: ORO_CLARO }}>
+                  {EDICION}
+                </span>
+                <span className="block text-[9.5px] font-mono uppercase tracking-[0.18em] text-white/60 mt-1.5">
+                  Estante activo
+                </span>
+              </div>
+            </div>
           </div>
-        ) : (
-          <div className="mt-7">
-            <div className="flex items-end gap-5 sm:gap-7 overflow-x-auto hide-scrollbar pt-4 pb-3 px-2">
-              {libros.map((lib) => (
-                <div key={lib.id} className="flex flex-col items-center group relative shrink-0 w-[136px] sm:w-[150px]">
-                  {/* Badge superior dorado estilo RepisaGuias */}
-                  <div className="mb-2 transition-transform duration-300 group-hover:-translate-y-1 flex items-center gap-1.5">
-                    <span className="text-[9px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full shadow-sm bg-[#e0a72e] text-[#0f3d22]">
-                      ★ Guardado
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => onQuitarLibro(lib)}
-                      aria-label={`Quitar ${lib.titulo} de Mi Biblioteca`}
-                      title="Quitar de Mi Biblioteca"
-                      className="w-5 h-5 rounded-full bg-white/10 hover:bg-red-500/80 text-white/80 hover:text-white flex items-center justify-center transition cursor-pointer"
-                    >
-                      <span className="material-symbols-outlined text-[13px]">close</span>
-                    </button>
-                  </div>
 
-                  {/* Libro 3D con lomo, sombra lateral y marco de encuadernación */}
-                  <Link
-                    href={lib.href}
-                    className="relative block w-[124px] sm:w-[138px] h-[180px] sm:h-[200px] rounded-r-md rounded-l-xs overflow-hidden transition-all duration-300 shadow-[-6px_10px_20px_rgba(0,0,0,0.6),-1px_0_3px_rgba(0,0,0,0.4)] ring-1 ring-[#e0a72e]/50 hover:ring-2 hover:ring-[#e0a72e] hover:-translate-y-2.5 hover:scale-[1.03] hover:shadow-[-8px_16px_28px_rgba(0,0,0,0.7)] bg-[#0b2918]"
-                  >
-                    {/* Lomo / Pliegue 3D a la izquierda */}
-                    <div
-                      className="absolute inset-y-0 left-0 w-3.5 pointer-events-none z-20"
-                      style={{
-                        background:
-                          "linear-gradient(to right, rgba(255,255,255,0.22) 0%, rgba(0,0,0,0.32) 30%, rgba(255,255,255,0.1) 60%, rgba(0,0,0,0.42) 100%)",
-                      }}
-                    />
-
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={lib.img}
-                      alt={lib.titulo}
-                      className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                    />
-
-                    {lib.portadaTipoRevista && (
-                      <>
-                        <div className="absolute inset-0 bg-gradient-to-b from-black/50 via-transparent to-black/75 pointer-events-none" />
-                        <div className="absolute inset-0 pl-4 pr-2.5 py-2.5 flex flex-col justify-between text-white pointer-events-none z-10">
-                          <div>
-                            <p className="font-headline-lg font-black text-[19px] leading-[0.88] tracking-tight drop-shadow">
-                              De la
-                              <br />
-                              Selva
-                            </p>
-                            <div className="w-9 h-[2px] bg-[#e0a72e] mt-1" />
-                          </div>
-                          <p className="font-headline-lg font-bold text-[11px] leading-tight drop-shadow">
-                            {lib.portadaTipoRevista.linea1}
-                            <br />
-                            {lib.portadaTipoRevista.linea2}
-                          </p>
-                        </div>
-                      </>
-                    )}
-
-                    {/* Marco interior sutil + cinta marcadora dorada abajo */}
-                    <div className="absolute inset-1.5 border border-white/15 rounded-xs pointer-events-none z-10" />
-                    <span className="absolute bottom-0 right-3 w-2.5 h-4 bg-[#e0a72e] rounded-t-xs shadow-sm z-20 pointer-events-none" />
-                  </Link>
-
-                  <Link
-                    href={lib.href}
-                    className="mt-3 text-center text-[11.5px] font-bold text-white group-hover:text-[#f4d978] line-clamp-2 leading-snug"
-                  >
-                    {lib.titulo}
-                  </Link>
-                  <span className="text-[10px] text-white/55 font-mono mt-0.5">{lib.anio}</span>
-                </div>
-              ))}
+          {/* Columna derecha: repisa 3D de libros */}
+          <div className="min-w-0">
+            <div className="flex items-center justify-between mb-2 px-1">
+              <div className="flex items-center gap-2">
+                <span className="material-symbols-outlined text-[18px] text-[#e0a72e]">auto_stories</span>
+                <span className="text-[10.5px] font-mono uppercase tracking-[0.2em] text-[#f4d978] font-bold">
+                  Estante Personal
+                </span>
+              </div>
+              <span className="text-[10px] text-white/50 font-mono hidden sm:inline">
+                De la Selva · Pucallpa
+              </span>
             </div>
 
-            {/* Repisa de madera oscura */}
-            <div className="h-3.5 w-full rounded-sm bg-gradient-to-b from-[#54341e] via-[#341f11] to-[#1a0f08] shadow-[0_10px_24px_rgba(0,0,0,0.55)] border-t border-amber-200/20" />
-            <p className="text-center text-[9.5px] font-mono uppercase tracking-[0.26em] text-white/45 mt-3">
-              Repisa Personal · De la Selva
-            </p>
+            {libros.length === 0 ? (
+              <div className="py-10 px-4 text-center flex flex-col items-center rounded-xl border border-white/10 bg-black/15">
+                <span className="w-11 h-11 rounded-full border border-white/20 bg-white/5 flex items-center justify-center text-[#f4d978] mb-3">
+                  <span className="material-symbols-outlined text-[22px]">bookmark_add</span>
+                </span>
+                <p className="font-serif font-bold text-base text-white">Tu repisa aún está vacía</p>
+                <p className="text-xs text-white/70 mt-1 max-w-xs">
+                  Toca el marcador en cualquier edición o libro para guardarlo en tu estante.
+                </p>
+                <button
+                  type="button"
+                  onClick={onExplorarEdiciones}
+                  className="mt-4 inline-flex items-center gap-2 px-5 py-2.5 bg-[#e0a72e] text-[#071f12] text-xs font-bold uppercase tracking-[0.16em] hover:brightness-105 transition cursor-pointer"
+                >
+                  <span>Explorar ediciones</span>
+                  <span className="material-symbols-outlined text-[15px]">arrow_forward</span>
+                </button>
+              </div>
+            ) : (
+              <div>
+                <div className="flex items-end justify-center sm:justify-start gap-5 sm:gap-6 overflow-x-auto hide-scrollbar pt-4 pb-3 px-2">
+                  {libros.map((lib) => (
+                    <div key={lib.id} className="flex flex-col items-center group relative shrink-0 w-[132px] sm:w-[146px]">
+                      {/* Badge superior dorado estilo RepisaGuias */}
+                      <div className="mb-2 transition-transform duration-300 group-hover:-translate-y-1 flex items-center gap-1.5">
+                        <span className="text-[9px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full shadow-sm bg-[#e0a72e] text-[#0f3d22]">
+                          ★ Guardado
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => onQuitarLibro(lib)}
+                          aria-label={`Quitar ${lib.titulo} de Mi Biblioteca`}
+                          title="Quitar de Mi Biblioteca"
+                          className="w-5 h-5 rounded-full bg-white/10 hover:bg-red-500/80 text-white/80 hover:text-white flex items-center justify-center transition cursor-pointer"
+                        >
+                          <span className="material-symbols-outlined text-[13px]">close</span>
+                        </button>
+                      </div>
+
+                      {/* Libro 3D con lomo, sombra lateral y marco de encuadernación */}
+                      <Link
+                        href={lib.href}
+                        className="relative block w-[124px] sm:w-[138px] h-[180px] sm:h-[200px] rounded-r-md rounded-l-xs overflow-hidden transition-all duration-300 shadow-[-6px_10px_20px_rgba(0,0,0,0.6),-1px_0_3px_rgba(0,0,0,0.4)] ring-1 ring-[#e0a72e]/50 hover:ring-2 hover:ring-[#e0a72e] hover:-translate-y-2.5 hover:scale-[1.03] hover:shadow-[-8px_16px_28px_rgba(0,0,0,0.7)] bg-[#0b2918]"
+                      >
+                        {/* Lomo / Pliegue 3D a la izquierda */}
+                        <div
+                          className="absolute inset-y-0 left-0 w-3.5 pointer-events-none z-20"
+                          style={{
+                            background:
+                              "linear-gradient(to right, rgba(255,255,255,0.22) 0%, rgba(0,0,0,0.32) 30%, rgba(255,255,255,0.1) 60%, rgba(0,0,0,0.42) 100%)",
+                          }}
+                        />
+
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={lib.img}
+                          alt={lib.titulo}
+                          className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                        />
+
+                        {lib.portadaTipoRevista && (
+                          <>
+                            <div className="absolute inset-0 bg-gradient-to-b from-black/50 via-transparent to-black/75 pointer-events-none" />
+                            <div className="absolute inset-0 pl-4 pr-2.5 py-2.5 flex flex-col justify-between text-white pointer-events-none z-10">
+                              <div>
+                                <p className="font-headline-lg font-black text-[19px] leading-[0.88] tracking-tight drop-shadow">
+                                  De la
+                                  <br />
+                                  Selva
+                                </p>
+                                <div className="w-9 h-[2px] bg-[#e0a72e] mt-1" />
+                              </div>
+                              <p className="font-headline-lg font-bold text-[11px] leading-tight drop-shadow">
+                                {lib.portadaTipoRevista.linea1}
+                                <br />
+                                {lib.portadaTipoRevista.linea2}
+                              </p>
+                            </div>
+                          </>
+                        )}
+
+                        {/* Marco interior sutil + cinta marcadora dorada abajo */}
+                        <div className="absolute inset-1.5 border border-white/15 rounded-xs pointer-events-none z-10" />
+                        <span className="absolute bottom-0 right-3 w-2.5 h-4 bg-[#e0a72e] rounded-t-xs shadow-sm z-20 pointer-events-none" />
+                      </Link>
+
+                      <Link
+                        href={lib.href}
+                        className="mt-3 text-center text-[11.5px] font-bold text-white group-hover:text-[#f4d978] line-clamp-2 leading-snug"
+                      >
+                        {lib.titulo}
+                      </Link>
+                      <span className="text-[10px] text-white/55 font-mono mt-0.5">{lib.anio}</span>
+                    </div>
+                  ))}
+                </div>
+
+                {/* Repisa de madera oscura */}
+                <div className="h-3.5 w-full rounded-sm bg-gradient-to-b from-[#54341e] via-[#341f11] to-[#1a0f08] shadow-[0_10px_24px_rgba(0,0,0,0.55)] border-t border-amber-200/20" />
+                <p className="text-center text-[9.5px] font-mono uppercase tracking-[0.26em] text-white/45 mt-3">
+                  Repisa Personal · De la Selva
+                </p>
+              </div>
+            )}
           </div>
-        )}
+        </div>
+        </div>
       </section>
 
       {/* Notas individuales guardadas */}
       {notasGuardadas.length > 0 && (
-        <section>
+        <section className="max-w-[1260px] mx-auto px-container-margin lg:px-8 pt-2">
           <h3 className="font-headline-lg font-extrabold tracking-tight text-on-surface text-xl border-b border-on-surface/15 pb-3">
             Notas guardadas ({notasGuardadas.length})
           </h3>
@@ -899,6 +944,14 @@ export default function RevistaIndex({
           </div>
         </nav>
 
+        {seccion === "Mi Biblioteca" ? (
+          <VistaBiblioteca
+            libros={biblioteca}
+            notasGuardadas={todasNotas.filter((n) => guardadasSlugs.includes(n.slug))}
+            onQuitarLibro={onToggleBiblioteca}
+            onExplorarEdiciones={() => irASeccion("Ediciones")}
+          />
+        ) : (
         <div className="max-w-[1260px] mx-auto px-container-margin lg:px-8 pt-5">
 
           {/* ── Contenido Principal ────────────────────── */}
@@ -907,13 +960,6 @@ export default function RevistaIndex({
               <VistaEdiciones
                 bibliotecaIds={biblioteca.map((b) => b.id)}
                 onToggleLibro={onToggleBiblioteca}
-              />
-            ) : seccion === "Mi Biblioteca" ? (
-              <VistaBiblioteca
-                libros={biblioteca}
-                notasGuardadas={todasNotas.filter((n) => guardadasSlugs.includes(n.slug))}
-                onQuitarLibro={onToggleBiblioteca}
-                onExplorarEdiciones={() => irASeccion("Ediciones")}
               />
             ) : (
               <>
@@ -954,7 +1000,7 @@ export default function RevistaIndex({
                         : seccion}
                   </h2>
                   <div className="mt-6">
-                    <ListaNotas notas={notasSeccion} conLead={seccion === "Portada"} />
+                    <ListaNotas notas={notasSeccion} conLead={false} />
                   </div>
                 </section>
 
@@ -997,6 +1043,7 @@ export default function RevistaIndex({
             </p>
           </footer>
         </div>
+        )}
       </main>
     </>
   );
