@@ -552,12 +552,12 @@ export default function Guia2025Client({ negocios: _negocios }: { negocios: Nego
 
                 <div className="my-3.5">
                   <CollageEditorial
-                    mainSrc="/edicion-guia-2025/pucallpa-catedral.jpg"
-                    topSrc="/edicion-guia-2025/pucallpa-reloj.jpg"
-                    bottomSrc="/edicion-guia-2025/yarinacocha-laguna.jpg"
-                    altMain="Catedral de Pucallpa"
-                    altTop="Reloj Público de Pucallpa"
-                    altBottom="Atardecer en la Laguna de Yarinacocha"
+                    mainSrc="/edicion-guia-2025/pucallpa-plaza.jpg"
+                    topSrc="/edicion-guia-2025/pucallpa-catedral.jpg"
+                    bottomSrc="/edicion-guia-2025/pucallpa-reloj.jpg"
+                    altMain="Plaza de Armas de Pucallpa"
+                    altTop="Catedral de Pucallpa"
+                    altBottom="Reloj Público de Pucallpa"
                     compact={fitVp}
                   />
                 </div>
@@ -849,8 +849,8 @@ export default function Guia2025Client({ negocios: _negocios }: { negocios: Nego
                 <div className="my-3.5 overflow-hidden bg-stone-900 aspect-[16/9] max-h-[185px] w-full shrink-0">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
-                    src="/edicion-guia-2025/yarinacocha-laguna.jpg"
-                    alt="Atardecer en la laguna de Yarinacocha, Pucallpa"
+                    src="/edicion-guia-2025/yarinacocha-bulevar.jpg"
+                    alt="Bulevar y laguna de Yarinacocha, Pucallpa"
                     className="w-full h-full object-cover"
                   />
                 </div>
@@ -1001,7 +1001,7 @@ export default function Guia2025Client({ negocios: _negocios }: { negocios: Nego
                       nombre="Del Castillo Plaza Hotel"
                       zona="Frente a la Plaza de Armas"
                       tag="Corazón de la Ciudad"
-                      img="/edicion-guia-2025/pucallpa-catedral.jpg"
+                      img="/edicion-guia-2025/pucallpa-plaza.jpg"
                       desc="Ubicación privilegiada frente a la Plaza de Armas y la Catedral, ideal para recorrer el centro financiero y cultural a pie."
                       continuo={continuo}
                     />
@@ -1042,10 +1042,10 @@ export default function Guia2025Client({ negocios: _negocios }: { negocios: Nego
                   <CollageEditorial
                     mainSrc="/edicion-guia-2025/yarinacocha-laguna.jpg"
                     topSrc="/edicion-guia-2025/kene-shipibo.jpg"
-                    bottomSrc="/edicion-guia-2025/balsa-anaconda.jpg"
+                    bottomSrc="/edicion-guia-2025/velo-novia.jpg"
                     altMain="Laguna de Yarinacocha"
                     altTop="Textilería shipibo-konibo Kené"
-                    altBottom="Balsa turística sobre la laguna de Yarinacocha"
+                    altBottom="Catarata Velo de la Novia en el Boquerón del Padre Abad"
                     compact={fitVp}
                   />
                 </div>
@@ -1064,7 +1064,7 @@ export default function Guia2025Client({ negocios: _negocios }: { negocios: Nego
                     nombre="Laguna de Yarinacocha & Bulevar"
                     zona="Puerto Callao · A 20 min del centro"
                     tag="Paseo en Bote & Atardecer"
-                    img="/edicion-guia-2025/yarinacocha-laguna.jpg"
+                    img="/edicion-guia-2025/yarinacocha-bulevar.jpg"
                     desc="Antiguo meandro del Ucayali ideal para navegar, observar bufeos colorados y disfrutar el malecón al caer la tarde."
                     continuo={continuo}
                   />
@@ -1080,7 +1080,7 @@ export default function Guia2025Client({ negocios: _negocios }: { negocios: Nego
                     nombre="Boquerón del Padre Abad & Velo de la Novia"
                     zona="Aguaytía · A 3 horas por carretera"
                     tag="Naturaleza & Cascadas"
-                    img="/edicion-guia-2025/ecolodge-selva.jpg"
+                    img="/edicion-guia-2025/velo-novia.jpg"
                     desc="Cañón de casi 70 caídas de agua cristalina en la Cordillera Azul; el Velo de la Novia cae 101 metros en dos saltos."
                     continuo={continuo}
                   />
