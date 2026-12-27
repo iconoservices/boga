@@ -171,175 +171,221 @@ export default function Eventos() {
   return (
     <>
       <AppHeader cartCount={cartCount} onCartClick={() => setIsCartOpen(true)} />
+      <style>{`
+        .ev-nav-sticky { position: sticky; top: 64px; z-index: 30; transition: top 0.3s ease-out; }
+        html[data-header-hidden='1'] .ev-nav-sticky { top: 0; }
+        @media (min-width: 1024px) {
+          .ev-nav-sticky { top: 56px; }
+          html[data-sidebar='open'] .ev-nav-sticky { top: 0; }
+        }
+      `}</style>
 
-      <main className="max-w-[1360px] mx-auto px-container-margin lg:px-8 w-full pt-4 lg:pt-6 flex flex-col gap-7 lg:gap-9 pb-16">
-        {/* ── PORTADA PRINCIPAL: Banda verde selva con pósters 3:4 de próximos eventos ── */}
-        <section className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#082d1a] via-[#0d4427] to-[#082d1a] text-white p-5 sm:p-6 lg:p-7 shadow-md">
-          <div className="absolute -right-12 -top-12 w-64 h-64 bg-emerald-400/10 rounded-full blur-3xl pointer-events-none" />
-          <div className="absolute -left-16 -bottom-16 w-56 h-56 bg-amber-400/10 rounded-full blur-3xl pointer-events-none" />
+      <main className="w-full pb-16">
+        {/* ── PORTADA PRINCIPAL: Banda verde selva simétrica con buscador y pósters grandes ── */}
+        <section className="relative overflow-hidden bg-gradient-to-r from-[#082d1a] via-[#0d4427] to-[#082d1a] text-white">
+          <div className="absolute -right-12 -top-12 w-72 h-72 bg-emerald-400/10 rounded-full blur-3xl pointer-events-none" />
+          <div className="absolute -left-16 -bottom-16 w-60 h-60 bg-amber-400/10 rounded-full blur-3xl pointer-events-none" />
 
-          <div className="relative grid lg:grid-cols-[310px_1fr] gap-6 items-center">
-            <div className="min-w-0 flex flex-col gap-2">
-              <div className="flex items-center gap-2 flex-wrap">
-                <span className="text-[10px] font-extrabold uppercase tracking-[0.22em] text-emerald-300">
-                  Agenda Pucallpa
-                </span>
-                {!cargando && (
-                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white/12 text-white/90">
-                    {vigentes.length} próximos · {lugares.length} lugares
+          <div className="relative max-w-[1360px] mx-auto px-container-margin lg:px-8 py-5 sm:py-6 lg:py-7">
+            <div className="grid lg:grid-cols-[minmax(340px,430px)_1fr] gap-6 lg:gap-8 items-center">
+              {/* Columna izquierda: título, buscador y acciones */}
+              <div className="min-w-0 flex flex-col gap-2.5">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <span className="text-[10px] font-extrabold uppercase tracking-[0.24em] text-emerald-300">
+                    Agenda Pucallpa
                   </span>
-                )}
-              </div>
-
-              <h1 className="font-headline-lg font-black text-2xl sm:text-3xl leading-tight tracking-tight">
-                Eventos &amp; Planes en la Selva
-              </h1>
-
-              <p className="text-white/75 font-body-md text-xs sm:text-sm leading-relaxed">
-                Conciertos, fiestas, ferias, cultura y los mejores lugares para visitar en Pucallpa.
-              </p>
-
-              <div className="flex flex-wrap items-center gap-2 pt-2">
-                <button
-                  type="button"
-                  onClick={() => setPublicarOpen(true)}
-                  className="bg-white text-[#082d1a] hover:bg-emerald-50 font-bold text-xs px-4 py-2.5 rounded-full active:scale-95 transition inline-flex items-center gap-1.5 shadow-sm cursor-pointer"
-                >
-                  <span className="material-symbols-outlined text-[16px]">campaign</span>
-                  <span>Publicar gratis</span>
-                </button>
-                <Link
-                  href="/eventos/agenda"
-                  className="bg-white/10 hover:bg-white/20 border border-white/20 text-white font-bold text-xs px-4 py-2.5 rounded-full active:scale-95 transition inline-flex items-center gap-1"
-                >
-                  <span>Agenda completa</span>
-                  <span className="material-symbols-outlined text-[15px]">arrow_forward</span>
-                </Link>
-              </div>
-            </div>
-
-            {/* Tira de pósters 3:4 vigentes */}
-            <div
-              className="min-w-0 flex gap-3 overflow-x-auto hide-scrollbar pb-1 snap-x lg:pr-8"
-              style={{ scrollbarWidth: 'none' }}
-            >
-              {cargando ? (
-                Array.from({ length: 5 }).map((_, i) => (
-                  <div
-                    key={i}
-                    className="min-w-[142px] w-[142px] sm:min-w-[154px] sm:w-[154px] aspect-[3/4] rounded-xl bg-white/10 animate-pulse shrink-0"
-                  />
-                ))
-              ) : postersPortada.length > 0 ? (
-                postersPortada.map((e) => (
-                  <Link
-                    key={e.id}
-                    href={`/eventos/${slugEvento(e)}`}
-                    className="min-w-[142px] w-[142px] sm:min-w-[156px] sm:w-[156px] shrink-0 snap-start active:scale-[0.98] transition-transform block group"
-                  >
-                    <div className="relative aspect-[3/4] rounded-xl overflow-hidden bg-white/10 border border-white/15 shadow-lg">
-                      <Foto
-                        src={e.img}
-                        alt={e.titulo}
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                      />
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent" />
-                      {e.destacado && (
-                        <span className="absolute top-2 left-2 bg-emerald-500 text-white text-[9px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full shadow-xs">
-                          Destacado
-                        </span>
-                      )}
-                      <div className="absolute inset-x-0 bottom-0 p-2.5">
-                        <span className="font-label-md text-[9.5px] font-bold uppercase tracking-wider text-emerald-300">
-                          {e.dia} {e.mes}
-                        </span>
-                        <h3 className="font-headline-sm text-white text-xs font-bold leading-tight line-clamp-2 mt-0.5">
-                          {e.titulo}
-                        </h3>
-                      </div>
-                    </div>
-                  </Link>
-                ))
-              ) : (
-                <div className="w-full rounded-xl border border-white/15 bg-white/5 p-6 text-center">
-                  <p className="text-sm font-bold text-white">¿Tienes un evento próximo en Pucallpa?</p>
-                  <p className="text-xs text-white/70 mt-1">Publícalo gratis y llega a toda la ciudad.</p>
+                  {!cargando && (
+                    <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-white/15 border border-white/15 text-white/95">
+                      {vigentes.length} próximos · {lugares.length} lugares
+                    </span>
+                  )}
                 </div>
-              )}
-            </div>
-          </div>
-        </section>
 
-        {/* ── BUSCADOR + CATEGORÍAS EN VIVO ──────────────────────────────── */}
-        <section className="flex flex-col gap-3">
-          <div className="flex flex-col sm:flex-row sm:items-center gap-3">
-            <div className="relative flex-1 max-w-md">
-              <span className="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-secondary/70 text-[18px] pointer-events-none">
-                search
-              </span>
-              <input
-                type="search"
-                value={busqueda}
-                onChange={(e) => setBusqueda(e.target.value)}
-                placeholder="Buscar conciertos, fiestas, ferias o locales..."
-                className="w-full h-10 pl-10 pr-9 rounded-full bg-white border border-surface-container-highest text-xs sm:text-sm text-on-surface placeholder:text-secondary/70 focus:outline-none focus:border-primary/60 focus:ring-2 focus:ring-primary/15 transition"
-              />
-              {busqueda && (
-                <button
-                  type="button"
-                  onClick={() => setBusqueda('')}
-                  aria-label="Limpiar búsqueda"
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-surface-container text-secondary flex items-center justify-center hover:text-on-surface cursor-pointer"
-                >
-                  <span className="material-symbols-outlined text-[14px]">close</span>
-                </button>
-              )}
-            </div>
+                <h1 className="font-headline-lg font-black text-2xl sm:text-3xl lg:text-[34px] leading-[1.1] tracking-tight">
+                  Eventos &amp; Planes en la Selva
+                </h1>
 
-            <div
-              className="flex gap-1.5 overflow-x-auto hide-scrollbar pb-0.5"
-              style={{ scrollbarWidth: 'none' }}
-            >
-              <button
-                type="button"
-                onClick={() => setCatActiva('Todos')}
-                className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-bold border shrink-0 transition cursor-pointer ${catActiva === 'Todos'
-                    ? 'bg-primary text-white border-primary shadow-xs'
-                    : 'bg-white text-on-surface border-surface-container-highest hover:border-primary/40'
-                  }`}
-              >
-                <span className="material-symbols-outlined text-[15px]">apps</span>
-                Todos
-              </button>
-              {CATEGORIAS.map((c) => {
-                const active = catActiva === c.cat;
-                const count = conteoPorCat[c.cat] || 0;
-                return (
+                <p className="text-white/80 font-body-md text-xs sm:text-sm leading-relaxed max-w-[40ch]">
+                  Conciertos, fiestas, ferias, cultura y los mejores lugares para visitar en Pucallpa.
+                </p>
+
+                {/* Buscador integrado en la portada */}
+                <div className="relative w-full mt-1">
+                  <span className="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-[#0b4d2c]/70 text-[19px] pointer-events-none">
+                    search
+                  </span>
+                  <input
+                    type="search"
+                    value={busqueda}
+                    onChange={(e) => setBusqueda(e.target.value)}
+                    placeholder="Buscar conciertos, fiestas, ferias o locales..."
+                    aria-label="Buscar eventos en Pucallpa"
+                    className="w-full h-11 pl-10 pr-10 rounded-full bg-white text-on-surface text-xs sm:text-sm placeholder:text-secondary/75 shadow-md border border-white/80 focus:outline-none focus:ring-2 focus:ring-emerald-300/70 transition"
+                  />
+                  {busqueda && (
+                    <button
+                      type="button"
+                      onClick={() => setBusqueda('')}
+                      aria-label="Limpiar búsqueda"
+                      className="absolute right-3 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-surface-container text-secondary flex items-center justify-center hover:text-on-surface cursor-pointer"
+                    >
+                      <span className="material-symbols-outlined text-[15px]">close</span>
+                    </button>
+                  )}
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2.5 pt-1">
                   <button
                     type="button"
-                    key={c.cat}
-                    onClick={() => setCatActiva(active ? 'Todos' : c.cat)}
-                    className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-full text-xs font-semibold border shrink-0 transition cursor-pointer ${active
-                        ? 'bg-primary text-white border-primary shadow-xs'
-                        : 'bg-white text-on-surface/85 border-surface-container-highest hover:border-primary/40'
-                      }`}
+                    onClick={() => setPublicarOpen(true)}
+                    className="bg-white text-[#072f1b] hover:bg-emerald-50 font-bold text-xs px-4 py-2.5 rounded-full active:scale-95 transition inline-flex items-center gap-1.5 shadow-sm cursor-pointer whitespace-nowrap"
                   >
-                    <span className="material-symbols-outlined text-[15px]">{c.icon}</span>
-                    <span>{c.cat}</span>
-                    {count > 0 && (
-                      <span
-                        className={`text-[10px] font-extrabold px-1.5 rounded-full ${active ? 'bg-white/25 text-white' : 'bg-surface-container-low text-secondary'
-                          }`}
-                      >
-                        {count}
-                      </span>
-                    )}
+                    <span className="material-symbols-outlined text-[16px]">campaign</span>
+                    <span>Publicar gratis</span>
                   </button>
-                );
-              })}
+                  <Link
+                    href="/eventos/agenda"
+                    className="bg-white/12 hover:bg-white/20 border border-white/25 text-white font-bold text-xs px-4 py-2.5 rounded-full active:scale-95 transition inline-flex items-center gap-1.5 whitespace-nowrap"
+                  >
+                    <span>Agenda completa</span>
+                    <span className="material-symbols-outlined text-[15px]">arrow_forward</span>
+                  </Link>
+                </div>
+              </div>
+
+              {/* Columna derecha: pósters grandes y distribuidos simétricamente */}
+              <div className="min-w-0">
+                {cargando ? (
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-3.5 lg:gap-4">
+                    {[0, 1, 2].map((i) => (
+                      <div
+                        key={i}
+                        className="aspect-[4/5] rounded-2xl bg-white/10 animate-pulse"
+                      />
+                    ))}
+                  </div>
+                ) : postersPortada.length > 0 ? (
+                  <div
+                    className={
+                      postersPortada.length <= 3
+                        ? `flex gap-3 overflow-x-auto hide-scrollbar pb-1 snap-x sm:grid sm:overflow-visible sm:pb-0 sm:gap-3.5 lg:gap-4 ${
+                            postersPortada.length === 1
+                              ? 'sm:grid-cols-1 sm:max-w-[270px] lg:ml-auto'
+                              : postersPortada.length === 2
+                                ? 'sm:grid-cols-2 sm:max-w-[520px] lg:ml-auto'
+                                : 'sm:grid-cols-3'
+                          }`
+                        : 'flex gap-3.5 overflow-x-auto hide-scrollbar pb-1 snap-x'
+                    }
+                    style={{ scrollbarWidth: 'none' }}
+                  >
+                    {postersPortada.map((e) => (
+                      <Link
+                        key={e.id}
+                        href={`/eventos/${slugEvento(e)}`}
+                        className={`shrink-0 snap-start active:scale-[0.98] transition-transform block group ${
+                          postersPortada.length <= 3
+                            ? 'min-w-[165px] w-[165px] sm:min-w-0 sm:w-full'
+                            : 'min-w-[168px] w-[168px] sm:min-w-[195px] sm:w-[195px] lg:min-w-[210px] lg:w-[210px]'
+                        }`}
+                      >
+                        <div className="relative aspect-[4/5] rounded-2xl overflow-hidden bg-white/10 border border-white/15 shadow-lg">
+                          <Foto
+                            src={e.img}
+                            alt={e.titulo}
+                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                          />
+                          <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/25 to-transparent" />
+                          {e.destacado && (
+                            <span className="absolute top-2.5 left-2.5 bg-emerald-500 text-white text-[9.5px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full shadow-xs">
+                              Destacado
+                            </span>
+                          )}
+                          <div className="absolute inset-x-0 bottom-0 p-3">
+                            <span className="font-label-md text-[10px] font-bold uppercase tracking-wider text-emerald-300">
+                              {e.dia} {e.mes}
+                            </span>
+                            <h3 className="font-headline-sm text-white text-[13px] sm:text-sm font-bold leading-snug line-clamp-2 mt-0.5">
+                              {e.titulo}
+                            </h3>
+                          </div>
+                        </div>
+                      </Link>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="w-full rounded-2xl border border-white/15 bg-white/5 p-8 text-center">
+                    <p className="text-sm font-bold text-white">¿Tienes un evento próximo en Pucallpa?</p>
+                    <p className="text-xs text-white/75 mt-1">Publícalo gratis y llega a toda la ciudad.</p>
+                  </div>
+                )}
+              </div>
             </div>
           </div>
+
+          <div className="h-px bg-white/15" />
         </section>
+
+        {/* ── NAV DE CATEGORÍAS (sticky estilo Revista, fijo arriba al hacer scroll) ── */}
+        <nav className="ev-nav-sticky bg-surface/95 backdrop-blur-md border-b border-surface-container-high shadow-[0_4px_12px_rgba(0,0,0,0.03)]">
+          <div
+            className="max-w-[1360px] mx-auto px-container-margin lg:pl-8 lg:pr-16 py-2.5 flex items-center gap-1.5 overflow-x-auto hide-scrollbar"
+            style={{ scrollbarWidth: 'none' }}
+          >
+            <button
+              type="button"
+              onClick={() => setCatActiva('Todos')}
+              className={`shrink-0 px-3.5 py-1.5 rounded-full font-label-md text-[12px] whitespace-nowrap transition-all active:scale-95 cursor-pointer inline-flex items-center gap-1.5 ${
+                catActiva === 'Todos'
+                  ? 'bg-[#0b4d2c] text-white font-bold shadow-xs'
+                  : 'text-secondary hover:text-on-surface hover:bg-surface-container-high'
+              }`}
+            >
+              Todos
+            </button>
+
+            {CATEGORIAS.map((c) => {
+              const active = catActiva === c.cat;
+              const count = conteoPorCat[c.cat] || 0;
+              return (
+                <button
+                  type="button"
+                  key={c.cat}
+                  onClick={() => setCatActiva(active ? 'Todos' : c.cat)}
+                  className={`shrink-0 px-3 py-1.5 rounded-full font-label-md text-[12px] whitespace-nowrap transition-all active:scale-95 cursor-pointer inline-flex items-center gap-1.5 ${
+                    active
+                      ? 'bg-[#0b4d2c] text-white font-bold shadow-xs'
+                      : 'text-secondary hover:text-on-surface hover:bg-surface-container-high'
+                  }`}
+                >
+                  <span>{c.cat}</span>
+                  {count > 0 && (
+                    <span
+                      className={`text-[10px] font-bold px-1.5 rounded-full ${
+                        active ? 'bg-white/25 text-white' : 'bg-surface-container-high text-on-surface/75'
+                      }`}
+                    >
+                      {count}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+
+            <Link
+              href="/eventos/agenda"
+              className="shrink-0 ml-auto px-3.5 py-1.5 rounded-full font-label-md text-[12px] whitespace-nowrap flex items-center gap-1.5 transition-all hover:brightness-95 font-bold border"
+              style={{ color: '#0f3d22', backgroundColor: '#e0a72e26', borderColor: '#e0a72e55' }}
+            >
+              <span className="material-symbols-outlined text-[14px]" style={{ color: '#b67d0b' }}>
+                calendar_month
+              </span>
+              Agenda
+            </Link>
+          </div>
+        </nav>
+
+        <div className="max-w-[1360px] mx-auto px-container-margin lg:px-8 pt-5 flex flex-col gap-8">
 
         {/* ── SECCIÓN 1: PRÓXIMOS EVENTOS ────────────────────────────────── */}
         <section className="flex flex-col gap-4">
@@ -590,6 +636,7 @@ export default function Eventos() {
             <span>Publicar evento gratis</span>
           </button>
         </section>
+        </div>
       </main>
 
       {/* ── MODAL: PUBLICAR EVENTO (estilo unificado con Pasajes / Trabajos / Inmuebles) ── */}

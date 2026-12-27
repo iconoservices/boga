@@ -459,7 +459,7 @@ export default function RevistaIndex({
             background: `radial-gradient(circle at 85% 20%, #15663b 0%, ${VERDE} 55%, #072f1b 100%)`,
           }}
         >
-          {bannerRevista ? (
+          {bannerRevista && (
             <>
               <img
                 src={bannerRevista}
@@ -474,14 +474,6 @@ export default function RevistaIndex({
                 }}
               />
             </>
-          ) : (
-            /* Deco diagonal sutil */
-            <div
-              className="absolute inset-0 opacity-[0.06] pointer-events-none"
-              style={{
-                backgroundImage: "repeating-linear-gradient(-60deg,#fff 0,#fff 1px,transparent 0,transparent 30px)",
-              }}
-            />
           )}
 
           {/* Banda dorada superior */}
