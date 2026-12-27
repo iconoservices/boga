@@ -317,7 +317,7 @@ function VistaEdiciones() {
           </span>
         </div>
 
-        <div className="mt-6 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 lg:gap-5">
+        <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
           {ediciones.map((ed) => {
             const cardContent = (
               <article className="group h-full bg-white border border-surface-container-highest overflow-hidden shadow-xs hover:shadow-lg transition-all duration-300 flex flex-col">
