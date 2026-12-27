@@ -8,6 +8,13 @@ import {
   notaHref, type Nota,
 } from "@/lib/revista";
 import { CAPITULOS_MITOS } from "@/lib/mitosEdicion";
+import {
+  LIBRO_MAY_YUSHIN,
+  LIBRO_GUIA_2025,
+  leerBiblioteca,
+  toggleLibroBiblioteca,
+  type LibroBiblioteca,
+} from "@/lib/bibliotecaRevista";
 import { CATEGORIAS_2025 } from "@/lib/guia2025";
 import { useBannerRevista, useLogoRevista } from "@/lib/revistaLogo";
 
@@ -76,15 +83,19 @@ function ListaNotas({ notas, conLead = false }: { notas: Nota[]; conLead?: boole
   );
 }
 
-// ── Apartado editorial de la Guía Turística (estilo "Última Edición" + Portada) ──
+// ── Apartado editorial de la Última Edición (Portada Revista May Yushin) ──
 function EdicionGuiaEditorial({
   ultimasNotas,
   onVerEdiciones,
   hrefEdiciones,
+  guardadoEnBib,
+  onToggleGuardar,
 }: {
   ultimasNotas?: Nota[];
   onVerEdiciones?: () => void;
   hrefEdiciones?: string;
+  guardadoEnBib?: boolean;
+  onToggleGuardar?: () => void;
 }) {
   const mostrarColumnaNotas = Boolean(ultimasNotas && ultimasNotas.length > 0);
 
@@ -98,17 +109,38 @@ function EdicionGuiaEditorial({
       >
         {/* ── Móvil: Portada + Título lado a lado para que todo entre en pantalla ── */}
         <div className="grid grid-cols-[140px_1fr] gap-4 items-center md:contents">
-          {/* Columna izquierda: Portada limpia a sangre */}
+          {/* Columna izquierda: Portada de revista De la Selva · May Yushin */}
           <Link
-            href="/revista/guia-2025"
+            href="/revista/mitos-y-leyendas"
             className="group relative block w-full aspect-[3/4] overflow-hidden shadow-[0_12px_28px_rgba(0,0,0,0.18)] bg-stone-900"
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src="/portada-guia-2025.jpg"
-              alt="De la Selva · Guía Oficial Pucallpa 2025"
+              src="/edicion-mitos/portada.jpg"
+              alt="De la Selva · May Yushin: Mitos y Leyendas de la Selva"
               className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
             />
+            <div className="absolute inset-0 bg-gradient-to-b from-black/55 via-transparent to-black/75 pointer-events-none" />
+            <div className="absolute inset-0 p-3.5 sm:p-4 flex flex-col justify-between text-white pointer-events-none select-none">
+              <div>
+                <p className="font-headline-lg font-black text-2xl sm:text-3xl leading-[0.88] tracking-tight drop-shadow-[0_2px_8px_rgba(0,0,0,0.5)]">
+                  De la
+                  <br />
+                  Selva
+                </p>
+                <div className="w-12 h-[2px] bg-[#e0a72e] mt-1.5" />
+                <p className="text-[8px] font-semibold tracking-[0.14em] text-white/90 mt-1 uppercase">
+                  ESPECIAL · 2026
+                </p>
+              </div>
+              <div>
+                <p className="font-headline-lg font-bold text-sm sm:text-base leading-[1.08] tracking-tight drop-shadow">
+                  May Yushin
+                  <br />
+                  Mitos &amp; Leyendas
+                </p>
+              </div>
+            </div>
           </Link>
 
           {/* Encabezado compacto en móvil (oculto en md+ porque va en la columna central) */}
@@ -117,48 +149,68 @@ function EdicionGuiaEditorial({
               Última edición
             </span>
             <h2 className="font-serif font-black text-on-surface text-2xl tracking-tight leading-[1.08] mt-2">
-              Guía Oficial Pucallpa
+              May Yushin · Mitos y Leyendas
             </h2>
             <p className="font-body-md text-xs text-secondary mt-1.5">
-              Edición Anual 2025 · Acceso libre
+              Edición Especial 2026 · 41 páginas
             </p>
           </div>
         </div>
 
-        {/* ── Columna central: Ficha editorial limpia (sin chips redundantes) ── */}
+        {/* ── Columna central: Ficha editorial limpia ── */}
         <div className="min-w-0 flex flex-col items-start text-left">
           <div className="hidden md:flex flex-wrap items-center gap-2.5">
             <span className="inline-block bg-[#191c1d] text-white text-[10px] font-bold uppercase tracking-[0.2em] px-3 py-1.5">
               Última edición
             </span>
             <span className="text-[10px] font-mono uppercase tracking-widest text-secondary font-semibold">
-              Libro Oficial · Anuario
+              Edición Especial · Nº 02
             </span>
           </div>
 
           <h2 className="hidden md:block font-serif font-black text-on-surface text-3xl sm:text-4xl tracking-tight leading-[1.08] mt-3.5">
-            Guía Oficial Pucallpa
+            May Yushin · Mitos y Leyendas
           </h2>
 
           <p className="font-serif italic text-on-surface/80 text-[15px] sm:text-[17px] leading-relaxed md:mt-2.5 max-w-[44ch]">
-            Restaurantes, hoteles, tours y comercios recomendados de Pucallpa reunidos en una sola guía comercial y turística oficial.
+            Nueve leyendas completas de la selva peruana —del Chullachaqui y El Tunche a La Sachamama y La Runa Mula— en una edición ilustrada de colección.
           </p>
 
           <p className="hidden md:block font-body-md text-sm text-on-surface/85 mt-4">
-            <strong className="font-bold text-on-surface">Publicado:</strong> Edición Anual 2025 · Acceso libre
+            <strong className="font-bold text-on-surface">Publicado:</strong> Edición Especial 2026 · 41 páginas · Acceso libre
           </p>
 
           {/* Botones editoriales */}
-          <div className="mt-4 md:mt-6 grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2.5 w-full sm:w-auto">
+          <div className="mt-4 md:mt-6 flex flex-wrap items-center gap-2.5 w-full sm:w-auto">
             <Link
-              href="/revista/guia-2025"
-              className="group justify-center inline-flex items-center gap-1.5 px-4 sm:px-6 py-3 bg-[#0b4d2c] text-white border border-[#0b4d2c] text-[11px] sm:text-[11.5px] font-bold uppercase tracking-[0.14em] whitespace-nowrap transition-all hover:bg-[#0f3d22]"
+              href="/revista/mitos-y-leyendas"
+              className="group justify-center inline-flex items-center gap-1.5 px-5 sm:px-6 py-3 bg-[#0b4d2c] text-white border border-[#0b4d2c] text-[11px] sm:text-[11.5px] font-bold uppercase tracking-[0.14em] whitespace-nowrap transition-all hover:bg-[#0f3d22]"
             >
-              Ver Guía
+              Leer edición
               <span className="material-symbols-outlined text-[15px] transition-transform group-hover:translate-x-1">
                 arrow_forward
               </span>
             </Link>
+
+            {onToggleGuardar && (
+              <button
+                type="button"
+                onClick={onToggleGuardar}
+                className={`justify-center inline-flex items-center gap-1.5 px-4 py-3 border text-[11px] sm:text-[11.5px] font-bold uppercase tracking-[0.14em] whitespace-nowrap transition-all cursor-pointer ${
+                  guardadoEnBib
+                    ? "bg-[#0b4d2c]/10 border-[#0b4d2c] text-[#0b4d2c]"
+                    : "border-on-surface/30 text-on-surface hover:border-on-surface hover:bg-surface-container-low"
+                }`}
+              >
+                <span
+                  className="material-symbols-outlined text-[16px]"
+                  style={guardadoEnBib ? { fontVariationSettings: "'FILL' 1" } : undefined}
+                >
+                  bookmark
+                </span>
+                {guardadoEnBib ? "En Mi Biblioteca" : "Guardar"}
+              </button>
+            )}
 
             {onVerEdiciones ? (
               <button
@@ -241,7 +293,13 @@ function EdicionGuiaEditorial({
 }
 
 // ── Vista del tab "Ediciones" (archivo de ediciones oficiales) ─────────────
-function VistaEdiciones() {
+function VistaEdiciones({
+  bibliotecaIds,
+  onToggleLibro,
+}: {
+  bibliotecaIds: string[];
+  onToggleLibro: (libro: LibroBiblioteca) => void;
+}) {
   const ediciones = [
     {
       num: "Edición Especial",
@@ -257,6 +315,7 @@ function VistaEdiciones() {
         linea2: "Mitos & Leyendas",
         pie: "Ucayali & la Amazonía · Edición Especial",
       },
+      libro: LIBRO_MAY_YUSHIN,
       href: "/revista/mitos-y-leyendas",
       cta: "Abrir edición",
       externo: false,
@@ -269,6 +328,7 @@ function VistaEdiciones() {
       estado: "Disponible",
       estadoColor: VERDE,
       img: "/portada-guia-2025.jpg",
+      libro: LIBRO_GUIA_2025,
       href: "/revista/guia-2025",
       cta: "Abrir edición",
       externo: false,
@@ -301,7 +361,11 @@ function VistaEdiciones() {
 
   return (
     <div className="space-y-10">
-      <EdicionGuiaEditorial hrefEdiciones="#todas-las-ediciones" />
+      <EdicionGuiaEditorial
+        hrefEdiciones="#todas-las-ediciones"
+        guardadoEnBib={bibliotecaIds.includes(LIBRO_MAY_YUSHIN.id)}
+        onToggleGuardar={() => onToggleLibro(LIBRO_MAY_YUSHIN)}
+      />
 
       <section id="todas-las-ediciones" className="scroll-mt-24">
         <div className="flex items-end justify-between gap-4 border-b border-on-surface/15 pb-3.5">
@@ -400,7 +464,7 @@ function VistaEdiciones() {
                   </p>
 
                   <div className="mt-auto pt-3">
-                    <div className="pt-2.5 border-t border-surface-container-high">
+                    <div className="pt-2.5 border-t border-surface-container-high flex items-center justify-between gap-2">
                       <span
                         className={`inline-flex items-center gap-1 text-[10.5px] font-bold uppercase tracking-[0.12em] ${ed.href ? "text-on-surface group-hover:text-[#0b4d2c]" : "text-secondary/60"
                           }`}
@@ -412,6 +476,34 @@ function VistaEdiciones() {
                           </span>
                         )}
                       </span>
+                      {"libro" in ed && ed.libro && (
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            onToggleLibro(ed.libro!);
+                          }}
+                          aria-label={bibliotecaIds.includes(ed.libro.id) ? "En Mi Biblioteca" : "Guardar en Mi Biblioteca"}
+                          title={bibliotecaIds.includes(ed.libro.id) ? "En Mi Biblioteca" : "Guardar en Mi Biblioteca"}
+                          className={`w-7 h-7 rounded-full inline-flex items-center justify-center transition cursor-pointer ${
+                            bibliotecaIds.includes(ed.libro.id)
+                              ? "bg-[#0b4d2c]/10 text-[#0b4d2c]"
+                              : "text-secondary hover:bg-surface-container-high hover:text-on-surface"
+                          }`}
+                        >
+                          <span
+                            className="material-symbols-outlined text-[17px]"
+                            style={
+                              bibliotecaIds.includes(ed.libro.id)
+                                ? { fontVariationSettings: "'FILL' 1" }
+                                : undefined
+                            }
+                          >
+                            bookmark
+                          </span>
+                        </button>
+                      )}
                     </div>
                   </div>
                 </div>
@@ -438,6 +530,140 @@ function VistaEdiciones() {
   );
 }
 
+// ── Vista del tab "Mi Biblioteca" (repisa de libros/ediciones + notas guardadas) ──
+function VistaBiblioteca({
+  libros,
+  notasGuardadas,
+  onQuitarLibro,
+  onExplorarEdiciones,
+}: {
+  libros: LibroBiblioteca[];
+  notasGuardadas: Nota[];
+  onQuitarLibro: (libro: LibroBiblioteca) => void;
+  onExplorarEdiciones: () => void;
+}) {
+  return (
+    <div className="space-y-10">
+      {/* Repisa editorial verde selva con estante de madera */}
+      <section className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#082d1a] via-[#0d4427] to-[#061f12] text-white p-6 sm:p-8 lg:p-10 shadow-md">
+        <div className="flex flex-wrap items-end justify-between gap-4 border-b border-white/15 pb-4">
+          <div>
+            <span className="text-[10px] font-extrabold uppercase tracking-[0.26em] text-[#f4d978]">
+              Mi Colección · De la Selva
+            </span>
+            <h2 className="font-serif font-black text-2xl sm:text-3xl tracking-tight mt-1">
+              Mi Biblioteca
+            </h2>
+            <p className="font-body-md text-xs sm:text-sm text-white/75 mt-1">
+              Guarda tus ediciones, libros y guías favoritas para volver a leerlas cuando quieras.
+            </p>
+          </div>
+          <span className="text-xs font-mono uppercase tracking-widest text-[#f4d978]/90">
+            {libros.length} {libros.length === 1 ? "edición guardada" : "ediciones guardadas"}
+          </span>
+        </div>
+
+        {libros.length === 0 ? (
+          <div className="py-12 text-center flex flex-col items-center">
+            <span className="w-12 h-12 rounded-full border border-white/20 bg-white/5 flex items-center justify-center text-[#f4d978] mb-3">
+              <span className="material-symbols-outlined text-[24px]">auto_stories</span>
+            </span>
+            <p className="font-serif font-bold text-lg text-white">Tu repisa aún está vacía</p>
+            <p className="text-xs sm:text-sm text-white/70 mt-1 max-w-md">
+              Toca el ícono de marcador en cualquier edición o libro de <strong>De la Selva</strong> para guardarlo
+              aquí.
+            </p>
+            <button
+              type="button"
+              onClick={onExplorarEdiciones}
+              className="mt-5 inline-flex items-center gap-2 px-5 py-2.5 bg-[#e0a72e] text-[#071f12] text-xs font-bold uppercase tracking-[0.16em] hover:brightness-105 transition cursor-pointer"
+            >
+              <span>Explorar ediciones</span>
+              <span className="material-symbols-outlined text-[15px]">arrow_forward</span>
+            </button>
+          </div>
+        ) : (
+          <div className="mt-8">
+            <div className="flex items-end gap-6 sm:gap-8 overflow-x-auto hide-scrollbar pb-5 px-2">
+              {libros.map((lib) => (
+                <div key={lib.id} className="w-[160px] sm:w-[180px] shrink-0 flex flex-col items-center group">
+                  <div className="relative w-full aspect-[3/4] rounded-md overflow-hidden shadow-[0_14px_30px_rgba(0,0,0,0.45)] ring-1 ring-white/20 transition-transform duration-300 group-hover:-translate-y-1.5">
+                    <Link href={lib.href} className="block w-full h-full">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={lib.img} alt={lib.titulo} className="w-full h-full object-cover" />
+                      {lib.portadaTipoRevista && (
+                        <>
+                          <div className="absolute inset-0 bg-gradient-to-b from-black/50 via-transparent to-black/75 pointer-events-none" />
+                          <div className="absolute inset-0 p-3 flex flex-col justify-between text-white pointer-events-none">
+                            <div>
+                              <p className="font-headline-lg font-black text-xl leading-[0.88] tracking-tight">
+                                De la
+                                <br />
+                                Selva
+                              </p>
+                              <div className="w-10 h-[2px] bg-[#e0a72e] mt-1" />
+                            </div>
+                            <p className="font-headline-lg font-bold text-xs leading-tight">
+                              {lib.portadaTipoRevista.linea1}
+                              <br />
+                              {lib.portadaTipoRevista.linea2}
+                            </p>
+                          </div>
+                        </>
+                      )}
+                    </Link>
+
+                    <button
+                      type="button"
+                      onClick={() => onQuitarLibro(lib)}
+                      aria-label={`Quitar ${lib.titulo} de Mi Biblioteca`}
+                      title="Quitar de Mi Biblioteca"
+                      className="absolute top-2 right-2 w-7 h-7 rounded-full bg-black/65 hover:bg-black/85 text-[#f4d978] flex items-center justify-center transition cursor-pointer"
+                    >
+                      <span
+                        className="material-symbols-outlined text-[16px]"
+                        style={{ fontVariationSettings: "'FILL' 1" }}
+                      >
+                        bookmark
+                      </span>
+                    </button>
+                  </div>
+
+                  <Link
+                    href={lib.href}
+                    className="mt-3 text-center text-xs font-bold text-white group-hover:text-[#f4d978] line-clamp-2 leading-snug"
+                  >
+                    {lib.titulo}
+                  </Link>
+                  <span className="text-[10px] text-white/60 font-mono mt-0.5">{lib.anio}</span>
+                </div>
+              ))}
+            </div>
+
+            {/* Repisa de madera oscura */}
+            <div className="h-3.5 w-full rounded-sm bg-gradient-to-b from-[#4a2e1b] via-[#341f11] to-[#1d1109] shadow-[0_8px_20px_rgba(0,0,0,0.45)] border-t border-amber-200/15" />
+            <p className="text-center text-[9.5px] font-mono uppercase tracking-[0.26em] text-white/45 mt-3">
+              Repisa Personal · De la Selva
+            </p>
+          </div>
+        )}
+      </section>
+
+      {/* Notas individuales guardadas */}
+      {notasGuardadas.length > 0 && (
+        <section>
+          <h3 className="font-headline-lg font-extrabold tracking-tight text-on-surface text-xl border-b border-on-surface/15 pb-3">
+            Notas guardadas ({notasGuardadas.length})
+          </h3>
+          <div className="mt-5">
+            <ListaNotas notas={notasGuardadas} />
+          </div>
+        </section>
+      )}
+    </div>
+  );
+}
+
 // ── Componente principal ──────────────────────────────────────────────────
 export default function RevistaIndex({
   notas,
@@ -452,10 +678,12 @@ export default function RevistaIndex({
 }) {
   const [seccion, setSeccion] = useState<string>("Portada");
   const [guardadasSlugs, setGuardadasSlugs] = useState<string[]>([]);
+  const [biblioteca, setBiblioteca] = useState<LibroBiblioteca[]>([]);
   const bannerRevista = useBannerRevista(bannerInicial);
   const logoRevista = useLogoRevista(logoInicial);
 
   useEffect(() => {
+    setBiblioteca(leerBiblioteca());
     try {
       const raw = localStorage.getItem(LS_SAVED_KEY);
       if (!raw) return;
@@ -465,6 +693,11 @@ export default function RevistaIndex({
       }
     } catch { }
   }, []);
+
+  const onToggleBiblioteca = (libro: LibroBiblioteca) => {
+    const { lista } = toggleLibroBiblioteca(libro);
+    setBiblioteca(lista);
+  };
 
   const irASeccion = (s: string) => {
     setSeccion(s);
@@ -503,7 +736,7 @@ export default function RevistaIndex({
       ...todasNotas.map((n) => n.kicker?.trim()).filter(Boolean),
     ]),
   );
-  const tabs = ["Portada", "Ediciones", ...seccionesDinamicas];
+  const tabs = ["Portada", "Ediciones", "Mi Biblioteca", ...seccionesDinamicas];
   const MOSTRAR_DESTACADOS = false;
   const destacados = MOSTRAR_DESTACADOS ? todasNotas.filter((n) => n.destacado).slice(0, 3) : [];
   const destacadosSlugs = new Set(destacados.map((d) => d.slug));
@@ -650,14 +883,26 @@ export default function RevistaIndex({
           {/* ── Contenido Principal ────────────────────── */}
           <div className="min-w-0">
             {seccion === "Ediciones" ? (
-              <VistaEdiciones />
+              <VistaEdiciones
+                bibliotecaIds={biblioteca.map((b) => b.id)}
+                onToggleLibro={onToggleBiblioteca}
+              />
+            ) : seccion === "Mi Biblioteca" ? (
+              <VistaBiblioteca
+                libros={biblioteca}
+                notasGuardadas={todasNotas.filter((n) => guardadasSlugs.includes(n.slug))}
+                onQuitarLibro={onToggleBiblioteca}
+                onExplorarEdiciones={() => irASeccion("Ediciones")}
+              />
             ) : (
               <>
-                {/* Apartado editorial de la Guía Oficial (arriba, estilo Última Edición) */}
+                {/* Apartado editorial de la Última Edición (arriba, May Yushin) */}
                 {seccion === "Portada" && (
                   <EdicionGuiaEditorial
                     ultimasNotas={todasNotas}
                     onVerEdiciones={() => irASeccion("Ediciones")}
+                    guardadoEnBib={biblioteca.some((b) => b.id === LIBRO_MAY_YUSHIN.id)}
+                    onToggleGuardar={() => onToggleBiblioteca(LIBRO_MAY_YUSHIN)}
                   />
                 )}
 

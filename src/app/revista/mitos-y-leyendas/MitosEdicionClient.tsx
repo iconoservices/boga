@@ -5,6 +5,11 @@ import Link from "next/link";
 import { useOcultarAlScroll } from "@/lib/useOcultarAlScroll";
 import { useLogoRevista } from "@/lib/revistaLogo";
 import { CAPITULOS_MITOS, type CapituloMito } from "@/lib/mitosEdicion";
+import {
+  LIBRO_MAY_YUSHIN,
+  estaEnBiblioteca,
+  toggleLibroBiblioteca,
+} from "@/lib/bibliotecaRevista";
 
 const VERDE = "#0b4d2c";
 const ORO = "#e0a72e";
@@ -374,11 +379,24 @@ export default function MitosEdicionClient({ initialSlug }: { initialSlug?: stri
   const [modoLectura, setModoLectura] = useState<"continuo" | "revista">("continuo");
   const [sumarioOpen, setSumarioOpen] = useState(false);
   const [copiado, setCopiado] = useState(false);
+  const [guardadoBib, setGuardadoBib] = useState(false);
+  const [toastBib, setToastBib] = useState<string | null>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const touchStartRef = useRef<{ x: number; y: number } | null>(null);
   const [scale, setScale] = useState<number>(1);
   const ocultoScroll = useOcultarAlScroll();
   const logoRevista = useLogoRevista();
+
+  useEffect(() => {
+    setGuardadoBib(estaEnBiblioteca(LIBRO_MAY_YUSHIN.id));
+  }, []);
+
+  const toggleGuardarEdicion = () => {
+    const { guardado } = toggleLibroBiblioteca(LIBRO_MAY_YUSHIN);
+    setGuardadoBib(guardado);
+    setToastBib(guardado ? "Guardado en Mi Biblioteca" : "Quitado de Mi Biblioteca");
+    window.setTimeout(() => setToastBib(null), 2200);
+  };
 
   const totalSpreads = SPREADS.length;
   const totalMobilePages = SPREADS.length * 2;
@@ -1168,9 +1186,32 @@ export default function MitosEdicionClient({ initialSlug }: { initialSlug?: stri
                 {copiado ? "check" : "ios_share"}
               </span>
             </button>
+
+            <button
+              type="button"
+              onClick={toggleGuardarEdicion}
+              aria-label={guardadoBib ? "Quitar de Mi Biblioteca" : "Guardar en Mi Biblioteca"}
+              title={guardadoBib ? "En Mi Biblioteca" : "Guardar en Mi Biblioteca"}
+              className={`w-9 h-9 inline-flex items-center justify-center rounded-full hover:bg-surface-container-high active:scale-90 transition cursor-pointer ${
+                guardadoBib ? "text-[#0b4d2c]" : "text-on-surface"
+              }`}
+            >
+              <span
+                className="material-symbols-outlined text-[21px]"
+                style={guardadoBib ? { fontVariationSettings: "'FILL' 1" } : undefined}
+              >
+                bookmark
+              </span>
+            </button>
           </div>
         </div>
       </header>
+
+      {toastBib && (
+        <div className="fixed bottom-16 left-1/2 -translate-x-1/2 z-[90] px-4 py-2 rounded-full bg-[#071f12] text-white text-xs font-bold shadow-lg border border-white/15">
+          {toastBib}
+        </div>
+      )}
 
       {/* Mesa de lectura:
           - Continuo (por defecto): lectura vertical limpia en móvil y PC
