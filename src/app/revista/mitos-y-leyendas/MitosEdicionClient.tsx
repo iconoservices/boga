@@ -126,15 +126,24 @@ function SpreadShell({
 // ── Componente principal ───────────────────────────────────────────────────
 export default function MitosEdicionClient() {
   const [spreadIdx, setSpreadIdx] = useState(0);
+  const [turnDir, setTurnDir] = useState<"next" | "prev">("next");
   const [modoLectura, setModoLectura] = useState<"revista" | "continuo">("revista");
   const [sumarioOpen, setSumarioOpen] = useState(false);
   const [copiado, setCopiado] = useState(false);
   const stageRef = useRef<HTMLDivElement>(null);
+  const touchStartRef = useRef<{ x: number; y: number } | null>(null);
   const [scale, setScale] = useState<number | null>(null);
   const ocultoScroll = useOcultarAlScroll();
 
   const total = SPREADS.length;
   const actual = SPREADS[spreadIdx];
+
+  // En celular arranca por defecto en Continuo (lectura vertical natural); en PC en Páginas.
+  useEffect(() => {
+    if (window.innerWidth < 1024) {
+      setModoLectura("continuo");
+    }
+  }, []);
 
   // Auto-escala el pliego maestro (1160x740) en PC para que el 100% del contenido
   // siempre entre a simple vista sin cortar líneas ni pedir scroll interno.
@@ -165,6 +174,7 @@ export default function MitosEdicionClient() {
 
   const irA = (idx: number) => {
     const clamped = Math.max(0, Math.min(total - 1, idx));
+    setTurnDir(clamped >= spreadIdx ? "next" : "prev");
     setSpreadIdx(clamped);
     setSumarioOpen(false);
     if (modoLectura === "continuo") {
@@ -172,6 +182,25 @@ export default function MitosEdicionClient() {
       if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
     } else {
       window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  };
+
+  // Swipe táctil izquierda/derecha para pasar página en móvil (modo Páginas)
+  const onTouchStart = (e: React.TouchEvent) => {
+    if (modoLectura !== "revista") return;
+    const t = e.touches[0];
+    touchStartRef.current = { x: t.clientX, y: t.clientY };
+  };
+
+  const onTouchEnd = (e: React.TouchEvent) => {
+    if (modoLectura !== "revista" || !touchStartRef.current) return;
+    const t = e.changedTouches[0];
+    const dx = t.clientX - touchStartRef.current.x;
+    const dy = t.clientY - touchStartRef.current.y;
+    touchStartRef.current = null;
+    if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+      if (dx < 0 && spreadIdx < total - 1) irA(spreadIdx + 1);
+      if (dx > 0 && spreadIdx > 0) irA(spreadIdx - 1);
     }
   };
 
@@ -191,8 +220,14 @@ export default function MitosEdicionClient() {
         if (e.key === "Escape") setSumarioOpen(false);
         return;
       }
-      if (e.key === "ArrowRight") setSpreadIdx((i) => Math.min(total - 1, i + 1));
-      if (e.key === "ArrowLeft") setSpreadIdx((i) => Math.max(0, i - 1));
+      if (e.key === "ArrowRight") {
+        setTurnDir("next");
+        setSpreadIdx((i) => Math.min(total - 1, i + 1));
+      }
+      if (e.key === "ArrowLeft") {
+        setTurnDir("prev");
+        setSpreadIdx((i) => Math.max(0, i - 1));
+      }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -951,6 +986,18 @@ export default function MitosEdicionClient() {
         fitVp ? "bg-white lg:bg-[#e9e6df] lg:h-dvh lg:overflow-hidden" : "bg-[#e9e6df]"
       }`}
     >
+      <style>{`
+        @keyframes magTurnNext {
+          0% { opacity: 0; transform: perspective(1400px) rotateY(-6deg) translateX(26px); }
+          100% { opacity: 1; transform: perspective(1400px) rotateY(0deg) translateX(0); }
+        }
+        @keyframes magTurnPrev {
+          0% { opacity: 0; transform: perspective(1400px) rotateY(6deg) translateX(-26px); }
+          100% { opacity: 1; transform: perspective(1400px) rotateY(0deg) translateX(0); }
+        }
+        .mag-turn-next { animation: magTurnNext 0.34s cubic-bezier(0.22, 1, 0.36, 1) both; }
+        .mag-turn-prev { animation: magTurnPrev 0.34s cubic-bezier(0.22, 1, 0.36, 1) both; }
+      `}</style>
       {/* Barra superior del lector de revista (pegada arriba, sin espacio muerto) */}
       <header className="sticky top-0 z-40 shrink-0 bg-[#111312]/95 text-white backdrop-blur-md border-b border-white/10">
         <div className="max-w-[1280px] mx-auto px-3 sm:px-4 lg:px-8 h-12 flex items-center justify-between gap-3">
@@ -1026,6 +1073,8 @@ export default function MitosEdicionClient() {
         {modoLectura === "revista" ? (
           <div
             ref={stageRef}
+            onTouchStart={onTouchStart}
+            onTouchEnd={onTouchEnd}
             className="w-full lg:flex-1 lg:min-h-0 lg:flex lg:items-center lg:justify-center"
           >
             {scale !== null ? (
@@ -1044,11 +1093,21 @@ export default function MitosEdicionClient() {
                     transformOrigin: "top left",
                   }}
                 >
-                  {renderSpread(spreadIdx)}
+                  <div
+                    key={spreadIdx}
+                    className={`w-full h-full ${turnDir === "next" ? "mag-turn-next" : "mag-turn-prev"}`}
+                  >
+                    {renderSpread(spreadIdx)}
+                  </div>
                 </div>
               </div>
             ) : (
-              <div className="w-full">{renderSpread(spreadIdx)}</div>
+              <div
+                key={spreadIdx}
+                className={`w-full ${turnDir === "next" ? "mag-turn-next" : "mag-turn-prev"}`}
+              >
+                {renderSpread(spreadIdx)}
+              </div>
             )}
           </div>
         ) : (
