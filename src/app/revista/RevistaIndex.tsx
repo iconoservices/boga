@@ -7,6 +7,7 @@ import {
   SECCIONES, EDICION, EN_ESTA_EDICION, VERDE, VERDE_CLARO,
   notaHref, type Nota,
 } from "@/lib/revista";
+import { CAPITULOS_MITOS } from "@/lib/mitosEdicion";
 import { CATEGORIAS_2025 } from "@/lib/guia2025";
 import { useBannerRevista, useLogoRevista } from "@/lib/revistaLogo";
 
@@ -469,23 +470,45 @@ export default function RevistaIndex({
     setSeccion(s);
   };
 
+  const notasCapitulosMitos: Nota[] = CAPITULOS_MITOS.map((c) => {
+    const tituloFmt = c.titulo
+      .toLowerCase()
+      .replace(/(^|\s)\S/g, (ch) => ch.toUpperCase())
+      .replace(/\b(De|Del|La|El|Los|Las)\b/g, (w, _g, offset) => (offset === 0 ? w : w.toLowerCase()));
+    return {
+      id: `mitos-${c.slug}`,
+      slug: `mitos-y-leyendas/${c.slug}`,
+      kicker: "Mitos & Leyendas",
+      titulo: `${tituloFmt}: ${c.subseccion}`,
+      dek: c.bajada,
+      autor: "Redacción De la Selva",
+      fecha: "Edición May Yushin",
+      lectura: `Cap. ${c.numero}`,
+      img: c.img,
+      cuerpo: [c.intro, ...c.parrafos],
+    };
+  });
+
+  const todasNotas: Nota[] = [...notasCapitulosMitos, ...notas];
+
   const seccionesDinamicas = Array.from(
     new Set([
+      "Mitos & Leyendas",
       ...SECCIONES,
       ...categoriasExtra,
-      ...notas.map((n) => n.kicker?.trim()).filter(Boolean),
+      ...todasNotas.map((n) => n.kicker?.trim()).filter(Boolean),
     ]),
   );
   const tabs = ["Portada", "Ediciones", ...seccionesDinamicas];
   const MOSTRAR_DESTACADOS = false;
-  const destacados = MOSTRAR_DESTACADOS ? notas.filter((n) => n.destacado).slice(0, 3) : [];
+  const destacados = MOSTRAR_DESTACADOS ? todasNotas.filter((n) => n.destacado).slice(0, 3) : [];
   const destacadosSlugs = new Set(destacados.map((d) => d.slug));
   const notasSeccion =
     seccion === "Guardadas"
-      ? notas.filter((n) => guardadasSlugs.includes(n.slug))
+      ? todasNotas.filter((n) => guardadasSlugs.includes(n.slug))
       : seccion === "Portada"
-        ? notas.filter((n) => !destacadosSlugs.has(n.slug))
-        : notas.filter((n) => n.kicker === seccion);
+        ? todasNotas.filter((n) => !destacadosSlugs.has(n.slug))
+        : todasNotas.filter((n) => n.kicker === seccion);
 
   return (
     <>
@@ -629,7 +652,7 @@ export default function RevistaIndex({
                 {/* Apartado editorial de la Guía Oficial (arriba, estilo Última Edición) */}
                 {seccion === "Portada" && (
                   <EdicionGuiaEditorial
-                    ultimasNotas={notas}
+                    ultimasNotas={todasNotas}
                     onVerEdiciones={() => irASeccion("Ediciones")}
                   />
                 )}
