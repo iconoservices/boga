@@ -85,33 +85,48 @@ function EdicionGuiaEditorial({
   onVerEdiciones?: () => void;
   hrefEdiciones?: string;
 }) {
-  const cats = CATEGORIAS_2025.slice(0, 5);
   const mostrarColumnaNotas = Boolean(ultimasNotas && ultimasNotas.length > 0);
 
   return (
-    <section className="pb-8 border-b border-on-surface/15">
+    <section className="pb-6 sm:pb-8 border-b border-on-surface/15">
       <div
-        className={`grid gap-6 sm:gap-8 items-center py-2 sm:py-3 ${mostrarColumnaNotas
-          ? "md:grid-cols-[220px_1fr] xl:grid-cols-[240px_1fr_310px] xl:gap-9"
-          : "md:grid-cols-[260px_1fr] lg:grid-cols-[290px_1fr] lg:gap-12"
+        className={`grid gap-5 sm:gap-8 items-center py-1 sm:py-3 ${mostrarColumnaNotas
+          ? "md:grid-cols-[220px_1fr] xl:grid-cols-[235px_1fr_320px] xl:gap-9"
+          : "md:grid-cols-[250px_1fr] lg:grid-cols-[280px_1fr] lg:gap-12"
           }`}
       >
-        {/* ── Columna izquierda: Portada limpia a sangre (sin espacio vacío) ── */}
-        <Link
-          href="/revista/guia-2025"
-          className="group relative block w-full max-w-[260px] mx-auto md:max-w-none aspect-[3/4] overflow-hidden shadow-[0_14px_32px_rgba(0,0,0,0.18)] bg-stone-900"
-        >
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/portada-guia-2025.jpg"
-            alt="De la Selva · Guía Oficial Pucallpa 2025"
-            className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
-          />
-        </Link>
+        {/* ── Móvil: Portada + Título lado a lado para que todo entre en pantalla ── */}
+        <div className="grid grid-cols-[140px_1fr] gap-4 items-center md:contents">
+          {/* Columna izquierda: Portada limpia a sangre */}
+          <Link
+            href="/revista/guia-2025"
+            className="group relative block w-full aspect-[3/4] overflow-hidden shadow-[0_12px_28px_rgba(0,0,0,0.18)] bg-stone-900"
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/portada-guia-2025.jpg"
+              alt="De la Selva · Guía Oficial Pucallpa 2025"
+              className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
+            />
+          </Link>
 
-        {/* ── Columna central: Ficha editorial (estilo Última Edición) ── */}
+          {/* Encabezado compacto en móvil (oculto en md+ porque va en la columna central) */}
+          <div className="min-w-0 flex flex-col items-start text-left md:hidden">
+            <span className="inline-block bg-[#191c1d] text-white text-[9px] font-bold uppercase tracking-[0.18em] px-2.5 py-1">
+              Última edición
+            </span>
+            <h2 className="font-serif font-black text-on-surface text-2xl tracking-tight leading-[1.08] mt-2">
+              Guía Oficial Pucallpa
+            </h2>
+            <p className="font-body-md text-xs text-secondary mt-1.5">
+              Edición Anual 2025 · Acceso libre
+            </p>
+          </div>
+        </div>
+
+        {/* ── Columna central: Ficha editorial limpia (sin chips redundantes) ── */}
         <div className="min-w-0 flex flex-col items-start text-left">
-          <div className="flex flex-wrap items-center gap-2.5">
+          <div className="hidden md:flex flex-wrap items-center gap-2.5">
             <span className="inline-block bg-[#191c1d] text-white text-[10px] font-bold uppercase tracking-[0.2em] px-3 py-1.5">
               Última edición
             </span>
@@ -120,39 +135,26 @@ function EdicionGuiaEditorial({
             </span>
           </div>
 
-          <h2 className="font-serif font-black text-on-surface text-3xl sm:text-4xl tracking-tight leading-[1.08] mt-3.5">
+          <h2 className="hidden md:block font-serif font-black text-on-surface text-3xl sm:text-4xl tracking-tight leading-[1.08] mt-3.5">
             Guía Oficial Pucallpa
           </h2>
 
-          <p className="font-serif italic text-on-surface/80 text-base sm:text-[17px] leading-relaxed mt-2.5 max-w-[44ch]">
+          <p className="font-serif italic text-on-surface/80 text-[15px] sm:text-[17px] leading-relaxed md:mt-2.5 max-w-[44ch]">
             Restaurantes, hoteles, tours y comercios recomendados de Pucallpa reunidos en una sola guía comercial y turística oficial.
           </p>
 
-          <p className="font-body-md text-sm text-on-surface/85 mt-3.5">
+          <p className="hidden md:block font-body-md text-sm text-on-surface/85 mt-4">
             <strong className="font-bold text-on-surface">Publicado:</strong> Edición Anual 2025 · Acceso libre
           </p>
 
-          {/* Categorías incluidas */}
-          <div className="flex flex-wrap gap-1.5 mt-3.5">
-            {cats.map((c) => (
-              <span
-                key={c.id}
-                className="inline-flex items-center gap-1 text-[11px] font-medium px-2.5 py-1 rounded-full bg-surface-container-low text-on-surface/80 border border-surface-container-highest"
-              >
-                <span className="material-symbols-outlined text-[13px]" style={{ color: VERDE }}>{c.icon}</span>
-                {c.id}
-              </span>
-            ))}
-          </div>
-
           {/* Botones editoriales */}
-          <div className="mt-5 flex flex-wrap items-center gap-2.5">
+          <div className="mt-4 md:mt-6 grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2.5 w-full sm:w-auto">
             <Link
               href="/revista/guia-2025"
-              className="group inline-flex items-center gap-2 px-6 py-3 bg-[#0b4d2c] text-white border border-[#0b4d2c] text-[11.5px] font-bold uppercase tracking-[0.15em] transition-all hover:bg-[#0f3d22]"
+              className="group justify-center inline-flex items-center gap-1.5 px-4 sm:px-6 py-3 bg-[#0b4d2c] text-white border border-[#0b4d2c] text-[11px] sm:text-[11.5px] font-bold uppercase tracking-[0.14em] whitespace-nowrap transition-all hover:bg-[#0f3d22]"
             >
-              Abrir y hojear la Guía
-              <span className="material-symbols-outlined text-[16px] transition-transform group-hover:translate-x-1">
+              Ver Guía
+              <span className="material-symbols-outlined text-[15px] transition-transform group-hover:translate-x-1">
                 arrow_forward
               </span>
             </Link>
@@ -161,25 +163,25 @@ function EdicionGuiaEditorial({
               <button
                 type="button"
                 onClick={onVerEdiciones}
-                className="inline-flex items-center gap-1.5 px-5 py-3 border border-on-surface/30 text-on-surface text-[11.5px] font-bold uppercase tracking-[0.15em] transition-all hover:border-on-surface hover:bg-surface-container-low cursor-pointer"
+                className="justify-center inline-flex items-center gap-1.5 px-4 sm:px-5 py-3 border border-on-surface/30 text-on-surface text-[11px] sm:text-[11.5px] font-bold uppercase tracking-[0.14em] whitespace-nowrap transition-all hover:border-on-surface hover:bg-surface-container-low cursor-pointer"
               >
-                Ver todas las ediciones
+                Ver ediciones
               </button>
             ) : hrefEdiciones ? (
               <a
                 href={hrefEdiciones}
-                className="inline-flex items-center gap-1.5 px-5 py-3 border border-on-surface/30 text-on-surface text-[11.5px] font-bold uppercase tracking-[0.15em] transition-all hover:border-on-surface hover:bg-surface-container-low"
+                className="justify-center inline-flex items-center gap-1.5 px-4 sm:px-5 py-3 border border-on-surface/30 text-on-surface text-[11px] sm:text-[11.5px] font-bold uppercase tracking-[0.14em] whitespace-nowrap transition-all hover:border-on-surface hover:bg-surface-container-low"
               >
-                Ver todas las ediciones
+                Ver ediciones
                 <span className="material-symbols-outlined text-[15px]">south</span>
               </a>
             ) : null}
           </div>
         </div>
 
-        {/* ── Columna derecha (solo escritorio ancho en Portada): Lo más reciente ── */}
+        {/* ── Columna derecha (escritorio ancho en Portada): Lo más reciente ── */}
         {mostrarColumnaNotas && (
-          <div className="hidden xl:flex flex-col border-l border-on-surface/12 pl-7 self-stretch justify-between">
+          <div className="hidden xl:flex flex-col border-l border-on-surface/12 pl-7 pr-8 self-stretch justify-between">
             <div>
               <div className="flex items-center justify-between border-b border-on-surface/12 pb-2.5 mb-3">
                 <span className="text-[10px] font-extrabold uppercase tracking-[0.22em] text-on-surface">
@@ -426,12 +428,14 @@ export default function RevistaIndex({
     ]),
   );
   const tabs = ["Portada", "Ediciones", ...seccionesDinamicas];
-  const destacados = notas.filter((n) => n.destacado).slice(0, 3);
+  const MOSTRAR_DESTACADOS = false;
+  const destacados = MOSTRAR_DESTACADOS ? notas.filter((n) => n.destacado).slice(0, 3) : [];
+  const destacadosSlugs = new Set(destacados.map((d) => d.slug));
   const notasSeccion =
     seccion === "Guardadas"
       ? notas.filter((n) => guardadasSlugs.includes(n.slug))
       : seccion === "Portada"
-        ? notas
+        ? notas.filter((n) => !destacadosSlugs.has(n.slug))
         : notas.filter((n) => n.kicker === seccion);
 
   return (
@@ -591,10 +595,18 @@ export default function RevistaIndex({
 
                 {seccion === "Portada" && destacados.length > 0 && (
                   /* ── DESTACADOS ──────────────────────────────────────── */
-                  <section className="mt-8 grid sm:grid-cols-3 gap-5">
-                    {destacados.map((d) => (
-                      <NotaCard key={d.id} n={d} />
-                    ))}
+                  <section className="mt-8">
+                    <div className="flex items-center gap-2 border-b border-on-surface/15 pb-3 mb-5">
+                      <span className="text-sm" style={{ color: "#b67d0b" }}>★</span>
+                      <h2 className="font-headline-lg font-extrabold tracking-tight text-on-surface text-xl lg:text-2xl">
+                        Destacados
+                      </h2>
+                    </div>
+                    <div className="grid sm:grid-cols-3 gap-5">
+                      {destacados.map((d) => (
+                        <NotaCard key={d.id} n={d} />
+                      ))}
+                    </div>
                   </section>
                 )}
 

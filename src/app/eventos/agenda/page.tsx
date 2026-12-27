@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import AppHeader from '@/components/AppHeader';
 import { useCart } from '@/context/CartContext';
-import { fetchEventos, slugEvento, type Evento, type CategoriaEvento } from '@/lib/eventos';
+import { fetchEventos, slugEvento, esEventoPasado, type Evento, type CategoriaEvento } from '@/lib/eventos';
 
 const CATEGORIAS: { cat: CategoriaEvento; icon: string }[] = [
   { cat: 'Conciertos',        icon: 'mic_external_on' },
@@ -49,18 +49,20 @@ function AgendaContent() {
     if (c) setCat(c);
   }, [searchParams]);
 
-  const lista = eventos.filter((e) => {
-    const matchCat = cat ? e.cat === cat : true;
-    if (!matchCat) return false;
-    if (!busqueda.trim()) return true;
-    const q = busqueda.toLowerCase().trim();
-    return (
-      e.titulo.toLowerCase().includes(q) ||
-      e.lugar.toLowerCase().includes(q) ||
-      (e.organiza && e.organiza.toLowerCase().includes(q)) ||
-      (e.descripcion && e.descripcion.toLowerCase().includes(q))
-    );
-  });
+  const lista = eventos
+    .filter((e) => {
+      const matchCat = cat ? e.cat === cat : true;
+      if (!matchCat) return false;
+      if (!busqueda.trim()) return true;
+      const q = busqueda.toLowerCase().trim();
+      return (
+        e.titulo.toLowerCase().includes(q) ||
+        e.lugar.toLowerCase().includes(q) ||
+        (e.organiza && e.organiza.toLowerCase().includes(q)) ||
+        (e.descripcion && e.descripcion.toLowerCase().includes(q))
+      );
+    })
+    .sort((a, b) => Number(esEventoPasado(a)) - Number(esEventoPasado(b)));
 
   return (
     <>
@@ -169,10 +171,14 @@ function AgendaContent() {
             </div>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              {lista.map((e) => (
+              {lista.map((e) => {
+                const pasado = esEventoPasado(e);
+                return (
                 <article
                   key={e.id}
-                  className="bg-white rounded-2xl overflow-hidden shadow-[0_15px_15px_rgba(0,0,0,0.04)] border border-surface-container-highest flex flex-col active:scale-[0.98] transition-transform"
+                  className={`bg-white rounded-2xl overflow-hidden shadow-[0_15px_15px_rgba(0,0,0,0.04)] border border-surface-container-highest flex flex-col active:scale-[0.98] transition-all ${
+                    pasado ? 'opacity-65 grayscale hover:grayscale-0 hover:opacity-90' : ''
+                  }`}
                 >
                   <Link href={`/eventos/${slugEvento(e)}`} className="flex flex-col flex-1 group">
                     <div className="relative h-44 overflow-hidden bg-surface-container-low">
@@ -181,9 +187,15 @@ function AgendaContent() {
                         <span className="block font-black text-primary text-sm leading-none">{e.dia}</span>
                         <span className="block font-bold text-[9px] text-slate-700 uppercase">{e.mes}</span>
                       </div>
-                      <span className="absolute top-2 right-2 bg-black/75 backdrop-blur-sm text-white text-[10px] font-label-md px-2.5 py-0.5 rounded-full uppercase tracking-wider">
-                        {e.cat}
-                      </span>
+                      {pasado ? (
+                        <span className="absolute top-2 right-2 bg-zinc-800/90 text-zinc-200 text-[10px] font-bold px-2.5 py-0.5 rounded-full uppercase tracking-wider">
+                          Finalizado
+                        </span>
+                      ) : (
+                        <span className="absolute top-2 right-2 bg-black/75 backdrop-blur-sm text-white text-[10px] font-label-md px-2.5 py-0.5 rounded-full uppercase tracking-wider">
+                          {e.cat}
+                        </span>
+                      )}
                     </div>
 
                     <div className="p-4 pb-3 flex flex-col gap-1.5 flex-1">
@@ -203,9 +215,11 @@ function AgendaContent() {
                   </Link>
 
                   <div className="flex items-center justify-between border-t border-surface-container px-4 py-3 mt-auto gap-2">
-                    <span className="font-price-lg text-primary text-sm font-extrabold truncate">{e.precio}</span>
+                    <span className={`font-price-lg text-sm font-extrabold truncate ${pasado ? 'text-secondary' : 'text-primary'}`}>
+                      {pasado ? 'Evento pasado' : e.precio}
+                    </span>
                     <div className="flex items-center gap-2 shrink-0">
-                      {e.linkEntradas && (
+                      {!pasado && e.linkEntradas && (
                         <span className="bg-primary-fixed text-primary text-[10px] font-bold px-2 py-0.5 rounded-full flex items-center gap-1">
                           <span className="material-symbols-outlined text-[12px]">confirmation_number</span>
                           <span>Entradas</span>
@@ -230,7 +244,8 @@ function AgendaContent() {
                     </div>
                   </div>
                 </article>
-              ))}
+                );
+              })}
             </div>
           )}
         </section>

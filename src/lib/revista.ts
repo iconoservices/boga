@@ -47,7 +47,7 @@ export type Nota = {
 
 const NOTAS_RAW: Omit<Nota, 'slug'>[] = [
   {
-    id: 'in1', destacado: true, kicker: 'Innovación & Historias',
+    id: 'in1', kicker: 'Innovación & Historias',
     titulo: 'Startup ucayalina BogaHub digitaliza comercios en la Amazonía',
     dek: 'Una plataforma nacida en Pucallpa conecta pollerías, ferreterías, bodegas y servicios locales con sus clientes sin intermediarios ni comisiones abusivas.',
     autor: 'Redacción BogaHub', fecha: '28 oct 2026', lectura: '4 min',
@@ -61,7 +61,7 @@ const NOTAS_RAW: Omit<Nota, 'slug'>[] = [
     ],
   },
   {
-    id: 'ce1', destacado: true, kicker: 'Crónicas & Exploración',
+    id: 'ce1', kicker: 'Crónicas & Exploración',
     titulo: 'La fiebre del caucho en Ucayali: la era que transformó los ríos amazónicos',
     dek: 'Auge, excesos y cicatrices de una bonanza que redibujó el mapa de la selva y convirtió a Pucallpa en el gran puerto fluvial del oriente.',
     autor: 'Redacción BogaHub', fecha: '28 oct 2026', lectura: '5 min',
@@ -193,7 +193,7 @@ const NOTAS_RAW: Omit<Nota, 'slug'>[] = [
     ],
   },
   {
-    id: 'n3', destacado: true, kicker: 'Innovación & Historias',
+    id: 'n3', kicker: 'Innovación & Historias',
     titulo: 'La Feria de Emprendedores toma el bulevar de Yarinacocha',
     dek: 'La municipalidad distrital organiza ferias periódicas en el bulevar turístico, con decenas de stands de negocios locales.',
     autor: 'Redacción BogaHub', fecha: '01 sep 2026', lectura: '3 min',
@@ -205,7 +205,7 @@ const NOTAS_RAW: Omit<Nota, 'slug'>[] = [
     ],
   },
   {
-    id: 'n4', portada: true, destacado: true, kicker: 'Actualidad',
+    id: 'n4', portada: true, kicker: 'Actualidad',
     titulo: 'El bulevar de Yarinacocha: la megaobra que cambió la cara del malecón',
     dek: 'S/ 144 millones de inversión, 6 canchas de fútbol de extensión y un muelle turístico a orillas de la laguna.',
     autor: 'Redacción BogaHub', fecha: '31 ago 2026', lectura: '4 min',
@@ -241,7 +241,7 @@ const NOTAS_RAW: Omit<Nota, 'slug'>[] = [
     ],
   },
   {
-    id: 'n7', destacado: true, kicker: 'Crónicas & Exploración',
+    id: 'n7', kicker: 'Crónicas & Exploración',
     titulo: 'Boquerón del Padre Abad: el cañón de casi 70 cascadas',
     dek: 'A un par de horas de Pucallpa, el Velo de la Novia cae 101 metros en dos saltos. La Ducha del Diablo la descubrió un misionero en 1757.',
     autor: 'Redacción BogaHub', fecha: '28 ago 2026', lectura: '4 min',
@@ -314,7 +314,7 @@ const NOTAS_RAW: Omit<Nota, 'slug'>[] = [
     ],
   },
   {
-    id: 'r1', destacado: true, kicker: 'Rutas',
+    id: 'r1', kicker: 'Rutas',
     titulo: 'Laguna de Yarinacocha: la joya de Pucallpa',
     dek: 'Paseo en bote, artesanía shipibo-conibo y las mejores puestas de sol de la ciudad.',
     autor: 'Redacción BogaHub', fecha: '05 sep 2026', lectura: '3 min',

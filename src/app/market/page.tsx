@@ -620,7 +620,7 @@ function MarketHomeContenido() {
                         rel={esFuera(href) ? 'noopener' : undefined}
                         className="block group cursor-pointer"
                       >
-                        <div className="relative rounded-xl overflow-hidden bg-surface-container-low">
+                        <div className="relative min-h-[160px] rounded-xl overflow-hidden bg-surface-container-low">
                           <img loading="lazy" decoding="async" alt={prod.title} className="w-full h-auto object-cover group-hover:scale-105 transition-transform duration-500" src={prod.image} />
                           <button
                             onClick={(e) => {
@@ -667,7 +667,7 @@ function MarketHomeContenido() {
                       rel={esFuera(href) ? 'noopener' : undefined}
                       className="block group cursor-pointer"
                     >
-                      <div className="relative rounded-xl overflow-hidden bg-surface-container-low">
+                      <div className="relative min-h-[160px] rounded-xl overflow-hidden bg-surface-container-low">
                         <img loading="lazy" decoding="async" alt={prod.title} className="w-full h-auto object-cover group-hover:scale-105 transition-transform duration-500" src={prod.image} />
                         <button
                           onClick={(e) => {
@@ -773,7 +773,7 @@ function MarketHomeContenido() {
                     rel={isExternal ? 'noopener' : undefined}
                     className="block group cursor-pointer"
                   >
-                    <div className="relative rounded-xl overflow-hidden bg-surface-container-low">
+                    <div className="relative min-h-[160px] rounded-xl overflow-hidden bg-surface-container-low">
                       <img loading="lazy" decoding="async" className="w-full h-auto object-cover group-hover:scale-105 transition-transform duration-500" src={p.img} alt={p.name} />
                       <button
                         onClick={(e) => {

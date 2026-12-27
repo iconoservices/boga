@@ -3,6 +3,7 @@
 // página cae al seed hardcodeado (EVENTOS_SEED en la propia página).
 
 import { slugify } from '@/lib/revista';
+import { hoyLima } from '@/lib/fechaLima';
 
 export type CategoriaEvento =
   | 'Conciertos' | 'Arte & Cultura' | 'Ferias' | 'Deporte'
@@ -81,19 +82,40 @@ export function slugEvento(e: Pick<Evento, 'id' | 'titulo'>): string {
 
 const MESES = ['ENE', 'FEB', 'MAR', 'ABR', 'MAY', 'JUN', 'JUL', 'AGO', 'SEP', 'OCT', 'NOV', 'DIC'];
 
+function indiceMes(raw?: string): number {
+  const m = (raw || '').trim().toUpperCase().slice(0, 3);
+  if (m === 'SET') return 8;
+  return MESES.indexOf(m);
+}
+
+/** True si el evento ya pasó respecto a hoy (hora Lima), usando `fecha` o `dia`+`mes`. */
+export function esEventoPasado(
+  e: Pick<Evento, 'fecha' | 'dia' | 'mes'>,
+  hoyClave = hoyLima(),
+): boolean {
+  if (e.fecha) return e.fecha.slice(0, 10) < hoyClave;
+  const dia = parseInt(e.dia, 10);
+  const mes = indiceMes(e.mes);
+  if (!dia || mes < 0) return false;
+  const mesHoy = parseInt(hoyClave.slice(5, 7), 10) - 1;
+  const diaHoy = parseInt(hoyClave.slice(8, 10), 10);
+  // Si estamos en nov/dic y el evento es en ene/feb, corresponde al próximo año.
+  if (mesHoy >= 10 && mes <= 1) return false;
+  return mes < mesHoy || (mes === mesHoy && dia < diaHoy);
+}
+
 // Clave "AAAA-MM-DD" para ordenar. Si el evento no tiene `fecha` completa pero sí
 // día y mes (los escritos a mano), se arma con el año en curso, o el siguiente si
 // esa fecha ya pasó. Sin nada de eso va al final.
-export function claveFechaEvento(e: Evento): string {
+export function claveFechaEvento(e: Pick<Evento, 'fecha' | 'dia' | 'mes'>, hoyClave = hoyLima()): string {
   if (e.fecha) return e.fecha;
   const dia = parseInt(e.dia, 10);
-  const mes = MESES.indexOf((e.mes || '').toUpperCase().slice(0, 3));
+  const mes = indiceMes(e.mes);
   if (!dia || mes < 0) return '9999-12-31';
-  const hoy = new Date();
-  const hoyClave = `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, '0')}-${String(hoy.getDate()).padStart(2, '0')}`;
+  const anioActual = parseInt(hoyClave.slice(0, 4), 10) || new Date().getFullYear();
   const armar = (y: number) => `${y}-${String(mes + 1).padStart(2, '0')}-${String(dia).padStart(2, '0')}`;
-  const esteAnio = armar(hoy.getFullYear());
-  return esteAnio >= hoyClave ? esteAnio : armar(hoy.getFullYear() + 1);
+  const esteAnio = armar(anioActual);
+  return esteAnio >= hoyClave ? esteAnio : armar(anioActual + 1);
 }
 
 export function parseEventos(json: unknown): Evento[] {
