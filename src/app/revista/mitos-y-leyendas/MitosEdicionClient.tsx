@@ -2,6 +2,7 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { useOcultarAlScroll } from "@/lib/useOcultarAlScroll";
 
 const VERDE = "#0b4d2c";
 const ORO = "#e0a72e";
@@ -130,6 +131,7 @@ export default function MitosEdicionClient() {
   const [copiado, setCopiado] = useState(false);
   const stageRef = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState<number | null>(null);
+  const ocultoScroll = useOcultarAlScroll();
 
   const total = SPREADS.length;
   const actual = SPREADS[spreadIdx];
@@ -952,7 +954,7 @@ export default function MitosEdicionClient() {
       {/* Barra superior del lector de revista (pegada arriba, sin espacio muerto) */}
       <header className="sticky top-0 z-40 shrink-0 bg-[#111312]/95 text-white backdrop-blur-md border-b border-white/10">
         <div className="max-w-[1280px] mx-auto px-3 sm:px-4 lg:px-8 h-12 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
             <Link
               href="/revista"
               className="inline-flex items-center gap-1 text-xs font-bold text-white/80 hover:text-white transition shrink-0"
@@ -960,8 +962,8 @@ export default function MitosEdicionClient() {
               <span className="material-symbols-outlined text-[18px]">arrow_back</span>
               <span className="hidden sm:inline">Revista</span>
             </Link>
-            <span className="w-px h-4 bg-white/15 shrink-0" />
-            <div className="min-w-0 truncate">
+            <span className="hidden sm:block w-px h-4 bg-white/15 shrink-0" />
+            <div className="hidden sm:block min-w-0 truncate">
               <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-[#f4d978] mr-2 hidden md:inline">
                 Edición Especial Nº 02
               </span>
@@ -970,12 +972,12 @@ export default function MitosEdicionClient() {
           </div>
 
           <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-            {/* Switch Modo Revista vs Lectura continua (en desktop) */}
-            <div className="hidden lg:inline-flex items-center bg-white/10 rounded-full p-0.5 text-[11px]">
+            {/* Switch Modo Páginas vs Continuo (visible en móvil y PC) */}
+            <div className="inline-flex items-center bg-white/10 rounded-full p-0.5 text-[10.5px] sm:text-[11px]">
               <button
                 type="button"
                 onClick={() => setModoLectura("revista")}
-                className={`px-2.5 py-1 rounded-full font-semibold transition cursor-pointer ${
+                className={`px-2 sm:px-2.5 py-1 rounded-full font-semibold transition cursor-pointer ${
                   modoLectura === "revista" ? "bg-white text-[#111]" : "text-white/75 hover:text-white"
                 }`}
               >
@@ -984,7 +986,7 @@ export default function MitosEdicionClient() {
               <button
                 type="button"
                 onClick={() => setModoLectura("continuo")}
-                className={`px-2.5 py-1 rounded-full font-semibold transition cursor-pointer ${
+                className={`px-2 sm:px-2.5 py-1 rounded-full font-semibold transition cursor-pointer ${
                   modoLectura === "continuo" ? "bg-white text-[#111]" : "text-white/75 hover:text-white"
                 }`}
               >
@@ -995,10 +997,11 @@ export default function MitosEdicionClient() {
             <button
               type="button"
               onClick={() => setSumarioOpen(true)}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/20 text-xs font-bold transition cursor-pointer"
+              aria-label="Abrir sumario"
+              className="inline-flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/20 text-xs font-bold transition cursor-pointer"
             >
               <span className="material-symbols-outlined text-[15px]">toc</span>
-              <span>Sumario</span>
+              <span className="hidden xs:inline sm:inline">Sumario</span>
             </button>
 
             <button
@@ -1017,7 +1020,7 @@ export default function MitosEdicionClient() {
       {/* Mesa de lectura: pantalla completa en móvil; pliego maestro auto-escalado en PC */}
       <main
         className={`flex-1 ${
-          fitVp ? "lg:min-h-0 lg:p-4 lg:flex lg:flex-col lg:overflow-hidden" : "lg:py-8 lg:px-8 lg:pb-12"
+          fitVp ? "pb-16 lg:pb-4 lg:min-h-0 lg:p-4 lg:flex lg:flex-col lg:overflow-hidden" : "lg:py-3 lg:px-5 lg:pb-8"
         }`}
       >
         {modoLectura === "revista" ? (
@@ -1049,7 +1052,7 @@ export default function MitosEdicionClient() {
             )}
           </div>
         ) : (
-          <div className="max-w-[1160px] w-full mx-auto space-y-0 lg:space-y-10">
+          <div className="max-w-[1160px] w-full mx-auto space-y-0 lg:space-y-3">
             {SPREADS.map((s, i) => (
               <div key={s.id}>{renderSpread(i)}</div>
             ))}
@@ -1057,9 +1060,15 @@ export default function MitosEdicionClient() {
         )}
       </main>
 
-      {/* Barra inferior de paginación pegada al borde inferior (igual que la barra superior) */}
+      {/* Barra inferior de paginación: fija abajo en PC; en móvil se oculta al bajar (como BottomNav) */}
       {modoLectura === "revista" && (
-        <div className="sticky bottom-0 z-30 shrink-0 bg-white/95 backdrop-blur-md border-t border-black/10">
+        <div
+          className={`fixed inset-x-0 bottom-0 lg:static z-30 shrink-0 bg-white/95 backdrop-blur-md border-t border-black/10 transition-all duration-300 ease-out ${
+            ocultoScroll
+              ? "translate-y-full opacity-0 pointer-events-none lg:translate-y-0 lg:opacity-100 lg:pointer-events-auto"
+              : "translate-y-0 opacity-100"
+          }`}
+        >
           <div className="max-w-[1280px] mx-auto px-3 sm:px-4 lg:px-8 py-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] lg:py-2 flex items-center justify-between gap-3">
             <button
               type="button"
