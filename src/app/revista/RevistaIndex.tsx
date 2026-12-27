@@ -489,7 +489,11 @@ export default function RevistaIndex({
     };
   });
 
-  const todasNotas: Nota[] = [...notasCapitulosMitos, ...notas];
+  // Evita duplicar notas sueltas de mitos que ya están integradas como capítulos del libro May Yushin
+  const notasSinDuplicados = notas.filter(
+    (n) => !/(sachamama|chullachaqui-yacumama)/i.test(`${n.slug} ${n.titulo}`),
+  );
+  const todasNotas: Nota[] = [...notasCapitulosMitos, ...notasSinDuplicados];
 
   const seccionesDinamicas = Array.from(
     new Set([
