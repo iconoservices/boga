@@ -3,6 +3,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useOcultarAlScroll } from "@/lib/useOcultarAlScroll";
+import { useLogoRevista } from "@/lib/revistaLogo";
 import { CAPITULOS_MITOS, type CapituloMito } from "@/lib/mitosEdicion";
 
 const VERDE = "#0b4d2c";
@@ -101,13 +102,23 @@ function spreadIdxPorSlug(slug?: string): number {
   return idx >= 0 ? idx : 0;
 }
 
-// ── Capitular estilo revista impresa (Asia Sur) ────────────────────────────
-function DropCapParagraph({ children }: { children: string }) {
+// ── Capitular estilo revista impresa (se agranda cómodamente en modo Continuo) ──
+function DropCapParagraph({ children, continuo = false }: { children: string; continuo?: boolean }) {
   const first = children.charAt(0);
   const rest = children.slice(1);
   return (
-    <p className="font-body-md text-[13.5px] lg:text-[13px] xl:text-[13.5px] leading-[1.68] text-[#222] text-pretty">
-      <span className="float-left mr-2.5 mt-0.5 w-9 h-9 bg-[#111] text-white font-serif font-black text-xl flex items-center justify-center leading-none select-none">
+    <p
+      className={`font-body-md text-[#1f1f1f] text-pretty ${
+        continuo
+          ? "text-[16px] sm:text-[16.5px] lg:text-[15px] leading-[1.8] lg:leading-[1.74]"
+          : "text-[13px] xl:text-[13.5px] leading-[1.66]"
+      }`}
+    >
+      <span
+        className={`float-left mr-2.5 mt-1 bg-[#0b4d2c] text-white font-serif font-black flex items-center justify-center leading-none select-none ${
+          continuo ? "w-11 h-11 text-2xl" : "w-9 h-9 text-xl"
+        }`}
+      >
         {first}
       </span>
       {rest}
@@ -207,6 +218,11 @@ function CapituloMitoSpread({
   fitViewport: boolean;
   onlySide?: "left" | "right";
 }) {
+  const continuo = !fitViewport;
+  const bodyCls = continuo
+    ? "font-body-md text-[16px] sm:text-[16.5px] lg:text-[15px] leading-[1.8] lg:leading-[1.74] text-[#1f1f1f]"
+    : "font-body-md text-[13px] leading-[1.66] text-[#222]";
+
   return (
     <SpreadShell
       id={cap.slug}
@@ -220,25 +236,27 @@ function CapituloMitoSpread({
           <h2 className="font-serif font-black text-3xl sm:text-[34px] xl:text-4xl tracking-tight leading-[1.04] mt-1">
             {cap.titulo}
           </h2>
-          <p className="font-serif italic text-[13.5px] text-neutral-600 mt-1.5 leading-snug">{cap.bajada}</p>
+          <p className={`font-serif italic text-neutral-600 mt-1.5 leading-snug ${continuo ? "text-[15.5px] lg:text-[14.5px]" : "text-[13.5px]"}`}>
+            {cap.bajada}
+          </p>
 
-          <div className="my-3.5 overflow-hidden bg-stone-900 aspect-[4/3] max-h-[250px] w-full shrink-0">
+          <div className={`my-3.5 overflow-hidden bg-stone-900 aspect-[4/3] w-full shrink-0 ${continuo ? "rounded-lg lg:rounded-none" : "max-h-[250px]"}`}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={cap.img} alt={cap.imgAlt} className="w-full h-full object-cover" />
           </div>
 
-          <DropCapParagraph>{cap.intro}</DropCapParagraph>
+          <DropCapParagraph continuo={continuo}>{cap.intro}</DropCapParagraph>
         </MagPage>
       }
       right={
         <MagPage pageNum={cap.paginaDer} kicker={`${cap.seccion} · Cap. ${cap.numero}`}>
           <div className="flex-1 flex flex-col justify-between gap-4">
-            <div className="space-y-3">
-              <h3 className="text-[10.5px] font-extrabold uppercase tracking-[0.18em] text-[#111]">
+            <div className="space-y-3.5">
+              <h3 className={`font-extrabold uppercase tracking-[0.16em] text-[#111] ${continuo ? "text-xs" : "text-[10.5px]"}`}>
                 {cap.subtituloDerecha}
               </h3>
               {cap.parrafos.map((p, i) => (
-                <p key={i} className="font-body-md text-[13.5px] lg:text-[13px] leading-[1.68] text-[#222]">
+                <p key={i} className={bodyCls}>
                   {p}
                 </p>
               ))}
@@ -284,6 +302,11 @@ function CapituloMitoParte2Spread({
   onlySide?: "left" | "right";
 }) {
   const seg = cap.segundoPliego!;
+  const continuo = !fitViewport;
+  const bodyCls = continuo
+    ? "font-body-md text-[16px] sm:text-[16.5px] lg:text-[15px] leading-[1.8] lg:leading-[1.74] text-[#1f1f1f]"
+    : "font-body-md text-[13px] leading-[1.68] text-[#222]";
+
   return (
     <SpreadShell
       id={`${cap.slug}-parte-2`}
@@ -296,7 +319,7 @@ function CapituloMitoParte2Spread({
               {seg.subtituloIzq}
             </h3>
             {seg.parrafosIzq.map((p, i) => (
-              <p key={i} className="font-body-md text-[13.5px] lg:text-[13px] leading-[1.7] text-[#222]">
+              <p key={i} className={bodyCls}>
                 {p}
               </p>
             ))}
@@ -306,12 +329,12 @@ function CapituloMitoParte2Spread({
       right={
         <MagPage pageNum={seg.paginaDer} kicker={`${cap.seccion} · ${cap.titulo}`}>
           <div className="flex-1 flex flex-col justify-between gap-4">
-            <div className="space-y-3">
+            <div className="space-y-3.5">
               <h3 className="font-serif font-black text-2xl sm:text-[26px] tracking-tight leading-[1.1] text-[#111]">
                 {seg.subtituloDer}
               </h3>
               {seg.parrafosDer.map((p, i) => (
-                <p key={i} className="font-body-md text-[13.5px] lg:text-[13px] leading-[1.7] text-[#222]">
+                <p key={i} className={bodyCls}>
                   {p}
                 </p>
               ))}
@@ -355,6 +378,7 @@ export default function MitosEdicionClient({ initialSlug }: { initialSlug?: stri
   const touchStartRef = useRef<{ x: number; y: number } | null>(null);
   const [scale, setScale] = useState<number>(1);
   const ocultoScroll = useOcultarAlScroll();
+  const logoRevista = useLogoRevista();
 
   const totalSpreads = SPREADS.length;
   const totalMobilePages = SPREADS.length * 2;
@@ -889,22 +913,22 @@ export default function MitosEdicionClient({ initialSlug }: { initialSlug?: stri
                 El título de esta revista no es inventado: es el nombre antiguo que los shipibo-konibo le daban a Pucallpa.
               </p>
 
-              <div className="mt-4 space-y-3">
-                <DropCapParagraph>
+              <div className="mt-4 space-y-3.5">
+                <DropCapParagraph continuo={!fitVp}>
                   Elegimos titular esta edición especial May Yushin porque, mucho antes de que la arcilla rojiza le
                   diera a nuestra ciudad el nombre quechua de Puka Allpa (“tierra roja”), los pueblos shipibo-konibo
                   llamaban a esta orilla del río Ucayali May Yushin: “tierra de espíritus”. Ningún otro nombre resumía
                   mejor las nueve leyendas que acabas de leer.
                 </DropCapParagraph>
 
-                <p className="font-body-md text-[13px] leading-[1.68] text-[#222]">
+                <p className={`font-body-md text-[#1f1f1f] ${!fitVp ? "text-[16px] lg:text-[15px] leading-[1.8]" : "text-[13px] leading-[1.68]"}`}>
                   En Ucayali, ese mundo de espíritus no vivió solo en los cuentos de fogata: se convirtió en arte y
                   geografía. Vive en los trazos geométricos del <strong>Kené shipibo</strong> (Patrimonio Cultural de la
                   Nación), que dibujan los caminos entre lo visible y lo invisible, y en las pinturas visionarias de{" "}
                   <strong>Pablo Amaringo</strong> y su escuela <strong>Usko Ayar</strong> en Pucallpa.
                 </p>
 
-                <p className="font-body-md text-[13px] leading-[1.68] text-[#222]">
+                <p className={`font-body-md text-[#1f1f1f] ${!fitVp ? "text-[16px] lg:text-[15px] leading-[1.8]" : "text-[13px] leading-[1.68]"}`}>
                   Y sigue latiendo en lugares reales a pocas horas de la ciudad —el río hirviente{" "}
                   <strong>Shanay-timpishka</strong>, el <strong>Boquerón del Padre Abad</strong>,{" "}
                   <strong>Yarinacocha</strong> y <strong>Cashibococha</strong>— donde la frontera entre la historia y la
@@ -1071,34 +1095,42 @@ export default function MitosEdicionClient({ initialSlug }: { initialSlug?: stri
         .mag-turn-prev { animation: magTurnPrev 0.34s cubic-bezier(0.22, 1, 0.36, 1) both; }
       `}</style>
 
-      {/* Barra superior del lector de revista (pegada arriba, sin espacio muerto) */}
-      <header className="sticky top-0 z-40 shrink-0 bg-[#111312]/95 text-white backdrop-blur-md border-b border-white/10">
-        <div className="max-w-[1280px] mx-auto px-3 sm:px-4 lg:px-8 h-12 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+      {/* Barra superior limpia estilo Revista De la Selva */}
+      <header className="sticky top-0 z-40 shrink-0 bg-surface/95 text-on-surface backdrop-blur-md border-b border-surface-container-high">
+        <div className="max-w-[1280px] mx-auto px-3 sm:px-4 lg:px-8 h-14 flex items-center justify-between gap-2.5">
+          <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
             <Link
               href="/revista"
-              className="inline-flex items-center gap-1 text-xs font-bold text-white/80 hover:text-white transition shrink-0"
+              aria-label="Volver a De la Selva"
+              className="w-9 h-9 -ml-1.5 flex items-center justify-center rounded-full text-on-surface hover:bg-surface-container-high active:scale-90 transition shrink-0"
             >
-              <span className="material-symbols-outlined text-[18px]">arrow_back</span>
-              <span className="hidden sm:inline">Revista</span>
+              <span className="material-symbols-outlined text-[24px]">chevron_left</span>
             </Link>
-            <span className="hidden sm:block w-px h-4 bg-white/15 shrink-0" />
-            <div className="hidden sm:block min-w-0 truncate">
-              <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-[#f4d978] mr-2 hidden md:inline">
-                Edición Especial Nº 02
+            <Link href="/revista" className="flex items-center gap-2 min-w-0 shrink-0">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={logoRevista}
+                alt="De la Selva"
+                className="w-8 h-8 rounded-lg object-contain shrink-0"
+              />
+              <span className="font-headline-sm font-black tracking-tight text-[15px] text-on-surface leading-none whitespace-nowrap">
+                De la <span style={{ color: VERDE }}>Selva</span>
               </span>
-              <span className="text-xs font-semibold text-white/90 truncate">{actual.titulo}</span>
-            </div>
+            </Link>
+            <span className="hidden md:block w-px h-4 bg-black/15 mx-1 shrink-0" />
+            <span className="hidden md:block text-xs font-medium text-secondary truncate">
+              Edición Especial Nº 02 · {actual.titulo}
+            </span>
           </div>
 
-          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <div className="flex items-center gap-1 sm:gap-2 shrink-0">
             {/* Switch Continuo (izquierda, por defecto) vs Páginas (derecha) */}
-            <div className="inline-flex items-center bg-white/10 rounded-full p-0.5 text-[10.5px] sm:text-[11px]">
+            <div className="inline-flex items-center bg-surface-container-high rounded-full p-0.5 text-[11px]">
               <button
                 type="button"
                 onClick={() => setModoLectura("continuo")}
-                className={`px-2 sm:px-2.5 py-1 rounded-full font-semibold transition cursor-pointer ${
-                  modoLectura === "continuo" ? "bg-white text-[#111]" : "text-white/75 hover:text-white"
+                className={`px-2.5 py-1 rounded-full font-bold transition cursor-pointer ${
+                  modoLectura === "continuo" ? "bg-[#0b4d2c] text-white shadow-2xs" : "text-secondary hover:text-on-surface"
                 }`}
               >
                 Continuo
@@ -1106,8 +1138,8 @@ export default function MitosEdicionClient({ initialSlug }: { initialSlug?: stri
               <button
                 type="button"
                 onClick={() => setModoLectura("revista")}
-                className={`px-2 sm:px-2.5 py-1 rounded-full font-semibold transition cursor-pointer ${
-                  modoLectura === "revista" ? "bg-white text-[#111]" : "text-white/75 hover:text-white"
+                className={`px-2.5 py-1 rounded-full font-bold transition cursor-pointer ${
+                  modoLectura === "revista" ? "bg-[#0b4d2c] text-white shadow-2xs" : "text-secondary hover:text-on-surface"
                 }`}
               >
                 Páginas
@@ -1118,9 +1150,10 @@ export default function MitosEdicionClient({ initialSlug }: { initialSlug?: stri
               type="button"
               onClick={() => setSumarioOpen(true)}
               aria-label="Abrir sumario"
-              className="inline-flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/20 text-xs font-bold transition cursor-pointer"
+              title="Sumario"
+              className="w-9 h-9 sm:w-auto sm:h-9 sm:px-3 inline-flex items-center justify-center gap-1.5 rounded-full text-on-surface hover:bg-surface-container-high text-xs font-bold transition cursor-pointer"
             >
-              <span className="material-symbols-outlined text-[15px]">toc</span>
+              <span className="material-symbols-outlined text-[20px]">toc</span>
               <span className="hidden sm:inline">Sumario</span>
             </button>
 
@@ -1128,10 +1161,12 @@ export default function MitosEdicionClient({ initialSlug }: { initialSlug?: stri
               type="button"
               onClick={compartir}
               aria-label="Compartir edición"
-              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-[#e0a72e] text-[#071f12] text-xs font-bold hover:brightness-105 transition cursor-pointer"
+              title={copiado ? "Enlace copiado" : "Compartir"}
+              className="w-9 h-9 inline-flex items-center justify-center rounded-full text-on-surface hover:bg-surface-container-high active:scale-90 transition cursor-pointer"
             >
-              <span className="material-symbols-outlined text-[15px]">share</span>
-              <span className="hidden sm:inline">{copiado ? "Copiado" : "Compartir"}</span>
+              <span className="material-symbols-outlined text-[20px]">
+                {copiado ? "check" : "ios_share"}
+              </span>
             </button>
           </div>
         </div>
