@@ -1049,8 +1049,8 @@ export default function MitosEdicionClient({ initialSlug }: { initialSlug?: stri
                 <p className="text-[10px] font-extrabold uppercase tracking-[0.38em] text-white/60">
                   BogaHub · Revista
                 </p>
-                <h2 className="font-serif font-black text-4xl sm:text-5xl tracking-tight mt-2">
-                  De la <span style={{ color: "#f4d978" }}>Selva</span>
+                <h2 className="font-serif font-black text-4xl sm:text-5xl tracking-tight mt-2 text-white">
+                  De la Selva
                 </h2>
                 <div className="w-12 h-0.5 my-4" style={{ backgroundColor: ORO }} />
                 <p className="font-serif italic text-sm sm:text-base text-white/80 max-w-[30ch]">
