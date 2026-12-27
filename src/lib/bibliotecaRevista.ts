@@ -41,7 +41,7 @@ export const LIBRO_GUIA_2025: LibroBiblioteca = {
   anio: "2026",
   titulo: "Guía Comercial & Turística · Pucallpa",
   sub: "Lo mejor de Pucallpa, Ucayali y la Amazonía en una sola guía oficial con negocios reales verificados.",
-  img: "/portada-guia-2025.jpg",
+  img: "/portada-guia-2025.jpg?v=2026",
   href: "/revista/guia-2025",
 };
 

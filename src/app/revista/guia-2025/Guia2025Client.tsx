@@ -455,7 +455,7 @@ export default function Guia2025Client({
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src="/portada-guia-2025.jpg"
+              src="/portada-guia-2025.jpg?v=2026"
               alt="Portada Guía Comercial & Turística de Pucallpa 2025 · De la Selva"
               className="absolute inset-0 w-full h-full object-cover object-center"
             />

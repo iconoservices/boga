@@ -143,17 +143,46 @@ function EdicionGuiaEditorial({
             </div>
           </Link>
 
-          {/* Encabezado compacto en móvil (oculto en md+ porque va en la columna central) */}
+          {/* Encabezado compacto en móvil (al costado de la portada, con Leer + Guardar ahí mismo) */}
           <div className="min-w-0 flex flex-col items-start text-left md:hidden">
             <span className="inline-block bg-[#191c1d] text-white text-[9px] font-bold uppercase tracking-[0.18em] px-2.5 py-1">
               Última edición
             </span>
-            <h2 className="font-serif font-black text-on-surface text-2xl tracking-tight leading-[1.08] mt-2">
+            <h2 className="font-serif font-black text-on-surface text-[21px] tracking-tight leading-[1.08] mt-2">
               May Yushin · Mitos y Leyendas
             </h2>
-            <p className="font-body-md text-xs text-secondary mt-1.5">
+            <p className="font-body-md text-[11.5px] text-secondary mt-1">
               Edición Especial 2026 · 41 páginas
             </p>
+            <div className="mt-3 flex items-center gap-2 w-full">
+              <Link
+                href="/revista/mitos-y-leyendas"
+                className="flex-1 justify-center inline-flex items-center gap-1 px-3 py-2.5 bg-[#0b4d2c] text-white text-[10.5px] font-bold uppercase tracking-[0.12em] whitespace-nowrap transition hover:bg-[#0f3d22]"
+              >
+                <span>Leer edición</span>
+                <span className="material-symbols-outlined text-[14px]">arrow_forward</span>
+              </Link>
+              {onToggleGuardar && (
+                <button
+                  type="button"
+                  onClick={onToggleGuardar}
+                  aria-label={guardadoEnBib ? "En Mi Biblioteca" : "Guardar en Mi Biblioteca"}
+                  title={guardadoEnBib ? "En Mi Biblioteca" : "Guardar"}
+                  className={`w-10 h-10 shrink-0 inline-flex items-center justify-center border transition cursor-pointer ${
+                    guardadoEnBib
+                      ? "bg-[#0b4d2c]/10 border-[#0b4d2c] text-[#0b4d2c]"
+                      : "border-on-surface/30 text-on-surface hover:border-on-surface"
+                  }`}
+                >
+                  <span
+                    className="material-symbols-outlined text-[18px]"
+                    style={guardadoEnBib ? { fontVariationSettings: "'FILL' 1" } : undefined}
+                  >
+                    bookmark
+                  </span>
+                </button>
+              )}
+            </div>
           </div>
         </div>
 
@@ -172,7 +201,7 @@ function EdicionGuiaEditorial({
             May Yushin · Mitos y Leyendas
           </h2>
 
-          <p className="font-serif italic text-on-surface/80 text-[15px] sm:text-[17px] leading-relaxed md:mt-2.5 max-w-[44ch]">
+          <p className="font-serif italic text-on-surface/80 text-[14.5px] sm:text-[17px] leading-relaxed md:mt-2.5 max-w-[44ch]">
             Nueve leyendas completas de la selva peruana —del Chullachaqui y El Tunche a La Sachamama y La Runa Mula— en una edición ilustrada de colección.
           </p>
 
@@ -180,11 +209,11 @@ function EdicionGuiaEditorial({
             <strong className="font-bold text-on-surface">Publicado:</strong> Edición Especial 2026 · 41 páginas · Acceso libre
           </p>
 
-          {/* Botones editoriales */}
-          <div className="mt-4 md:mt-6 flex flex-wrap items-center gap-2.5 w-full sm:w-auto">
+          {/* Botones editoriales (solo escritorio; en móvil ya están al costado de la portada) */}
+          <div className="hidden md:flex mt-6 flex-wrap items-center gap-2.5">
             <Link
               href="/revista/mitos-y-leyendas"
-              className="group justify-center inline-flex items-center gap-1.5 px-5 sm:px-6 py-3 bg-[#0b4d2c] text-white border border-[#0b4d2c] text-[11px] sm:text-[11.5px] font-bold uppercase tracking-[0.14em] whitespace-nowrap transition-all hover:bg-[#0f3d22]"
+              className="group justify-center inline-flex items-center gap-1.5 px-6 py-3 bg-[#0b4d2c] text-white border border-[#0b4d2c] text-[11.5px] font-bold uppercase tracking-[0.14em] whitespace-nowrap transition-all hover:bg-[#0f3d22]"
             >
               Leer edición
               <span className="material-symbols-outlined text-[15px] transition-transform group-hover:translate-x-1">
@@ -196,18 +225,21 @@ function EdicionGuiaEditorial({
               <button
                 type="button"
                 onClick={onToggleGuardar}
-                className={`justify-center inline-flex items-center gap-1.5 px-4 py-3 border text-[11px] sm:text-[11.5px] font-bold uppercase tracking-[0.14em] whitespace-nowrap transition-all cursor-pointer ${guardadoEnBib
+                aria-label={guardadoEnBib ? "En Mi Biblioteca" : "Guardar en Mi Biblioteca"}
+                title={guardadoEnBib ? "En Mi Biblioteca" : "Guardar"}
+                className={`justify-center inline-flex items-center gap-1.5 px-3.5 py-3 border text-[11.5px] font-bold uppercase tracking-[0.14em] whitespace-nowrap transition-all cursor-pointer ${
+                  guardadoEnBib
                     ? "bg-[#0b4d2c]/10 border-[#0b4d2c] text-[#0b4d2c]"
                     : "border-on-surface/30 text-on-surface hover:border-on-surface hover:bg-surface-container-low"
-                  }`}
+                }`}
               >
                 <span
-                  className="material-symbols-outlined text-[16px]"
+                  className="material-symbols-outlined text-[17px]"
                   style={guardadoEnBib ? { fontVariationSettings: "'FILL' 1" } : undefined}
                 >
                   bookmark
                 </span>
-                {guardadoEnBib ? "En Mi Biblioteca" : "Guardar"}
+                <span>{guardadoEnBib ? "Guardado" : "Guardar"}</span>
               </button>
             )}
 
@@ -215,14 +247,14 @@ function EdicionGuiaEditorial({
               <button
                 type="button"
                 onClick={onVerEdiciones}
-                className="justify-center inline-flex items-center gap-1.5 px-4 sm:px-5 py-3 border border-on-surface/30 text-on-surface text-[11px] sm:text-[11.5px] font-bold uppercase tracking-[0.14em] whitespace-nowrap transition-all hover:border-on-surface hover:bg-surface-container-low cursor-pointer"
+                className="justify-center inline-flex items-center gap-1.5 px-5 py-3 border border-on-surface/30 text-on-surface text-[11.5px] font-bold uppercase tracking-[0.14em] whitespace-nowrap transition-all hover:border-on-surface hover:bg-surface-container-low cursor-pointer"
               >
                 Ver ediciones
               </button>
             ) : hrefEdiciones ? (
               <a
                 href={hrefEdiciones}
-                className="justify-center inline-flex items-center gap-1.5 px-4 sm:px-5 py-3 border border-on-surface/30 text-on-surface text-[11px] sm:text-[11.5px] font-bold uppercase tracking-[0.14em] whitespace-nowrap transition-all hover:border-on-surface hover:bg-surface-container-low"
+                className="justify-center inline-flex items-center gap-1.5 px-5 py-3 border border-on-surface/30 text-on-surface text-[11.5px] font-bold uppercase tracking-[0.14em] whitespace-nowrap transition-all hover:border-on-surface hover:bg-surface-container-low"
               >
                 Ver ediciones
                 <span className="material-symbols-outlined text-[15px]">south</span>
@@ -291,6 +323,221 @@ function EdicionGuiaEditorial({
   );
 }
 
+// ── Catálogo compartido de Ediciones Oficiales ─────────────────────────────
+type EdicionItem = {
+  num: string;
+  anio: string;
+  titulo: string;
+  sub: string;
+  estado: string;
+  estadoColor: string;
+  img: string | null;
+  portadaTipoRevista?: {
+    codigo: string;
+    linea1: string;
+    linea2: string;
+    pie: string;
+  };
+  libro?: LibroBiblioteca;
+  href: string | null;
+  cta: string;
+  externo: boolean;
+};
+
+const EDICIONES_CATALOGO: EdicionItem[] = [
+  {
+    num: "Edición Especial",
+    anio: "2026",
+    titulo: "May Yushin · Mitos y Leyendas de la Selva",
+    sub: "Edición de colección de mitos y leyendas amazónicas: Chullachaqui, Tunche, Yacumama, Sachamama, Bufeo Colorado, Mapinguari, Motelo Mama y más.",
+    estado: "Nueva",
+    estadoColor: "#b67d0b",
+    img: "/edicion-mitos/portada.jpg",
+    portadaTipoRevista: {
+      codigo: "ESPECIAL · 2026",
+      linea1: "May Yushin",
+      linea2: "Mitos & Leyendas",
+      pie: "Ucayali & la Amazonía · Edición Especial",
+    },
+    libro: LIBRO_MAY_YUSHIN,
+    href: "/revista/mitos-y-leyendas",
+    cta: "Abrir edición",
+    externo: false,
+  },
+  {
+    num: "Edición #01",
+    anio: "2026",
+    titulo: "Guía Comercial & Turística · Pucallpa",
+    sub: "Lo mejor de Pucallpa, Ucayali y la Amazonía en una sola guía oficial con restaurantes, hoteles, cafés y rutas recomendadas.",
+    estado: "Disponible",
+    estadoColor: VERDE,
+    img: "/portada-guia-2025.jpg?v=2026",
+    libro: LIBRO_GUIA_2025,
+    href: "/revista/guia-2025",
+    cta: "Abrir edición",
+    externo: false,
+  },
+  {
+    num: "Edición #02",
+    anio: "2027",
+    titulo: "La Selva se Renueva",
+    sub: "Convocatoria abierta para restaurantes, hoteles, comercios y emprendimientos de Pucallpa que quieran aparecer en el anuario 2027.",
+    estado: "En convocatoria",
+    estadoColor: "#b67d0b",
+    img: null,
+    href: `https://wa.me/51987911213?text=${encodeURIComponent("Hola BogaHub, quiero postular mi negocio para la Edición 2027 de la Revista De la Selva.")}`,
+    cta: "Postular mi negocio",
+    externo: true,
+  },
+];
+
+function TarjetaEdicion({
+  ed,
+  bibliotecaIds,
+  onToggleLibro,
+}: {
+  ed: EdicionItem;
+  bibliotecaIds: string[];
+  onToggleLibro: (libro: LibroBiblioteca) => void;
+}) {
+  const cardContent = (
+    <article className="group h-full bg-white border border-surface-container-highest overflow-hidden shadow-xs hover:shadow-lg transition-all duration-300 flex flex-col">
+      <div className="relative aspect-[3/4] w-full overflow-hidden bg-gradient-to-br from-[#0f3d22] via-[#14532d] to-[#071f11]">
+        {ed.img ? (
+          <>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={ed.img}
+              alt={`${ed.num} · ${ed.titulo}`}
+              className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
+            />
+            {ed.portadaTipoRevista && (
+              <>
+                <div className="absolute inset-0 bg-gradient-to-b from-black/55 via-transparent to-black/75 pointer-events-none" />
+                <div className="absolute inset-0 p-4 sm:p-5 flex flex-col justify-between text-white pointer-events-none select-none">
+                  <div>
+                    <p className="font-headline-lg font-black text-3xl sm:text-[38px] leading-[0.88] tracking-tight drop-shadow-[0_2px_10px_rgba(0,0,0,0.5)]">
+                      De la
+                      <br />
+                      Selva
+                    </p>
+                    <div className="w-16 h-[2.5px] bg-[#e0a72e] mt-1.5" />
+                    <p className="text-[9px] font-semibold tracking-[0.14em] text-white/90 mt-1.5 uppercase drop-shadow-xs">
+                      {ed.portadaTipoRevista.codigo}
+                    </p>
+                  </div>
+
+                  <div>
+                    <p className="font-headline-lg font-bold text-lg sm:text-[21px] leading-[1.08] tracking-tight drop-shadow-[0_2px_8px_rgba(0,0,0,0.65)]">
+                      {ed.portadaTipoRevista.linea1}
+                      <br />
+                      {ed.portadaTipoRevista.linea2}
+                    </p>
+                    <p className="text-[8.5px] sm:text-[9px] text-white/85 mt-1 tracking-wide drop-shadow-xs">
+                      {ed.portadaTipoRevista.pie}
+                    </p>
+                  </div>
+                </div>
+              </>
+            )}
+          </>
+        ) : (
+          <div className="w-full h-full flex flex-col items-center justify-center p-6 text-center text-white">
+            <span className="text-[10px] font-mono uppercase tracking-[0.25em] text-[#f4d978]/80">
+              {ed.num}
+            </span>
+            <span className="font-serif font-black text-5xl text-[#f4d978] mt-2">
+              {ed.anio}
+            </span>
+            <div className="w-10 h-px bg-[#e0a72e]/50 my-4" />
+            <span className="font-serif text-lg font-bold leading-snug max-w-[16ch]">
+              {ed.titulo}
+            </span>
+            <span className="text-[10px] uppercase tracking-[0.2em] text-white/60 mt-4">
+              De la Selva · BogaHub
+            </span>
+          </div>
+        )}
+      </div>
+
+      <div className="p-3.5 sm:p-4 flex flex-col flex-1">
+        <div className="flex items-center justify-between gap-2">
+          <span className="text-[9.5px] font-mono uppercase tracking-[0.14em] text-secondary font-bold whitespace-nowrap">
+            {ed.num} · {ed.anio}
+          </span>
+          <span
+            className="text-[8.5px] font-extrabold uppercase tracking-[0.12em] text-white px-2 py-0.5 shrink-0 whitespace-nowrap"
+            style={{ backgroundColor: ed.estadoColor }}
+          >
+            {ed.estado}
+          </span>
+        </div>
+        <h3 className="font-serif font-black text-on-surface text-[15px] leading-snug mt-1.5">
+          {ed.titulo}
+        </h3>
+        <p className="font-body-md text-secondary text-[11.5px] leading-relaxed mt-1.5 line-clamp-2">
+          {ed.sub}
+        </p>
+
+        <div className="mt-auto pt-3">
+          <div className="pt-2.5 border-t border-surface-container-high flex items-center justify-between gap-2">
+            <span
+              className={`inline-flex items-center gap-1 text-[10.5px] font-bold uppercase tracking-[0.12em] ${
+                ed.href ? "text-on-surface group-hover:text-[#0b4d2c]" : "text-secondary/60"
+              }`}
+            >
+              {ed.cta}
+              {ed.href && (
+                <span className="material-symbols-outlined text-[14px] transition-transform group-hover:translate-x-1">
+                  arrow_forward
+                </span>
+              )}
+            </span>
+            {ed.libro && (
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  onToggleLibro(ed.libro!);
+                }}
+                aria-label={bibliotecaIds.includes(ed.libro.id) ? "En Mi Biblioteca" : "Guardar en Mi Biblioteca"}
+                title={bibliotecaIds.includes(ed.libro.id) ? "En Mi Biblioteca" : "Guardar en Mi Biblioteca"}
+                className={`w-7 h-7 rounded-full inline-flex items-center justify-center transition cursor-pointer ${
+                  bibliotecaIds.includes(ed.libro.id)
+                    ? "bg-[#0b4d2c]/10 text-[#0b4d2c]"
+                    : "text-secondary hover:bg-surface-container-high hover:text-on-surface"
+                }`}
+              >
+                <span
+                  className="material-symbols-outlined text-[17px]"
+                  style={bibliotecaIds.includes(ed.libro.id) ? { fontVariationSettings: "'FILL' 1" } : undefined}
+                >
+                  bookmark
+                </span>
+              </button>
+            )}
+          </div>
+        </div>
+      </div>
+    </article>
+  );
+
+  if (!ed.href) return <div>{cardContent}</div>;
+  if (ed.externo) {
+    return (
+      <a href={ed.href} target="_blank" rel="noopener noreferrer" className="block h-full">
+        {cardContent}
+      </a>
+    );
+  }
+  return (
+    <Link href={ed.href} className="block h-full">
+      {cardContent}
+    </Link>
+  );
+}
+
 // ── Vista del tab "Ediciones" (archivo de ediciones oficiales) ─────────────
 function VistaEdiciones({
   bibliotecaIds,
@@ -299,53 +546,6 @@ function VistaEdiciones({
   bibliotecaIds: string[];
   onToggleLibro: (libro: LibroBiblioteca) => void;
 }) {
-  const ediciones = [
-    {
-      num: "Edición Especial",
-      anio: "2026",
-      titulo: "May Yushin · Mitos y Leyendas de la Selva",
-      sub: "Edición de colección de mitos y leyendas amazónicas: Chullachaqui, Tunche, Yacumama, Sachamama, Bufeo Colorado, Mapinguari, Motelo Mama y más.",
-      estado: "Nueva",
-      estadoColor: "#b67d0b",
-      img: "/edicion-mitos/portada.jpg",
-      portadaTipoRevista: {
-        codigo: "ESPECIAL · 2026",
-        linea1: "May Yushin",
-        linea2: "Mitos & Leyendas",
-        pie: "Ucayali & la Amazonía · Edición Especial",
-      },
-      libro: LIBRO_MAY_YUSHIN,
-      href: "/revista/mitos-y-leyendas",
-      cta: "Abrir edición",
-      externo: false,
-    },
-    {
-      num: "Edición #01",
-      anio: "2026",
-      titulo: "Guía Comercial & Turística · Pucallpa",
-      sub: "Lo mejor de Pucallpa, Ucayali y la Amazonía en una sola guía oficial con negocios reales verificados.",
-      estado: "Disponible",
-      estadoColor: VERDE,
-      img: "/portada-guia-2025.jpg",
-      libro: LIBRO_GUIA_2025,
-      href: "/revista/guia-2025",
-      cta: "Abrir edición",
-      externo: false,
-    },
-    {
-      num: "Edición #02",
-      anio: "2027",
-      titulo: "La Selva se Renueva",
-      sub: "Convocatoria abierta para restaurantes, hoteles, comercios y emprendimientos de Pucallpa que quieran aparecer en el anuario 2027.",
-      estado: "En convocatoria",
-      estadoColor: "#b67d0b",
-      img: null,
-      href: `https://wa.me/51987911213?text=${encodeURIComponent("Hola BogaHub, quiero postular mi negocio para la Edición 2027 de la Revista De la Selva.")}`,
-      cta: "Postular mi negocio",
-      externo: true,
-    },
-  ];
-
   return (
     <div className="space-y-10">
       <EdicionGuiaEditorial
@@ -365,151 +565,19 @@ function VistaEdiciones({
             </h2>
           </div>
           <span className="text-xs text-secondary font-medium">
-            {ediciones.length} ediciones
+            {EDICIONES_CATALOGO.length} ediciones
           </span>
         </div>
 
         <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-          {ediciones.map((ed) => {
-            const cardContent = (
-              <article className="group h-full bg-white border border-surface-container-highest overflow-hidden shadow-xs hover:shadow-lg transition-all duration-300 flex flex-col">
-                <div className="relative aspect-[3/4] w-full overflow-hidden bg-gradient-to-br from-[#0f3d22] via-[#14532d] to-[#071f11]">
-                  {ed.img ? (
-                    <>
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src={ed.img}
-                        alt={`${ed.num} · ${ed.titulo}`}
-                        className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
-                      />
-                      {"portadaTipoRevista" in ed && ed.portadaTipoRevista && (
-                        <>
-                          <div className="absolute inset-0 bg-gradient-to-b from-black/55 via-transparent to-black/75 pointer-events-none" />
-                          <div className="absolute inset-0 p-4 sm:p-5 flex flex-col justify-between text-white pointer-events-none select-none">
-                            <div>
-                              <p className="font-headline-lg font-black text-3xl sm:text-[38px] leading-[0.88] tracking-tight drop-shadow-[0_2px_10px_rgba(0,0,0,0.5)]">
-                                De la
-                                <br />
-                                Selva
-                              </p>
-                              <div className="w-16 h-[2.5px] bg-[#e0a72e] mt-1.5" />
-                              <p className="text-[9px] font-semibold tracking-[0.14em] text-white/90 mt-1.5 uppercase drop-shadow-xs">
-                                {ed.portadaTipoRevista.codigo}
-                              </p>
-                            </div>
-
-                            <div>
-                              <p className="font-headline-lg font-bold text-lg sm:text-[21px] leading-[1.08] tracking-tight drop-shadow-[0_2px_8px_rgba(0,0,0,0.65)]">
-                                {ed.portadaTipoRevista.linea1}
-                                <br />
-                                {ed.portadaTipoRevista.linea2}
-                              </p>
-                              <p className="text-[8.5px] sm:text-[9px] text-white/85 mt-1 tracking-wide drop-shadow-xs">
-                                {ed.portadaTipoRevista.pie}
-                              </p>
-                            </div>
-                          </div>
-                        </>
-                      )}
-                    </>
-                  ) : (
-                    <div className="w-full h-full flex flex-col items-center justify-center p-6 text-center text-white">
-                      <span className="text-[10px] font-mono uppercase tracking-[0.25em] text-[#f4d978]/80">
-                        {ed.num}
-                      </span>
-                      <span className="font-serif font-black text-5xl text-[#f4d978] mt-2">
-                        {ed.anio}
-                      </span>
-                      <div className="w-10 h-px bg-[#e0a72e]/50 my-4" />
-                      <span className="font-serif text-lg font-bold leading-snug max-w-[16ch]">
-                        {ed.titulo}
-                      </span>
-                      <span className="text-[10px] uppercase tracking-[0.2em] text-white/60 mt-4">
-                        De la Selva · BogaHub
-                      </span>
-                    </div>
-                  )}
-                </div>
-
-                <div className="p-3.5 sm:p-4 flex flex-col flex-1">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-[9.5px] font-mono uppercase tracking-[0.14em] text-secondary font-bold whitespace-nowrap">
-                      {ed.num} · {ed.anio}
-                    </span>
-                    <span
-                      className="text-[8.5px] font-extrabold uppercase tracking-[0.12em] text-white px-2 py-0.5 shrink-0 whitespace-nowrap"
-                      style={{ backgroundColor: ed.estadoColor }}
-                    >
-                      {ed.estado}
-                    </span>
-                  </div>
-                  <h3 className="font-serif font-black text-on-surface text-[15px] leading-snug mt-1.5">
-                    {ed.titulo}
-                  </h3>
-                  <p className="font-body-md text-secondary text-[11.5px] leading-relaxed mt-1.5 line-clamp-2">
-                    {ed.sub}
-                  </p>
-
-                  <div className="mt-auto pt-3">
-                    <div className="pt-2.5 border-t border-surface-container-high flex items-center justify-between gap-2">
-                      <span
-                        className={`inline-flex items-center gap-1 text-[10.5px] font-bold uppercase tracking-[0.12em] ${ed.href ? "text-on-surface group-hover:text-[#0b4d2c]" : "text-secondary/60"
-                          }`}
-                      >
-                        {ed.cta}
-                        {ed.href && (
-                          <span className="material-symbols-outlined text-[14px] transition-transform group-hover:translate-x-1">
-                            arrow_forward
-                          </span>
-                        )}
-                      </span>
-                      {"libro" in ed && ed.libro && (
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.preventDefault();
-                            e.stopPropagation();
-                            onToggleLibro(ed.libro!);
-                          }}
-                          aria-label={bibliotecaIds.includes(ed.libro.id) ? "En Mi Biblioteca" : "Guardar en Mi Biblioteca"}
-                          title={bibliotecaIds.includes(ed.libro.id) ? "En Mi Biblioteca" : "Guardar en Mi Biblioteca"}
-                          className={`w-7 h-7 rounded-full inline-flex items-center justify-center transition cursor-pointer ${bibliotecaIds.includes(ed.libro.id)
-                              ? "bg-[#0b4d2c]/10 text-[#0b4d2c]"
-                              : "text-secondary hover:bg-surface-container-high hover:text-on-surface"
-                            }`}
-                        >
-                          <span
-                            className="material-symbols-outlined text-[17px]"
-                            style={
-                              bibliotecaIds.includes(ed.libro.id)
-                                ? { fontVariationSettings: "'FILL' 1" }
-                                : undefined
-                            }
-                          >
-                            bookmark
-                          </span>
-                        </button>
-                      )}
-                    </div>
-                  </div>
-                </div>
-              </article>
-            );
-
-            if (!ed.href) return <div key={ed.num}>{cardContent}</div>;
-            if (ed.externo) {
-              return (
-                <a key={ed.num} href={ed.href} target="_blank" rel="noopener noreferrer" className="block">
-                  {cardContent}
-                </a>
-              );
-            }
-            return (
-              <Link key={ed.num} href={ed.href} className="block">
-                {cardContent}
-              </Link>
-            );
-          })}
+          {EDICIONES_CATALOGO.map((ed) => (
+            <TarjetaEdicion
+              key={ed.num + ed.anio}
+              ed={ed}
+              bibliotecaIds={bibliotecaIds}
+              onToggleLibro={onToggleLibro}
+            />
+          ))}
         </div>
       </section>
     </div>
@@ -729,6 +797,7 @@ export default function RevistaIndex({
   categoriasExtra?: string[];
 }) {
   const [seccion, setSeccion] = useState<string>("Portada");
+  const [verTodasNotas, setVerTodasNotas] = useState<boolean>(false);
   const [guardadasSlugs, setGuardadasSlugs] = useState<string[]>([]);
   const [biblioteca, setBiblioteca] = useState<LibroBiblioteca[]>([]);
   const bannerRevista = useBannerRevista(bannerInicial);
@@ -959,6 +1028,36 @@ export default function RevistaIndex({
                     />
                   )}
 
+                  {/* ── EDICIONES RECIENTES (2 en móvil / hasta 4 en PC + Ver más) ── */}
+                  {seccion === "Portada" && (
+                    <section className="pt-8">
+                      <div className="flex items-center justify-between gap-3 border-b border-on-surface/15 pb-3">
+                        <h2 className="font-headline-lg font-extrabold tracking-tight text-on-surface text-xl lg:text-2xl">
+                          Ediciones recientes
+                        </h2>
+                        <button
+                          type="button"
+                          onClick={() => irASeccion("Ediciones")}
+                          className="inline-flex items-center gap-1 text-xs font-bold uppercase tracking-[0.14em] text-[#0b4d2c] hover:underline cursor-pointer shrink-0"
+                        >
+                          <span>Ver más</span>
+                          <span className="material-symbols-outlined text-[15px]">arrow_forward</span>
+                        </button>
+                      </div>
+                      <div className="mt-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                        {EDICIONES_CATALOGO.slice(0, 4).map((ed, i) => (
+                          <div key={ed.num + ed.anio} className={i >= 2 ? "hidden sm:block" : ""}>
+                            <TarjetaEdicion
+                              ed={ed}
+                              bibliotecaIds={biblioteca.map((b) => b.id)}
+                              onToggleLibro={onToggleBiblioteca}
+                            />
+                          </div>
+                        ))}
+                      </div>
+                    </section>
+                  )}
+
                   {seccion === "Portada" && destacados.length > 0 && (
                     /* ── DESTACADOS ──────────────────────────────────────── */
                     <section className="mt-8">
@@ -978,16 +1077,45 @@ export default function RevistaIndex({
 
                   {/* ── LISTA DE NOTAS (filtrable por sección) ───────────────── */}
                   <section id="historias" className={seccion === "Portada" ? "pt-10" : "pt-3"}>
-                    <h2 className="font-headline-lg font-extrabold tracking-tight text-on-surface text-xl lg:text-2xl border-b border-on-surface/15 pb-3">
-                      {seccion === "Portada"
-                        ? "Últimas notas"
-                        : seccion === "Guardadas"
-                          ? "Tus notas guardadas"
-                          : seccion}
-                    </h2>
-                    <div className="mt-6">
-                      <ListaNotas notas={notasSeccion} conLead={false} />
+                    <div className="flex items-center justify-between gap-3 border-b border-on-surface/15 pb-3">
+                      <h2 className="font-headline-lg font-extrabold tracking-tight text-on-surface text-xl lg:text-2xl">
+                        {seccion === "Portada"
+                          ? "Últimas notas"
+                          : seccion === "Guardadas"
+                            ? "Tus notas guardadas"
+                            : seccion}
+                      </h2>
+                      {seccion === "Portada" && notasSeccion.length > 6 && (
+                        <button
+                          type="button"
+                          onClick={() => setVerTodasNotas((v) => !v)}
+                          className="inline-flex items-center gap-1 text-xs font-bold uppercase tracking-[0.14em] text-[#0b4d2c] hover:underline cursor-pointer shrink-0"
+                        >
+                          <span>{verTodasNotas ? "Ver menos" : "Ver más"}</span>
+                          <span className="material-symbols-outlined text-[15px]">
+                            {verTodasNotas ? "expand_less" : "arrow_forward"}
+                          </span>
+                        </button>
+                      )}
                     </div>
+                    <div className="mt-6">
+                      <ListaNotas
+                        notas={seccion === "Portada" && !verTodasNotas ? notasSeccion.slice(0, 6) : notasSeccion}
+                        conLead={false}
+                      />
+                    </div>
+                    {seccion === "Portada" && !verTodasNotas && notasSeccion.length > 6 && (
+                      <div className="mt-6 flex justify-center">
+                        <button
+                          type="button"
+                          onClick={() => setVerTodasNotas(true)}
+                          className="inline-flex items-center gap-1.5 px-6 py-2.5 border border-on-surface/25 text-on-surface text-xs font-bold uppercase tracking-[0.16em] hover:border-[#0b4d2c] hover:text-[#0b4d2c] transition cursor-pointer"
+                        >
+                          <span>Ver más notas ({notasSeccion.length - 6})</span>
+                          <span className="material-symbols-outlined text-[16px]">arrow_forward</span>
+                        </button>
+                      </div>
+                    )}
                   </section>
 
                   {seccion === "Portada" && (
