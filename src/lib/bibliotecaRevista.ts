@@ -38,7 +38,7 @@ export const LIBRO_MAY_YUSHIN: LibroBiblioteca = {
 export const LIBRO_GUIA_2025: LibroBiblioteca = {
   id: "guia-2025",
   num: "Edición #01",
-  anio: "2025",
+  anio: "2026",
   titulo: "Guía Comercial & Turística · Pucallpa",
   sub: "Lo mejor de Pucallpa, Ucayali y la Amazonía en una sola guía oficial con negocios reales verificados.",
   img: "/portada-guia-2025.jpg",

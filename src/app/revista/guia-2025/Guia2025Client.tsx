@@ -63,7 +63,7 @@ type SpreadEntry = {
 };
 
 const SPREADS: SpreadEntry[] = [
-  { id: "portada", paginas: "Portada", seccion: "Edición #01 · 2025", titulo: "Guía Comercial & Turística · Pucallpa" },
+  { id: "portada", paginas: "Portada", seccion: "Edición #01 · 2026", titulo: "Guía Comercial & Turística · Pucallpa" },
   { id: "pucallpa-48h", paginas: "02 — 03", seccion: "Bienvenida · Ciudad", titulo: "Pucallpa en 48 horas & El Corazón Urbano" },
   { id: "gastronomia-1", paginas: "04 — 05", seccion: "Gastronomía · Autor", titulo: "El Tuyuyo & PapáCholo: la nueva mesa amazónica" },
   { id: "gastronomia-2", paginas: "06 — 07", seccion: "Gastronomía · Clásicos", titulo: "Balsa Anaconda, Parrillas & Los 5 Platos Imperdibles" },
@@ -121,7 +121,7 @@ function MagPage({
       {!noPadding && kicker && (
         <div className="flex items-center justify-between border-b border-current/12 pb-1.5 mb-3 shrink-0">
           <span className="text-[9.5px] font-extrabold uppercase tracking-[0.24em] opacity-70">{kicker}</span>
-          <span className="text-[9px] font-mono uppercase tracking-[0.2em] opacity-45">Guía Oficial · 2025</span>
+          <span className="text-[9px] font-mono uppercase tracking-[0.2em] opacity-45">Guía Oficial · 2026</span>
         </div>
       )}
       <div className="flex-1 flex flex-col min-h-0">{children}</div>
@@ -455,7 +455,7 @@ export default function Guia2025Client({ negocios: _negocios }: { negocios: Nego
                 Guía Oficial Pucallpa
               </h1>
               <p className="font-serif italic text-lg xl:text-xl text-white/85 mt-2 leading-snug">
-                Edición Comercial &amp; Turística · 2025
+                Edición Comercial &amp; Turística · 2026
               </p>
 
               <p className="font-body-md text-[13px] xl:text-sm text-white/75 leading-relaxed mt-4 max-w-[44ch]">
@@ -583,8 +583,9 @@ export default function Guia2025Client({ negocios: _negocios }: { negocios: Nego
                     </p>
                     <p className={bodyCls}>
                       Dentro de la ciudad todo se mueve en <strong>motocarro (mototaxi)</strong>: las carreras cortas
-                      rondan los S/ 3 a S/ 5 y siempre se acuerdan antes de subir. Para ir a Yarinacocha (a 15–20 min),
-                      los taxis y motocarros salen constantemente desde el centro.
+                      van desde S/ 4 a S/ 6, el promedio urbano ronda los S/ 7 y los trayectos más largos entre S/ 8 y
+                      S/ 10 (siempre conviene acordar antes de subir). Para ir a Yarinacocha (a 15–20 min), los taxis y
+                      motocarros salen constantemente desde el centro.
                     </p>
                   </div>
 
@@ -597,7 +598,7 @@ export default function Guia2025Client({ negocios: _negocios }: { negocios: Nego
                   <div className="grid grid-cols-3 gap-2.5">
                     {[
                       ["Clima", "26° – 33 °C · Cálido tropical"],
-                      ["Transporte", "Motocarro urbano · S/ 3–5"],
+                      ["Transporte", "Motocarro · S/ 4–10 (prom. S/ 7)"],
                       ["Imperdible", "Atardecer en Yarinacocha"],
                     ].map(([t, d]) => (
                       <div key={t} className="bg-[#f6f5f1] border border-black/10 p-3">
@@ -1121,7 +1122,7 @@ export default function Guia2025Client({ negocios: _negocios }: { negocios: Nego
                       </div>
                       <div>
                         <p className="font-extrabold uppercase tracking-[0.16em] text-[#111]">Publicación</p>
-                        <p className="text-neutral-600 mt-0.5">Edición Anual 2025 · BogaHub</p>
+                        <p className="text-neutral-600 mt-0.5">Edición Anual 2026 · BogaHub</p>
                       </div>
                     </div>
                   </div>
@@ -1134,7 +1135,7 @@ export default function Guia2025Client({ negocios: _negocios }: { negocios: Nego
                       <p className="text-[10px] text-neutral-500 mt-0.5">bogahub.app/revista</p>
                     </div>
                     <span className="text-[9.5px] font-mono uppercase tracking-[0.18em] text-neutral-500">
-                      Pucallpa · Ucayali · 2025
+                      Pucallpa · Ucayali · 2026
                     </span>
                   </div>
                 </div>
@@ -1144,7 +1145,7 @@ export default function Guia2025Client({ negocios: _negocios }: { negocios: Nego
               <MagPage dark noPadding>
                 <div className="relative flex-1 flex flex-col justify-between p-7 sm:p-9 min-h-[480px] h-full bg-gradient-to-b from-[#082d1a] to-[#051a0f] text-center items-center">
                   <span className="text-[10px] font-mono uppercase tracking-[0.28em] text-[#f4d978]">
-                    Fin de la Edición #01 · 2025
+                    Fin de la Edición #01 · 2026
                   </span>
 
                   <div className="my-auto py-6 flex flex-col items-center">
@@ -1233,7 +1234,7 @@ export default function Guia2025Client({ negocios: _negocios }: { negocios: Nego
             </Link>
             <span className="hidden md:block w-px h-4 bg-black/15 mx-1 shrink-0" />
             <span className="hidden md:block text-xs font-medium text-secondary truncate">
-              Guía Oficial 2025 · {actual.titulo}
+              Guía Oficial 2026 · {actual.titulo}
             </span>
           </div>
 

@@ -321,7 +321,7 @@ function VistaEdiciones({
     },
     {
       num: "Edición #01",
-      anio: "2025",
+      anio: "2026",
       titulo: "Guía Comercial & Turística · Pucallpa",
       sub: "Lo mejor de Pucallpa, Ucayali y la Amazonía en una sola guía oficial con negocios reales verificados.",
       estado: "Disponible",
