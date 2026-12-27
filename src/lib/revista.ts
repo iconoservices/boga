@@ -120,8 +120,8 @@ const NOTAS_RAW: Omit<Nota, 'slug'>[] = [
     titulo: 'Chullachaqui, yacumama y ayaymama: el bestiario que cuida (y asusta) la selva',
     dek: 'No son cuentos para niños: funcionan como un código de conducta. Cada criatura marca un límite —el monte, la cocha, la noche— que más vale respetar.',
     autor: 'Redacción BogaHub', fecha: '05 sep 2026', lectura: '5 min',
-    img: 'https://upload.wikimedia.org/wikipedia/commons/thumb/d/dc/El_Chullachaqui_-_Quistococha_%28Iquitos%2C_Peru%29.jpg/500px-El_Chullachaqui_-_Quistococha_%28Iquitos%2C_Peru%29.jpg',
-    imgCredito: 'Foto: Wikimedia Commons (letrero del chullachaqui en el parque Quistococha, Iquitos — imagen referencial)',
+    img: '/edicion-mitos/chullachaqui-tunche.jpg',
+    imgCredito: 'Ilustración editorial: De la Selva · BogaHub',
     cuerpo: [
       'El chullachaqui es el más conocido: un duende que toma la forma de un familiar o de un animal para meter al viajero monte adentro hasta perderlo. Se lo reconoce por los pies desiguales —uno humano y otro de cabra o de venado—, así que la costumbre al caminar es mirar siempre las huellas. La yacumama, la "madre del agua", es una serpiente enorme que vive en las cochas de aguas quietas: la leyenda dice que cuando alguien ajeno se acerca a una laguna encantada, una tormenta repentina vuelca la canoa y el que cae ya no vuelve.',
       'La lista sigue: el yacuruna, un hombre del río que se lleva mujeres a vivir en el fondo; la yara, una sirena de formas perfectas que seduce a los pescadores; el bufeo colorado, el delfín de río al que se le atribuyen poderes para la brujería; y la ayaymama, un ave nocturna cuyo canto lastimero se explica como el llanto de niños abandonados en el bosque. Distintos personajes, la misma función: poner reglas sobre dónde entrar, a qué hora y con cuánto respeto.',

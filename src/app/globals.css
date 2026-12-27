@@ -211,6 +211,10 @@ body { transition: padding-left 0.2s ease; }
 .boga-chrome { display: contents; }
 html[data-tienda] .boga-chrome,
 html[data-tienda] aside[aria-label="Plaza BogaHub"] { display: none !important; }
+html[data-revista-lector] [aria-label="Acciones rápidas"],
+html[data-revista-lector] footer,
+html[data-revista-lector] aside[aria-label="Plaza BogaHub"] { display: none !important; }
+html[data-revista-lector] body { min-height: 100dvh !important; }
 
 /* Feedback al agregar un plato al pedido (templates/shared/AddFeedback.tsx).
    Solo transform/opacity; se apagan con "reducir movimiento". */

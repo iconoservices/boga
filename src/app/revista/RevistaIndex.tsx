@@ -243,6 +243,24 @@ function EdicionGuiaEditorial({
 function VistaEdiciones() {
   const ediciones = [
     {
+      num: "Edición Especial",
+      anio: "2026",
+      titulo: "May Yushin · Mitos y Leyendas de la Selva",
+      sub: "Revista digital de colección en doble página: Chullachaqui, Tunche, Yacumama, Sachamama, Bufeo Colorado, Mapinguari, Motelo Mama y más.",
+      estado: "Nueva",
+      estadoColor: "#b67d0b",
+      img: "/edicion-mitos/portada.jpg",
+      portadaTipoRevista: {
+        codigo: "ESPECIAL · 2026",
+        linea1: "May Yushin",
+        linea2: "Mitos & Leyendas",
+        pie: "Ucayali & la Amazonía · Edición Especial",
+      },
+      href: "/revista/mitos-y-leyendas",
+      cta: "Leer revista digital",
+      externo: false,
+    },
+    {
       num: "Edición #01",
       anio: "2025",
       titulo: "Guía Comercial & Turística · Pucallpa",
@@ -305,12 +323,43 @@ function VistaEdiciones() {
               <article className="group h-full bg-white border border-surface-container-highest overflow-hidden shadow-xs hover:shadow-lg transition-all duration-300 flex flex-col">
                 <div className="relative aspect-[3/4] w-full overflow-hidden bg-gradient-to-br from-[#0f3d22] via-[#14532d] to-[#071f11]">
                   {ed.img ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      src={ed.img}
-                      alt={`${ed.num} · ${ed.titulo}`}
-                      className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
-                    />
+                    <>
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={ed.img}
+                        alt={`${ed.num} · ${ed.titulo}`}
+                        className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
+                      />
+                      {"portadaTipoRevista" in ed && ed.portadaTipoRevista && (
+                        <>
+                          <div className="absolute inset-0 bg-gradient-to-b from-black/55 via-transparent to-black/75 pointer-events-none" />
+                          <div className="absolute inset-0 p-4 sm:p-5 flex flex-col justify-between text-white pointer-events-none select-none">
+                            <div>
+                              <p className="font-headline-lg font-black text-3xl sm:text-[38px] leading-[0.88] tracking-tight drop-shadow-[0_2px_10px_rgba(0,0,0,0.5)]">
+                                De la
+                                <br />
+                                Selva
+                              </p>
+                              <div className="w-16 h-[2.5px] bg-[#e0a72e] mt-1.5" />
+                              <p className="text-[9px] font-semibold tracking-[0.14em] text-white/90 mt-1.5 uppercase drop-shadow-xs">
+                                {ed.portadaTipoRevista.codigo}
+                              </p>
+                            </div>
+
+                            <div>
+                              <p className="font-headline-lg font-bold text-lg sm:text-[21px] leading-[1.08] tracking-tight drop-shadow-[0_2px_8px_rgba(0,0,0,0.65)]">
+                                {ed.portadaTipoRevista.linea1}
+                                <br />
+                                {ed.portadaTipoRevista.linea2}
+                              </p>
+                              <p className="text-[8.5px] sm:text-[9px] text-white/85 mt-1 tracking-wide drop-shadow-xs">
+                                {ed.portadaTipoRevista.pie}
+                              </p>
+                            </div>
+                          </div>
+                        </>
+                      )}
+                    </>
                   ) : (
                     <div className="w-full h-full flex flex-col items-center justify-center p-6 text-center text-white">
                       <span className="text-[10px] font-mono uppercase tracking-[0.25em] text-[#f4d978]/80">
