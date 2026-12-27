@@ -58,14 +58,14 @@ const SPREADS: SpreadEntry[] = [
   {
     kind: "marcas",
     id: "espacio-marcas",
-    paginas: "22 — 23",
+    paginas: "38 — 39",
     seccion: "De la Selva · Pucallpa",
     titulo: "Raíces de May Yushin & Marcas de Pucallpa",
   },
   {
     kind: "cierre",
     id: "cierre",
-    paginas: "24 — 25",
+    paginas: "40 — 41",
     seccion: "Staff & Cierre",
     titulo: "Staff, Glosario Amazónico y contraportada",
   },
@@ -560,14 +560,14 @@ export default function MitosEdicionClient({ initialSlug }: { initialSlug?: stri
                 })),
                 {
                   key: "espacio-marcas",
-                  pag: "22",
+                  pag: "38",
                   label: "Raíces de May Yushin",
                   idx: SPREADS.length - 2,
                   cap: false,
                 },
                 {
                   key: "cierre",
-                  pag: "24",
+                  pag: "40",
                   label: "Staff & Glosario",
                   idx: SPREADS.length - 1,
                   cap: false,
@@ -651,7 +651,7 @@ export default function MitosEdicionClient({ initialSlug }: { initialSlug?: stri
           fitViewport={fitVp}
           onlySide={onlySide}
           left={
-            <MagPage pageNum="22" kicker="Historia & Memoria">
+            <MagPage pageNum="38" kicker="Historia & Memoria">
               <p className="text-[10px] font-extrabold uppercase tracking-[0.22em]" style={{ color: VERDE }}>
                 Raíces de Ucayali
               </p>
@@ -695,7 +695,7 @@ export default function MitosEdicionClient({ initialSlug }: { initialSlug?: stri
                   <span className="text-[10px] font-extrabold uppercase tracking-[0.26em] text-[#f4d978]">
                     Espacio Editorial · Marcas de Pucallpa
                   </span>
-                  <span className="text-[10px] font-mono text-white/60">23</span>
+                  <span className="text-[10px] font-mono text-white/60">39</span>
                 </div>
 
                 <div className="relative z-10 my-auto py-4 text-center flex flex-col items-center">
@@ -756,7 +756,7 @@ export default function MitosEdicionClient({ initialSlug }: { initialSlug?: stri
         fitViewport={fitVp}
         onlySide={onlySide}
         left={
-          <MagPage pageNum="24" kicker="Staff & Glosario">
+          <MagPage pageNum="40" kicker="Staff & Glosario">
             <div className="border-[3px] border-[#111] p-4 sm:p-5">
               <div className="flex items-baseline justify-between border-b border-[#111] pb-2">
                 <h2 className="font-serif font-black text-2xl sm:text-3xl tracking-tight leading-none">STAFF</h2>
@@ -836,7 +836,7 @@ export default function MitosEdicionClient({ initialSlug }: { initialSlug?: stri
                 >
                   ↑ Volver a portada
                 </button>
-                <span>25</span>
+                <span>41</span>
               </div>
             </div>
           </MagPage>
