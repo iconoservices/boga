@@ -553,7 +553,11 @@ export default function MitosEdicionClient({ initialSlug }: { initialSlug?: stri
     // 0: Portada
     if (idx === 0) {
       const portadaVisual = (
-        <div className="relative min-h-[380px] h-full overflow-hidden">
+        <div
+          className={`relative overflow-hidden bg-[#071f12] ${
+            onlySide || fitVp ? "h-full" : "aspect-[3/4] sm:aspect-[4/5] lg:aspect-auto lg:h-full"
+          }`}
+        >
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src="/edicion-mitos/portada.jpg"
@@ -656,21 +660,21 @@ export default function MitosEdicionClient({ initialSlug }: { initialSlug?: stri
             </div>
           </div>
 
-          <div className="mt-6 pt-4 border-t border-white/15 flex flex-wrap items-center justify-between gap-3 shrink-0">
+          <div className="mt-6 pt-4 border-t border-white/15 grid grid-cols-2 gap-2.5 sm:flex sm:flex-wrap sm:items-center sm:justify-between sm:gap-3 shrink-0">
             <button
               type="button"
               onClick={() => irASpread(1)}
-              className="inline-flex items-center gap-2 px-6 py-3 bg-[#e0a72e] text-[#071f12] font-bold text-xs uppercase tracking-[0.18em] hover:brightness-105 active:scale-95 transition cursor-pointer"
+              className="inline-flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-6 py-2.5 sm:py-3 bg-[#e0a72e] text-[#071f12] font-bold text-[11px] sm:text-xs uppercase tracking-[0.14em] sm:tracking-[0.18em] hover:brightness-105 active:scale-95 transition cursor-pointer whitespace-nowrap"
             >
               <span>Abrir revista</span>
-              <span className="material-symbols-outlined text-[16px]">arrow_forward</span>
+              <span className="material-symbols-outlined text-[15px] sm:text-[16px]">arrow_forward</span>
             </button>
             <button
               type="button"
               onClick={() => setSumarioOpen(true)}
-              className="inline-flex items-center gap-1.5 px-4 py-3 border border-white/25 text-white/90 text-xs font-bold uppercase tracking-[0.16em] hover:bg-white/10 transition cursor-pointer"
+              className="inline-flex items-center justify-center gap-1.5 px-3 sm:px-4 py-2.5 sm:py-3 border border-white/25 text-white/90 text-[11px] sm:text-xs font-bold uppercase tracking-[0.12em] sm:tracking-[0.16em] hover:bg-white/10 transition cursor-pointer whitespace-nowrap"
             >
-              <span className="material-symbols-outlined text-[16px]">menu_book</span>
+              <span className="material-symbols-outlined text-[15px] sm:text-[16px]">menu_book</span>
               <span>Ver sumario</span>
             </button>
           </div>
@@ -1131,7 +1135,7 @@ export default function MitosEdicionClient({ initialSlug }: { initialSlug?: stri
                 alt="De la Selva"
                 className="w-8 h-8 rounded-lg object-contain shrink-0"
               />
-              <span className="font-headline-sm font-black tracking-tight text-[15px] text-on-surface leading-none whitespace-nowrap">
+              <span className="hidden sm:inline font-headline-sm font-black tracking-tight text-[15px] text-on-surface leading-none whitespace-nowrap">
                 De la <span style={{ color: VERDE }}>Selva</span>
               </span>
             </Link>
