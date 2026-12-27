@@ -6,6 +6,7 @@ import { getEmpleosActivos, slugEmpleo } from '@/lib/chamba.data';
 import { getEventosActivos, slugEvento } from '@/lib/eventos.data';
 import { PRODUCTOS_MOSTRADOR } from '@/lib/productos';
 import { RUTAS_PLANTILLA, slugCategoria } from '@/lib/rutasTienda';
+import { CAPITULOS_MITOS } from '@/lib/mitosEdicion';
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://bogahub.app';
 
@@ -16,22 +17,23 @@ export const revalidate = 86400;
 // Rutas fijas indexables. Las tiendas dinámicas (/[slug]) se agregan mas
 // abajo, leyendo los slugs activos de Supabase.
 const ROUTES: { path: string; changeFrequency: MetadataRoute.Sitemap[number]['changeFrequency']; priority: number }[] = [
-  { path: '/',              changeFrequency: 'daily',   priority: 1 },
-  { path: '/market',        changeFrequency: 'daily',   priority: 0.9 },
-  { path: '/productos',     changeFrequency: 'monthly', priority: 0.5 },
-  { path: '/pension',       changeFrequency: 'weekly',  priority: 0.6 },
-  { path: '/explore',       changeFrequency: 'daily',   priority: 0.7 },
-  { path: '/eventos',       changeFrequency: 'daily',   priority: 0.8 },
-  { path: '/revista',       changeFrequency: 'weekly',  priority: 0.8 },
+  { path: '/', changeFrequency: 'daily', priority: 1 },
+  { path: '/market', changeFrequency: 'daily', priority: 0.9 },
+  { path: '/productos', changeFrequency: 'monthly', priority: 0.5 },
+  { path: '/pension', changeFrequency: 'weekly', priority: 0.6 },
+  { path: '/explore', changeFrequency: 'daily', priority: 0.7 },
+  { path: '/eventos', changeFrequency: 'daily', priority: 0.8 },
+  { path: '/revista', changeFrequency: 'weekly', priority: 0.8 },
   { path: '/revista/guia-2025', changeFrequency: 'weekly', priority: 0.9 },
+  { path: '/revista/mitos-y-leyendas', changeFrequency: 'monthly', priority: 0.9 },
   // { path: '/sorteos',       changeFrequency: 'weekly',  priority: 0.7 },
-  { path: '/trabajos',     changeFrequency: 'weekly',  priority: 0.7 },
+  { path: '/trabajos', changeFrequency: 'weekly', priority: 0.7 },
   // { path: '/transporte',   changeFrequency: 'weekly',  priority: 0.7 },
-  { path: '/inmuebles',    changeFrequency: 'daily',   priority: 0.8 },
-  { path: '/viajes',       changeFrequency: 'weekly',  priority: 0.7 },
+  { path: '/inmuebles', changeFrequency: 'daily', priority: 0.8 },
+  { path: '/viajes', changeFrequency: 'weekly', priority: 0.7 },
   { path: '/viajes/vuelos', changeFrequency: 'weekly', priority: 0.6 },
-  { path: '/promotions',    changeFrequency: 'daily',   priority: 0.6 },
-  { path: '/negocios',      changeFrequency: 'monthly', priority: 0.6 },
+  { path: '/promotions', changeFrequency: 'daily', priority: 0.6 },
+  { path: '/negocios', changeFrequency: 'monthly', priority: 0.6 },
   // /vende-con-boga redirige a /negocios#registro — no va en el sitemap.
 ];
 
@@ -140,5 +142,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.4,
   }));
 
-  return [...rutasFijas, ...tiendas, ...secciones, ...categoriasDelva, ...fichasTienda, ...notas, ...empleos, ...eventos, ...fichasProductos];
+  // Capítulos de la Edición Especial "May Yushin · Mitos y Leyendas de la Selva"
+  // (cada capítulo se indexa en Google como artículo propio y abre el libro directo en esa página).
+  const capitulosMitos: MetadataRoute.Sitemap = CAPITULOS_MITOS.map((c) => ({
+    url: `${SITE_URL}/revista/mitos-y-leyendas/${c.slug}`,
+    changeFrequency: 'monthly',
+    priority: 0.8,
+    images: [`${SITE_URL}${c.img}`],
+  }));
+
+  return [...rutasFijas, ...capitulosMitos, ...tiendas, ...secciones, ...categoriasDelva, ...fichasTienda, ...notas, ...empleos, ...eventos, ...fichasProductos];
 }
