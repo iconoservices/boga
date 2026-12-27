@@ -548,20 +548,42 @@ export default function MitosEdicionClient({ initialSlug }: { initialSlug?: stri
               reunimos 9 leyendas completas de la selva peruana, cada una con su propio capítulo ilustrado.
             </p>
 
-            {/* Sumario rápido interactivo en portada */}
+            {/* Sumario completo interactivo en portada */}
             <div className="mt-5 pt-4 border-t border-white/15 grid grid-cols-2 gap-x-4 gap-y-2">
-              {CAPITULOS_MITOS.map((c) => (
+              {[
+                ...CAPITULOS_MITOS.map((c) => ({
+                  key: c.slug,
+                  pag: c.paginaIzq,
+                  label: c.titulo.toLowerCase(),
+                  idx: spreadIdxPorSlug(c.slug),
+                  cap: true,
+                })),
+                {
+                  key: "espacio-marcas",
+                  pag: "22",
+                  label: "Raíces de May Yushin",
+                  idx: SPREADS.length - 2,
+                  cap: false,
+                },
+                {
+                  key: "cierre",
+                  pag: "24",
+                  label: "Staff & Glosario",
+                  idx: SPREADS.length - 1,
+                  cap: false,
+                },
+              ].map((item) => (
                 <button
-                  key={c.slug}
+                  key={item.key}
                   type="button"
-                  onClick={() => irASpread(spreadIdxPorSlug(c.slug))}
+                  onClick={() => irASpread(item.idx)}
                   className="flex items-baseline gap-2 text-left hover:text-[#f4d978] transition cursor-pointer"
                 >
                   <span className="font-mono text-[11px] font-bold shrink-0" style={{ color: ORO }}>
-                    {c.paginaIzq}
+                    {item.pag}
                   </span>
-                  <span className="text-xs text-white/85 hover:text-white leading-snug capitalize">
-                    {c.titulo.toLowerCase()}
+                  <span className={`text-xs text-white/85 hover:text-white leading-snug ${item.cap ? "capitalize" : ""}`}>
+                    {item.label}
                   </span>
                 </button>
               ))}
