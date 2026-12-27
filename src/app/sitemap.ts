@@ -7,6 +7,7 @@ import { getEventosActivos, slugEvento } from '@/lib/eventos.data';
 import { PRODUCTOS_MOSTRADOR } from '@/lib/productos';
 import { RUTAS_PLANTILLA, slugCategoria } from '@/lib/rutasTienda';
 import { CAPITULOS_MITOS } from '@/lib/mitosEdicion';
+import { SECCIONES_GUIA } from '@/lib/guiaEdicion';
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://bogahub.app';
 
@@ -151,5 +152,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     images: [`${SITE_URL}${c.img}`],
   }));
 
-  return [...rutasFijas, ...capitulosMitos, ...tiendas, ...secciones, ...categoriasDelva, ...fichasTienda, ...notas, ...empleos, ...eventos, ...fichasProductos];
+  // Secciones de la Edición #01 "Guía Comercial & Turística de Pucallpa 2026"
+  // (cada sección se indexa como artículo propio y abre la revista directo en ese tema).
+  const seccionesGuia: MetadataRoute.Sitemap = SECCIONES_GUIA.map((s) => ({
+    url: `${SITE_URL}/revista/guia-2025/${s.slug}`,
+    changeFrequency: 'monthly',
+    priority: 0.85,
+    images: [`${SITE_URL}${s.img}`],
+  }));
+
+  return [...rutasFijas, ...seccionesGuia, ...capitulosMitos, ...tiendas, ...secciones, ...categoriasDelva, ...fichasTienda, ...notas, ...empleos, ...eventos, ...fichasProductos];
 }

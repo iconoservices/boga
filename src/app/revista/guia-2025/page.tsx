@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { supabase } from "@/lib/supabase";
 import { enMarketplace } from "@/lib/modulos";
 import { hrefTienda, esFuera } from "@/lib/tiendaUrl";
@@ -6,7 +7,41 @@ import Guia2025Client, { type NegocioGuiaReal, type ProductoGuia } from "./Guia2
 
 export const revalidate = 300;
 
-const DOMINIO = new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://bogahub.app").host;
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://bogahub.app";
+const DOMINIO = new URL(SITE_URL).host;
+
+export const metadata: Metadata = {
+  title: "Guía Comercial & Turística de Pucallpa 2026 · Revista De la Selva",
+  description:
+    "Edición Oficial 2026 de De la Selva: Pucallpa en 48 horas, mejores restaurantes (El Tuyuyo, PapáCholo, Balsa Anaconda), cafés de cacao ucayalino, hoteles y rutas en Yarinacocha y el Boquerón.",
+  keywords: [
+    "Guia turistica Pucallpa 2026",
+    "que hacer en Pucallpa",
+    "mejores restaurantes en Pucallpa",
+    "mejores hoteles en Pucallpa",
+    "Yarinacocha",
+    "Revista De la Selva",
+    "BogaHub",
+  ],
+  alternates: { canonical: "/revista/guia-2025" },
+  openGraph: {
+    type: "website",
+    locale: "es_PE",
+    url: "/revista/guia-2025",
+    siteName: "BogaHub · Revista De la Selva",
+    title: "Guía Comercial & Turística de Pucallpa 2026 · De la Selva",
+    description:
+      "Restaurantes icónicos, cafés de cacao ucayalino, hoteles y rutas recomendadas de Pucallpa en la edición anual de De la Selva.",
+    images: [{ url: `${SITE_URL}/portada-guia-2025.jpg`, width: 900, height: 1200, alt: "Portada Guía Oficial Pucallpa 2026" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Guía Comercial & Turística de Pucallpa 2026 · De la Selva",
+    description:
+      "Restaurantes, cafés de cacao, hoteles y rutas imperdibles de Pucallpa y Ucayali.",
+    images: [`${SITE_URL}/portada-guia-2025.jpg`],
+  },
+};
 
 function clasificarCategoria(rawCat?: string | null, template?: string | null, nombre?: string | null): Categoria2025 {
   const txt = `${rawCat || ""} ${template || ""} ${nombre || ""}`
@@ -226,5 +261,24 @@ async function cargarNegociosReales(): Promise<NegocioGuiaReal[]> {
 
 export default async function Guia2025Page() {
   const negocios = await cargarNegociosReales();
-  return <Guia2025Client negocios={negocios} />;
+  const issueLd = {
+    "@context": "https://schema.org",
+    "@type": "PublicationIssue",
+    name: "De la Selva · Edición #01: Guía Comercial & Turística de Pucallpa 2026",
+    issueNumber: "01",
+    datePublished: "2026",
+    inLanguage: "es-PE",
+    image: `${SITE_URL}/portada-guia-2025.jpg`,
+    url: `${SITE_URL}/revista/guia-2025`,
+    publisher: { "@type": "Organization", name: "BogaHub", url: SITE_URL },
+  };
+  return (
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(issueLd) }}
+      />
+      <Guia2025Client negocios={negocios} />
+    </>
+  );
 }

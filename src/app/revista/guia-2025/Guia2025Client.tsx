@@ -10,6 +10,7 @@ import {
   estaEnBiblioteca,
   toggleLibroBiblioteca,
 } from "@/lib/bibliotecaRevista";
+import { seccionGuiaPorSlug } from "@/lib/guiaEdicion";
 
 const VERDE = "#0b4d2c";
 const ORO = "#e0a72e";
@@ -272,9 +273,17 @@ function LugarEditorial({
 }
 
 // ── Componente principal ───────────────────────────────────────────────────
-export default function Guia2025Client({ negocios: _negocios }: { negocios: NegocioGuiaReal[] }) {
-  const [spreadIdx, setSpreadIdx] = useState(0);
-  const [mobilePageIdx, setMobilePageIdx] = useState(0);
+export default function Guia2025Client({
+  negocios: _negocios,
+  initialSlug,
+}: {
+  negocios: NegocioGuiaReal[];
+  initialSlug?: string;
+}) {
+  const initialSec = initialSlug ? seccionGuiaPorSlug(initialSlug) : undefined;
+  const initialIdx = initialSec ? initialSec.spreadIdx : 0;
+  const [spreadIdx, setSpreadIdx] = useState(initialIdx);
+  const [mobilePageIdx, setMobilePageIdx] = useState(initialIdx * 2);
   const [isMobile, setIsMobile] = useState(false);
   const [turnDir, setTurnDir] = useState<"next" | "prev">("next");
   const [modoLectura, setModoLectura] = useState<"continuo" | "revista">("continuo");
@@ -300,6 +309,15 @@ export default function Guia2025Client({ negocios: _negocios }: { negocios: Nego
   useEffect(() => {
     setGuardadoBib(estaEnBiblioteca(LIBRO_GUIA_2025.id));
   }, []);
+
+  useEffect(() => {
+    if (!initialSec) return;
+    const t = window.setTimeout(() => {
+      const el = document.getElementById(initialSec.spreadId);
+      if (el) el.scrollIntoView({ behavior: "auto", block: "start" });
+    }, 80);
+    return () => window.clearTimeout(t);
+  }, [initialSec]);
 
   useEffect(() => {
     document.documentElement.dataset.revistaLector = "1";
