@@ -8,7 +8,7 @@ const VERDE = "#0b4d2c";
 const ORO = "#e0a72e";
 const WSP_BOGA = "51987911213";
 const MASTER_W = 1160;
-const MASTER_H = 740;
+const MASTER_H = 780;
 
 function waUrl(msg: string) {
   return `https://wa.me/${WSP_BOGA}?text=${encodeURIComponent(msg)}`;
@@ -573,57 +573,63 @@ export default function MitosEdicionClient() {
                 <h2 className="font-serif font-black text-2xl sm:text-3xl xl:text-4xl tracking-tight leading-[1.05] mt-1">
                   EL BUFEO COLORADO
                 </h2>
-                <p className="font-serif italic text-[13.5px] text-neutral-600 mt-1.5 leading-snug">
+                <p className="font-serif italic text-[13.5px] text-neutral-600 mt-1 leading-snug">
                   El delfín rosado que, según los puertos, se viste de blanco para bailar en las fiestas patronales.
                 </p>
 
-                <div className="mt-4 space-y-3">
-                  <DropCapParagraph>
-                    Ver emerger el lomo rosado del bufeo colorado (Inia geoffrensis) en el Ucayali o Yarinacocha inspiró
-                    la leyenda más romántica y traviesa de la selva. Cuentan que en noches de fiesta se transforma en un
-                    forastero apuesto, vestido de blanco impecable y con un sombrero que jamás se quita para ocultar su
-                    espiráculo.
-                  </DropCapParagraph>
-
-                  <p className="font-body-md text-[13px] xl:text-[13.5px] leading-[1.66] text-[#222]">
-                    Antes del alba vuelve al puerto y desaparece bajo el agua. Más allá del relato, el mito protegió
-                    durante siglos al delfín rosado por respeto a su poder espiritual.
-                  </p>
+                <div className="my-3.5 overflow-hidden bg-stone-900 aspect-[4/3] lg:max-h-[240px] w-full shrink-0">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src="/edicion-mitos/bufeo-fiesta.jpg"
+                    alt="Ilustración editorial de El Bufeo Colorado"
+                    className="w-full h-full object-cover"
+                  />
                 </div>
 
-                <div className="mt-4 bg-[#f6f5f1] border-l-4 p-3.5" style={{ borderColor: VERDE }}>
-                  <p className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-[#111]">
-                    Dato de conservación
-                  </p>
-                  <p className="text-xs text-neutral-700 mt-1 leading-relaxed">
-                    El delfín rosado es una especie vulnerable. Hoy en Pucallpa y Yarinacocha su avistamiento
-                    responsable es uno de los mayores tesoros del ecoturismo regional.
-                  </p>
-                </div>
+                <DropCapParagraph>
+                  En las tardes calmas del río Ucayali y en los canales que conectan con Yarinacocha, ver emerger el
+                  lomo rosado del bufeo colorado (Inia geoffrensis) es un espectáculo tan real como magnético. De esa
+                  fascinación nació una de las leyendas más románticas y traviesas de toda la selva peruana.
+                </DropCapParagraph>
               </MagPage>
             }
             right={
               <MagPage pageNum="07" kicker="Leyenda del Río">
-                <div className="flex-1 flex flex-col justify-between gap-4">
-                  <div className="overflow-hidden bg-stone-900 aspect-[4/3] lg:max-h-[250px] xl:max-h-[300px] w-full">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src="/edicion-mitos/bufeo-fiesta.jpg"
-                      alt="Ilustración editorial de El Bufeo Colorado"
-                      className="w-full h-full object-cover"
-                    />
+                <div className="flex-1 flex flex-col justify-between gap-3.5">
+                  <div className="space-y-2.5">
+                    <h3 className="text-[10.5px] font-extrabold uppercase tracking-[0.18em] text-[#111]">
+                      El forastero que nunca se quita el sombrero
+                    </h3>
+                    <p className="font-body-md text-[13px] leading-[1.66] text-[#222]">
+                      Cuentan en las comunidades ribereñas que durante las noches de fiesta patronal el bufeo se
+                      transforma en un forastero apuesto, elegante y gran bailarín, vestido siempre de blanco impecable
+                      y con un sombrero que jamás se quita —porque debajo esconde el espiráculo por donde respira en el
+                      río—.
+                    </p>
+                    <p className="font-body-md text-[13px] leading-[1.66] text-[#222]">
+                      Seduce con su encanto a las jóvenes del pueblo y, justo antes de que cante el gallo y despunte el
+                      alba, desaparece rumbo al puerto para sumergirse de nuevo en las aguas oscuras. Más allá del
+                      relato, el mito protegió durante siglos al delfín rosado: la gente evitaba dañarlo por respeto a
+                      su poder espiritual.
+                    </p>
                   </div>
 
                   <blockquote className="py-3 border-y-2 border-[#111]">
-                    <p className="font-serif font-black text-lg xl:text-2xl leading-[1.16] tracking-tight uppercase">
+                    <p className="font-serif font-black text-lg xl:text-2xl leading-[1.15] tracking-tight uppercase">
                       “Cuando el forastero de blanco no se quita el sombrero, es el río entero el que está bailando en la
                       fiesta.”
                     </p>
                   </blockquote>
 
-                  <p className="font-body-md text-[11.5px] text-neutral-600 leading-relaxed">
-                    Ilustración editorial creada para <em>De la Selva · Edición Especial Nº 02</em>.
-                  </p>
+                  <div className="bg-[#f6f5f1] border-l-4 p-3.5" style={{ borderColor: VERDE }}>
+                    <p className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-[#111]">
+                      Dato de conservación
+                    </p>
+                    <p className="text-xs text-neutral-700 mt-1 leading-relaxed">
+                      El delfín rosado amazónico es una especie vulnerable. Hoy en Pucallpa y Yarinacocha su avistamiento
+                      responsable es uno de los mayores tesoros del ecoturismo regional.
+                    </p>
+                  </div>
                 </div>
               </MagPage>
             }
@@ -711,52 +717,60 @@ export default function MitosEdicionClient() {
                 <h2 className="font-serif font-black text-2xl sm:text-3xl xl:text-4xl tracking-tight leading-[1.05] mt-1">
                   LA AYAYMAMA &amp; LA RUNAMULA
                 </h2>
-                <p className="font-serif italic text-[13.5px] text-neutral-600 mt-1.5">
-                  Cuando cae la noche en la Amazonía, cada sonido del cielo tiene una historia detrás.
+                <p className="font-serif italic text-[13.5px] text-neutral-600 mt-1">
+                  Cuando cae la noche en la Amazonía, el cielo llora y las trochas tiemblan bajo la luna llena.
                 </p>
 
-                <div className="mt-4 space-y-3.5">
-                  <DropCapParagraph>
-                    El canto del ave ayaymama (Nyctibius) bajo la luna llena suena como un lamento agudo: “¡ay, ay,
-                    mamá!”. La leyenda cuenta que nació de dos niños perdidos en la espesura que el espíritu del bosque
-                    transformó en aves nocturnas para que nunca volvieran a sufrir hambre ni frío.
-                  </DropCapParagraph>
-
-                  <div className="pt-3 border-t border-black/15">
-                    <h3 className="font-serif font-black text-xl xl:text-2xl leading-tight">La Runamula</h3>
-                    <p className="font-body-md text-[13px] leading-[1.66] text-[#222] mt-1">
-                      Más inquietante es el galope de <strong>La Runamula</strong>: criatura mitad humana y mitad mula
-                      que recorre calles solitarias y bordes del monte en luna llena, lanzando chispas con sus cascos
-                      antes de desvanecerse al amanecer.
-                    </p>
-                  </div>
+                <div className="my-3.5 overflow-hidden bg-stone-900 aspect-[4/3] lg:max-h-[230px] w-full shrink-0">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src="/edicion-mitos/noche-selva.jpg"
+                    alt="Ilustración editorial de La Ayaymama y la noche amazónica"
+                    className="w-full h-full object-cover"
+                  />
                 </div>
+
+                <DropCapParagraph>
+                  El canto del ave ayaymama (Nyctibius) bajo la luna llena suena como un lamento humano: “¡ay, ay,
+                  mamá!”. La leyenda cuenta que nació de dos niños perdidos en la espesura que, al no hallar el camino
+                  a casa, fueron transformados por el espíritu del bosque en aves nocturnas para que jamás volvieran a
+                  sufrir hambre ni frío.
+                </DropCapParagraph>
               </MagPage>
             }
             right={
               <MagPage pageNum="11" kicker="Folclore Nocturno">
-                <div className="flex-1 flex flex-col justify-between gap-4">
-                  <div className="overflow-hidden bg-stone-900 aspect-[4/3] lg:max-h-[245px] xl:max-h-[290px] w-full">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src="/edicion-mitos/noche-selva.jpg"
-                      alt="Ilustración editorial de La Ayaymama y la noche amazónica"
-                      className="w-full h-full object-cover"
-                    />
+                <div className="flex-1 flex flex-col justify-between gap-3">
+                  <div className="space-y-2.5">
+                    <span className="text-[9.5px] font-extrabold uppercase tracking-[0.2em]" style={{ color: VERDE }}>
+                      Leyenda de Luna Llena
+                    </span>
+                    <h3 className="font-serif font-black text-2xl leading-tight">La Runa Mula</h3>
+                    <p className="font-body-md text-[12.5px] xl:text-[13px] leading-[1.64] text-[#222]">
+                      Nacida con la llegada de los primeros misioneros españoles a la selva, esta leyenda relata que
+                      cuando una mujer casada o prometida caía en amores prohibidos, un hechizo la transformaba en las
+                      noches de luna llena en una criatura con <strong>cuerpo de mula, cabeza y pecho de mujer</strong>.
+                    </p>
+                    <p className="font-body-md text-[12.5px] xl:text-[13px] leading-[1.64] text-[#222]">
+                      Deambulaba sin rumbo por los caseríos asustando a los vecinos con relinchos espeluznantes y el
+                      estruendo de sus cascos. Los más valientes seguían sus huellas al amanecer para descubrir quién
+                      era, y solo un buen curandero podía romper el encantamiento mediante{" "}
+                      <strong>baños de plantas y sesiones de ayahuasca</strong>.
+                    </p>
                   </div>
 
-                  <blockquote className="py-3 border-y-2 border-[#111]">
-                    <p className="font-serif font-black text-lg xl:text-2xl leading-[1.16] uppercase">
-                      “El canto del ayaymama recuerda que la selva guarda memoria de todo lo que ocurre bajo su sombra.”
+                  <blockquote className="py-2.5 border-y-2 border-[#111]">
+                    <p className="font-serif font-black text-base xl:text-xl leading-[1.18] uppercase">
+                      “La noche amazónica guarda memoria de cada secreto: del llanto del bosque al galope bajo la luna.”
                     </p>
                   </blockquote>
 
-                  <div className="bg-[#f6f5f1] border border-black/10 p-3.5">
-                    <p className="text-[10px] font-extrabold uppercase tracking-[0.2em]" style={{ color: VERDE }}>
+                  <div className="bg-[#f6f5f1] border border-black/10 p-3">
+                    <p className="text-[9.5px] font-extrabold uppercase tracking-[0.18em]" style={{ color: VERDE }}>
                       Tradición viva en Ucayali
                     </p>
-                    <p className="text-xs text-neutral-700 mt-1 leading-relaxed">
-                      Relatos que siguen contándose en sobremesas de Pucallpa, fogatas en Yarinacocha y travesías
+                    <p className="text-xs text-neutral-700 mt-0.5 leading-relaxed">
+                      Relatos que siguen contándose en sobremesas de Pucallpa, fogatas en Yarinacocha y viajes por río
                       hacia Contamana o Aguaytía.
                     </p>
                   </div>
