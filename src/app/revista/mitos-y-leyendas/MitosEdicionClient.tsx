@@ -88,7 +88,7 @@ function MagPage({
 }) {
   return (
     <article
-      className={`relative flex flex-col lg:min-h-0 lg:h-full overflow-hidden ${
+      className={`relative flex flex-col h-full lg:min-h-0 overflow-hidden ${
         dark ? "bg-[#082d1a] text-white" : "bg-white text-[#141414]"
       } ${
         noPadding
@@ -586,7 +586,7 @@ export default function MitosEdicionClient({ initialSlug }: { initialSlug?: stri
           }
           right={
             <MagPage dark noPadding>
-              <div className="relative flex-1 flex flex-col justify-between p-6 sm:p-8 min-h-[480px] lg:min-h-0 lg:h-full bg-gradient-to-br from-[#082d1a] via-[#0d4427] to-[#061f12]">
+              <div className="relative flex-1 flex flex-col justify-between p-6 sm:p-8 min-h-[480px] h-full bg-gradient-to-br from-[#082d1a] via-[#0d4427] to-[#061f12]">
                 <div className="absolute -right-16 -top-16 w-72 h-72 rounded-full bg-emerald-400/10 blur-3xl pointer-events-none" />
                 <div className="absolute -left-16 -bottom-16 w-72 h-72 rounded-full bg-amber-400/10 blur-3xl pointer-events-none" />
 
@@ -692,7 +692,7 @@ export default function MitosEdicionClient({ initialSlug }: { initialSlug?: stri
         }
         right={
           <MagPage dark noPadding>
-            <div className="relative flex-1 flex flex-col justify-between p-7 sm:p-9 min-h-[480px] lg:min-h-0 lg:h-full bg-gradient-to-b from-[#082d1a] to-[#051a0f] text-center items-center">
+            <div className="relative flex-1 flex flex-col justify-between p-7 sm:p-9 min-h-[480px] h-full bg-gradient-to-b from-[#082d1a] to-[#051a0f] text-center items-center">
               <span className="text-[10px] font-mono uppercase tracking-[0.28em] text-[#f4d978]">
                 Fin de la Edición Especial · Nº 02
               </span>
