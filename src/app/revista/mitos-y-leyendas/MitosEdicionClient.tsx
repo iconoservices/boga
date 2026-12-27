@@ -41,33 +41,38 @@ const SPREADS: SpreadEntry[] = [
       seccion: `${c.seccion} · Cap. ${c.numero}`,
       titulo: c.titulo,
     };
-    if (!c.segundoPliego) return [first];
-    return [
-      first,
-      {
-        kind: "mito-parte2",
-        cap: c,
-        id: `${c.slug}-parte-2`,
-        slug: c.slug,
-        paginas: `${c.segundoPliego.paginaIzq} — ${c.segundoPliego.paginaDer}`,
-        seccion: `${c.seccion} · Cap. ${c.numero} (cont.)`,
-        titulo: `${c.titulo} (II)`,
-      },
-    ];
+    const items: SpreadEntry[] = c.segundoPliego
+      ? [
+          first,
+          {
+            kind: "mito-parte2",
+            cap: c,
+            id: `${c.slug}-parte-2`,
+            slug: c.slug,
+            paginas: `${c.segundoPliego.paginaIzq} — ${c.segundoPliego.paginaDer}`,
+            seccion: `${c.seccion} · Cap. ${c.numero} (cont.)`,
+            titulo: `${c.titulo} (II)`,
+          },
+        ]
+      : [first];
+    // Intercala los 2 espacios de marcas en el corazón de la revista (después del Cap. 04 · Bufeo Colorado)
+    if (c.slug === "el-bufeo-colorado") {
+      items.push({
+        kind: "marcas",
+        id: "espacio-marcas",
+        paginas: "Especial",
+        seccion: "Marcas de Pucallpa",
+        titulo: "Espacio Editorial · Auspiciadores",
+      });
+    }
+    return items;
   }),
-  {
-    kind: "marcas",
-    id: "espacio-marcas",
-    paginas: "38 — 39",
-    seccion: "De la Selva · Pucallpa",
-    titulo: "Raíces de May Yushin & Marcas de Pucallpa",
-  },
   {
     kind: "cierre",
     id: "cierre",
-    paginas: "40 — 41",
-    seccion: "Staff & Cierre",
-    titulo: "Staff, Glosario Amazónico y contraportada",
+    paginas: "38 — 39",
+    seccion: "Epílogo & Cierre",
+    titulo: "¿Por qué esta edición se llama May Yushin?",
   },
 ];
 
@@ -559,16 +564,9 @@ export default function MitosEdicionClient({ initialSlug }: { initialSlug?: stri
                   cap: true,
                 })),
                 {
-                  key: "espacio-marcas",
-                  pag: "38",
-                  label: "Raíces de May Yushin",
-                  idx: SPREADS.length - 2,
-                  cap: false,
-                },
-                {
                   key: "cierre",
-                  pag: "40",
-                  label: "Staff & Glosario",
+                  pag: "38",
+                  label: "¿Por qué May Yushin?",
                   idx: SPREADS.length - 1,
                   cap: false,
                 },
@@ -643,7 +641,7 @@ export default function MitosEdicionClient({ initialSlug }: { initialSlug?: stri
       return <CapituloMitoParte2Spread cap={entry.cap} fitViewport={fitVp} onlySide={onlySide} />;
     }
 
-    // Raíces de May Yushin + Espacio Editorial de Marcas
+    // Intermedio comercial entre historias (después de El Bufeo Colorado): 2 espacios de marca
     if (entry.kind === "marcas") {
       return (
         <SpreadShell
@@ -651,51 +649,61 @@ export default function MitosEdicionClient({ initialSlug }: { initialSlug?: stri
           fitViewport={fitVp}
           onlySide={onlySide}
           left={
-            <MagPage pageNum="38" kicker="Historia & Memoria">
-              <p className="text-[10px] font-extrabold uppercase tracking-[0.22em]" style={{ color: VERDE }}>
-                Raíces de Ucayali
-              </p>
-              <h2 className="font-serif font-black text-3xl tracking-tight leading-[1.05] mt-1">
-                DE MAY YUSHIN A PUCALLPA
-              </h2>
-              <p className="font-serif italic text-[13.5px] text-neutral-600 mt-1.5 leading-snug">
-                Cómo los mitos del río y el monte moldearon el idioma visual y la memoria de nuestra ciudad.
-              </p>
+            <MagPage dark noPadding>
+              <div className="relative flex-1 flex flex-col justify-between p-6 sm:p-8 min-h-[480px] h-full bg-gradient-to-br from-[#082d1a] via-[#0d4427] to-[#061f12]">
+                <div className="absolute -right-16 -top-16 w-72 h-72 rounded-full bg-emerald-400/10 blur-3xl pointer-events-none" />
 
-              <div className="mt-4 space-y-3">
-                <DropCapParagraph>
-                  Antes de que la arcilla rojiza le diera el nombre quechua de Puka Allpa (“tierra roja”), los
-                  shipibo-konibo llamaban a esta orilla del Ucayali May Yushin: tierra de espíritus. Ese mundo
-                  invisible nunca se quedó solo en la voz de los abuelos —se volvió geometría, pintura y paisaje—.
-                </DropCapParagraph>
+                <div className="relative z-10 flex items-center justify-between border-b border-white/15 pb-2.5">
+                  <span className="text-[10px] font-extrabold uppercase tracking-[0.26em] text-[#f4d978]">
+                    Espacio de Marca · 01
+                  </span>
+                  <span className="text-[10px] font-mono text-white/60">DE LA SELVA</span>
+                </div>
 
-                <p className="font-body-md text-[13px] leading-[1.68] text-[#222]">
-                  En el <strong>Kené shipibo</strong> (Patrimonio Cultural de la Nación), las líneas entrelazadas que
-                  bordan las maestras artesanas trazan los <em>cano</em> o caminos entre lo visible y lo espiritual. Y
-                  en Pucallpa nació también <strong>Usko Ayar</strong>, la escuela del maestro{" "}
-                  <strong>Pablo Amaringo</strong> que llevó el arte visionario de la selva a museos de todo el mundo.
-                </p>
+                <div className="relative z-10 my-auto py-4 text-center flex flex-col items-center">
+                  <span className="w-10 h-10 rounded-full border border-[#e0a72e]/50 flex items-center justify-center text-[#f4d978] mb-3.5">
+                    <span className="material-symbols-outlined text-[20px]">storefront</span>
+                  </span>
+                  <p className="font-serif italic text-white/75 text-xs sm:text-sm">
+                    Turismo, Hoteles &amp; Gastronomía en Ucayali
+                  </p>
+                  <h2 className="font-serif font-black text-2xl sm:text-3xl xl:text-4xl leading-[1.08] mt-1.5 max-w-[14ch]">
+                    Tu marca puede estar en esta página
+                  </h2>
+                  <p className="font-body-md text-xs sm:text-[13px] text-white/80 mt-3 max-w-[34ch] leading-relaxed">
+                    En el corazón de la lectura: presencia a página completa para lodges en Yarinacocha, restaurantes
+                    amazónicos y experiencias locales.
+                  </p>
 
-                <p className="font-body-md text-[13px] leading-[1.68] text-[#222]">
-                  A pocas horas de la ciudad, lugares reales como el río hirviente <strong>Shanay-timpishka</strong>,
-                  el <strong>Boquerón del Padre Abad</strong> y las lagunas de <strong>Yarinacocha</strong> y{" "}
-                  <strong>Cashibococha</strong> siguen recordando que en Ucayali la frontera entre el paisaje y la
-                  leyenda es apenas un suspiro.
-                </p>
+                  <a
+                    href={waUrl(
+                      "Hola De la Selva, quiero reservar el Espacio de Marca 01 dentro de la Edición Especial May Yushin.",
+                    )}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="mt-6 inline-flex items-center gap-2 px-5 py-2.5 bg-[#e0a72e] text-[#071f12] font-bold text-xs uppercase tracking-[0.16em] hover:brightness-105 transition"
+                  >
+                    <span>Reservar por WhatsApp</span>
+                    <span className="material-symbols-outlined text-[16px]">arrow_forward</span>
+                  </a>
+                </div>
+
+                <div className="relative z-10 text-center text-[10px] font-mono uppercase tracking-[0.22em] text-white/50">
+                  De la Selva · Edición Especial Nº 02
+                </div>
               </div>
             </MagPage>
           }
           right={
             <MagPage dark noPadding>
-              <div className="relative flex-1 flex flex-col justify-between p-6 sm:p-8 min-h-[480px] h-full bg-gradient-to-br from-[#082d1a] via-[#0d4427] to-[#061f12]">
-                <div className="absolute -right-16 -top-16 w-72 h-72 rounded-full bg-emerald-400/10 blur-3xl pointer-events-none" />
+              <div className="relative flex-1 flex flex-col justify-between p-6 sm:p-8 min-h-[480px] h-full bg-gradient-to-br from-[#191612] via-[#262018] to-[#12100d]">
                 <div className="absolute -left-16 -bottom-16 w-72 h-72 rounded-full bg-amber-400/10 blur-3xl pointer-events-none" />
 
                 <div className="relative z-10 flex items-center justify-between border-b border-white/15 pb-2.5">
                   <span className="text-[10px] font-extrabold uppercase tracking-[0.26em] text-[#f4d978]">
-                    Espacio Editorial · Marcas de Pucallpa
+                    Espacio de Marca · 02
                   </span>
-                  <span className="text-[10px] font-mono text-white/60">39</span>
+                  <span className="text-[10px] font-mono text-white/60">PUCALLPA</span>
                 </div>
 
                 <div className="relative z-10 my-auto py-4 text-center flex flex-col items-center">
@@ -703,20 +711,19 @@ export default function MitosEdicionClient({ initialSlug }: { initialSlug?: stri
                     <span className="material-symbols-outlined text-[20px]">auto_awesome</span>
                   </span>
                   <p className="font-serif italic text-white/75 text-xs sm:text-sm">
-                    Presencia a página completa en De la Selva
+                    Inmobiliarias, Comercios &amp; Emprendimientos
                   </p>
                   <h2 className="font-serif font-black text-2xl sm:text-3xl xl:text-4xl leading-[1.08] mt-1.5 max-w-[14ch]">
-                    Tu marca puede estar en esta página
+                    Anuncia junto a las historias de la selva
                   </h2>
-                  <p className="font-body-md text-xs sm:text-[13px] text-white/80 mt-3 max-w-[36ch] leading-relaxed">
-                    Hoteles, lodges en Yarinacocha, restaurantes amazónicos e inmobiliarias de Ucayali: presencia de
-                    revista con enlace directo a tu WhatsApp o tienda en BogaHub.
+                  <p className="font-body-md text-xs sm:text-[13px] text-white/80 mt-3 max-w-[34ch] leading-relaxed">
+                    Diseño editorial a medida a página completa, con botón directo a tu WhatsApp o catálogo en BogaHub.
                   </p>
 
                   <div className="mt-5 grid grid-cols-3 gap-2 w-full max-w-sm text-left">
                     {[
-                      ["Página completa", "Diseño editorial a medida"],
-                      ["100% interactivo", "Botón a WhatsApp o tienda"],
+                      ["Página completa", "Arte a medida"],
+                      ["Interactivo", "Directo a WhatsApp"],
                       ["Permanente", "Indexado en Google"],
                     ].map(([t, s]) => (
                       <div key={t} className="bg-white/8 border border-white/15 p-2.5">
@@ -728,19 +735,19 @@ export default function MitosEdicionClient({ initialSlug }: { initialSlug?: stri
 
                   <a
                     href={waUrl(
-                      "Hola BogaHub, vi la Edición Especial de Mitos y Leyendas en la Revista De la Selva y quiero reservar una página de marca para mi negocio.",
+                      "Hola De la Selva, quiero reservar el Espacio de Marca 02 dentro de la Edición Especial May Yushin.",
                     )}
                     target="_blank"
                     rel="noreferrer"
-                    className="mt-5 inline-flex items-center gap-2 px-5 py-2.5 bg-[#e0a72e] text-[#071f12] font-bold text-xs uppercase tracking-[0.16em] hover:brightness-105 transition"
+                    className="mt-5 inline-flex items-center gap-2 px-5 py-2.5 bg-white text-[#141414] font-bold text-xs uppercase tracking-[0.16em] hover:bg-neutral-100 transition"
                   >
-                    <span>Reservar espacio por WhatsApp</span>
+                    <span>Cotizar espacio</span>
                     <span className="material-symbols-outlined text-[16px]">arrow_forward</span>
                   </a>
                 </div>
 
                 <div className="relative z-10 text-center text-[10px] font-mono uppercase tracking-[0.22em] text-white/50">
-                  De la Selva · Edición Especial Nº 02
+                  De la Selva · BogaHub Ucayali
                 </div>
               </div>
             </MagPage>
@@ -749,46 +756,59 @@ export default function MitosEdicionClient({ initialSlug }: { initialSlug?: stri
       );
     }
 
-    // 11: Staff De la Selva, Glosario Amazónico & Contraportada
+    // Cierre editorial puro: Epílogo (¿Por qué May Yushin?) + Staff & Contraportada
     return (
       <SpreadShell
         id="cierre"
         fitViewport={fitVp}
         onlySide={onlySide}
         left={
-          <MagPage pageNum="40" kicker="Staff & Glosario">
-            <div className="border-[3px] border-[#111] p-4 sm:p-5">
-              <div className="flex items-baseline justify-between border-b border-[#111] pb-2">
-                <h2 className="font-serif font-black text-2xl sm:text-3xl tracking-tight leading-none">STAFF</h2>
-                <span className="font-mono text-[10px] font-bold tracking-widest">DE LA SELVA · Nº 02</span>
-              </div>
-              <div className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 text-[10.5px] leading-snug">
-                <div>
-                  <p className="font-extrabold uppercase tracking-[0.14em] text-[#111]">Dirección Editorial</p>
-                  <p className="text-neutral-600">Redacción De la Selva</p>
+          <MagPage pageNum="38" kicker="Epílogo · El Nombre de la Edición">
+            <p className="text-[10px] font-extrabold uppercase tracking-[0.22em]" style={{ color: VERDE }}>
+              El porqué de nuestra portada
+            </p>
+            <h2 className="font-serif font-black text-2xl sm:text-3xl tracking-tight leading-[1.08] mt-1">
+              ¿POR QUÉ ESTA EDICIÓN SE LLAMA MAY YUSHIN?
+            </h2>
+            <p className="font-serif italic text-[13.5px] text-neutral-600 mt-1.5 leading-snug">
+              El título de esta revista no es inventado: es el nombre antiguo que los shipibo-konibo le daban a Pucallpa.
+            </p>
+
+            <div className="mt-4 space-y-3">
+              <DropCapParagraph>
+                Elegimos titular esta edición especial May Yushin porque, mucho antes de que la arcilla rojiza le diera
+                a nuestra ciudad el nombre quechua de Puka Allpa (“tierra roja”), los pueblos shipibo-konibo llamaban a
+                esta orilla del río Ucayali May Yushin: “tierra de espíritus”. Ningún otro nombre resumía mejor las
+                nueve leyendas que acabas de leer.
+              </DropCapParagraph>
+
+              <p className="font-body-md text-[13px] leading-[1.68] text-[#222]">
+                En Ucayali, ese mundo de espíritus no vivió solo en los cuentos de fogata: se convirtió en arte y
+                geografía. Vive en los trazos geométricos del <strong>Kené shipibo</strong> (Patrimonio Cultural de la
+                Nación), en las pinturas visionarias de <strong>Pablo Amaringo</strong> y en lugares reales como el río
+                hirviente <strong>Shanay-timpishka</strong>, el <strong>Boquerón del Padre Abad</strong> y{" "}
+                <strong>Yarinacocha</strong>.
+              </p>
+            </div>
+
+            <div className="mt-5 pt-4 border-t border-black/15">
+              <div className="border-2 border-[#111] p-3.5">
+                <div className="flex items-baseline justify-between border-b border-[#111] pb-1.5">
+                  <span className="font-serif font-black text-lg tracking-tight leading-none">STAFF</span>
+                  <span className="font-mono text-[9.5px] font-bold tracking-widest">DE LA SELVA · Nº 02</span>
                 </div>
-                <div>
-                  <p className="font-extrabold uppercase tracking-[0.14em] text-[#111]">Arte &amp; Ilustración</p>
-                  <p className="text-neutral-600">Estudio De la Selva · Ucayali</p>
+                <div className="mt-2 grid grid-cols-2 gap-3 text-[10.5px] leading-snug">
+                  <div>
+                    <p className="font-extrabold uppercase tracking-[0.14em] text-[#111]">Dirección Editorial</p>
+                    <p className="text-neutral-600">Redacción De la Selva</p>
+                  </div>
+                  <div>
+                    <p className="font-extrabold uppercase tracking-[0.14em] text-[#111]">Arte &amp; Ilustración</p>
+                    <p className="text-neutral-600">Estudio De la Selva · Ucayali</p>
+                  </div>
                 </div>
               </div>
             </div>
-
-            <h3 className="font-serif font-black text-xl tracking-tight mt-4">Glosario Amazónico</h3>
-            <dl className="mt-2 divide-y divide-black/10">
-              {[
-                ["May Yushin", "Nombre antiguo en shipibo-konibo para Pucallpa: “tierra de espíritus”."],
-                ["Cocha", "Laguna amazónica formada por un antiguo meandro del río."],
-                ["Purma", "Bosque secundario que crece sobre una chacra abandonada."],
-                ["Kené / Icaro", "Diseños geométricos shipibo y cantos sagrados de la tradición amazónica."],
-                ["Sacha / Yaku", "Raíces quechuas presentes en los mitos: sacha (monte) y yaku (agua)."],
-              ].map(([term, def]) => (
-                <div key={term} className="py-2">
-                  <dt className="font-serif font-bold text-sm text-[#111]">{term}</dt>
-                  <dd className="text-[11.5px] text-neutral-700 leading-snug mt-0.5">{def}</dd>
-                </div>
-              ))}
-            </dl>
           </MagPage>
         }
         right={
@@ -836,7 +856,7 @@ export default function MitosEdicionClient({ initialSlug }: { initialSlug?: stri
                 >
                   ↑ Volver a portada
                 </button>
-                <span>41</span>
+                <span>39</span>
               </div>
             </div>
           </MagPage>
