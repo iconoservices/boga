@@ -3,7 +3,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useOcultarAlScroll } from "@/lib/useOcultarAlScroll";
-import { CAPITULOS_MITOS, indiceCapituloPorSlug, type CapituloMito } from "@/lib/mitosEdicion";
+import { CAPITULOS_MITOS, type CapituloMito } from "@/lib/mitosEdicion";
 
 const VERDE = "#0b4d2c";
 const ORO = "#e0a72e";
@@ -16,41 +16,66 @@ function waUrl(msg: string) {
   return `https://wa.me/${WSP_BOGA}?text=${encodeURIComponent(msg)}`;
 }
 
-type SpreadMeta = {
-  id: string;
-  slug?: string;
-  paginas: string;
-  seccion: string;
-  titulo: string;
-};
+type SpreadEntry =
+  | { kind: "portada"; id: string; paginas: string; seccion: string; titulo: string }
+  | { kind: "mito"; cap: CapituloMito; id: string; slug: string; paginas: string; seccion: string; titulo: string }
+  | { kind: "mito-parte2"; cap: CapituloMito; id: string; slug: string; paginas: string; seccion: string; titulo: string }
+  | { kind: "marcas"; id: string; paginas: string; seccion: string; titulo: string }
+  | { kind: "cierre"; id: string; paginas: string; seccion: string; titulo: string };
 
-const SPREADS: SpreadMeta[] = [
+const SPREADS: SpreadEntry[] = [
   {
+    kind: "portada",
     id: "portada",
     paginas: "Portada",
     seccion: "Edición Especial Nº 02",
     titulo: "May Yushin · Mitos y Leyendas de la Selva",
   },
-  ...CAPITULOS_MITOS.map((c) => ({
-    id: c.slug,
-    slug: c.slug,
-    paginas: `${c.paginaIzq} — ${c.paginaDer}`,
-    seccion: `${c.seccion} · Cap. ${c.numero}`,
-    titulo: c.titulo,
-  })),
+  ...CAPITULOS_MITOS.flatMap((c): SpreadEntry[] => {
+    const first: SpreadEntry = {
+      kind: "mito",
+      cap: c,
+      id: c.slug,
+      slug: c.slug,
+      paginas: `${c.paginaIzq} — ${c.paginaDer}`,
+      seccion: `${c.seccion} · Cap. ${c.numero}`,
+      titulo: c.titulo,
+    };
+    if (!c.segundoPliego) return [first];
+    return [
+      first,
+      {
+        kind: "mito-parte2",
+        cap: c,
+        id: `${c.slug}-parte-2`,
+        slug: c.slug,
+        paginas: `${c.segundoPliego.paginaIzq} — ${c.segundoPliego.paginaDer}`,
+        seccion: `${c.seccion} · Cap. ${c.numero} (cont.)`,
+        titulo: `${c.titulo} (II)`,
+      },
+    ];
+  }),
   {
+    kind: "marcas",
     id: "espacio-marcas",
-    paginas: "20 — 21",
+    paginas: "22 — 23",
     seccion: "De la Selva · Pucallpa",
-    titulo: "Espacio Editorial & Raíces de May Yushin",
+    titulo: "Raíces de May Yushin & Marcas de Pucallpa",
   },
   {
+    kind: "cierre",
     id: "cierre",
-    paginas: "22 — 23",
+    paginas: "24 — 25",
     seccion: "Staff & Cierre",
     titulo: "Staff, Glosario Amazónico y contraportada",
   },
 ];
+
+function spreadIdxPorSlug(slug?: string): number {
+  if (!slug) return 0;
+  const idx = SPREADS.findIndex((s) => s.kind === "mito" && s.slug === slug);
+  return idx >= 0 ? idx : 0;
+}
 
 // ── Capitular estilo revista impresa (Asia Sur) ────────────────────────────
 function DropCapParagraph({ children }: { children: string }) {
@@ -66,46 +91,28 @@ function DropCapParagraph({ children }: { children: string }) {
   );
 }
 
-// ── Contenedor de página editorial ─────────────────────────────────────────
-// En móvil, ocultamos el pie de la página izquierda y el encabezado repetido de
-// la página derecha para que cada capítulo se lea como UNA sola hoja fluida.
+// ── Contenedor de página editorial (numeración real idéntica en PC y móvil) ──
 function MagPage({
   pageNum,
   kicker,
   children,
   dark = false,
   noPadding = false,
-  mobileHideHeader = false,
-  mobileHideFooter = false,
 }: {
   pageNum?: string;
   kicker?: string;
   children: React.ReactNode;
   dark?: boolean;
   noPadding?: boolean;
-  mobileHideHeader?: boolean;
-  mobileHideFooter?: boolean;
 }) {
   return (
     <article
       className={`relative flex flex-col h-full lg:min-h-0 overflow-hidden ${
         dark ? "bg-[#082d1a] text-white" : "bg-white text-[#141414]"
-      } ${
-        noPadding
-          ? ""
-          : mobileHideHeader
-            ? "px-5 pt-2 pb-5 sm:px-7 sm:pb-6 lg:px-7 lg:py-5 xl:px-9 xl:py-6"
-            : mobileHideFooter
-              ? "px-5 pt-5 pb-2 sm:px-7 sm:pt-6 lg:px-7 lg:py-5 xl:px-9 xl:py-6"
-              : "px-5 py-5 sm:px-7 sm:py-6 lg:px-7 lg:py-5 xl:px-9 xl:py-6"
-      }`}
+      } ${noPadding ? "" : "px-5 py-5 sm:px-7 sm:py-6 lg:px-7 lg:py-5 xl:px-9 xl:py-6"}`}
     >
       {!noPadding && kicker && (
-        <div
-          className={`${
-            mobileHideHeader ? "hidden lg:flex" : "flex"
-          } items-center justify-between border-b border-current/12 pb-1.5 mb-3 shrink-0`}
-        >
+        <div className="flex items-center justify-between border-b border-current/12 pb-1.5 mb-3 shrink-0">
           <span className="text-[9.5px] font-extrabold uppercase tracking-[0.24em] opacity-70">{kicker}</span>
           <span className="text-[9px] font-mono uppercase tracking-[0.2em] opacity-45">De la Selva · Especial</span>
         </div>
@@ -114,11 +121,7 @@ function MagPage({
       <div className="flex-1 flex flex-col min-h-0">{children}</div>
 
       {!noPadding && pageNum && (
-        <div
-          className={`${
-            mobileHideFooter ? "hidden lg:flex" : "flex"
-          } pt-2.5 mt-4 lg:mt-3 border-t border-current/10 items-center justify-between text-[10px] font-mono tracking-widest opacity-55 shrink-0`}
-        >
+        <div className="flex pt-2.5 mt-4 lg:mt-3 border-t border-current/10 items-center justify-between text-[10px] font-mono tracking-widest opacity-55 shrink-0">
           <span>DE LA SELVA · PUCALLPA</span>
           <span className="font-bold opacity-90">{pageNum}</span>
         </div>
@@ -127,7 +130,7 @@ function MagPage({
   );
 }
 
-// ── Doble página (spread) o hoja individual en modo Páginas móvil ──────────
+// ── Doble página (PC) / hojas individuales reales separadas (móvil) ────────
 function SpreadShell({
   left,
   right,
@@ -154,15 +157,15 @@ function SpreadShell({
   return (
     <section
       id={id}
-      className={`scroll-mt-14 grid grid-cols-1 lg:grid-cols-2 bg-white shadow-[0_6px_20px_rgba(0,0,0,0.08)] lg:shadow-[0_20px_60px_rgba(0,0,0,0.14)] border-y lg:border border-black/10 overflow-hidden ${
+      className={`scroll-mt-14 grid grid-cols-1 gap-3 lg:gap-0 lg:grid-cols-2 lg:bg-white lg:shadow-[0_20px_60px_rgba(0,0,0,0.14)] lg:border lg:border-black/10 lg:overflow-hidden ${
         fitViewport ? "lg:w-full lg:h-full" : "lg:min-h-[740px]"
       }`}
     >
-      <div className="lg:border-r lg:border-black/10 relative lg:h-full lg:min-h-0">
+      <div className="bg-white shadow-[0_6px_18px_rgba(0,0,0,0.08)] border-y border-black/10 lg:shadow-none lg:border-y-0 lg:border-r lg:border-black/10 relative lg:h-full lg:min-h-0 overflow-hidden">
         {left}
         <div className="hidden lg:block pointer-events-none absolute inset-y-0 right-0 w-6 bg-gradient-to-l from-black/[0.06] to-transparent" />
       </div>
-      <div className="relative lg:h-full lg:min-h-0">
+      <div className="bg-white shadow-[0_6px_18px_rgba(0,0,0,0.08)] border-y border-black/10 lg:shadow-none lg:border-y-0 relative lg:h-full lg:min-h-0 overflow-hidden">
         {right}
         <div className="hidden lg:block pointer-events-none absolute inset-y-0 left-0 w-6 bg-gradient-to-r from-black/[0.04] to-transparent" />
       </div>
@@ -180,14 +183,13 @@ function CapituloMitoSpread({
   fitViewport: boolean;
   onlySide?: "left" | "right";
 }) {
-  const single = Boolean(onlySide);
   return (
     <SpreadShell
       id={cap.slug}
       fitViewport={fitViewport}
       onlySide={onlySide}
       left={
-        <MagPage pageNum={cap.paginaIzq} kicker={`${cap.seccion} · Cap. ${cap.numero}`} mobileHideFooter={!single}>
+        <MagPage pageNum={cap.paginaIzq} kicker={`${cap.seccion} · Cap. ${cap.numero}`}>
           <p className="text-[10px] font-extrabold uppercase tracking-[0.22em]" style={{ color: VERDE }}>
             {cap.subseccion}
           </p>
@@ -205,7 +207,7 @@ function CapituloMitoSpread({
         </MagPage>
       }
       right={
-        <MagPage pageNum={cap.paginaDer} kicker={`${cap.seccion} · Cap. ${cap.numero}`} mobileHideHeader={!single}>
+        <MagPage pageNum={cap.paginaDer} kicker={`${cap.seccion} · Cap. ${cap.numero}`}>
           <div className="flex-1 flex flex-col justify-between gap-4">
             <div className="space-y-3">
               <h3 className="text-[10.5px] font-extrabold uppercase tracking-[0.18em] text-[#111]">
@@ -221,6 +223,79 @@ function CapituloMitoSpread({
             <blockquote className="py-3 border-y-2 border-[#111]">
               <p className="font-serif font-black text-lg lg:text-xl leading-[1.18] tracking-tight text-[#111] uppercase">
                 {cap.cita}
+              </p>
+            </blockquote>
+
+            {!cap.segundoPliego ? (
+              <div className="bg-[#f6f5f1] border-l-4 p-3.5" style={{ borderColor: VERDE }}>
+                <p className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-[#111]">{cap.fichaTitulo}</p>
+                <ul className="mt-1.5 space-y-1 text-xs text-neutral-700 leading-relaxed">
+                  {cap.fichaDatos.map((d) => (
+                    <li key={d.etiqueta}>
+                      <strong className="text-[#111]">{d.etiqueta}:</strong> {d.valor}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : (
+              <p className="text-[10.5px] font-mono uppercase tracking-[0.18em] text-neutral-500 text-right">
+                Continúa en la página siguiente →
+              </p>
+            )}
+          </div>
+        </MagPage>
+      }
+    />
+  );
+}
+
+// ── Segundo pliego para reportajes centrales de 4 hojas (ej. La Sachamama) ──
+function CapituloMitoParte2Spread({
+  cap,
+  fitViewport,
+  onlySide,
+}: {
+  cap: CapituloMito;
+  fitViewport: boolean;
+  onlySide?: "left" | "right";
+}) {
+  const seg = cap.segundoPliego!;
+  return (
+    <SpreadShell
+      id={`${cap.slug}-parte-2`}
+      fitViewport={fitViewport}
+      onlySide={onlySide}
+      left={
+        <MagPage pageNum={seg.paginaIzq} kicker={`${cap.seccion} · ${cap.titulo}`}>
+          <div className="space-y-3.5">
+            <h3 className="font-serif font-black text-2xl sm:text-[26px] tracking-tight leading-[1.1] text-[#111]">
+              {seg.subtituloIzq}
+            </h3>
+            {seg.parrafosIzq.map((p, i) => (
+              <p key={i} className="font-body-md text-[13.5px] lg:text-[13px] leading-[1.7] text-[#222]">
+                {p}
+              </p>
+            ))}
+          </div>
+        </MagPage>
+      }
+      right={
+        <MagPage pageNum={seg.paginaDer} kicker={`${cap.seccion} · ${cap.titulo}`}>
+          <div className="flex-1 flex flex-col justify-between gap-4">
+            <div className="space-y-3">
+              <h3 className="font-serif font-black text-2xl sm:text-[26px] tracking-tight leading-[1.1] text-[#111]">
+                {seg.subtituloDer}
+              </h3>
+              {seg.parrafosDer.map((p, i) => (
+                <p key={i} className="font-body-md text-[13.5px] lg:text-[13px] leading-[1.7] text-[#222]">
+                  {p}
+                </p>
+              ))}
+            </div>
+
+            <blockquote className="py-3 border-y-2 border-[#111]">
+              <p className="font-serif font-black text-lg lg:text-xl leading-[1.18] tracking-tight text-[#111] uppercase">
+                {seg.citaFinal}
               </p>
             </blockquote>
 
@@ -243,7 +318,7 @@ function CapituloMitoSpread({
 
 // ── Componente principal ───────────────────────────────────────────────────
 export default function MitosEdicionClient({ initialSlug }: { initialSlug?: string }) {
-  const initialIdx = indiceCapituloPorSlug(initialSlug);
+  const initialIdx = spreadIdxPorSlug(initialSlug);
   const [spreadIdx, setSpreadIdx] = useState(initialIdx);
   const [mobilePageIdx, setMobilePageIdx] = useState(initialIdx * 2);
   const [isMobile, setIsMobile] = useState(false);
@@ -279,13 +354,14 @@ export default function MitosEdicionClient({ initialSlug }: { initialSlug?: stri
   // Sincroniza la URL del navegador al cambiar de capítulo en modo Páginas (SEO + compartir exacto)
   useEffect(() => {
     if (typeof window === "undefined" || modoLectura !== "revista") return;
-    const targetPath = actual.slug
-      ? `/revista/mitos-y-leyendas/${actual.slug}`
+    const slugActual = "slug" in actual ? actual.slug : undefined;
+    const targetPath = slugActual
+      ? `/revista/mitos-y-leyendas/${slugActual}`
       : "/revista/mitos-y-leyendas";
     if (window.location.pathname !== targetPath) {
       window.history.replaceState(null, "", targetPath);
     }
-  }, [actual.slug, modoLectura]);
+  }, [actual, modoLectura]);
 
   // Auto-escala el lienzo maestro en modo Páginas:
   //  - En PC (>= 1024px): doble hoja (1160 x 780)
@@ -474,11 +550,11 @@ export default function MitosEdicionClient({ initialSlug }: { initialSlug?: stri
 
             {/* Sumario rápido interactivo en portada */}
             <div className="mt-5 pt-4 border-t border-white/15 grid grid-cols-2 gap-x-4 gap-y-2">
-              {CAPITULOS_MITOS.map((c, i) => (
+              {CAPITULOS_MITOS.map((c) => (
                 <button
                   key={c.slug}
                   type="button"
-                  onClick={() => irASpread(i + 1)}
+                  onClick={() => irASpread(spreadIdxPorSlug(c.slug))}
                   className="flex items-baseline gap-2 text-left hover:text-[#f4d978] transition cursor-pointer"
                 >
                   <span className="font-mono text-[11px] font-bold shrink-0" style={{ color: ORO }}>
@@ -537,20 +613,23 @@ export default function MitosEdicionClient({ initialSlug }: { initialSlug?: stri
       );
     }
 
-    // 1..9: Capítulos individuales de cada mito
-    if (idx >= 1 && idx <= CAPITULOS_MITOS.length) {
-      return <CapituloMitoSpread cap={CAPITULOS_MITOS[idx - 1]} fitViewport={fitVp} onlySide={onlySide} />;
+    const entry = SPREADS[idx];
+    if (entry.kind === "mito") {
+      return <CapituloMitoSpread cap={entry.cap} fitViewport={fitVp} onlySide={onlySide} />;
+    }
+    if (entry.kind === "mito-parte2") {
+      return <CapituloMitoParte2Spread cap={entry.cap} fitViewport={fitVp} onlySide={onlySide} />;
     }
 
-    // 10: Raíces de May Yushin + Espacio Editorial de Marcas
-    if (idx === CAPITULOS_MITOS.length + 1) {
+    // Raíces de May Yushin + Espacio Editorial de Marcas
+    if (entry.kind === "marcas") {
       return (
         <SpreadShell
           id="espacio-marcas"
           fitViewport={fitVp}
           onlySide={onlySide}
           left={
-            <MagPage pageNum="20" kicker="Historia & Memoria">
+            <MagPage pageNum="22" kicker="Historia & Memoria">
               <p className="text-[10px] font-extrabold uppercase tracking-[0.22em]" style={{ color: VERDE }}>
                 Raíces de Ucayali
               </p>
@@ -594,7 +673,7 @@ export default function MitosEdicionClient({ initialSlug }: { initialSlug?: stri
                   <span className="text-[10px] font-extrabold uppercase tracking-[0.26em] text-[#f4d978]">
                     Espacio Editorial · Marcas de Pucallpa
                   </span>
-                  <span className="text-[10px] font-mono text-white/60">21</span>
+                  <span className="text-[10px] font-mono text-white/60">23</span>
                 </div>
 
                 <div className="relative z-10 my-auto py-4 text-center flex flex-col items-center">
@@ -655,7 +734,7 @@ export default function MitosEdicionClient({ initialSlug }: { initialSlug?: stri
         fitViewport={fitVp}
         onlySide={onlySide}
         left={
-          <MagPage pageNum="22" kicker="Staff & Glosario">
+          <MagPage pageNum="24" kicker="Staff & Glosario">
             <div className="border-[3px] border-[#111] p-4 sm:p-5">
               <div className="flex items-baseline justify-between border-b border-[#111] pb-2">
                 <h2 className="font-serif font-black text-2xl sm:text-3xl tracking-tight leading-none">STAFF</h2>
@@ -735,7 +814,7 @@ export default function MitosEdicionClient({ initialSlug }: { initialSlug?: stri
                 >
                   ↑ Volver a portada
                 </button>
-                <span>23</span>
+                <span>25</span>
               </div>
             </div>
           </MagPage>
