@@ -20,7 +20,9 @@ type SpreadEntry =
   | { kind: "portada"; id: string; paginas: string; seccion: string; titulo: string }
   | { kind: "mito"; cap: CapituloMito; id: string; slug: string; paginas: string; seccion: string; titulo: string }
   | { kind: "mito-parte2"; cap: CapituloMito; id: string; slug: string; paginas: string; seccion: string; titulo: string }
-  | { kind: "marcas"; id: string; paginas: string; seccion: string; titulo: string }
+  | { kind: "marca-1"; id: string; paginas: string; seccion: string; titulo: string }
+  | { kind: "marca-2"; id: string; paginas: string; seccion: string; titulo: string }
+  | { kind: "epilogo"; id: string; paginas: string; seccion: string; titulo: string }
   | { kind: "cierre"; id: string; paginas: string; seccion: string; titulo: string };
 
 const SPREADS: SpreadEntry[] = [
@@ -55,24 +57,41 @@ const SPREADS: SpreadEntry[] = [
           },
         ]
       : [first];
-    // Intercala los 2 espacios de marcas en el corazón de la revista (después del Cap. 04 · Bufeo Colorado)
-    if (c.slug === "el-bufeo-colorado") {
+    // Intermedio 1: después de La Yacumama (Editorial Lugares Sagrados + Marca 01)
+    if (c.slug === "la-yacumama") {
       items.push({
-        kind: "marcas",
-        id: "espacio-marcas",
+        kind: "marca-1",
+        id: "lugares-y-marca-1",
         paginas: "Especial",
-        seccion: "Marcas de Pucallpa",
-        titulo: "Espacio Editorial · Auspiciadores",
+        seccion: "Geografía Sagrada · Ucayali",
+        titulo: "Lugares con Leyenda & Turismo",
+      });
+    }
+    // Intermedio 2: después de El Mapinguari (Reglas del Monte + Marca 02)
+    if (c.slug === "el-mapinguari") {
+      items.push({
+        kind: "marca-2",
+        id: "reglas-y-marca-2",
+        paginas: "Especial",
+        seccion: "Sabiduría Amazónica",
+        titulo: "Las Reglas del Monte & Pucallpa",
       });
     }
     return items;
   }),
   {
+    kind: "epilogo",
+    id: "epilogo",
+    paginas: "38 — 39",
+    seccion: "Epílogo & Glosario",
+    titulo: "¿Por qué May Yushin? & Glosario Amazónico",
+  },
+  {
     kind: "cierre",
     id: "cierre",
-    paginas: "38 — 39",
-    seccion: "Epílogo & Cierre",
-    titulo: "¿Por qué esta edición se llama May Yushin?",
+    paginas: "40 — 41",
+    seccion: "Staff & Cierre",
+    titulo: "Staff De la Selva y contraportada",
   },
 ];
 
@@ -564,9 +583,16 @@ export default function MitosEdicionClient({ initialSlug }: { initialSlug?: stri
                   cap: true,
                 })),
                 {
-                  key: "cierre",
+                  key: "epilogo",
                   pag: "38",
                   label: "¿Por qué May Yushin?",
+                  idx: SPREADS.length - 2,
+                  cap: false,
+                },
+                {
+                  key: "cierre",
+                  pag: "40",
+                  label: "Staff & Cierre",
                   idx: SPREADS.length - 1,
                   cap: false,
                 },
@@ -641,14 +667,58 @@ export default function MitosEdicionClient({ initialSlug }: { initialSlug?: stri
       return <CapituloMitoParte2Spread cap={entry.cap} fitViewport={fitVp} onlySide={onlySide} />;
     }
 
-    // Intermedio comercial entre historias (después de El Bufeo Colorado): 2 espacios de marca
-    if (entry.kind === "marcas") {
+    // Intermedio 1 (después de La Yacumama): Lugares con Leyenda + Espacio de Marca 01
+    if (entry.kind === "marca-1") {
       return (
         <SpreadShell
-          id="espacio-marcas"
+          id="lugares-y-marca-1"
           fitViewport={fitVp}
           onlySide={onlySide}
           left={
+            <MagPage pageNum="·" kicker="Geografía Sagrada · Ucayali">
+              <p className="text-[10px] font-extrabold uppercase tracking-[0.22em]" style={{ color: VERDE }}>
+                Donde el mito toca la tierra
+              </p>
+              <h2 className="font-serif font-black text-2xl sm:text-3xl tracking-tight leading-[1.06] mt-1">
+                LUGARES REALES CON LEYENDA
+              </h2>
+              <p className="font-serif italic text-[13.5px] text-neutral-600 mt-1.5 leading-snug">
+                Tres destinos a un viaje de Pucallpa donde el paisaje parece escrito por una historia antigua.
+              </p>
+
+              <div className="mt-5 space-y-4">
+                {[
+                  {
+                    lugar: "Honoria · Ruta desde Pucallpa",
+                    titulo: "Shanay-timpishka: el río que hierve",
+                    texto:
+                      "Hasta 90 °C de agua en plena selva sin un volcán a menos de 700 km. Para las comunidades asháninka de Mayantuyacu es un santuario medicinal y sagrado.",
+                  },
+                  {
+                    lugar: "Aguaytía · Padre Abad",
+                    titulo: "Boquerón y la Ducha del Diablo",
+                    texto:
+                      "Cañón de casi 70 cascadas en la Cordillera Azul donde el padre Abad bautizó en 1757 una caída de agua junto a una roca con rostro enigmático.",
+                  },
+                  {
+                    lugar: "Pucallpa · Ucayali",
+                    titulo: "Yarinacocha & Cashibococha",
+                    texto:
+                      "Antiguos meandros del Ucayali de aguas quietas donde siguen vivas las leyendas de la Yacumama, el bufeo colorado y el arte shipibo-konibo.",
+                  },
+                ].map((item) => (
+                  <div key={item.titulo} className="pb-3.5 border-b border-black/12 last:border-b-0 last:pb-0">
+                    <span className="text-[9.5px] font-extrabold uppercase tracking-[0.2em]" style={{ color: VERDE }}>
+                      {item.lugar}
+                    </span>
+                    <h3 className="font-serif font-bold text-lg leading-snug mt-0.5">{item.titulo}</h3>
+                    <p className="text-xs text-neutral-700 leading-relaxed mt-1">{item.texto}</p>
+                  </div>
+                ))}
+              </div>
+            </MagPage>
+          }
+          right={
             <MagPage dark noPadding>
               <div className="relative flex-1 flex flex-col justify-between p-6 sm:p-8 min-h-[480px] h-full bg-gradient-to-br from-[#082d1a] via-[#0d4427] to-[#061f12]">
                 <div className="absolute -right-16 -top-16 w-72 h-72 rounded-full bg-emerald-400/10 blur-3xl pointer-events-none" />
@@ -692,6 +762,50 @@ export default function MitosEdicionClient({ initialSlug }: { initialSlug?: stri
                   De la Selva · Edición Especial Nº 02
                 </div>
               </div>
+            </MagPage>
+          }
+        />
+      );
+    }
+
+    // Intermedio 2 (después de El Mapinguari): Las 5 Reglas del Monte + Espacio de Marca 02
+    if (entry.kind === "marca-2") {
+      return (
+        <SpreadShell
+          id="reglas-y-marca-2"
+          fitViewport={fitVp}
+          onlySide={onlySide}
+          left={
+            <MagPage pageNum="·" kicker="Sabiduría Amazónica">
+              <p className="text-[10px] font-extrabold uppercase tracking-[0.22em]" style={{ color: VERDE }}>
+                Código de los Mayores
+              </p>
+              <h2 className="font-serif font-black text-2xl sm:text-3xl tracking-tight leading-[1.06] mt-1">
+                5 REGLAS PARA CAMINAR EN LA SELVA
+              </h2>
+              <p className="font-serif italic text-[13.5px] text-neutral-600 mt-1.5 leading-snug">
+                Lo que enseñan los abuelos de Ucayali detrás de cada leyenda del monte y del río.
+              </p>
+
+              <ol className="mt-5 space-y-3.5">
+                {[
+                  ["01", "Pide permiso al entrar", "Al cruzar una trocha nueva o remar en una cocha virgen, entra en silencio y con respeto."],
+                  ["02", "Mira siempre las huellas", "Si alguien te llama desde la espesura, observa sus pisadas antes de apartarte del camino."],
+                  ["03", "Nunca respondas al silbido", "Si escuchas al Tunche de noche, no imites su sonido ni te burles: sigue en calma."],
+                  ["04", "Toma solo lo necesario", "Cazar o pescar por codicia despierta el enojo de las madres del monte y del agua."],
+                  ["05", "Si el bosque calla, retírate", "Cuando el silencio pesa distinto y el suelo parece tibio, sal despacio y sin bulla."],
+                ].map(([num, titulo, desc]) => (
+                  <li key={num} className="flex items-start gap-3">
+                    <span className="font-mono text-xs font-extrabold px-2 py-0.5 bg-[#111] text-white shrink-0 mt-0.5">
+                      {num}
+                    </span>
+                    <div>
+                      <p className="font-serif font-bold text-sm text-[#111] leading-snug">{titulo}</p>
+                      <p className="text-xs text-neutral-700 leading-relaxed mt-0.5">{desc}</p>
+                    </div>
+                  </li>
+                ))}
+              </ol>
             </MagPage>
           }
           right={
@@ -756,57 +870,128 @@ export default function MitosEdicionClient({ initialSlug }: { initialSlug?: stri
       );
     }
 
-    // Cierre editorial puro: Epílogo (¿Por qué May Yushin?) + Staff & Contraportada
+    // Penúltimo pliego (págs. 38-39): Epílogo completo (¿Por qué May Yushin?) + Glosario Amazónico
+    if (entry.kind === "epilogo") {
+      return (
+        <SpreadShell
+          id="epilogo"
+          fitViewport={fitVp}
+          onlySide={onlySide}
+          left={
+            <MagPage pageNum="38" kicker="Epílogo · El Nombre de la Edición">
+              <p className="text-[10px] font-extrabold uppercase tracking-[0.22em]" style={{ color: VERDE }}>
+                El porqué de nuestra portada
+              </p>
+              <h2 className="font-serif font-black text-2xl sm:text-3xl tracking-tight leading-[1.08] mt-1">
+                ¿POR QUÉ ESTA EDICIÓN SE LLAMA MAY YUSHIN?
+              </h2>
+              <p className="font-serif italic text-[13.5px] text-neutral-600 mt-1.5 leading-snug">
+                El título de esta revista no es inventado: es el nombre antiguo que los shipibo-konibo le daban a Pucallpa.
+              </p>
+
+              <div className="mt-4 space-y-3">
+                <DropCapParagraph>
+                  Elegimos titular esta edición especial May Yushin porque, mucho antes de que la arcilla rojiza le
+                  diera a nuestra ciudad el nombre quechua de Puka Allpa (“tierra roja”), los pueblos shipibo-konibo
+                  llamaban a esta orilla del río Ucayali May Yushin: “tierra de espíritus”. Ningún otro nombre resumía
+                  mejor las nueve leyendas que acabas de leer.
+                </DropCapParagraph>
+
+                <p className="font-body-md text-[13px] leading-[1.68] text-[#222]">
+                  En Ucayali, ese mundo de espíritus no vivió solo en los cuentos de fogata: se convirtió en arte y
+                  geografía. Vive en los trazos geométricos del <strong>Kené shipibo</strong> (Patrimonio Cultural de la
+                  Nación), que dibujan los caminos entre lo visible y lo invisible, y en las pinturas visionarias de{" "}
+                  <strong>Pablo Amaringo</strong> y su escuela <strong>Usko Ayar</strong> en Pucallpa.
+                </p>
+
+                <p className="font-body-md text-[13px] leading-[1.68] text-[#222]">
+                  Y sigue latiendo en lugares reales a pocas horas de la ciudad —el río hirviente{" "}
+                  <strong>Shanay-timpishka</strong>, el <strong>Boquerón del Padre Abad</strong>,{" "}
+                  <strong>Yarinacocha</strong> y <strong>Cashibococha</strong>— donde la frontera entre la historia y la
+                  leyenda todavía se siente al caminar.
+                </p>
+              </div>
+            </MagPage>
+          }
+          right={
+            <MagPage pageNum="39" kicker="Glosario Amazónico">
+              <p className="text-[10px] font-extrabold uppercase tracking-[0.22em]" style={{ color: VERDE }}>
+                Diccionario de la Edición
+              </p>
+              <h2 className="font-serif font-black text-2xl sm:text-3xl tracking-tight leading-[1.06] mt-1">
+                GLOSARIO AMAZÓNICO
+              </h2>
+              <p className="font-serif italic text-[13px] text-neutral-600 mt-1">
+                Palabras esenciales que aparecen a lo largo de nuestras leyendas de Ucayali.
+              </p>
+
+              <dl className="mt-4 divide-y divide-black/10">
+                {[
+                  ["May Yushin", "Nombre antiguo en shipibo-konibo para la zona de Pucallpa: “tierra de espíritus”."],
+                  ["Cocha", "Laguna amazónica formada por un antiguo meandro del río, de aguas quietas y profundas."],
+                  ["Purma", "Bosque secundario que vuelve a crecer sobre una chacra abandonada."],
+                  ["Mitayero", "Cazador tradicional del monte amazónico que busca sustento para su familia."],
+                  ["Kené / Icaro", "Diseños geométricos shipibo-konibo y cantos sagrados de la tradición amazónica."],
+                  ["Sacha / Yaku", "Raíces quechuas presentes en los mitos: sacha (selva/monte) y yaku (agua/río)."],
+                  ["Chulla", "Palabra quechua que significa desigual o impar (origen de Chullachaqui)."],
+                ].map(([term, def]) => (
+                  <div key={term} className="py-2">
+                    <dt className="font-serif font-bold text-sm text-[#111]">{term}</dt>
+                    <dd className="text-[11.5px] text-neutral-700 leading-snug mt-0.5">{def}</dd>
+                  </div>
+                ))}
+              </dl>
+            </MagPage>
+          }
+        />
+      );
+    }
+
+    // Último pliego (págs. 40-41): Staff De la Selva + Contraportada
     return (
       <SpreadShell
         id="cierre"
         fitViewport={fitVp}
         onlySide={onlySide}
         left={
-          <MagPage pageNum="38" kicker="Epílogo · El Nombre de la Edición">
-            <p className="text-[10px] font-extrabold uppercase tracking-[0.22em]" style={{ color: VERDE }}>
-              El porqué de nuestra portada
-            </p>
-            <h2 className="font-serif font-black text-2xl sm:text-3xl tracking-tight leading-[1.08] mt-1">
-              ¿POR QUÉ ESTA EDICIÓN SE LLAMA MAY YUSHIN?
-            </h2>
-            <p className="font-serif italic text-[13.5px] text-neutral-600 mt-1.5 leading-snug">
-              El título de esta revista no es inventado: es el nombre antiguo que los shipibo-konibo le daban a Pucallpa.
-            </p>
-
-            <div className="mt-4 space-y-3">
-              <DropCapParagraph>
-                Elegimos titular esta edición especial May Yushin porque, mucho antes de que la arcilla rojiza le diera
-                a nuestra ciudad el nombre quechua de Puka Allpa (“tierra roja”), los pueblos shipibo-konibo llamaban a
-                esta orilla del río Ucayali May Yushin: “tierra de espíritus”. Ningún otro nombre resumía mejor las
-                nueve leyendas que acabas de leer.
-              </DropCapParagraph>
-
-              <p className="font-body-md text-[13px] leading-[1.68] text-[#222]">
-                En Ucayali, ese mundo de espíritus no vivió solo en los cuentos de fogata: se convirtió en arte y
-                geografía. Vive en los trazos geométricos del <strong>Kené shipibo</strong> (Patrimonio Cultural de la
-                Nación), en las pinturas visionarias de <strong>Pablo Amaringo</strong> y en lugares reales como el río
-                hirviente <strong>Shanay-timpishka</strong>, el <strong>Boquerón del Padre Abad</strong> y{" "}
-                <strong>Yarinacocha</strong>.
-              </p>
-            </div>
-
-            <div className="mt-5 pt-4 border-t border-black/15">
-              <div className="border-2 border-[#111] p-3.5">
-                <div className="flex items-baseline justify-between border-b border-[#111] pb-1.5">
-                  <span className="font-serif font-black text-lg tracking-tight leading-none">STAFF</span>
-                  <span className="font-mono text-[9.5px] font-bold tracking-widest">DE LA SELVA · Nº 02</span>
+          <MagPage pageNum="40" kicker="Créditos · De la Selva">
+            <div className="border-[5px] border-[#111] p-6 sm:p-7 flex-1 flex flex-col justify-between">
+              <div>
+                <div className="flex items-baseline justify-between border-b-2 border-[#111] pb-2.5">
+                  <h2 className="font-serif font-black text-3xl sm:text-4xl tracking-tight leading-none">STAFF</h2>
+                  <span className="font-mono text-[10.5px] font-bold tracking-widest">DE LA SELVA · Nº 02</span>
                 </div>
-                <div className="mt-2 grid grid-cols-2 gap-3 text-[10.5px] leading-snug">
+
+                <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-4 text-[11.5px] leading-relaxed">
                   <div>
-                    <p className="font-extrabold uppercase tracking-[0.14em] text-[#111]">Dirección Editorial</p>
-                    <p className="text-neutral-600">Redacción De la Selva</p>
+                    <p className="font-extrabold uppercase tracking-[0.16em] text-[#111]">Dirección Editorial</p>
+                    <p className="text-neutral-600 mt-0.5">Redacción De la Selva</p>
                   </div>
                   <div>
-                    <p className="font-extrabold uppercase tracking-[0.14em] text-[#111]">Arte &amp; Ilustración</p>
-                    <p className="text-neutral-600">Estudio De la Selva · Ucayali</p>
+                    <p className="font-extrabold uppercase tracking-[0.16em] text-[#111]">Arte &amp; Ilustración</p>
+                    <p className="text-neutral-600 mt-0.5">Estudio De la Selva · Ucayali</p>
+                  </div>
+                  <div>
+                    <p className="font-extrabold uppercase tracking-[0.16em] text-[#111]">Investigación &amp; Folclore</p>
+                    <p className="text-neutral-600 mt-0.5">Tradición Oral de Pucallpa y Ucayali</p>
+                  </div>
+                  <div>
+                    <p className="font-extrabold uppercase tracking-[0.16em] text-[#111]">Edición &amp; Publicación</p>
+                    <p className="text-neutral-600 mt-0.5">Revista De la Selva · BogaHub</p>
                   </div>
                 </div>
+              </div>
+
+              <div className="mt-8 pt-4 border-t border-black/15 flex items-end justify-between">
+                <div>
+                  <span className="font-serif font-black text-xl tracking-tight">
+                    De la <span style={{ color: VERDE }}>Selva</span>
+                  </span>
+                  <p className="text-[10px] text-neutral-500 mt-0.5">bogahub.app/revista</p>
+                </div>
+                <span className="text-[9.5px] font-mono uppercase tracking-[0.18em] text-neutral-500">
+                  Pucallpa · Ucayali · 2026
+                </span>
               </div>
             </div>
           </MagPage>
@@ -856,7 +1041,7 @@ export default function MitosEdicionClient({ initialSlug }: { initialSlug?: stri
                 >
                   ↑ Volver a portada
                 </button>
-                <span>39</span>
+                <span>41</span>
               </div>
             </div>
           </MagPage>
