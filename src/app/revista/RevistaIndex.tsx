@@ -583,65 +583,86 @@ function VistaBiblioteca({
             </button>
           </div>
         ) : (
-          <div className="mt-8">
-            <div className="flex items-end gap-6 sm:gap-8 overflow-x-auto hide-scrollbar pb-5 px-2">
+          <div className="mt-7">
+            <div className="flex items-end gap-5 sm:gap-7 overflow-x-auto hide-scrollbar pt-4 pb-3 px-2">
               {libros.map((lib) => (
-                <div key={lib.id} className="w-[160px] sm:w-[180px] shrink-0 flex flex-col items-center group">
-                  <div className="relative w-full aspect-[3/4] rounded-md overflow-hidden shadow-[0_14px_30px_rgba(0,0,0,0.45)] ring-1 ring-white/20 transition-transform duration-300 group-hover:-translate-y-1.5">
-                    <Link href={lib.href} className="block w-full h-full">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={lib.img} alt={lib.titulo} className="w-full h-full object-cover" />
-                      {lib.portadaTipoRevista && (
-                        <>
-                          <div className="absolute inset-0 bg-gradient-to-b from-black/50 via-transparent to-black/75 pointer-events-none" />
-                          <div className="absolute inset-0 p-3 flex flex-col justify-between text-white pointer-events-none">
-                            <div>
-                              <p className="font-headline-lg font-black text-xl leading-[0.88] tracking-tight">
-                                De la
-                                <br />
-                                Selva
-                              </p>
-                              <div className="w-10 h-[2px] bg-[#e0a72e] mt-1" />
-                            </div>
-                            <p className="font-headline-lg font-bold text-xs leading-tight">
-                              {lib.portadaTipoRevista.linea1}
-                              <br />
-                              {lib.portadaTipoRevista.linea2}
-                            </p>
-                          </div>
-                        </>
-                      )}
-                    </Link>
-
+                <div key={lib.id} className="flex flex-col items-center group relative shrink-0 w-[136px] sm:w-[150px]">
+                  {/* Badge superior dorado estilo RepisaGuias */}
+                  <div className="mb-2 transition-transform duration-300 group-hover:-translate-y-1 flex items-center gap-1.5">
+                    <span className="text-[9px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full shadow-sm bg-[#e0a72e] text-[#0f3d22]">
+                      ★ Guardado
+                    </span>
                     <button
                       type="button"
                       onClick={() => onQuitarLibro(lib)}
                       aria-label={`Quitar ${lib.titulo} de Mi Biblioteca`}
                       title="Quitar de Mi Biblioteca"
-                      className="absolute top-2 right-2 w-7 h-7 rounded-full bg-black/65 hover:bg-black/85 text-[#f4d978] flex items-center justify-center transition cursor-pointer"
+                      className="w-5 h-5 rounded-full bg-white/10 hover:bg-red-500/80 text-white/80 hover:text-white flex items-center justify-center transition cursor-pointer"
                     >
-                      <span
-                        className="material-symbols-outlined text-[16px]"
-                        style={{ fontVariationSettings: "'FILL' 1" }}
-                      >
-                        bookmark
-                      </span>
+                      <span className="material-symbols-outlined text-[13px]">close</span>
                     </button>
                   </div>
 
+                  {/* Libro 3D con lomo, sombra lateral y marco de encuadernación */}
                   <Link
                     href={lib.href}
-                    className="mt-3 text-center text-xs font-bold text-white group-hover:text-[#f4d978] line-clamp-2 leading-snug"
+                    className="relative block w-[124px] sm:w-[138px] h-[180px] sm:h-[200px] rounded-r-md rounded-l-xs overflow-hidden transition-all duration-300 shadow-[-6px_10px_20px_rgba(0,0,0,0.6),-1px_0_3px_rgba(0,0,0,0.4)] ring-1 ring-[#e0a72e]/50 hover:ring-2 hover:ring-[#e0a72e] hover:-translate-y-2.5 hover:scale-[1.03] hover:shadow-[-8px_16px_28px_rgba(0,0,0,0.7)] bg-[#0b2918]"
+                  >
+                    {/* Lomo / Pliegue 3D a la izquierda */}
+                    <div
+                      className="absolute inset-y-0 left-0 w-3.5 pointer-events-none z-20"
+                      style={{
+                        background:
+                          "linear-gradient(to right, rgba(255,255,255,0.22) 0%, rgba(0,0,0,0.32) 30%, rgba(255,255,255,0.1) 60%, rgba(0,0,0,0.42) 100%)",
+                      }}
+                    />
+
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={lib.img}
+                      alt={lib.titulo}
+                      className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                    />
+
+                    {lib.portadaTipoRevista && (
+                      <>
+                        <div className="absolute inset-0 bg-gradient-to-b from-black/50 via-transparent to-black/75 pointer-events-none" />
+                        <div className="absolute inset-0 pl-4 pr-2.5 py-2.5 flex flex-col justify-between text-white pointer-events-none z-10">
+                          <div>
+                            <p className="font-headline-lg font-black text-[19px] leading-[0.88] tracking-tight drop-shadow">
+                              De la
+                              <br />
+                              Selva
+                            </p>
+                            <div className="w-9 h-[2px] bg-[#e0a72e] mt-1" />
+                          </div>
+                          <p className="font-headline-lg font-bold text-[11px] leading-tight drop-shadow">
+                            {lib.portadaTipoRevista.linea1}
+                            <br />
+                            {lib.portadaTipoRevista.linea2}
+                          </p>
+                        </div>
+                      </>
+                    )}
+
+                    {/* Marco interior sutil + cinta marcadora dorada abajo */}
+                    <div className="absolute inset-1.5 border border-white/15 rounded-xs pointer-events-none z-10" />
+                    <span className="absolute bottom-0 right-3 w-2.5 h-4 bg-[#e0a72e] rounded-t-xs shadow-sm z-20 pointer-events-none" />
+                  </Link>
+
+                  <Link
+                    href={lib.href}
+                    className="mt-3 text-center text-[11.5px] font-bold text-white group-hover:text-[#f4d978] line-clamp-2 leading-snug"
                   >
                     {lib.titulo}
                   </Link>
-                  <span className="text-[10px] text-white/60 font-mono mt-0.5">{lib.anio}</span>
+                  <span className="text-[10px] text-white/55 font-mono mt-0.5">{lib.anio}</span>
                 </div>
               ))}
             </div>
 
             {/* Repisa de madera oscura */}
-            <div className="h-3.5 w-full rounded-sm bg-gradient-to-b from-[#4a2e1b] via-[#341f11] to-[#1d1109] shadow-[0_8px_20px_rgba(0,0,0,0.45)] border-t border-amber-200/15" />
+            <div className="h-3.5 w-full rounded-sm bg-gradient-to-b from-[#54341e] via-[#341f11] to-[#1a0f08] shadow-[0_10px_24px_rgba(0,0,0,0.55)] border-t border-amber-200/20" />
             <p className="text-center text-[9.5px] font-mono uppercase tracking-[0.26em] text-white/45 mt-3">
               Repisa Personal · De la Selva
             </p>
