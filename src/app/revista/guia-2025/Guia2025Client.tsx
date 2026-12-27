@@ -71,8 +71,7 @@ const SPREADS: SpreadEntry[] = [
   { id: "intermedio-1", paginas: "10 — 11", seccion: "Clima & Marcas", titulo: "Cuándo viajar a Ucayali & Espacio de Marca 01" },
   { id: "hospedaje", paginas: "12 — 13", seccion: "Dónde Dormir", titulo: "Mejores Hoteles y Lodges en Pucallpa & Yarinacocha" },
   { id: "turismo-rutas", paginas: "14 — 15", seccion: "Turismo & Rutas", titulo: "Yarinacocha, San Francisco Shipibo & El Boquerón" },
-  { id: "directorio-bogahub", paginas: "16 — 17", seccion: "Comercio Local", titulo: "Negocios Activos en Pucallpa & Convocatoria 2026" },
-  { id: "cierre", paginas: "18 — 19", seccion: "Staff & Cierre", titulo: "Staff De la Selva y contraportada" },
+  { id: "cierre", paginas: "16 — 17", seccion: "Staff & Cierre", titulo: "Staff De la Selva y contraportada" },
 ];
 
 // ── Capitular editorial ────────────────────────────────────────────────────
@@ -198,68 +197,82 @@ function CollageEditorial({
   compact?: boolean;
 }) {
   return (
-    <div className={`grid grid-cols-[1.45fr_1fr] gap-2 w-full shrink-0 ${compact ? "h-[205px]" : "h-[230px] sm:h-[260px] lg:h-[225px]"}`}>
-      <div className="overflow-hidden bg-stone-900 h-full">
+    <div className={`grid grid-cols-[1.45fr_1fr] gap-2 w-full shrink-0 overflow-hidden ${compact ? "h-[205px]" : "h-[220px] sm:h-[245px] lg:h-[225px]"}`}>
+      <div className="overflow-hidden bg-stone-900 h-full min-h-0">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={mainSrc} alt={altMain} className="w-full h-full object-cover" />
+        <img referrerPolicy="no-referrer" src={mainSrc} alt={altMain} className="w-full h-full object-cover block" />
       </div>
-      <div className="grid grid-rows-2 gap-2 h-full">
-        <div className="overflow-hidden bg-stone-900 h-full">
+      <div className="grid grid-rows-2 gap-2 h-full min-h-0 overflow-hidden">
+        <div className="overflow-hidden bg-stone-900 h-full min-h-0">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={topSrc} alt={altTop} className="w-full h-full object-cover" />
+          <img referrerPolicy="no-referrer" src={topSrc} alt={altTop} className="w-full h-full object-cover block" />
         </div>
-        <div className="overflow-hidden bg-stone-900 h-full">
+        <div className="overflow-hidden bg-stone-900 h-full min-h-0">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={bottomSrc} alt={altBottom} className="w-full h-full object-cover" />
+          <img referrerPolicy="no-referrer" src={bottomSrc} alt={altBottom} className="w-full h-full object-cover block" />
         </div>
       </div>
     </div>
   );
 }
 
-// ── Ficha de negocio/lugar real ────────────────────────────────────────────
+// ── Ficha de negocio/lugar real con foto editorial ─────────────────────────
 function LugarEditorial({
   nombre,
   zona,
   tag,
   desc,
+  img,
   continuo = false,
 }: {
   nombre: string;
   zona: string;
   tag: string;
   desc: string;
+  img?: string;
   continuo?: boolean;
 }) {
   return (
-    <div className="pb-3 border-b border-black/10 last:border-b-0 last:pb-0">
-      <div className="flex items-center justify-between gap-2">
-        <span className="text-[9.5px] font-extrabold uppercase tracking-[0.18em]" style={{ color: VERDE }}>
-          {tag}
-        </span>
-        <a
-          href={mapsUrl(nombre)}
-          target="_blank"
-          rel="noreferrer"
-          className="inline-flex items-center gap-0.5 text-[10.5px] font-bold text-neutral-500 hover:text-[#0b4d2c] transition"
+    <div className="pb-3.5 border-b border-black/10 last:border-b-0 last:pb-0 flex items-start gap-3">
+      {img && (
+        <div
+          className={`shrink-0 overflow-hidden bg-stone-200 border border-black/10 ${
+            continuo ? "w-[88px] h-[88px] sm:w-[104px] sm:h-[104px]" : "w-[86px] h-[86px]"
+          }`}
         >
-          <span className="material-symbols-outlined text-[13px]">location_on</span>
-          <span>Mapa</span>
-        </a>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={img} alt={nombre} className="w-full h-full object-cover block" />
+        </div>
+      )}
+      <div className="min-w-0 flex-1">
+        <div className="flex items-center justify-between gap-2">
+          <span className="text-[9px] font-extrabold uppercase tracking-[0.16em] truncate" style={{ color: VERDE }}>
+            {tag}
+          </span>
+          <a
+            href={mapsUrl(nombre)}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex items-center gap-0.5 text-[10.5px] font-bold text-neutral-500 hover:text-[#0b4d2c] transition shrink-0"
+          >
+            <span className="material-symbols-outlined text-[13px]">location_on</span>
+            <span>Mapa</span>
+          </a>
+        </div>
+        <h3 className={`font-serif font-black text-[#111] leading-snug mt-0.5 ${continuo ? "text-[17px] sm:text-lg" : "text-[15px]"}`}>
+          {nombre}
+        </h3>
+        <p className="text-[10.5px] font-mono text-neutral-500 truncate">{zona}</p>
+        <p className={`text-neutral-700 mt-1 ${continuo ? "text-[14px] sm:text-[14.5px] leading-[1.62]" : "text-[11.5px] leading-[1.52]"}`}>
+          {desc}
+        </p>
       </div>
-      <h3 className={`font-serif font-black text-[#111] leading-snug mt-0.5 ${continuo ? "text-lg" : "text-[15.5px]"}`}>
-        {nombre}
-      </h3>
-      <p className="text-[11px] font-mono text-neutral-500">{zona}</p>
-      <p className={`text-neutral-700 mt-1 ${continuo ? "text-[14.5px] leading-[1.68]" : "text-[12px] leading-relaxed"}`}>
-        {desc}
-      </p>
     </div>
   );
 }
 
 // ── Componente principal ───────────────────────────────────────────────────
-export default function Guia2025Client({ negocios }: { negocios: NegocioGuiaReal[] }) {
+export default function Guia2025Client({ negocios: _negocios }: { negocios: NegocioGuiaReal[] }) {
   const [spreadIdx, setSpreadIdx] = useState(0);
   const [mobilePageIdx, setMobilePageIdx] = useState(0);
   const [isMobile, setIsMobile] = useState(false);
@@ -417,12 +430,16 @@ export default function Guia2025Client({ negocios }: { negocios: NegocioGuiaReal
       // ── 0. PORTADA ──────────────────────────────────────────────────────
       case 0: {
         const portadaVisual = (
-          <div className="relative min-h-[380px] h-full overflow-hidden">
+          <div
+            className={`relative overflow-hidden bg-[#071f12] ${
+              onlySide || fitVp ? "h-full" : "aspect-[3/4] sm:aspect-[4/5] lg:aspect-auto lg:h-full"
+            }`}
+          >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src="/portada-guia-2025.jpg"
               alt="Portada Guía Comercial & Turística de Pucallpa 2025 · De la Selva"
-              className="absolute inset-0 w-full h-full object-cover"
+              className="absolute inset-0 w-full h-full object-cover object-center"
             />
           </div>
         );
@@ -442,8 +459,8 @@ export default function Guia2025Client({ negocios }: { negocios: NegocioGuiaReal
               </p>
 
               <p className="font-body-md text-[13px] xl:text-sm text-white/75 leading-relaxed mt-4 max-w-[44ch]">
-                Restaurantes icónicos, cafés de cacao ucayalino, hoteles, lagunas y comercios recomendados reunidos en
-                la primera edición anual de <strong>De la Selva</strong>.
+                Restaurantes icónicos, cafés de cacao ucayalino, hoteles, lagunas y rutas recomendadas reunidos en la
+                primera edición anual de <strong>De la Selva</strong>.
               </p>
 
               <div className="mt-5 pt-4 border-t border-white/15 grid grid-cols-2 gap-x-4 gap-y-2">
@@ -452,10 +469,10 @@ export default function Guia2025Client({ negocios }: { negocios: NegocioGuiaReal
                   [2, "04", "El Tuyuyo & PapáCholo"],
                   [3, "06", "Balsa Anaconda & Clásicos"],
                   [4, "08", "Ukaw & Cafés de Ucayali"],
+                  [5, "10", "Cuándo viajar a Ucayali"],
                   [6, "12", "Hoteles & Lodges"],
                   [7, "14", "Yarinacocha & Boquerón"],
-                  [8, "16", "Comercios en BogaHub"],
-                  [9, "18", "Staff & Cierre"],
+                  [8, "16", "Staff & Cierre"],
                 ].map(([target, pag, label]) => (
                   <button
                     key={String(pag)}
@@ -472,21 +489,21 @@ export default function Guia2025Client({ negocios }: { negocios: NegocioGuiaReal
               </div>
             </div>
 
-            <div className="mt-6 pt-4 border-t border-white/15 flex flex-wrap items-center justify-between gap-3 shrink-0">
+            <div className="mt-6 pt-4 border-t border-white/15 grid grid-cols-2 gap-2.5 sm:flex sm:flex-wrap sm:items-center sm:justify-between sm:gap-3 shrink-0">
               <button
                 type="button"
                 onClick={() => irASpread(1)}
-                className="inline-flex items-center gap-2 px-6 py-3 bg-[#e0a72e] text-[#071f12] font-bold text-xs uppercase tracking-[0.18em] hover:brightness-105 active:scale-95 transition cursor-pointer"
+                className="inline-flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-6 py-2.5 sm:py-3 bg-[#e0a72e] text-[#071f12] font-bold text-[11px] sm:text-xs uppercase tracking-[0.14em] sm:tracking-[0.18em] hover:brightness-105 active:scale-95 transition cursor-pointer whitespace-nowrap"
               >
                 <span>Abrir guía</span>
-                <span className="material-symbols-outlined text-[16px]">arrow_forward</span>
+                <span className="material-symbols-outlined text-[15px] sm:text-[16px]">arrow_forward</span>
               </button>
               <button
                 type="button"
                 onClick={() => setSumarioOpen(true)}
-                className="inline-flex items-center gap-1.5 px-4 py-3 border border-white/25 text-white/90 text-xs font-bold uppercase tracking-[0.16em] hover:bg-white/10 transition cursor-pointer"
+                className="inline-flex items-center justify-center gap-1.5 px-3 sm:px-4 py-2.5 sm:py-3 border border-white/25 text-white/90 text-[11px] sm:text-xs font-bold uppercase tracking-[0.12em] sm:tracking-[0.16em] hover:bg-white/10 transition cursor-pointer whitespace-nowrap"
               >
-                <span className="material-symbols-outlined text-[16px]">menu_book</span>
+                <span className="material-symbols-outlined text-[15px] sm:text-[16px]">menu_book</span>
                 <span>Ver sumario</span>
               </button>
             </div>
@@ -535,12 +552,12 @@ export default function Guia2025Client({ negocios }: { negocios: NegocioGuiaReal
 
                 <div className="my-3.5">
                   <CollageEditorial
-                    mainSrc="https://upload.wikimedia.org/wikipedia/commons/thumb/0/01/Plaza_de_Armas_de_Pucallpa%2C_Per%C3%BA.jpg/800px-Plaza_de_Armas_de_Pucallpa%2C_Per%C3%BA.jpg"
-                    topSrc="https://upload.wikimedia.org/wikipedia/commons/thumb/3/32/La_catedral_de_Pucallpa_2022.jpg/500px-La_catedral_de_Pucallpa_2022.jpg"
-                    bottomSrc="https://upload.wikimedia.org/wikipedia/commons/thumb/1/1f/Reloj_publico_pucallpa_2022.jpg/500px-Reloj_publico_pucallpa_2022.jpg"
-                    altMain="Plaza de Armas de Pucallpa"
-                    altTop="Catedral de Pucallpa"
-                    altBottom="Reloj Público de Pucallpa"
+                    mainSrc="/edicion-guia-2025/pucallpa-catedral.jpg"
+                    topSrc="/edicion-guia-2025/pucallpa-reloj.jpg"
+                    bottomSrc="/edicion-guia-2025/yarinacocha-laguna.jpg"
+                    altMain="Catedral de Pucallpa"
+                    altTop="Reloj Público de Pucallpa"
+                    altBottom="Atardecer en la Laguna de Yarinacocha"
                     compact={fitVp}
                   />
                 </div>
@@ -618,11 +635,11 @@ export default function Guia2025Client({ negocios }: { negocios: NegocioGuiaReal
 
                 <div className="my-3.5">
                   <CollageEditorial
-                    mainSrc="https://upload.wikimedia.org/wikipedia/commons/thumb/1/11/Tacacho_con_cecina.jpg/800px-Tacacho_con_cecina.jpg"
-                    topSrc="https://upload.wikimedia.org/wikipedia/commons/thumb/e/e6/Patarashca_en_hoja_de_bijao.jpg/500px-Patarashca_en_hoja_de_bijao.jpg"
-                    bottomSrc="https://upload.wikimedia.org/wikipedia/commons/thumb/e/eb/Juane%2C_plato_emblema_de_la_selva_del_Per%C3%BA.jpg/500px-Juane%2C_plato_emblema_de_la_selva_del_Per%C3%BA.jpg"
-                    altMain="Tacacho con cecina amazónica"
-                    altTop="Patarashca en hoja de bijao"
+                    mainSrc="/edicion-guia-2025/patarashca-tacacho.jpg"
+                    topSrc="/edicion-guia-2025/gastronomia-paiche.jpg"
+                    bottomSrc="/edicion-guia-2025/juane-amazonico.jpg"
+                    altMain="Tacacho con cecina y patarashca amazónica"
+                    altTop="Paiche a la parrilla con salsa de cocona"
                     altBottom="Juane tradicional de la selva"
                     compact={fitVp}
                   />
@@ -643,6 +660,7 @@ export default function Guia2025Client({ negocios }: { negocios: NegocioGuiaReal
                       nombre="El Tuyuyo"
                       zona="Centro de Pucallpa · Ucayali"
                       tag="Cocina Amazónica Contemporánea"
+                      img="/edicion-guia-2025/gastronomia-paiche.jpg"
                       desc="Referente gastronómico en Pucallpa por su propuesta que revaloriza insumos locales: paiche en distintas técnicas, tiraditos con toques selváticos, salsas de cocona y maridajes frescos."
                       continuo={continuo}
                     />
@@ -650,6 +668,7 @@ export default function Guia2025Client({ negocios }: { negocios: NegocioGuiaReal
                       nombre="PapáCholo Restaurante"
                       zona="Pucallpa · Zona Urbana"
                       tag="Alta Cocina Artesanal"
+                      img="/edicion-guia-2025/patarashca-tacacho.jpg"
                       desc="Combina cocina artesanal con sabores de la selva: canastas de plátano con camarones, pastas hechas en casa con carnes regionales y cócteles de camu camu y açaí."
                       continuo={continuo}
                     />
@@ -687,6 +706,7 @@ export default function Guia2025Client({ negocios }: { negocios: NegocioGuiaReal
                     nombre="Balsa Turística Anaconda"
                     zona="Malecón de Puerto Callao · Yarinacocha"
                     tag="Restaurante Flotante"
+                    img="/edicion-guia-2025/balsa-anaconda.jpg"
                     desc="Clásico imperdible construido sobre una plataforma flotante en la laguna de Yarinacocha. Ideal para almorzar juane, patarashca o ceviche de doncella sintiendo la brisa del agua."
                     continuo={continuo}
                   />
@@ -694,6 +714,7 @@ export default function Guia2025Client({ negocios }: { negocios: NegocioGuiaReal
                     nombre="La Chonta al Palo / Al Palo y la Parrilla"
                     zona="Pucallpa · Ucayali"
                     tag="Parrillas & Ambiente Familiar"
+                    img="/edicion-guia-2025/patarashca-tacacho.jpg"
                     desc="Espacios amplios muy queridos por familias pucallpinas que combinan carnes al palo, cortes a la parrilla, platos típicos y música en vivo los fines de semana."
                     continuo={continuo}
                   />
@@ -701,6 +722,7 @@ export default function Guia2025Client({ negocios }: { negocios: NegocioGuiaReal
                     nombre="Restaurant Pihuichos Perú"
                     zona="Yarinacocha · Pucallpa"
                     tag="Cocina Regional & Marina"
+                    img="/edicion-guia-2025/juane-amazonico.jpg"
                     desc="Porciones generosas de pescado fresco de río y platos típicos preparados al momento, destacado por su atención cálida cerca de la laguna."
                     continuo={continuo}
                   />
@@ -762,8 +784,8 @@ export default function Guia2025Client({ negocios }: { negocios: NegocioGuiaReal
                 <div className="my-3.5 overflow-hidden bg-stone-900 aspect-[16/10] max-h-[215px] w-full shrink-0">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
-                    src="https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=900&q=80"
-                    alt="Café y cacao amazónico en Pucallpa"
+                    src="/edicion-guia-2025/cafe-cacao-ucayali.jpg"
+                    alt="Café y cacao fino amazónico en Pucallpa"
                     className="w-full h-full object-cover"
                   />
                 </div>
@@ -782,6 +804,7 @@ export default function Guia2025Client({ negocios }: { negocios: NegocioGuiaReal
                     nombre="Ukaw Chocolate Fino Amazónico"
                     zona="Pucallpa · Ucayali"
                     tag="Chocolatería & Café de Origen"
+                    img="/edicion-guia-2025/cafe-cacao-ucayali.jpg"
                     desc="Parada obligada para probar barras de chocolate fino elaborado con granos nativos de Ucayali, bebidas frías de cacao y postres regionales con identidad."
                     continuo={continuo}
                   />
@@ -789,6 +812,7 @@ export default function Guia2025Client({ negocios }: { negocios: NegocioGuiaReal
                     nombre="Manu Café"
                     zona="Plaza de Armas & Centros Comerciales"
                     tag="Cafetería Clásica"
+                    img="/edicion-guia-2025/cafe-especialidad.jpg"
                     desc="Espacio moderno y céntrico muy popular en la ciudad para disfrutar espressos, frappés, helados, sándwiches y repostería."
                     continuo={continuo}
                   />
@@ -796,6 +820,7 @@ export default function Guia2025Client({ negocios }: { negocios: NegocioGuiaReal
                     nombre="Rutta Café & Dilema"
                     zona="Centro de Pucallpa"
                     tag="Café de Especialidad & Tardes"
+                    img="/edicion-guia-2025/cafe-cacao-ucayali.jpg"
                     desc="Alternativas acogedoras con personalidad propia para una buena taza de café peruano, infusiones frías y piqueos ligeros."
                     continuo={continuo}
                   />
@@ -821,7 +846,16 @@ export default function Guia2025Client({ negocios }: { negocios: NegocioGuiaReal
                   ¿CUÁNDO VISITAR PUCALLPA?
                 </h2>
 
-                <div className="mt-4 space-y-3.5">
+                <div className="my-3.5 overflow-hidden bg-stone-900 aspect-[16/9] max-h-[185px] w-full shrink-0">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src="/edicion-guia-2025/yarinacocha-laguna.jpg"
+                    alt="Atardecer en la laguna de Yarinacocha, Pucallpa"
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+
+                <div className="space-y-3">
                   <DropCap continuo={continuo}>
                     Ucayali tiene dos grandes estaciones marcadas por el río: la temporada seca o verano amazónico (de
                     mayo a septiembre) y la época de lluvias y creciente (de noviembre a marzo). Cada una ofrece una cara
@@ -914,11 +948,21 @@ export default function Guia2025Client({ negocios }: { negocios: NegocioGuiaReal
                   Desde hoteles ejecutivos con piscina en el centro hasta refugios rodeados de vegetación hacia Yarinacocha.
                 </p>
 
-                <div className="mt-4 space-y-4">
+                <div className="my-3 overflow-hidden bg-stone-900 aspect-[16/9] max-h-[165px] w-full shrink-0">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src="/edicion-guia-2025/hotel-piscina-lujo.jpg"
+                    alt="Piscina de hotel en Pucallpa rodeada de palmeras"
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+
+                <div className="mt-2 space-y-3.5">
                   <LugarEditorial
                     nombre="Wyndham Costa del Sol Pucallpa"
                     zona="Av. San Martín · Centro"
                     tag="Hotel 5 Estrellas · Negocios & Placer"
+                    img="/edicion-guia-2025/hotel-piscina-lujo.jpg"
                     desc="Uno de los hoteles de mayor categoría de la ciudad: piscina al aire libre, spa, restaurante, salones de eventos y ubicación céntrica."
                     continuo={continuo}
                   />
@@ -926,6 +970,7 @@ export default function Guia2025Client({ negocios }: { negocios: NegocioGuiaReal
                     nombre="Casa Andina Select Pucallpa"
                     zona="Av. Centenario · Pucallpa"
                     tag="Confort Moderno"
+                    img="/edicion-guia-2025/ecolodge-selva.jpg"
                     desc="Diseño contemporáneo con acentos amazónicos, piscina amplia, excelente restaurante y rápida conexión con el aeropuerto."
                     continuo={continuo}
                   />
@@ -936,10 +981,19 @@ export default function Guia2025Client({ negocios }: { negocios: NegocioGuiaReal
               <MagPage pageNum="13" kicker="Dónde Hospedarse">
                 <div className="flex-1 flex flex-col justify-between gap-4">
                   <div className="space-y-4">
+                    <div className="overflow-hidden bg-stone-900 aspect-[16/9] max-h-[165px] w-full shrink-0">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src="/edicion-guia-2025/ecolodge-selva.jpg"
+                        alt="Ecolodge rodeado de vegetación amazónica en Pucallpa"
+                        className="w-full h-full object-cover"
+                      />
+                    </div>
                     <LugarEditorial
                       nombre="Manish Hotel Ecológico"
                       zona="Ruta a Yarinacocha · Pucallpa"
                       tag="Ecolodge & Naturaleza"
+                      img="/edicion-guia-2025/ecolodge-selva.jpg"
                       desc="Rodeado de amplios jardines tropicales y piscinas, perfecto para desconectarse del ruido urbano sin alejarse de la ciudad."
                       continuo={continuo}
                     />
@@ -947,6 +1001,7 @@ export default function Guia2025Client({ negocios }: { negocios: NegocioGuiaReal
                       nombre="Del Castillo Plaza Hotel"
                       zona="Frente a la Plaza de Armas"
                       tag="Corazón de la Ciudad"
+                      img="/edicion-guia-2025/pucallpa-catedral.jpg"
                       desc="Ubicación privilegiada frente a la Plaza de Armas y la Catedral, ideal para recorrer el centro financiero y cultural a pie."
                       continuo={continuo}
                     />
@@ -985,12 +1040,12 @@ export default function Guia2025Client({ negocios }: { negocios: NegocioGuiaReal
 
                 <div className="my-3.5">
                   <CollageEditorial
-                    mainSrc="https://upload.wikimedia.org/wikipedia/commons/thumb/4/46/Laguna_Yarinacocha.jpg/800px-Laguna_Yarinacocha.jpg"
-                    topSrc="https://upload.wikimedia.org/wikipedia/commons/thumb/d/d4/Textiler%C3%ADa_shipiba_en_pucalla.jpg/500px-Textiler%C3%ADa_shipiba_en_pucalla.jpg"
-                    bottomSrc="https://upload.wikimedia.org/wikipedia/commons/thumb/8/81/Velo_de_la-novia_de_pucallpa.jpg/500px-Velo_de_la-novia_de_pucallpa.jpg"
+                    mainSrc="/edicion-guia-2025/yarinacocha-laguna.jpg"
+                    topSrc="/edicion-guia-2025/kene-shipibo.jpg"
+                    bottomSrc="/edicion-guia-2025/balsa-anaconda.jpg"
                     altMain="Laguna de Yarinacocha"
                     altTop="Textilería shipibo-konibo Kené"
-                    altBottom="Catarata Velo de la Novia en el Boquerón"
+                    altBottom="Balsa turística sobre la laguna de Yarinacocha"
                     compact={fitVp}
                   />
                 </div>
@@ -1004,11 +1059,12 @@ export default function Guia2025Client({ negocios }: { negocios: NegocioGuiaReal
             }
             right={
               <MagPage pageNum="15" kicker="Rutas · Ucayali">
-                <div className="space-y-3.5">
+                <div className="space-y-4">
                   <LugarEditorial
                     nombre="Laguna de Yarinacocha & Bulevar"
                     zona="Puerto Callao · A 20 min del centro"
                     tag="Paseo en Bote & Atardecer"
+                    img="/edicion-guia-2025/yarinacocha-laguna.jpg"
                     desc="Antiguo meandro del Ucayali ideal para navegar, observar bufeos colorados y disfrutar el malecón al caer la tarde."
                     continuo={continuo}
                   />
@@ -1016,6 +1072,7 @@ export default function Guia2025Client({ negocios }: { negocios: NegocioGuiaReal
                     nombre="Comunidad Nativa San Francisco"
                     zona="Orillas de Yarinacocha"
                     tag="Arte Shipibo-Konibo"
+                    img="/edicion-guia-2025/kene-shipibo.jpg"
                     desc="Talleres familiares de cerámica, bisutería y textiles bordados a mano con diseños geométricos Kené."
                     continuo={continuo}
                   />
@@ -1023,6 +1080,7 @@ export default function Guia2025Client({ negocios }: { negocios: NegocioGuiaReal
                     nombre="Boquerón del Padre Abad & Velo de la Novia"
                     zona="Aguaytía · A 3 horas por carretera"
                     tag="Naturaleza & Cascadas"
+                    img="/edicion-guia-2025/ecolodge-selva.jpg"
                     desc="Cañón de casi 70 caídas de agua cristalina en la Cordillera Azul; el Velo de la Novia cae 101 metros en dos saltos."
                     continuo={continuo}
                   />
@@ -1032,116 +1090,7 @@ export default function Guia2025Client({ negocios }: { negocios: NegocioGuiaReal
           />
         );
 
-      // ── 8. COMERCIO ACTIVO EN BOGAHUB + CONVOCATORIA 2026 ───────────────
-      case 8:
-        return (
-          <SpreadShell
-            id="directorio-bogahub"
-            fitViewport={fitVp}
-            onlySide={onlySide}
-            left={
-              <MagPage pageNum="16" kicker="Comercio Local · BogaHub">
-                <p className="text-[10px] font-extrabold uppercase tracking-[0.22em]" style={{ color: VERDE }}>
-                  Tiendas Digitales de Pucallpa
-                </p>
-                <h2 className="font-serif font-black text-2xl sm:text-3xl tracking-tight leading-[1.06] mt-1">
-                  NEGOCIOS ACTIVOS EN BOGAHUB
-                </h2>
-                <p className="font-serif italic text-[13px] text-neutral-600 mt-1">
-                  Emprendimientos locales con catálogo en línea y pedido directo por WhatsApp.
-                </p>
-
-                <div className="mt-4 space-y-2.5">
-                  {negocios.slice(0, 5).map((n) => (
-                    <a
-                      key={n.id}
-                      href={n.href}
-                      target={n.externo ? "_blank" : undefined}
-                      rel={n.externo ? "noopener noreferrer" : undefined}
-                      className="group flex items-center gap-3 p-2.5 bg-[#f6f5f1] border border-black/10 hover:border-[#0b4d2c] transition"
-                    >
-                      {n.img ? (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img src={n.img} alt={n.nombre} className="w-12 h-12 object-cover shrink-0 bg-stone-200" />
-                      ) : (
-                        <div className="w-12 h-12 bg-[#0b4d2c]/10 text-[#0b4d2c] flex items-center justify-center shrink-0">
-                          <span className="material-symbols-outlined text-[20px]">storefront</span>
-                        </div>
-                      )}
-                      <div className="min-w-0 flex-1">
-                        <p className="font-serif font-bold text-sm text-[#111] truncate group-hover:text-[#0b4d2c]">
-                          {n.nombre}
-                        </p>
-                        <p className="text-[11px] text-neutral-600 truncate">
-                          {n.categoria} · {n.zona}
-                        </p>
-                      </div>
-                      <span className="material-symbols-outlined text-[16px] text-neutral-400 group-hover:text-[#0b4d2c]">
-                        arrow_forward
-                      </span>
-                    </a>
-                  ))}
-                  {negocios.length === 0 && (
-                    <p className="text-xs text-neutral-600 py-4">
-                      Explora todos los negocios activos de Pucallpa directamente en el directorio de BogaHub.
-                    </p>
-                  )}
-                </div>
-
-                <Link
-                  href="/market"
-                  className="mt-4 inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.14em] text-[#0b4d2c] hover:underline"
-                >
-                  <span>Ver todos los comercios en BogaHub</span>
-                  <span className="material-symbols-outlined text-[15px]">arrow_forward</span>
-                </Link>
-              </MagPage>
-            }
-            right={
-              <MagPage dark noPadding>
-                <div className="relative flex-1 flex flex-col justify-between p-6 sm:p-8 min-h-[480px] h-full bg-gradient-to-br from-[#191612] via-[#262018] to-[#12100d]">
-                  <div className="relative z-10 flex items-center justify-between border-b border-white/15 pb-2.5">
-                    <span className="text-[10px] font-extrabold uppercase tracking-[0.26em] text-[#f4d978]">
-                      Edición #02 · Convocatoria 2026
-                    </span>
-                    <span className="text-[10px] font-mono text-white/60">17</span>
-                  </div>
-
-                  <div className="relative z-10 my-auto py-4 text-center flex flex-col items-center">
-                    <span className="w-10 h-10 rounded-full border border-[#e0a72e]/50 flex items-center justify-center text-[#f4d978] mb-3.5">
-                      <span className="material-symbols-outlined text-[20px]">campaign</span>
-                    </span>
-                    <p className="font-serif italic text-white/75 text-xs sm:text-sm">
-                      La Selva se Renueva · Anuario 2026
-                    </p>
-                    <h2 className="font-serif font-black text-2xl sm:text-3xl xl:text-4xl leading-[1.08] mt-1.5 max-w-[14ch]">
-                      Postula tu negocio para la Edición 2026
-                    </h2>
-                    <p className="font-body-md text-xs sm:text-[13px] text-white/80 mt-3 max-w-[34ch] leading-relaxed">
-                      Si tienes un restaurante, hotel, café, agencia de tours o marca local en Ucayali, separa tu lugar
-                      en el próximo anuario de De la Selva.
-                    </p>
-                    <a
-                      href={waUrl("Hola De la Selva, quiero postular mi negocio para la Guía Comercial & Turística 2026.")}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="mt-6 inline-flex items-center gap-2 px-5 py-2.5 bg-white text-[#141414] font-bold text-xs uppercase tracking-[0.16em] hover:bg-neutral-100 transition"
-                    >
-                      <span>Postular por WhatsApp</span>
-                      <span className="material-symbols-outlined text-[16px]">arrow_forward</span>
-                    </a>
-                  </div>
-
-                  <div className="relative z-10 text-center text-[10px] font-mono uppercase tracking-[0.22em] text-white/50">
-                    De la Selva · BogaHub Ucayali
-                  </div>
-                </div>
-              </MagPage>
-            }
-          />
-        );
-
-      // ── 9. STAFF & CONTRAPORTADA ────────────────────────────────────────
+      // ── 8. STAFF & CONTRAPORTADA ────────────────────────────────────────
       default:
         return (
           <SpreadShell
@@ -1149,7 +1098,7 @@ export default function Guia2025Client({ negocios }: { negocios: NegocioGuiaReal
             fitViewport={fitVp}
             onlySide={onlySide}
             left={
-              <MagPage pageNum="18" kicker="Créditos · De la Selva">
+              <MagPage pageNum="16" kicker="Créditos · De la Selva">
                 <div className="border-[5px] border-[#111] p-6 sm:p-7 flex-1 flex flex-col justify-between">
                   <div>
                     <div className="flex items-baseline justify-between border-b-2 border-[#111] pb-2.5">
@@ -1237,7 +1186,7 @@ export default function Guia2025Client({ negocios }: { negocios: NegocioGuiaReal
                     >
                       ↑ Volver a portada
                     </button>
-                    <span>19</span>
+                    <span>17</span>
                   </div>
                 </div>
               </MagPage>
@@ -1278,7 +1227,7 @@ export default function Guia2025Client({ negocios }: { negocios: NegocioGuiaReal
             <Link href="/revista" className="flex items-center gap-2 min-w-0 shrink-0">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={logoRevista} alt="De la Selva" className="w-8 h-8 rounded-lg object-contain shrink-0" />
-              <span className="font-headline-sm font-black tracking-tight text-[15px] text-on-surface leading-none whitespace-nowrap">
+              <span className="hidden sm:inline font-headline-sm font-black tracking-tight text-[15px] text-on-surface leading-none whitespace-nowrap">
                 De la <span style={{ color: VERDE }}>Selva</span>
               </span>
             </Link>
