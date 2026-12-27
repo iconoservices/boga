@@ -50,14 +50,13 @@ const cargar = cache(async (slug: string, id: string) => {
     }
   }
   if (!tienda || tienda.status !== 'active' || !producto || producto.status === 'Inactivo') return null;
-  // Presentaciones (100 g / 250 g / 1 kg…): consulta aparte para que, si su SQL aún no se corrió, la página siga abriendo.
-  const { data: conPres } = await supabase.from('products').select(COL_PRESENTACIONES).eq('id', producto.id).maybeSingle();
-  const presentaciones = leerPresentaciones((conPres as Record<string, unknown> | null)?.[COL_PRESENTACIONES]);
-  // Galería y reserva: consulta aparte (columnas opcionales) para que, si su SQL aún no se corrió, la página siga abriendo.
-  const [{ data: extra }, { data: tiendaReserva }] = await Promise.all([
+  // Presentaciones, galería y reserva en una sola tanda paralela (sin cascada de esperas).
+  const [{ data: conPres }, { data: extra }, { data: tiendaReserva }] = await Promise.all([
+    supabase.from('products').select(COL_PRESENTACIONES).eq('id', producto.id).maybeSingle(),
     supabase.from('products').select('images,reserva').eq('id', producto.id).maybeSingle(),
     supabase.from('stores').select('reserva_activa').eq('slug', slug).maybeSingle(),
   ]);
+  const presentaciones = leerPresentaciones((conPres as Record<string, unknown> | null)?.[COL_PRESENTACIONES]);
   const galeria = Array.isArray((extra as { images?: unknown } | null)?.images) ? ((extra as { images: unknown[] }).images.filter((u) => typeof u === 'string' && u) as string[]) : [];
   const reserva = (extra as { reserva?: boolean | null } | null)?.reserva ?? null;
   const reservaActiva = (tiendaReserva as { reserva_activa?: boolean } | null)?.reserva_activa === true;
@@ -86,12 +85,10 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
 
 export default async function ProductoPage({ params }: { params: Promise<Params> }) {
   const { slug, id } = await params;
-  const datos = await cargar(slug, id);
-  if (!datos) notFound();
+  // Cargar producto y tienda en paralelo para reducir la latencia total a la mitad.
+  const [datos, store] = await Promise.all([cargar(slug, id), getDynamicStore(slug)]);
+  if (!datos || !store) notFound();
   const { tienda, producto, galeria, reserva, reservaActiva } = datos;
-
-  const store = await getDynamicStore(slug);
-  if (!store) notFound();
 
   const precioNormal = Number(producto.price) || 0;
   // Con oferta vigente se declara a Google el precio rebajado.

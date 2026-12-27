@@ -80,6 +80,25 @@ function MarketHomeContenido() {
   const [cargandoInicial, setCargandoInicial] = useState(true);
   const loadMoreRef = useRef<HTMLDivElement | null>(null);
   const [pedirCuenta, setPedirCuenta] = useState(false);
+  const [vistaRapida, setVistaRapida] = useState<any | null>(null);
+  const [fotoActivaIdx, setFotoActivaIdx] = useState(0);
+  const [copiadoQuick, setCopiadoQuick] = useState(false);
+
+  useEffect(() => {
+    if (!vistaRapida) return;
+    setFotoActivaIdx(0);
+    setCopiadoQuick(false);
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setVistaRapida(null);
+    };
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    window.addEventListener('keydown', onKey);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [vistaRapida]);
 
   useEffect(() => {
     setVisibleCount(BATCH_SIZE);
@@ -126,6 +145,7 @@ function MarketHomeContenido() {
             heroImage: s.hero_image || 'https://images.unsplash.com/photo-1590012314607-cda9d9b699ae?w=1200&q=80',
             heroAlt: s.hero_alt || 'store image',
             logoImage: s.logo_image || '',
+            whatsapp: s.whatsapp || '',
             theme: s.theme || {},
             categories: s.categories || [],
             externalUrl: s.external_url || undefined,
@@ -160,12 +180,17 @@ function MarketHomeContenido() {
             id: p.id || p.name,
             name: p.name,
             title: p.name,
+            description: p.description || '',
+            category: p.category || '',
+            priceRaw: Number(p.price) || 0,
             price: p.price > 0 ? `S/ ${p.price.toFixed(2)}` : 'Consultar',
             original: p.price_anterior > 0 ? `S/ ${Number(p.price_anterior).toFixed(2)}` : undefined,
             slug: p.store,
             image: p.image || 'https://images.unsplash.com/photo-1513104890138-7c749659a591?w=800&q=80',
+            images: Array.isArray(p.images) ? p.images.filter((u: unknown) => typeof u === 'string' && u) : [],
             store: storeDef?.name || p.store,
             logo: storeDef?.logoImage || '',
+            whatsapp: storeDef?.whatsapp || '',
             esServicio: p.es_servicio === true,
             rating: (4 + Math.random()).toFixed(1),
             reviews: `(${Math.floor(Math.random() * 200) + 10}+)`
@@ -221,6 +246,10 @@ function MarketHomeContenido() {
             id: p.id,
             slug: p.store,
             name: p.name,
+            title: p.name,
+            description: p.description || '',
+            category: p.category || '',
+            priceRaw: Number(p.price) || 0,
             price: p.price > 0 ? `S/ ${p.price.toFixed(2)}` : 'Consultar',
             original: p.price_anterior > 0 ? `S/ ${Number(p.price_anterior).toFixed(2)}` : undefined,
             rubro: macroCat,
@@ -228,6 +257,11 @@ function MarketHomeContenido() {
             esCombo,
             esServicio: p.es_servicio === true,
             img: p.image || 'https://images.unsplash.com/photo-1513104890138-7c749659a591?w=800&q=80',
+            image: p.image || 'https://images.unsplash.com/photo-1513104890138-7c749659a591?w=800&q=80',
+            images: Array.isArray(p.images) ? p.images.filter((u: unknown) => typeof u === 'string' && u) : [],
+            store: storeDef?.name || p.store,
+            logo: storeDef?.logoImage || '',
+            whatsapp: storeDef?.whatsapp || '',
             externalUrl: allStores[p.store]?.externalUrl
           };
           if (newSectionsProducts[macroCat]) newSectionsProducts[macroCat].push(item);
@@ -287,6 +321,14 @@ function MarketHomeContenido() {
     if (!ok) setPedirCuenta(true);
   };
   const esFav = (product: any) => !!product.id && esFavorito(product.slug || product.store, product.id);
+
+  // Vista rápida instantánea (0 ms) al tocar cualquier producto interno del Market.
+  // Mantiene el <Link href> intacto para Google SEO, abrir en pestaña nueva (Ctrl/Cmd+clic) y compartir.
+  const abrirVistaRapida = (e: React.MouseEvent, prod: any, href: string) => {
+    if (esFuera(href) || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+    e.preventDefault();
+    setVistaRapida({ ...prod, href });
+  };
 
 
   const handleAddToCartWithAnim = (product: any) => {
@@ -616,6 +658,7 @@ function MarketHomeContenido() {
                       <Link
                         key={prod.id}
                         href={href}
+                        onClick={(e) => abrirVistaRapida(e, prod, href)}
                         target={esFuera(href) ? '_blank' : undefined}
                         rel={esFuera(href) ? 'noopener' : undefined}
                         className="block group cursor-pointer"
@@ -663,6 +706,7 @@ function MarketHomeContenido() {
                     <Link
                       key={prod.id}
                       href={href}
+                      onClick={(e) => abrirVistaRapida(e, prod, href)}
                       target={esFuera(href) ? '_blank' : undefined}
                       rel={esFuera(href) ? 'noopener' : undefined}
                       className="block group cursor-pointer"
@@ -769,6 +813,7 @@ function MarketHomeContenido() {
                   <Link
                     key={p.id ? `${storeSlug}-${p.id}` : idx}
                     href={targetHref}
+                    onClick={(e) => abrirVistaRapida(e, p, targetHref)}
                     target={isExternal ? '_blank' : undefined}
                     rel={isExternal ? 'noopener' : undefined}
                     className="block group cursor-pointer"
@@ -830,6 +875,195 @@ function MarketHomeContenido() {
         </>
         )}
       </main>
+
+      {/* Modal de Vista Rápida Instantánea (0 ms) */}
+      {vistaRapida && (() => {
+        const fotosQuick = Array.from(
+          new Set([vistaRapida.image || vistaRapida.img, ...(Array.isArray(vistaRapida.images) ? vistaRapida.images : [])].filter(Boolean))
+        ) as string[];
+        const fotoActual = fotosQuick[fotoActivaIdx] || fotosQuick[0];
+        const favQuick = esFav(vistaRapida);
+        const wspDigits = String(vistaRapida.whatsapp || '').replace(/\D/g, '');
+        const wspNum = wspDigits.length === 9 && wspDigits.startsWith('9') ? `51${wspDigits}` : wspDigits;
+        const wspHref = wspNum
+          ? `https://wa.me/${wspNum}?text=${encodeURIComponent(`Hola ${vistaRapida.store || ''}, me interesa "${vistaRapida.title || vistaRapida.name}" (${vistaRapida.price}) que vi en BogaHub.`)}`
+          : null;
+        const storeHref = hrefTienda(vistaRapida.slug, vistaRapida.externalUrl);
+        const tituloQuick = vistaRapida.title || vistaRapida.name;
+        const addedNow = !!addedItems[tituloQuick];
+
+        return (
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label={tituloQuick}
+            onClick={() => setVistaRapida(null)}
+            className="fixed inset-0 z-[90] bg-black/60 backdrop-blur-[2px] flex items-end sm:items-center justify-center sm:p-4"
+          >
+            <div
+              onClick={(e) => e.stopPropagation()}
+              className="w-full sm:max-w-2xl max-h-[92dvh] bg-white rounded-t-2xl sm:rounded-2xl overflow-hidden shadow-2xl grid grid-cols-1 sm:grid-cols-[1.05fr_1fr] relative"
+            >
+              {/* Botón cerrar */}
+              <button
+                type="button"
+                aria-label="Cerrar vista rápida"
+                onClick={() => setVistaRapida(null)}
+                className="absolute top-3 right-3 z-20 w-9 h-9 rounded-full bg-white/90 backdrop-blur shadow-md flex items-center justify-center text-on-surface hover:bg-white active:scale-90 transition cursor-pointer"
+              >
+                <span className="material-symbols-outlined text-[20px]">close</span>
+              </button>
+
+              {/* Columna de imagen */}
+              <div className="bg-surface-container-low flex flex-col">
+                <div className="relative aspect-[4/3] sm:aspect-square w-full overflow-hidden bg-surface-container-low">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={fotoActual}
+                    alt={tituloQuick}
+                    className="w-full h-full object-contain sm:object-cover bg-surface-container-low"
+                  />
+                </div>
+                {fotosQuick.length > 1 && (
+                  <div className="flex items-center gap-2 p-2.5 overflow-x-auto bg-white border-t border-surface-container-high">
+                    {fotosQuick.slice(0, 6).map((src, i) => (
+                      <button
+                        key={src}
+                        type="button"
+                        onClick={() => setFotoActivaIdx(i)}
+                        className={`w-12 h-12 rounded-lg overflow-hidden shrink-0 border-2 transition cursor-pointer ${
+                          i === fotoActivaIdx ? 'border-primary' : 'border-transparent opacity-70 hover:opacity-100'
+                        }`}
+                      >
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={src} alt="" className="w-full h-full object-cover" />
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              {/* Columna de info + acciones */}
+              <div className="p-4 sm:p-5 flex flex-col justify-between overflow-y-auto max-h-[50dvh] sm:max-h-[85dvh]">
+                <div>
+                  {/* Tienda */}
+                  <Link
+                    href={storeHref}
+                    className="inline-flex items-center gap-2 pr-10 group"
+                  >
+                    {vistaRapida.logo ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={vistaRapida.logo} alt={vistaRapida.store} className="w-6 h-6 rounded-full object-cover border border-surface-container-highest" />
+                    ) : (
+                      <span className="w-6 h-6 rounded-full bg-surface-container-high flex items-center justify-center text-[10px] font-bold text-secondary">
+                        {(vistaRapida.store || 'T').charAt(0)}
+                      </span>
+                    )}
+                    <span className="text-xs font-bold uppercase tracking-wider text-secondary group-hover:text-primary transition truncate">
+                      {vistaRapida.store}
+                    </span>
+                  </Link>
+
+                  <h3 className="font-headline-sm font-extrabold text-lg sm:text-xl text-on-surface leading-snug mt-2">
+                    {tituloQuick}
+                  </h3>
+
+                  <div className="flex items-baseline gap-2 mt-2">
+                    <span className={`font-price-lg font-extrabold text-2xl ${vistaRapida.original ? 'text-red-600' : 'text-slate-900'}`}>
+                      {vistaRapida.price}
+                    </span>
+                    {vistaRapida.original && (
+                      <span className="text-sm text-secondary line-through">{vistaRapida.original}</span>
+                    )}
+                  </div>
+
+                  {vistaRapida.description && (
+                    <p className="font-body-md text-xs sm:text-[13px] text-secondary leading-relaxed mt-3 line-clamp-4">
+                      {vistaRapida.description}
+                    </p>
+                  )}
+                </div>
+
+                <div className="mt-5 pt-4 border-t border-surface-container-high space-y-2.5">
+                  <div className="flex items-center gap-2">
+                    {vistaRapida.priceRaw > 0 && (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          handleAddToCartWithAnim({
+                            name: tituloQuick,
+                            price: vistaRapida.priceRaw,
+                            img: fotoActual,
+                          })
+                        }
+                        className="flex-1 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-primary text-white text-xs font-bold uppercase tracking-wider hover:brightness-105 active:scale-[0.98] transition cursor-pointer"
+                      >
+                        <span className="material-symbols-outlined text-[17px]">
+                          {addedNow ? 'check' : 'add_shopping_cart'}
+                        </span>
+                        <span>{addedNow ? 'Agregado' : 'Agregar'}</span>
+                      </button>
+                    )}
+
+                    {wspHref && (
+                      <a
+                        href={wspHref}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="flex-1 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#16a34a] text-white text-xs font-bold uppercase tracking-wider hover:brightness-105 active:scale-[0.98] transition"
+                      >
+                        <span className="material-symbols-outlined text-[17px]">chat</span>
+                        <span>WhatsApp</span>
+                      </a>
+                    )}
+
+                    <button
+                      type="button"
+                      onClick={() => toggleFavorite(vistaRapida)}
+                      aria-label="Guardar en favoritos"
+                      className={`w-10 h-10 shrink-0 rounded-xl border inline-flex items-center justify-center transition cursor-pointer ${
+                        favQuick ? 'border-red-300 bg-red-50 text-red-600' : 'border-surface-container-highest text-secondary hover:text-on-surface'
+                      }`}
+                    >
+                      <span className="material-symbols-outlined text-[19px]" style={favQuick ? { fontVariationSettings: "'FILL' 1" } : undefined}>
+                        favorite
+                      </span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        const url = `${window.location.origin}${vistaRapida.href}`;
+                        try {
+                          if (navigator.share) {
+                            await navigator.share({ title: tituloQuick, url });
+                          } else {
+                            await navigator.clipboard.writeText(url);
+                            setCopiadoQuick(true);
+                            setTimeout(() => setCopiadoQuick(false), 2000);
+                          }
+                        } catch { /* cancelado */ }
+                      }}
+                      aria-label="Compartir producto"
+                      className="w-10 h-10 shrink-0 rounded-xl border border-surface-container-highest text-secondary hover:text-on-surface inline-flex items-center justify-center transition cursor-pointer"
+                    >
+                      <span className="material-symbols-outlined text-[19px]">{copiadoQuick ? 'check' : 'ios_share'}</span>
+                    </button>
+                  </div>
+
+                  <Link
+                    href={vistaRapida.href}
+                    className="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl border border-surface-container-highest text-xs font-bold text-on-surface hover:bg-surface-container-low transition"
+                  >
+                    <span>Ver ficha completa en la tienda</span>
+                    <span className="material-symbols-outlined text-[16px]">arrow_forward</span>
+                  </Link>
+                </div>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
     </>
   );
 }
