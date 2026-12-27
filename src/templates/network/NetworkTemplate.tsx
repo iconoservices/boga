@@ -8,6 +8,7 @@ import { supabase } from '@/lib/supabase';
 import IconoWhatsApp from '@/templates/shared/IconoWhatsApp';
 import CustomerAccountButton from '@/components/CustomerAccountButton';
 import { registrarPedido, generarCodigoPedido, guardarMiPedido } from '@/lib/pedidos';
+import { trackWhatsappClick } from '@/lib/trackWhatsapp';
 import { pedirDatosCliente } from '@/components/pedirDatosCliente';
 import { leerCliente } from '@/lib/cliente';
 import { stockIlimitado } from '@/lib/stock';
@@ -260,6 +261,11 @@ export default function NetworkTemplate({ store, initialProductId }: Props) {
 
   // Función unificada para enviar por WhatsApp (soporta número celular o enlace de Grupo)
   const enviarPorWhatsApp = (texto: string) => {
+    trackWhatsappClick({
+      slug: store.slug,
+      tipo: 'pedido',
+      metadata: { tienda: store.name, plantilla: 'network' },
+    });
     if (whatsappNumero.includes('chat.whatsapp.com')) {
       if (typeof navigator !== 'undefined' && navigator.clipboard) {
         navigator.clipboard.writeText(texto);

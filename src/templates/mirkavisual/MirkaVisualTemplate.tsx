@@ -11,6 +11,7 @@ import OtrosPrecios, { preciosDeProducto } from '@/templates/shared/OtrosPrecios
 import type { PreciosMoneda } from '@/lib/preciosMoneda';
 import { fetchProductosDeTienda } from '@/lib/catalogo';
 import { enviarPedidoPorWhatsApp, tieneWhatsApp } from '@/lib/whatsapp';
+import { trackWhatsappClick } from '@/lib/trackWhatsapp';
 import StoreFloatingActions from '@/components/StoreFloatingActions';
 import { estrellasDe } from '../shared/tokens';
 import { useDetalleProducto } from '../shared/useDetalleProducto';
@@ -1055,6 +1056,9 @@ export default function MirkaVisualTemplate({ store, initialProductId }: MirkaVi
                     <p className="font-semibold text-gray-900">Teléfono / WhatsApp</p>
                     <a
                       href={`https://wa.me/${(store.whatsapp || '').replace(/\D/g, '')}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={() => trackWhatsappClick({ slug: store.slug, tipo: 'contacto', metadata: { tienda: store.name, plantilla: 'mirkavisual' } })}
                       className="text-gray-500 hover:underline"
                     >
                       {telefonoVisible}

@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { StoreConfig } from '@/lib/stores.config';
 import { enviarPedidoPorWhatsApp } from '@/lib/whatsapp';
+import { trackWhatsappClick } from '@/lib/trackWhatsapp';
 import StoreFloatingActions from '@/components/StoreFloatingActions';
 import StoreHeader from '../shared/StoreHeader';
 import { useCatalogo } from '../shared/useCatalogo';
@@ -188,6 +189,7 @@ export default function MenuDirectoTemplate({ store, initialProductId, initialTa
                           href={wspHref}
                           target="_blank"
                           rel="noopener noreferrer"
+                          onClick={() => trackWhatsappClick({ slug: store.slug, tipo: 'contacto', metadata: { tienda: store.name, plantilla: 'menudirecto' } })}
                           className={`${modoCompacto ? '' : 'flex-1 sm:flex-none justify-center '}flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-[11px] font-bold transition active:scale-95`}
                           style={{ background: '#25D3661A', color: '#128C7E' }}
                         >

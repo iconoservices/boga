@@ -13,6 +13,7 @@ import OtrosPrecios, { preciosDeProducto } from '@/templates/shared/OtrosPrecios
 import type { PreciosMoneda } from '@/lib/preciosMoneda';
 import { fetchProductosDeTienda } from '@/lib/catalogo';
 import { enviarPedidoPorWhatsApp, tieneWhatsApp } from '@/lib/whatsapp';
+import { trackWhatsappClick } from '@/lib/trackWhatsapp';
 import StoreFloatingActions from '@/components/StoreFloatingActions';
 import CustomerAccountButton from '@/components/CustomerAccountButton';
 import { useDetalleProducto } from '../shared/useDetalleProducto';
@@ -865,6 +866,7 @@ export default function LookbookTemplate({ store, initialProductId }: LookbookTe
                 href={whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
+                onClick={() => trackWhatsappClick({ slug: store.slug, tipo: 'contacto', metadata: { tienda: store.name, plantilla: 'lookbook' } })}
                 className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs uppercase tracking-wider transition-colors"
               >
                 <span className="material-symbols-outlined text-base">chat</span>

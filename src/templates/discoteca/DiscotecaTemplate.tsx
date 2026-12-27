@@ -11,6 +11,7 @@ import { fetchProductosDeTienda } from '@/lib/catalogo';
 import { getDemoProducts } from '@/lib/templates.config';
 import { pedirDatosCliente } from '@/components/pedirDatosCliente';
 import { enviarPedidoPorWhatsApp, tieneWhatsApp } from '@/lib/whatsapp';
+import { trackWhatsappClick } from '@/lib/trackWhatsapp';
 import StoreFloatingActions from '@/components/StoreFloatingActions';
 import { leerPresentaciones, Presentacion } from '@/lib/presentaciones';
 import { useDetalleProducto } from '../shared/useDetalleProducto';
@@ -336,6 +337,7 @@ export default function DiscotecaTemplate({ store, initialProductId }: Discoteca
                 href={whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
+                onClick={() => trackWhatsappClick({ slug: store.slug, tipo: 'contacto', metadata: { tienda: store.name, plantilla: 'discoteca' } })}
                 className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-purple-950/60 border border-purple-500/30 text-purple-200 hover:bg-purple-900/60 text-xs font-bold transition-all"
                 title="Consultar por WhatsApp"
               >
@@ -779,6 +781,7 @@ export default function DiscotecaTemplate({ store, initialProductId }: Discoteca
               )}`}
               target="_blank"
               rel="noopener noreferrer"
+              onClick={() => trackWhatsappClick({ slug: store.slug, tipo: 'contacto', metadata: { tienda: store.name, plantilla: 'discoteca', seccion: 'box_vip' } })}
               className="px-6 py-3.5 rounded-2xl bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white text-xs sm:text-sm font-extrabold uppercase tracking-wider shadow-[0_0_20px_rgba(168,85,247,0.4)] transition-all active:scale-95 flex items-center gap-2 shrink-0 cursor-pointer"
             >
               <span className="material-symbols-outlined text-lg">chat</span>

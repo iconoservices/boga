@@ -8,7 +8,7 @@ import {
   notaHref, type Nota,
 } from "@/lib/revista";
 import { CATEGORIAS_2025 } from "@/lib/guia2025";
-import { useBannerRevista } from "@/lib/revistaLogo";
+import { useBannerRevista, useLogoRevista } from "@/lib/revistaLogo";
 
 // "Yo Soy de la Selva" — portada de la revista/blog digital de BogaHub.
 // Masthead editorial + nav de secciones + Guía Comercial 2025 + grilla de notas.
@@ -75,159 +75,333 @@ function ListaNotas({ notas, conLead = false }: { notas: Nota[]; conLead?: boole
   );
 }
 
-// ── Anuncio Publicitario Sticky de la Guía Turística (Estilo Libro 3D en Repisa) ──
-function AnuncioGuia2025Sticky() {
+// ── Apartado editorial de la Guía Turística (estilo "Última Edición" + Portada) ──
+function EdicionGuiaEditorial({
+  ultimasNotas,
+  onVerEdiciones,
+  hrefEdiciones,
+}: {
+  ultimasNotas?: Nota[];
+  onVerEdiciones?: () => void;
+  hrefEdiciones?: string;
+}) {
   const cats = CATEGORIAS_2025.slice(0, 5);
+  const mostrarColumnaNotas = Boolean(ultimasNotas && ultimasNotas.length > 0);
 
   return (
-    <aside className="sticky top-20 space-y-3">
-      {/* Etiqueta editorial superior */}
-      <div className="flex items-center justify-between text-[10px] font-mono uppercase tracking-widest text-on-surface/50 px-1">
-        <span className="flex items-center gap-1">
-          <span className="material-symbols-outlined text-[13px] text-amber-500">auto_stories</span>
-          Libro Oficial
-        </span>
-        <span className="flex items-center gap-1 font-bold text-amber-600 dark:text-amber-400">
-          <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse" />
-          Anuario
-        </span>
-      </div>
-
-      <Link
-        href="/revista/guia-2025"
-        className="group block relative overflow-hidden bg-gradient-to-b from-[#0f3d22] to-[#071c10] border border-[#e0a72e]/30 shadow-md transition-all duration-300 hover:shadow-2xl hover:border-[#e0a72e]/70 p-4 rounded-2xl"
+    <section className="pb-8 border-b border-on-surface/15">
+      <div
+        className={`grid gap-6 sm:gap-8 items-center py-2 sm:py-3 ${mostrarColumnaNotas
+          ? "md:grid-cols-[220px_1fr] xl:grid-cols-[240px_1fr_310px] xl:gap-9"
+          : "md:grid-cols-[260px_1fr] lg:grid-cols-[290px_1fr] lg:gap-12"
+          }`}
       >
-        {/* Resplandor dorado de fondo */}
-        <div className="absolute -top-12 -right-12 w-32 h-32 bg-[#e0a72e]/15 rounded-full blur-2xl pointer-events-none" />
+        {/* ── Columna izquierda: Portada limpia a sangre (sin espacio vacío) ── */}
+        <Link
+          href="/revista/guia-2025"
+          className="group relative block w-full max-w-[260px] mx-auto md:max-w-none aspect-[3/4] overflow-hidden shadow-[0_14px_32px_rgba(0,0,0,0.18)] bg-stone-900"
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/portada-guia-2025.jpg"
+            alt="De la Selva · Guía Oficial Pucallpa 2025"
+            className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
+          />
+        </Link>
 
-        {/* ── Escenario 3D del Libro ── */}
-        <div className="relative flex flex-col items-center pt-2 pb-1">
-          {/* Badge flotante sobre el libro */}
-          <div className="mb-2 z-10 transition-transform duration-300 group-hover:-translate-y-1">
-            <span
-              className="text-[9px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full shadow-md"
-              style={{ backgroundColor: ORO, color: VERDE_OSC }}
-            >
-              ★ Edición Anual
+        {/* ── Columna central: Ficha editorial (estilo Última Edición) ── */}
+        <div className="min-w-0 flex flex-col items-start text-left">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <span className="inline-block bg-[#191c1d] text-white text-[10px] font-bold uppercase tracking-[0.2em] px-3 py-1.5">
+              Última edición
+            </span>
+            <span className="text-[10px] font-mono uppercase tracking-widest text-secondary font-semibold">
+              Libro Oficial · Anuario
             </span>
           </div>
 
-          {/* El Libro 3D */}
-          <div className="relative w-[160px] h-[225px] rounded-r-md rounded-l-xs overflow-hidden transition-all duration-300 shadow-[-8px_14px_28px_rgba(0,0,0,0.8),-1px_0_3px_rgba(0,0,0,0.4)] group-hover:-translate-y-2 group-hover:scale-105 group-hover:shadow-[-12px_20px_35px_rgba(0,0,0,0.9)] bg-gradient-to-br from-[#0c2f1b] via-[#14532d] to-[#092415]">
-            {/* Lomo / Pliegue del libro a la izquierda (sombra 3D) */}
-            <div
-              className="absolute inset-y-0 left-0 w-3.5 pointer-events-none z-20"
-              style={{
-                background:
-                  'linear-gradient(to right, rgba(255,255,255,0.25) 0%, rgba(0,0,0,0.35) 30%, rgba(255,255,255,0.1) 60%, rgba(0,0,0,0.5) 100%)',
-              }}
-            />
+          <h2 className="font-serif font-black text-on-surface text-3xl sm:text-4xl tracking-tight leading-[1.08] mt-3.5">
+            Guía Oficial Pucallpa
+          </h2>
 
-            {/* Canto de páginas de papel blanco/marfil a la derecha */}
-            <div className="absolute inset-y-0.5 right-0 w-2 bg-gradient-to-r from-stone-400 via-amber-100 to-stone-400 border-l border-black/20 pointer-events-none z-10" />
-
-            {/* Imagen de fondo sutil con overlay */}
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?w=800&q=80"
-              alt="Guía Comercial Pucallpa"
-              className="absolute inset-0 w-full h-full object-cover mix-blend-overlay opacity-35 transition-transform duration-700 group-hover:scale-110"
-            />
-
-            {/* Marco dorado interior tipo encuadernación de lujo */}
-            <div className="absolute inset-2 border border-[#e0a72e]/50 rounded-xs pointer-events-none z-10 flex flex-col justify-between p-2 bg-black/10">
-              <div className="flex items-center justify-between border-b border-[#e0a72e]/30 pb-1">
-                <span className="text-[8px] font-mono tracking-widest uppercase text-white/70">
-                  Tomo I
-                </span>
-                <span className="text-[10px] font-black text-[#f4d978]">
-                  2025
-                </span>
-              </div>
-
-              <div className="text-center my-auto flex flex-col items-center py-1">
-                <span className="text-[7.5px] uppercase font-mono tracking-[0.2em] text-[#e0a72e] leading-tight font-bold">
-                  Guía Oficial
-                </span>
-                <span className="font-serif font-black text-[16px] leading-tight text-white drop-shadow-md mt-0.5">
-                  PUCALLPA
-                </span>
-                <div className="w-7 h-px bg-[#e0a72e]/60 my-1" />
-                <span className="text-[8.5px] text-[#f4d978] font-serif font-semibold leading-tight">
-                  Comercial &amp; Turística
-                </span>
-                <span className="text-[7.5px] italic text-white/70 font-serif leading-tight mt-0.5">
-                  Lo mejor de la Selva
-                </span>
-              </div>
-
-              <div className="border-t border-[#e0a72e]/30 pt-0.5 text-center">
-                <span className="text-[7.5px] font-mono uppercase text-[#e0a72e] tracking-widest font-semibold">
-                  BogaHub
-                </span>
-              </div>
-            </div>
-
-            {/* Listón / Marcapáginas dorado colgando por debajo */}
-            <div
-              className="absolute bottom-0 right-4 w-2.5 h-4 z-25 shadow-sm"
-              style={{
-                backgroundColor: ORO,
-                clipPath: 'polygon(0 0, 100% 0, 100% 100%, 50% 75%, 0 100%)',
-              }}
-            />
-          </div>
-
-          {/* ── La Repisa de Madera ── */}
-          <div className="relative w-full max-w-[195px] mt-1">
-            <div className="h-2.5 w-full bg-gradient-to-r from-[#21130b] via-[#4d2c17] to-[#21130b] rounded-t-xs border-t border-[#875028] shadow-[inset_0_1px_2px_rgba(255,255,255,0.25)]" />
-            <div className="h-2 w-full bg-gradient-to-r from-[#140b07] via-[#2e1a0e] to-[#140b07] shadow-[0_8px_16px_rgba(0,0,0,0.8)]" />
-          </div>
-        </div>
-
-        {/* ── Descripción y Botón ── */}
-        <div className="mt-3 pt-3 border-t border-white/10 text-center">
-          <p className="text-xs text-white/80 leading-relaxed">
-            Restaurantes, hoteles, tours y comercios recomendados de Pucallpa en una sola guía oficial.
+          <p className="font-serif italic text-on-surface/80 text-base sm:text-[17px] leading-relaxed mt-2.5 max-w-[44ch]">
+            Restaurantes, hoteles, tours y comercios recomendados de Pucallpa reunidos en una sola guía comercial y turística oficial.
           </p>
 
-          {/* Categorías como tags */}
-          <div className="flex flex-wrap justify-center gap-1.5 mt-2.5">
+          <p className="font-body-md text-sm text-on-surface/85 mt-3.5">
+            <strong className="font-bold text-on-surface">Publicado:</strong> Edición Anual 2025 · Acceso libre
+          </p>
+
+          {/* Categorías incluidas */}
+          <div className="flex flex-wrap gap-1.5 mt-3.5">
             {cats.map((c) => (
               <span
                 key={c.id}
-                className="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-white/10 text-white/90 border border-white/10"
+                className="inline-flex items-center gap-1 text-[11px] font-medium px-2.5 py-1 rounded-full bg-surface-container-low text-on-surface/80 border border-surface-container-highest"
               >
-                <span className="material-symbols-outlined text-[11px]">{c.icon}</span>
+                <span className="material-symbols-outlined text-[13px]" style={{ color: VERDE }}>{c.icon}</span>
                 {c.id}
               </span>
             ))}
           </div>
 
-          {/* Botón CTA */}
-          <div
-            className="mt-3.5 w-full py-2.5 px-3 rounded-xl flex items-center justify-center gap-2 font-headline-sm text-xs font-black tracking-wide transition-all bg-[#e0a72e] text-[#0f3d22] group-hover:bg-[#f4d978] shadow-lg active:scale-[0.98]"
-          >
-            <span className="material-symbols-outlined text-[16px]">menu_book</span>
-            Abrir y hojear la Guía
-            <span className="material-symbols-outlined text-[14px] transition-transform group-hover:translate-x-1">
-              arrow_forward
-            </span>
+          {/* Botones editoriales */}
+          <div className="mt-5 flex flex-wrap items-center gap-2.5">
+            <Link
+              href="/revista/guia-2025"
+              className="group inline-flex items-center gap-2 px-6 py-3 bg-[#0b4d2c] text-white border border-[#0b4d2c] text-[11.5px] font-bold uppercase tracking-[0.15em] transition-all hover:bg-[#0f3d22]"
+            >
+              Abrir y hojear la Guía
+              <span className="material-symbols-outlined text-[16px] transition-transform group-hover:translate-x-1">
+                arrow_forward
+              </span>
+            </Link>
+
+            {onVerEdiciones ? (
+              <button
+                type="button"
+                onClick={onVerEdiciones}
+                className="inline-flex items-center gap-1.5 px-5 py-3 border border-on-surface/30 text-on-surface text-[11.5px] font-bold uppercase tracking-[0.15em] transition-all hover:border-on-surface hover:bg-surface-container-low cursor-pointer"
+              >
+                Ver todas las ediciones
+              </button>
+            ) : hrefEdiciones ? (
+              <a
+                href={hrefEdiciones}
+                className="inline-flex items-center gap-1.5 px-5 py-3 border border-on-surface/30 text-on-surface text-[11.5px] font-bold uppercase tracking-[0.15em] transition-all hover:border-on-surface hover:bg-surface-container-low"
+              >
+                Ver todas las ediciones
+                <span className="material-symbols-outlined text-[15px]">south</span>
+              </a>
+            ) : null}
           </div>
-          <p className="text-center text-[9px] text-white/40 mt-1.5 font-mono uppercase tracking-wider">
-            Acceso libre &middot; BogaHub
-          </p>
         </div>
-      </Link>
-    </aside>
+
+        {/* ── Columna derecha (solo escritorio ancho en Portada): Lo más reciente ── */}
+        {mostrarColumnaNotas && (
+          <div className="hidden xl:flex flex-col border-l border-on-surface/12 pl-7 self-stretch justify-between">
+            <div>
+              <div className="flex items-center justify-between border-b border-on-surface/12 pb-2.5 mb-3">
+                <span className="text-[10px] font-extrabold uppercase tracking-[0.22em] text-on-surface">
+                  Lo más reciente
+                </span>
+                <span className="text-[10px] font-mono uppercase tracking-wider text-secondary">
+                  De la Selva
+                </span>
+              </div>
+
+              <div className="divide-y divide-on-surface/10">
+                {ultimasNotas!.slice(0, 3).map((n) => (
+                  <Link
+                    key={n.id}
+                    href={notaHref(n)}
+                    className="group flex items-start gap-3 py-3 first:pt-1 last:pb-1"
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={n.img}
+                      alt={n.titulo}
+                      loading="lazy"
+                      className="w-16 h-16 object-cover shrink-0 bg-surface-container-low transition-transform duration-500 group-hover:scale-105"
+                    />
+                    <div className="min-w-0 flex-1">
+                      <span
+                        className="block text-[9px] font-extrabold uppercase tracking-[0.16em]"
+                        style={{ color: VERDE }}
+                      >
+                        {n.kicker}
+                      </span>
+                      <h3 className="font-serif font-bold text-[13px] text-on-surface leading-snug line-clamp-2 mt-0.5 group-hover:text-[#0b4d2c] transition-colors">
+                        {n.titulo}
+                      </h3>
+                      <span className="block text-[10px] text-secondary mt-1">
+                        {n.fecha} · {n.lectura}
+                      </span>
+                    </div>
+                  </Link>
+                ))}
+              </div>
+            </div>
+
+            <a
+              href="#historias"
+              className="mt-3 pt-2.5 border-t border-on-surface/10 inline-flex items-center justify-between text-[10.5px] font-bold uppercase tracking-[0.16em] text-secondary hover:text-on-surface transition-colors"
+            >
+              <span>Ver todas las notas</span>
+              <span className="material-symbols-outlined text-[15px]">south</span>
+            </a>
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}
+
+// ── Vista del tab "Ediciones" (archivo de ediciones oficiales) ─────────────
+function VistaEdiciones() {
+  const ediciones = [
+    {
+      num: "Edición #01",
+      anio: "2025",
+      titulo: "Guía Comercial & Turística · Pucallpa",
+      sub: "Lo mejor de Pucallpa, Ucayali y la Amazonía en una sola guía oficial con negocios reales verificados.",
+      estado: "Disponible",
+      estadoColor: VERDE,
+      img: "/portada-guia-2025.jpg",
+      href: "/revista/guia-2025",
+      cta: "Abrir edición",
+      externo: false,
+    },
+    {
+      num: "Edición #02",
+      anio: "2026",
+      titulo: "La Selva se Renueva",
+      sub: "Convocatoria abierta para restaurantes, hoteles, comercios y emprendimientos de Pucallpa que quieran aparecer en el próximo anuario.",
+      estado: "En convocatoria",
+      estadoColor: "#b67d0b",
+      img: null,
+      href: `https://wa.me/51987911213?text=${encodeURIComponent("Hola BogaHub, quiero postular mi negocio para la Edición 2026 de la Revista De la Selva.")}`,
+      cta: "Postular mi negocio",
+      externo: true,
+    },
+    {
+      num: "Edición #03",
+      anio: "2027",
+      titulo: "Futura Edición",
+      sub: "Próxima edición anual de crónicas, cultura amazónica y directorio comercial de Ucayali.",
+      estado: "Próximamente",
+      estadoColor: "#52525b",
+      img: null,
+      href: null,
+      cta: "Próximamente",
+      externo: false,
+    },
+  ];
+
+  return (
+    <div className="space-y-10">
+      <EdicionGuiaEditorial hrefEdiciones="#todas-las-ediciones" />
+
+      <section id="todas-las-ediciones" className="scroll-mt-24">
+        <div className="flex items-end justify-between gap-4 border-b border-on-surface/15 pb-3.5">
+          <div>
+            <span className="text-[10px] font-extrabold uppercase tracking-[0.22em] text-secondary">
+              Archivo Oficial · De la Selva
+            </span>
+            <h2 className="font-serif font-black text-on-surface text-2xl sm:text-3xl tracking-tight mt-0.5">
+              Todas las ediciones
+            </h2>
+          </div>
+          <span className="text-xs text-secondary font-medium">
+            {ediciones.length} ediciones
+          </span>
+        </div>
+
+        <div className="mt-6 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 lg:gap-5">
+          {ediciones.map((ed) => {
+            const cardContent = (
+              <article className="group h-full bg-white border border-surface-container-highest overflow-hidden shadow-xs hover:shadow-lg transition-all duration-300 flex flex-col">
+                <div className="relative aspect-[3/4] w-full overflow-hidden bg-gradient-to-br from-[#0f3d22] via-[#14532d] to-[#071f11]">
+                  {ed.img ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={ed.img}
+                      alt={`${ed.num} · ${ed.titulo}`}
+                      className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
+                    />
+                  ) : (
+                    <div className="w-full h-full flex flex-col items-center justify-center p-6 text-center text-white">
+                      <span className="text-[10px] font-mono uppercase tracking-[0.25em] text-[#f4d978]/80">
+                        {ed.num}
+                      </span>
+                      <span className="font-serif font-black text-5xl text-[#f4d978] mt-2">
+                        {ed.anio}
+                      </span>
+                      <div className="w-10 h-px bg-[#e0a72e]/50 my-4" />
+                      <span className="font-serif text-lg font-bold leading-snug max-w-[16ch]">
+                        {ed.titulo}
+                      </span>
+                      <span className="text-[10px] uppercase tracking-[0.2em] text-white/60 mt-4">
+                        De la Selva · BogaHub
+                      </span>
+                    </div>
+                  )}
+                </div>
+
+                <div className="p-3.5 sm:p-4 flex flex-col flex-1">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[9.5px] font-mono uppercase tracking-[0.14em] text-secondary font-bold whitespace-nowrap">
+                      {ed.num} · {ed.anio}
+                    </span>
+                    <span
+                      className="text-[8.5px] font-extrabold uppercase tracking-[0.12em] text-white px-2 py-0.5 shrink-0 whitespace-nowrap"
+                      style={{ backgroundColor: ed.estadoColor }}
+                    >
+                      {ed.estado}
+                    </span>
+                  </div>
+                  <h3 className="font-serif font-black text-on-surface text-[15px] leading-snug mt-1.5">
+                    {ed.titulo}
+                  </h3>
+                  <p className="font-body-md text-secondary text-[11.5px] leading-relaxed mt-1.5 line-clamp-2">
+                    {ed.sub}
+                  </p>
+
+                  <div className="mt-auto pt-3">
+                    <div className="pt-2.5 border-t border-surface-container-high">
+                      <span
+                        className={`inline-flex items-center gap-1 text-[10.5px] font-bold uppercase tracking-[0.12em] ${ed.href ? "text-on-surface group-hover:text-[#0b4d2c]" : "text-secondary/60"
+                          }`}
+                      >
+                        {ed.cta}
+                        {ed.href && (
+                          <span className="material-symbols-outlined text-[14px] transition-transform group-hover:translate-x-1">
+                            arrow_forward
+                          </span>
+                        )}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </article>
+            );
+
+            if (!ed.href) return <div key={ed.num}>{cardContent}</div>;
+            if (ed.externo) {
+              return (
+                <a key={ed.num} href={ed.href} target="_blank" rel="noopener noreferrer" className="block">
+                  {cardContent}
+                </a>
+              );
+            }
+            return (
+              <Link key={ed.num} href={ed.href} className="block">
+                {cardContent}
+              </Link>
+            );
+          })}
+        </div>
+      </section>
+    </div>
   );
 }
 
 // ── Componente principal ──────────────────────────────────────────────────
-export default function RevistaIndex({ notas, bannerInicial }: { notas: Nota[]; bannerInicial?: string }) {
+export default function RevistaIndex({
+  notas,
+  bannerInicial,
+  logoInicial,
+  categoriasExtra = [],
+}: {
+  notas: Nota[];
+  bannerInicial?: string;
+  logoInicial?: string;
+  categoriasExtra?: string[];
+}) {
   const [seccion, setSeccion] = useState<string>("Portada");
   const [guardadasSlugs, setGuardadasSlugs] = useState<string[]>([]);
   const bannerRevista = useBannerRevista(bannerInicial);
+  const logoRevista = useLogoRevista(logoInicial);
 
   useEffect(() => {
     try {
@@ -244,14 +418,20 @@ export default function RevistaIndex({ notas, bannerInicial }: { notas: Nota[]; 
     setSeccion(s);
   };
 
-  const tabs = ["Portada", ...SECCIONES];
-  const portada = notas.find((n) => n.portada) ?? notas[0];
-  const destacados = notas.filter((n) => n.destacado && n.slug !== portada?.slug).slice(0, 3);
+  const seccionesDinamicas = Array.from(
+    new Set([
+      ...SECCIONES,
+      ...categoriasExtra,
+      ...notas.map((n) => n.kicker?.trim()).filter(Boolean),
+    ]),
+  );
+  const tabs = ["Portada", "Ediciones", ...seccionesDinamicas];
+  const destacados = notas.filter((n) => n.destacado).slice(0, 3);
   const notasSeccion =
     seccion === "Guardadas"
       ? notas.filter((n) => guardadasSlugs.includes(n.slug))
       : seccion === "Portada"
-        ? notas.filter((n) => n.slug !== portada?.slug)
+        ? notas
         : notas.filter((n) => n.kicker === seccion);
 
   return (
@@ -305,21 +485,30 @@ export default function RevistaIndex({ notas, bannerInicial }: { notas: Nota[]; 
 
           <div className="relative max-w-[1260px] mx-auto px-container-margin lg:px-8">
             <div className="flex items-center justify-between gap-3 py-4 lg:py-5">
-              <button onClick={() => irASeccion("Portada")} className="text-left group min-w-0 flex-1">
-                <p className="text-[9px] font-extrabold uppercase tracking-[0.42em] mb-1 text-white/75">
-                  BogaHub · Revista
-                </p>
-                <div className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
-                  <h1 className="font-headline-lg font-black tracking-tighter leading-none text-3xl sm:text-4xl lg:text-[42px]">
-                    De la <span style={{ color: ORO_CLARO }}>Selva</span>
-                  </h1>
-                  <span className="hidden md:inline text-xs text-white/80 font-medium">
+              <button onClick={() => irASeccion("Portada")} className="flex items-center gap-3.5 text-left group min-w-0 flex-1">
+                {/* Logo de la revista en escritorio (en móvil ya aparece en el header superior) */}
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={logoRevista}
+                  alt="De la Selva"
+                  className="hidden lg:block w-14 h-14 rounded-xl object-contain bg-white/95 p-1 shadow-md ring-1 ring-white/25 shrink-0 transition-transform group-hover:scale-105"
+                />
+                <div className="min-w-0 flex-1">
+                  <p className="text-[9px] font-extrabold uppercase tracking-[0.42em] mb-1 text-white/75">
+                    BogaHub · Revista
+                  </p>
+                  <div className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
+                    <h1 className="font-headline-lg font-black tracking-tighter leading-none text-3xl sm:text-4xl lg:text-[42px]">
+                      De la <span style={{ color: ORO_CLARO }}>Selva</span>
+                    </h1>
+                    <span className="hidden md:inline text-xs text-white/80 font-medium">
+                      Crónicas, cultura y rutas de Pucallpa
+                    </span>
+                  </div>
+                  <p className="md:hidden text-[11px] text-white/80 font-medium mt-1 leading-snug truncate">
                     Crónicas, cultura y rutas de Pucallpa
-                  </span>
+                  </p>
                 </div>
-                <p className="md:hidden text-[11px] text-white/80 font-medium mt-1 leading-snug truncate">
-                  Crónicas, cultura y rutas de Pucallpa
-                </p>
               </button>
 
               {/* Año + acceso rápido a notas guardadas */}
@@ -332,8 +521,8 @@ export default function RevistaIndex({ notas, bannerInicial }: { notas: Nota[]; 
                     type="button"
                     onClick={() => irASeccion(seccion === "Guardadas" ? "Portada" : "Guardadas")}
                     className={`inline-flex items-center gap-1.5 font-label-md text-[11px] font-bold px-3 py-1 rounded-full border transition-all active:scale-95 ${seccion === "Guardadas"
-                        ? "bg-white text-[#0b4d2c] border-white"
-                        : "bg-black/25 text-white border-white/20 hover:bg-black/40"
+                      ? "bg-white text-[#0b4d2c] border-white"
+                      : "bg-black/25 text-white border-white/20 hover:bg-black/40"
                       }`}
                   >
                     <span className="material-symbols-outlined text-[14px]" style={{ fontVariationSettings: "'FILL' 1" }}>
@@ -362,8 +551,8 @@ export default function RevistaIndex({ notas, bannerInicial }: { notas: Nota[]; 
                   key={s}
                   onClick={() => irASeccion(s)}
                   className={`shrink-0 px-3 py-1.5 rounded-full font-label-md text-[12px] whitespace-nowrap transition-all active:scale-95 ${active
-                      ? "text-white font-bold shadow-xs"
-                      : "text-secondary hover:text-on-surface hover:bg-surface-container-high"
+                    ? "text-white font-bold shadow-xs"
+                    : "text-secondary hover:text-on-surface hover:bg-surface-container-high"
                     }`}
                   style={active ? { backgroundColor: VERDE } : undefined}
                 >
@@ -384,123 +573,71 @@ export default function RevistaIndex({ notas, bannerInicial }: { notas: Nota[]; 
           </div>
         </nav>
 
-        <div className="max-w-[1260px] mx-auto px-container-margin lg:px-8">
-          <div className="lg:grid lg:grid-cols-[1fr_300px] lg:gap-8 items-start pt-5">
+        <div className="max-w-[1260px] mx-auto px-container-margin lg:px-8 pt-5">
 
-            {/* ── Columna Principal de Contenido ────────────────────── */}
-            <div className="min-w-0">
-              {seccion === "Portada" && portada && (
-                <>
-                  {/* ── NOTA DE PORTADA (tarjeta editorial limpia) ──────── */}
-                  <Link
-                    href={notaHref(portada)}
-                    className="block w-full text-left group rounded-2xl overflow-hidden bg-white border border-surface-container-highest shadow-sm hover:shadow-lg transition-all duration-300"
-                  >
-                    <div className="relative overflow-hidden aspect-[16/10] sm:aspect-[16/9] lg:aspect-[2/1]">
-                      <img
-                        src={portada.img}
-                        alt={portada.titulo}
-                        className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
-                      />
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-transparent" />
-                      <div className="absolute bottom-0 left-0 right-0 p-5 sm:p-6 lg:p-8">
-                        <div className="flex items-center gap-2 mb-2.5">
-                          <span
-                            className="inline-block text-white font-label-md text-[10px] uppercase tracking-[0.2em] px-2.5 py-1 rounded-full font-bold"
-                            style={{ backgroundColor: VERDE }}
-                          >
-                            {portada.kicker}
-                          </span>
-                          <span className="text-[11px] font-label-md text-white/80">
-                            {portada.lectura} de lectura
-                          </span>
-                        </div>
-                        <h2 className="text-white font-headline-lg font-extrabold tracking-tight leading-[1.1] text-2xl sm:text-3xl lg:text-[34px] max-w-[24ch]">
-                          {portada.titulo}
-                        </h2>
-                      </div>
-                    </div>
+          {/* ── Contenido Principal ────────────────────── */}
+          <div className="min-w-0">
+            {seccion === "Ediciones" ? (
+              <VistaEdiciones />
+            ) : (
+              <>
+                {/* Apartado editorial de la Guía Oficial (arriba, estilo Última Edición) */}
+                {seccion === "Portada" && (
+                  <EdicionGuiaEditorial
+                    ultimasNotas={notas}
+                    onVerEdiciones={() => irASeccion("Ediciones")}
+                  />
+                )}
 
-                    <div className="p-5 lg:px-7 lg:py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white">
-                      <div className="min-w-0">
-                        <p className="font-body-md text-on-surface/80 text-sm sm:text-base leading-relaxed line-clamp-2 max-w-[64ch]">
-                          {portada.dek}
-                        </p>
-                        <p className="font-label-md text-[11px] uppercase tracking-wider text-secondary mt-2">
-                          {portada.autor} · {portada.fecha}
-                        </p>
-                      </div>
-                      <span
-                        className="inline-flex items-center gap-1.5 shrink-0 self-start sm:self-center px-4 py-2 rounded-full text-white font-label-md text-[12px] font-bold transition-transform group-hover:translate-x-0.5 shadow-xs"
-                        style={{ backgroundColor: VERDE }}
-                      >
-                        Leer crónica
-                        <span className="material-symbols-outlined text-[15px]">arrow_forward</span>
-                      </span>
-                    </div>
-                  </Link>
+                {seccion === "Portada" && destacados.length > 0 && (
+                  /* ── DESTACADOS ──────────────────────────────────────── */
+                  <section className="mt-8 grid sm:grid-cols-3 gap-5">
+                    {destacados.map((d) => (
+                      <NotaCard key={d.id} n={d} />
+                    ))}
+                  </section>
+                )}
 
-                  {/* ── DESTACADOS ──────────────────────────────────────── */}
-                  {destacados.length > 0 && (
-                    <section className="mt-8 grid sm:grid-cols-3 gap-5">
-                      {destacados.map((d) => (
-                        <NotaCard key={d.id} n={d} />
-                      ))}
-                    </section>
-                  )}
-                </>
-              )}
-
-              {/* Anuncio visible en móviles entre portada y notas */}
-              <div className="lg:hidden mt-8 mb-4">
-                <AnuncioGuia2025Sticky />
-              </div>
-
-              {/* ── LISTA DE NOTAS (filtrable por sección) ───────────────── */}
-              <section id="historias" className={seccion === "Portada" ? "pt-10" : "pt-3"}>
-                <h2 className="font-headline-lg font-extrabold tracking-tight text-on-surface text-xl lg:text-2xl border-b border-on-surface/15 pb-3">
-                  {seccion === "Portada"
-                    ? "Últimas notas"
-                    : seccion === "Guardadas"
-                      ? "Tus notas guardadas"
-                      : seccion}
-                </h2>
-                <div className="mt-6">
-                  <ListaNotas notas={notasSeccion} conLead={seccion === "Portada"} />
-                </div>
-              </section>
-
-              {seccion === "Portada" && (
-                <section className="mt-12">
-                  <div className="bg-surface-container-low border border-surface-container-highest rounded-2xl p-6 lg:p-8">
-                    <h2 className="font-headline-lg font-extrabold tracking-tight text-on-surface text-lg lg:text-xl">
-                      También en la edición 07
-                    </h2>
-                    <ol className="mt-4 divide-y divide-on-surface/10">
-                      {EN_ESTA_EDICION.map((t, i) => (
-                        <li key={i} className="flex items-baseline gap-4 py-3">
-                          <span
-                            className="font-headline-lg font-black text-lg tabular-nums shrink-0"
-                            style={{ color: VERDE_CLARO }}
-                          >
-                            {String(i + 1).padStart(2, "0")}
-                          </span>
-                          <span className="font-body-md text-on-surface text-sm lg:text-base leading-snug">
-                            {t}
-                          </span>
-                        </li>
-                      ))}
-                    </ol>
+                {/* ── LISTA DE NOTAS (filtrable por sección) ───────────────── */}
+                <section id="historias" className={seccion === "Portada" ? "pt-10" : "pt-3"}>
+                  <h2 className="font-headline-lg font-extrabold tracking-tight text-on-surface text-xl lg:text-2xl border-b border-on-surface/15 pb-3">
+                    {seccion === "Portada"
+                      ? "Últimas notas"
+                      : seccion === "Guardadas"
+                        ? "Tus notas guardadas"
+                        : seccion}
+                  </h2>
+                  <div className="mt-6">
+                    <ListaNotas notas={notasSeccion} conLead={seccion === "Portada"} />
                   </div>
                 </section>
-              )}
-            </div>
 
-            {/* ── Columna Lateral Derecha (Sticky Ad de Guía 2025) ───── */}
-            <div className="hidden lg:block">
-              <AnuncioGuia2025Sticky />
-            </div>
-
+                {seccion === "Portada" && (
+                  <section className="mt-12">
+                    <div className="bg-surface-container-low border border-surface-container-highest rounded-2xl p-6 lg:p-8">
+                      <h2 className="font-headline-lg font-extrabold tracking-tight text-on-surface text-lg lg:text-xl">
+                        También en la edición 07
+                      </h2>
+                      <ol className="mt-4 divide-y divide-on-surface/10">
+                        {EN_ESTA_EDICION.map((t, i) => (
+                          <li key={i} className="flex items-baseline gap-4 py-3">
+                            <span
+                              className="font-headline-lg font-black text-lg tabular-nums shrink-0"
+                              style={{ color: VERDE_CLARO }}
+                            >
+                              {String(i + 1).padStart(2, "0")}
+                            </span>
+                            <span className="font-body-md text-on-surface text-sm lg:text-base leading-snug">
+                              {t}
+                            </span>
+                          </li>
+                        ))}
+                      </ol>
+                    </div>
+                  </section>
+                )}
+              </>
+            )}
           </div>
 
           <footer className="mt-14 pt-6 border-t border-on-surface/15">

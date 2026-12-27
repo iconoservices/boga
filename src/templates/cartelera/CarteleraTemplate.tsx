@@ -12,6 +12,7 @@ import { pedirDatosCliente } from '@/components/pedirDatosCliente';
 import StoreFloatingActions from '@/components/StoreFloatingActions';
 import { leerPresentaciones, Presentacion } from '@/lib/presentaciones';
 import { fetchEventos } from '@/lib/eventos';
+import { trackWhatsappClick } from '@/lib/trackWhatsapp';
 import FotoCiclica from '../shared/FotoCiclica';
 
 interface CarteleraTemplateProps {
@@ -578,12 +579,14 @@ export default function CarteleraTemplate({ store, initialProductId }: Cartelera
     if (datos.telefono) mensaje += `📱 *Teléfono:* ${datos.telefono}\n`;
 
     const wspNum = store.whatsapp || '51987654321';
+    trackWhatsappClick({ slug: store.slug, tipo: 'pedido', metadata: { tienda: store.name, plantilla: 'cartelera' } });
     const url = `https://wa.me/${wspNum.replace(/\D/g, '')}?text=${encodeURIComponent(mensaje)}`;
     window.open(url, '_blank');
   };
 
   const whatsappReservaDirecta = (evento: EventoItem) => {
     const wsp = (store.whatsapp || '51987654321').replace(/\D/g, '');
+    trackWhatsappClick({ slug: store.slug, tipo: 'contacto', metadata: { tienda: store.name, evento: evento.titulo, plantilla: 'cartelera' } });
     const txt = `¡Hola *${store.name}*! Quiero información y reservar entradas para el evento:\n\n🔥 *${evento.titulo}*\n📅 Fecha: ${evento.fechaTexto}\n🕒 Hora: ${evento.hora}\n\n¿Tienen boxes y preventas disponibles?`;
     window.open(`https://wa.me/${wsp}?text=${encodeURIComponent(txt)}`, '_blank');
   };
@@ -630,6 +633,7 @@ export default function CarteleraTemplate({ store, initialProductId }: Cartelera
                 )}`}
                 target="_blank"
                 rel="noopener noreferrer"
+                onClick={() => trackWhatsappClick({ slug: store.slug, tipo: 'contacto', metadata: { tienda: store.name, plantilla: 'cartelera' } })}
                 className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-purple-950/60 border border-purple-500/30 text-purple-200 hover:bg-purple-900/60 text-xs font-bold transition-all"
               >
                 <span className="material-symbols-outlined text-sm text-emerald-400">chat</span>

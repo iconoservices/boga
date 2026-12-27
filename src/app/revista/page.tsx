@@ -42,17 +42,33 @@ export default async function RevistaPage({ searchParams }: Props) {
     supabase
       .from('site_settings')
       .select('clave, valor')
-      .in('clave', ['facebook_post_urls', 'revista_banner']),
+      .in('clave', ['facebook_post_urls', 'revista_banner', 'revista_logo', 'revista_categorias']),
   ]);
   const settingsMap = new Map<string, string>(
     (settingsRes.data ?? []).map((r: { clave: string; valor: unknown }) => [r.clave, String(r.valor ?? '').trim()]),
   );
   const fbUrls = settingsMap.get('facebook_post_urls') ?? '';
   const bannerRevista = settingsMap.get('revista_banner') ?? '';
+  const logoRevista = settingsMap.get('revista_logo') ?? '';
+  let categoriasExtra: string[] = [];
+  try {
+    const rawCats = settingsMap.get('revista_categorias');
+    if (rawCats) {
+      const parsed = JSON.parse(rawCats);
+      if (Array.isArray(parsed)) {
+        categoriasExtra = parsed.map((c) => String(c || '').trim()).filter(Boolean);
+      }
+    }
+  } catch {}
 
   return (
     <>
-      <RevistaIndex notas={notas} bannerInicial={bannerRevista} />
+      <RevistaIndex
+        notas={notas}
+        bannerInicial={bannerRevista}
+        logoInicial={logoRevista}
+        categoriasExtra={categoriasExtra}
+      />
       {fbUrls && (
         <div className="max-w-[1440px] mx-auto px-4 lg:px-6 pb-12">
           <FacebookFeedEmbed postUrls={fbUrls} />
