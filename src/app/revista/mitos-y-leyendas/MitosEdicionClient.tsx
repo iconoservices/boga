@@ -106,7 +106,7 @@ function SpreadShell({
   return (
     <section
       id={id}
-      className={`scroll-mt-14 grid grid-cols-1 lg:grid-cols-2 bg-white lg:shadow-[0_20px_60px_rgba(0,0,0,0.14)] lg:border lg:border-black/10 overflow-hidden ${
+      className={`scroll-mt-14 grid grid-cols-1 lg:grid-cols-2 bg-white shadow-[0_6px_20px_rgba(0,0,0,0.08)] lg:shadow-[0_20px_60px_rgba(0,0,0,0.14)] border-y lg:border border-black/10 overflow-hidden ${
         fitViewport ? "lg:w-full lg:h-full" : "lg:min-h-[700px]"
       }`}
     >
@@ -947,8 +947,8 @@ export default function MitosEdicionClient() {
 
   return (
     <div
-      className={`min-h-dvh flex flex-col bg-white lg:bg-[#e9e6df] ${
-        fitVp ? "lg:h-dvh lg:overflow-hidden" : ""
+      className={`min-h-dvh flex flex-col ${
+        fitVp ? "bg-white lg:bg-[#e9e6df] lg:h-dvh lg:overflow-hidden" : "bg-[#e9e6df]"
       }`}
     >
       {/* Barra superior del lector de revista (pegada arriba, sin espacio muerto) */}
@@ -1052,7 +1052,7 @@ export default function MitosEdicionClient() {
             )}
           </div>
         ) : (
-          <div className="max-w-[1160px] w-full mx-auto space-y-0 lg:space-y-3">
+          <div className="max-w-[1160px] w-full mx-auto space-y-3 pb-6 lg:pb-0">
             {SPREADS.map((s, i) => (
               <div key={s.id}>{renderSpread(i)}</div>
             ))}
