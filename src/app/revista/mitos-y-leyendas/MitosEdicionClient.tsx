@@ -9,6 +9,7 @@ const VERDE = "#0b4d2c";
 const ORO = "#e0a72e";
 const WSP_BOGA = "51987911213";
 const MASTER_W = 1160;
+const PAGE_W = 580;
 const MASTER_H = 780;
 
 function waUrl(msg: string) {
@@ -126,18 +127,30 @@ function MagPage({
   );
 }
 
-// ── Doble página (spread) ──────────────────────────────────────────────────
+// ── Doble página (spread) o hoja individual en modo Páginas móvil ──────────
 function SpreadShell({
   left,
   right,
   id,
   fitViewport = false,
+  onlySide,
 }: {
   left: React.ReactNode;
   right: React.ReactNode;
   id: string;
   fitViewport?: boolean;
+  onlySide?: "left" | "right";
 }) {
+  if (onlySide) {
+    return (
+      <section
+        id={id}
+        className="w-full h-full bg-white shadow-[0_14px_40px_rgba(0,0,0,0.16)] border border-black/10 overflow-hidden"
+      >
+        {onlySide === "left" ? left : right}
+      </section>
+    );
+  }
   return (
     <section
       id={id}
@@ -158,13 +171,23 @@ function SpreadShell({
 }
 
 // ── Pliego estándar de 1 mito completo (1 mito = 1 capítulo / doble página) ──
-function CapituloMitoSpread({ cap, fitViewport }: { cap: CapituloMito; fitViewport: boolean }) {
+function CapituloMitoSpread({
+  cap,
+  fitViewport,
+  onlySide,
+}: {
+  cap: CapituloMito;
+  fitViewport: boolean;
+  onlySide?: "left" | "right";
+}) {
+  const single = Boolean(onlySide);
   return (
     <SpreadShell
       id={cap.slug}
       fitViewport={fitViewport}
+      onlySide={onlySide}
       left={
-        <MagPage pageNum={cap.paginaIzq} kicker={`${cap.seccion} · Cap. ${cap.numero}`} mobileHideFooter>
+        <MagPage pageNum={cap.paginaIzq} kicker={`${cap.seccion} · Cap. ${cap.numero}`} mobileHideFooter={!single}>
           <p className="text-[10px] font-extrabold uppercase tracking-[0.22em]" style={{ color: VERDE }}>
             {cap.subseccion}
           </p>
@@ -173,7 +196,7 @@ function CapituloMitoSpread({ cap, fitViewport }: { cap: CapituloMito; fitViewpo
           </h2>
           <p className="font-serif italic text-[13.5px] text-neutral-600 mt-1.5 leading-snug">{cap.bajada}</p>
 
-          <div className="my-3.5 overflow-hidden bg-stone-900 aspect-[4/3] lg:max-h-[250px] w-full shrink-0">
+          <div className="my-3.5 overflow-hidden bg-stone-900 aspect-[4/3] max-h-[250px] w-full shrink-0">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={cap.img} alt={cap.imgAlt} className="w-full h-full object-cover" />
           </div>
@@ -182,7 +205,7 @@ function CapituloMitoSpread({ cap, fitViewport }: { cap: CapituloMito; fitViewpo
         </MagPage>
       }
       right={
-        <MagPage pageNum={cap.paginaDer} kicker={`${cap.seccion} · Cap. ${cap.numero}`} mobileHideHeader>
+        <MagPage pageNum={cap.paginaDer} kicker={`${cap.seccion} · Cap. ${cap.numero}`} mobileHideHeader={!single}>
           <div className="flex-1 flex flex-col justify-between gap-4">
             <div className="space-y-3">
               <h3 className="text-[10.5px] font-extrabold uppercase tracking-[0.18em] text-[#111]">
@@ -222,28 +245,34 @@ function CapituloMitoSpread({ cap, fitViewport }: { cap: CapituloMito; fitViewpo
 export default function MitosEdicionClient({ initialSlug }: { initialSlug?: string }) {
   const initialIdx = indiceCapituloPorSlug(initialSlug);
   const [spreadIdx, setSpreadIdx] = useState(initialIdx);
+  const [mobilePageIdx, setMobilePageIdx] = useState(initialIdx * 2);
+  const [isMobile, setIsMobile] = useState(false);
   const [turnDir, setTurnDir] = useState<"next" | "prev">("next");
-  const [modoLectura, setModoLectura] = useState<"revista" | "continuo">("revista");
+  // Continuo por defecto tanto en PC como en celular
+  const [modoLectura, setModoLectura] = useState<"continuo" | "revista">("continuo");
   const [sumarioOpen, setSumarioOpen] = useState(false);
   const [copiado, setCopiado] = useState(false);
   const stageRef = useRef<HTMLDivElement>(null);
   const touchStartRef = useRef<{ x: number; y: number } | null>(null);
-  const [scale, setScale] = useState<number | null>(null);
+  const [scale, setScale] = useState<number>(1);
   const ocultoScroll = useOcultarAlScroll();
 
-  const total = SPREADS.length;
-  const actual = SPREADS[spreadIdx];
+  const totalSpreads = SPREADS.length;
+  const totalMobilePages = SPREADS.length * 2;
+  const activeSpreadIdx = isMobile && modoLectura === "revista" ? Math.floor(mobilePageIdx / 2) : spreadIdx;
+  const activeSide: "left" | "right" | undefined =
+    isMobile && modoLectura === "revista" ? (mobilePageIdx % 2 === 0 ? "left" : "right") : undefined;
+  const actual = SPREADS[activeSpreadIdx];
+  const currentStep = isMobile && modoLectura === "revista" ? mobilePageIdx : spreadIdx;
+  const totalSteps = isMobile && modoLectura === "revista" ? totalMobilePages : totalSpreads;
 
-  // En celular arranca por defecto en Continuo; si llegó por URL de un capítulo, baja directo a él.
+  // Si llegó por URL directa de un capítulo en modo Continuo, desplaza directo a ese capítulo
   useEffect(() => {
-    if (window.innerWidth < 1024) {
-      setModoLectura("continuo");
-      if (initialSlug) {
-        setTimeout(() => {
-          const el = document.getElementById(initialSlug);
-          if (el) el.scrollIntoView({ behavior: "auto", block: "start" });
-        }, 80);
-      }
+    if (initialSlug) {
+      setTimeout(() => {
+        const el = document.getElementById(initialSlug);
+        if (el) el.scrollIntoView({ behavior: "auto", block: "start" });
+      }, 80);
     }
   }, [initialSlug]);
 
@@ -258,22 +287,19 @@ export default function MitosEdicionClient({ initialSlug }: { initialSlug?: stri
     }
   }, [actual.slug, modoLectura]);
 
-  // Auto-escala el pliego maestro (1160x780) en PC para que el 100% del contenido
-  // siempre entre a simple vista sin cortar líneas ni pedir scroll interno.
+  // Auto-escala el lienzo maestro en modo Páginas:
+  //  - En PC (>= 1024px): doble hoja (1160 x 780)
+  //  - En celular (< 1024px): 1 sola hoja fija (580 x 780) que encaja completa en pantalla
   useEffect(() => {
-    if (modoLectura !== "revista") {
-      setScale(null);
-      return;
-    }
     const updateScale = () => {
-      if (window.innerWidth < 1024 || !stageRef.current) {
-        setScale(null);
-        return;
-      }
+      const mobile = window.innerWidth < 1024;
+      setIsMobile(mobile);
+      if (modoLectura !== "revista" || !stageRef.current) return;
       const rect = stageRef.current.getBoundingClientRect();
       if (rect.width <= 0 || rect.height <= 0) return;
-      const next = Math.min(rect.width / MASTER_W, rect.height / MASTER_H, 1.15);
-      setScale(Math.max(0.45, next));
+      const targetW = mobile ? PAGE_W : MASTER_W;
+      const next = Math.min(rect.width / targetW, rect.height / MASTER_H, 1.15);
+      setScale(Math.max(0.35, next));
     };
     updateScale();
     const ro = new ResizeObserver(updateScale);
@@ -285,10 +311,11 @@ export default function MitosEdicionClient({ initialSlug }: { initialSlug?: stri
     };
   }, [modoLectura]);
 
-  const irA = (idx: number) => {
-    const clamped = Math.max(0, Math.min(total - 1, idx));
-    setTurnDir(clamped >= spreadIdx ? "next" : "prev");
+  const irASpread = (idx: number) => {
+    const clamped = Math.max(0, Math.min(totalSpreads - 1, idx));
+    setTurnDir(clamped >= activeSpreadIdx ? "next" : "prev");
     setSpreadIdx(clamped);
+    setMobilePageIdx(clamped * 2);
     setSumarioOpen(false);
     if (modoLectura === "continuo") {
       const el = document.getElementById(SPREADS[clamped].id);
@@ -298,7 +325,24 @@ export default function MitosEdicionClient({ initialSlug }: { initialSlug?: stri
     }
   };
 
-  // Swipe táctil izquierda/derecha para pasar página en móvil (modo Páginas)
+  const irPaso = (delta: 1 | -1) => {
+    setTurnDir(delta > 0 ? "next" : "prev");
+    if (isMobile && modoLectura === "revista") {
+      setMobilePageIdx((p) => {
+        const next = Math.max(0, Math.min(totalMobilePages - 1, p + delta));
+        setSpreadIdx(Math.floor(next / 2));
+        return next;
+      });
+    } else {
+      setSpreadIdx((i) => {
+        const next = Math.max(0, Math.min(totalSpreads - 1, i + delta));
+        setMobilePageIdx(next * 2);
+        return next;
+      });
+    }
+  };
+
+  // Swipe táctil izquierda/derecha para pasar hoja en móvil (modo Páginas)
   const onTouchStart = (e: React.TouchEvent) => {
     if (modoLectura !== "revista") return;
     const t = e.touches[0];
@@ -311,9 +355,9 @@ export default function MitosEdicionClient({ initialSlug }: { initialSlug?: stri
     const dx = t.clientX - touchStartRef.current.x;
     const dy = t.clientY - touchStartRef.current.y;
     touchStartRef.current = null;
-    if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4) {
-      if (dx < 0 && spreadIdx < total - 1) irA(spreadIdx + 1);
-      if (dx > 0 && spreadIdx > 0) irA(spreadIdx - 1);
+    if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+      if (dx < 0 && currentStep < totalSteps - 1) irPaso(1);
+      if (dx > 0 && currentStep > 0) irPaso(-1);
     }
   };
 
@@ -333,24 +377,19 @@ export default function MitosEdicionClient({ initialSlug }: { initialSlug?: stri
         if (e.key === "Escape") setSumarioOpen(false);
         return;
       }
-      if (e.key === "ArrowRight") {
-        setTurnDir("next");
-        setSpreadIdx((i) => Math.min(total - 1, i + 1));
-      }
-      if (e.key === "ArrowLeft") {
-        setTurnDir("prev");
-        setSpreadIdx((i) => Math.max(0, i - 1));
-      }
+      if (e.key === "ArrowRight") irPaso(1);
+      if (e.key === "ArrowLeft") irPaso(-1);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [modoLectura, sumarioOpen, total]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [modoLectura, sumarioOpen, isMobile]);
 
   const compartir = async () => {
     const url = typeof window !== "undefined" ? window.location.href : "https://bogahub.app/revista/mitos-y-leyendas";
     const data = {
       title: `${actual.titulo} · De la Selva (Edición Especial)`,
-      text: "Lee la edición especial digital de mitos y leyendas de la selva en la Revista De la Selva.",
+      text: "Lee la edición especial de mitos y leyendas de la selva en la Revista De la Selva.",
       url,
     };
     try {
@@ -368,9 +407,123 @@ export default function MitosEdicionClient({ initialSlug }: { initialSlug?: stri
 
   const fitVp = modoLectura === "revista";
 
-  const renderSpread = (idx: number) => {
+  const renderSpread = (idx: number, onlySide?: "left" | "right") => {
     // 0: Portada
     if (idx === 0) {
+      const portadaVisual = (
+        <div className="relative min-h-[380px] h-full overflow-hidden">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/edicion-mitos/portada.jpg"
+            alt="Portada Edición Especial May Yushin · Mitos y Leyendas de la Selva"
+            className="absolute inset-0 w-full h-full object-cover"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#071f12] via-[#071f12]/30 to-black/30 lg:bg-gradient-to-r lg:from-black/25 lg:via-transparent lg:to-[#071f12]" />
+
+          <div className="relative z-10 p-6 sm:p-8 flex flex-col justify-between h-full">
+            <div className="flex items-start justify-between gap-2">
+              <div>
+                <p className="font-headline-lg font-black text-4xl sm:text-5xl leading-[0.88] tracking-tight text-white drop-shadow-[0_2px_12px_rgba(0,0,0,0.55)]">
+                  De la
+                  <br />
+                  Selva
+                </p>
+                <div className="w-20 h-[3px] bg-[#e0a72e] mt-2" />
+                <p className="text-[10px] font-semibold tracking-[0.18em] text-white/90 mt-1.5 uppercase drop-shadow-xs">
+                  ESPECIAL · 2026
+                </p>
+              </div>
+              <span className="text-[10px] font-extrabold uppercase tracking-[0.22em] bg-black/45 backdrop-blur-xs px-3 py-1.5 border border-white/20">
+                Nº 02
+              </span>
+            </div>
+
+            <div className="mt-16 lg:mt-auto">
+              <p className="font-headline-lg font-bold text-2xl sm:text-3xl leading-[1.06] tracking-tight text-white drop-shadow-[0_2px_10px_rgba(0,0,0,0.65)]">
+                May Yushin
+                <br />
+                Mitos &amp; Leyendas
+              </p>
+              <p className="text-[11px] text-white/85 mt-1.5 tracking-wide drop-shadow-xs">
+                Ucayali &amp; la Amazonía · Edición Especial
+              </p>
+            </div>
+          </div>
+        </div>
+      );
+
+      const portadaSumario = (
+        <div className="p-6 sm:p-8 lg:p-8 xl:p-10 h-full flex flex-col justify-between bg-gradient-to-b from-[#082616] to-[#061b10] text-white">
+          <div>
+            <p className="text-[10px] font-extrabold uppercase tracking-[0.42em] text-[#f4d978]">
+              BogaHub · Revista De la Selva
+            </p>
+            <div className="w-12 h-0.5 mt-3 mb-3.5" style={{ backgroundColor: ORO }} />
+            <h1 className="font-serif font-black text-4xl xl:text-[52px] tracking-tight leading-[1.01]">
+              May Yushin
+            </h1>
+            <p className="font-serif italic text-lg xl:text-xl text-white/85 mt-2 leading-snug">
+              Mitos, Leyendas y Espíritus de la Amazonía
+            </p>
+
+            <p className="font-body-md text-[13px] xl:text-sm text-white/75 leading-relaxed mt-4 max-w-[44ch]">
+              Antes de llamarse Pucallpa, los shipibo-konibo llamaban a esta tierra{" "}
+              <strong className="text-white">May Yushin</strong> —“tierra de espíritus”—. En esta edición especial
+              reunimos 9 leyendas completas de la selva peruana, cada una con su propio capítulo ilustrado.
+            </p>
+
+            {/* Sumario rápido interactivo en portada */}
+            <div className="mt-5 pt-4 border-t border-white/15 grid grid-cols-2 gap-x-4 gap-y-2">
+              {CAPITULOS_MITOS.map((c, i) => (
+                <button
+                  key={c.slug}
+                  type="button"
+                  onClick={() => irASpread(i + 1)}
+                  className="flex items-baseline gap-2 text-left hover:text-[#f4d978] transition cursor-pointer"
+                >
+                  <span className="font-mono text-[11px] font-bold shrink-0" style={{ color: ORO }}>
+                    {c.paginaIzq}
+                  </span>
+                  <span className="text-xs text-white/85 hover:text-white leading-snug capitalize">
+                    {c.titulo.toLowerCase()}
+                  </span>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="mt-6 pt-4 border-t border-white/15 flex flex-wrap items-center justify-between gap-3 shrink-0">
+            <button
+              type="button"
+              onClick={() => irASpread(1)}
+              className="inline-flex items-center gap-2 px-6 py-3 bg-[#e0a72e] text-[#071f12] font-bold text-xs uppercase tracking-[0.18em] hover:brightness-105 active:scale-95 transition cursor-pointer"
+            >
+              <span>Abrir revista</span>
+              <span className="material-symbols-outlined text-[16px]">arrow_forward</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setSumarioOpen(true)}
+              className="inline-flex items-center gap-1.5 px-4 py-3 border border-white/25 text-white/90 text-xs font-bold uppercase tracking-[0.16em] hover:bg-white/10 transition cursor-pointer"
+            >
+              <span className="material-symbols-outlined text-[16px]">menu_book</span>
+              <span>Ver sumario</span>
+            </button>
+          </div>
+        </div>
+      );
+
+      if (onlySide) {
+        return (
+          <section
+            id="portada"
+            className="w-full h-full bg-[#071f12] text-white shadow-[0_14px_40px_rgba(0,0,0,0.25)] overflow-hidden"
+          >
+            {onlySide === "left" ? portadaVisual : portadaSumario}
+          </section>
+        );
+      }
+
       return (
         <section
           id="portada"
@@ -378,113 +531,15 @@ export default function MitosEdicionClient({ initialSlug }: { initialSlug?: stri
             fitVp ? "lg:w-full lg:h-full" : "lg:min-h-[740px]"
           }`}
         >
-          {/* Imagen de portada a sangre */}
-          <div className="relative min-h-[380px] lg:min-h-0 lg:h-full overflow-hidden">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/edicion-mitos/portada.jpg"
-              alt="Portada Edición Especial May Yushin · Mitos y Leyendas de la Selva"
-              className="absolute inset-0 w-full h-full object-cover"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#071f12] via-[#071f12]/30 to-black/30 lg:bg-gradient-to-r lg:from-black/25 lg:via-transparent lg:to-[#071f12]" />
-
-            <div className="relative z-10 p-6 sm:p-8 flex flex-col justify-between h-full">
-              <div className="flex items-start justify-between gap-2">
-                <div>
-                  <p className="font-headline-lg font-black text-4xl sm:text-5xl leading-[0.88] tracking-tight text-white drop-shadow-[0_2px_12px_rgba(0,0,0,0.55)]">
-                    De la
-                    <br />
-                    Selva
-                  </p>
-                  <div className="w-20 h-[3px] bg-[#e0a72e] mt-2" />
-                  <p className="text-[10px] font-semibold tracking-[0.18em] text-white/90 mt-1.5 uppercase drop-shadow-xs">
-                    ESPECIAL · 2026
-                  </p>
-                </div>
-                <span className="text-[10px] font-extrabold uppercase tracking-[0.22em] bg-black/45 backdrop-blur-xs px-3 py-1.5 border border-white/20">
-                  Nº 02
-                </span>
-              </div>
-
-              <div className="mt-16 lg:mt-auto">
-                <p className="font-headline-lg font-bold text-2xl sm:text-3xl leading-[1.06] tracking-tight text-white drop-shadow-[0_2px_10px_rgba(0,0,0,0.65)]">
-                  May Yushin
-                  <br />
-                  Mitos &amp; Leyendas
-                </p>
-                <p className="text-[11px] text-white/85 mt-1.5 tracking-wide drop-shadow-xs">
-                  Ucayali &amp; la Amazonía · Edición Especial
-                </p>
-              </div>
-            </div>
-          </div>
-
-          {/* Columna editorial de portada */}
-          <div className="p-6 sm:p-8 lg:p-8 xl:p-10 flex flex-col justify-between bg-gradient-to-b from-[#082616] to-[#061b10]">
-            <div>
-              <p className="hidden lg:block text-[10px] font-extrabold uppercase tracking-[0.42em] text-[#f4d978]">
-                BogaHub · Revista De la Selva
-              </p>
-              <div className="hidden lg:block w-12 h-0.5 mt-3 mb-3.5" style={{ backgroundColor: ORO }} />
-              <h1 className="hidden lg:block font-serif font-black text-4xl xl:text-[52px] tracking-tight leading-[1.01]">
-                May Yushin
-              </h1>
-              <p className="hidden lg:block font-serif italic text-lg xl:text-xl text-white/85 mt-2 leading-snug">
-                Mitos, Leyendas y Espíritus de la Amazonía
-              </p>
-
-              <p className="font-body-md text-[13px] xl:text-sm text-white/75 leading-relaxed lg:mt-4 max-w-[44ch]">
-                Antes de llamarse Pucallpa, los shipibo-konibo llamaban a esta tierra{" "}
-                <strong className="text-white">May Yushin</strong> —“tierra de espíritus”—. En esta edición especial
-                reunimos 9 leyendas completas de la selva peruana, cada una con su propio capítulo ilustrado.
-              </p>
-
-              {/* Sumario rápido interactivo en portada */}
-              <div className="mt-5 pt-4 border-t border-white/15 grid grid-cols-2 gap-x-4 gap-y-2">
-                {CAPITULOS_MITOS.map((c, i) => (
-                  <button
-                    key={c.slug}
-                    type="button"
-                    onClick={() => irA(i + 1)}
-                    className="flex items-baseline gap-2 text-left hover:text-[#f4d978] transition cursor-pointer"
-                  >
-                    <span className="font-mono text-[11px] font-bold shrink-0" style={{ color: ORO }}>
-                      {c.paginaIzq}
-                    </span>
-                    <span className="text-xs text-white/85 hover:text-white leading-snug capitalize">
-                      {c.titulo.toLowerCase()}
-                    </span>
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div className="mt-6 pt-4 border-t border-white/15 flex flex-wrap items-center justify-between gap-3 shrink-0">
-              <button
-                type="button"
-                onClick={() => irA(1)}
-                className="inline-flex items-center gap-2 px-6 py-3 bg-[#e0a72e] text-[#071f12] font-bold text-xs uppercase tracking-[0.18em] hover:brightness-105 active:scale-95 transition cursor-pointer"
-              >
-                <span>Abrir revista</span>
-                <span className="material-symbols-outlined text-[16px]">arrow_forward</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setSumarioOpen(true)}
-                className="inline-flex items-center gap-1.5 px-4 py-3 border border-white/25 text-white/90 text-xs font-bold uppercase tracking-[0.16em] hover:bg-white/10 transition cursor-pointer"
-              >
-                <span className="material-symbols-outlined text-[16px]">menu_book</span>
-                <span>Ver sumario</span>
-              </button>
-            </div>
-          </div>
+          {portadaVisual}
+          {portadaSumario}
         </section>
       );
     }
 
     // 1..9: Capítulos individuales de cada mito
     if (idx >= 1 && idx <= CAPITULOS_MITOS.length) {
-      return <CapituloMitoSpread cap={CAPITULOS_MITOS[idx - 1]} fitViewport={fitVp} />;
+      return <CapituloMitoSpread cap={CAPITULOS_MITOS[idx - 1]} fitViewport={fitVp} onlySide={onlySide} />;
     }
 
     // 10: Raíces de May Yushin + Espacio Editorial de Marcas
@@ -493,6 +548,7 @@ export default function MitosEdicionClient({ initialSlug }: { initialSlug?: stri
         <SpreadShell
           id="espacio-marcas"
           fitViewport={fitVp}
+          onlySide={onlySide}
           left={
             <MagPage pageNum="20" kicker="Historia & Memoria">
               <p className="text-[10px] font-extrabold uppercase tracking-[0.22em]" style={{ color: VERDE }}>
@@ -597,6 +653,7 @@ export default function MitosEdicionClient({ initialSlug }: { initialSlug?: stri
       <SpreadShell
         id="cierre"
         fitViewport={fitVp}
+        onlySide={onlySide}
         left={
           <MagPage pageNum="22" kicker="Staff & Glosario">
             <div className="border-[3px] border-[#111] p-4 sm:p-5">
@@ -649,7 +706,7 @@ export default function MitosEdicionClient({ initialSlug }: { initialSlug?: stri
                 </h2>
                 <div className="w-12 h-0.5 my-4" style={{ backgroundColor: ORO }} />
                 <p className="font-serif italic text-sm sm:text-base text-white/80 max-w-[30ch]">
-                  Gracias por hojear nuestra edición digital de mitos, leyendas y memoria de Ucayali.
+                  Gracias por hojear nuestra edición de mitos, leyendas y memoria de Ucayali.
                 </p>
 
                 <div className="mt-6 flex flex-col sm:flex-row items-center gap-3">
@@ -673,7 +730,7 @@ export default function MitosEdicionClient({ initialSlug }: { initialSlug?: stri
               <div className="w-full pt-3 border-t border-white/15 flex items-center justify-between text-[10px] font-mono text-white/55">
                 <button
                   type="button"
-                  onClick={() => irA(0)}
+                  onClick={() => irASpread(0)}
                   className="hover:text-white transition cursor-pointer uppercase tracking-widest"
                 >
                   ↑ Volver a portada
@@ -687,10 +744,12 @@ export default function MitosEdicionClient({ initialSlug }: { initialSlug?: stri
     );
   };
 
+  const canvasW = isMobile ? PAGE_W : MASTER_W;
+
   return (
     <div
-      className={`min-h-dvh flex flex-col ${
-        fitVp ? "bg-white lg:bg-[#e9e6df] lg:h-dvh lg:overflow-hidden" : "bg-[#e9e6df]"
+      className={`min-h-dvh flex flex-col bg-[#e9e6df] ${
+        fitVp ? "h-dvh overflow-hidden" : ""
       }`}
     >
       <style>{`
@@ -727,17 +786,8 @@ export default function MitosEdicionClient({ initialSlug }: { initialSlug?: stri
           </div>
 
           <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-            {/* Switch Modo Páginas vs Continuo (visible en móvil y PC) */}
+            {/* Switch Continuo (izquierda, por defecto) vs Páginas (derecha) */}
             <div className="inline-flex items-center bg-white/10 rounded-full p-0.5 text-[10.5px] sm:text-[11px]">
-              <button
-                type="button"
-                onClick={() => setModoLectura("revista")}
-                className={`px-2 sm:px-2.5 py-1 rounded-full font-semibold transition cursor-pointer ${
-                  modoLectura === "revista" ? "bg-white text-[#111]" : "text-white/75 hover:text-white"
-                }`}
-              >
-                Páginas
-              </button>
               <button
                 type="button"
                 onClick={() => setModoLectura("continuo")}
@@ -746,6 +796,15 @@ export default function MitosEdicionClient({ initialSlug }: { initialSlug?: stri
                 }`}
               >
                 Continuo
+              </button>
+              <button
+                type="button"
+                onClick={() => setModoLectura("revista")}
+                className={`px-2 sm:px-2.5 py-1 rounded-full font-semibold transition cursor-pointer ${
+                  modoLectura === "revista" ? "bg-white text-[#111]" : "text-white/75 hover:text-white"
+                }`}
+              >
+                Páginas
               </button>
             </div>
 
@@ -772,10 +831,12 @@ export default function MitosEdicionClient({ initialSlug }: { initialSlug?: stri
         </div>
       </header>
 
-      {/* Mesa de lectura: pantalla completa en móvil; pliego maestro auto-escalado en PC */}
+      {/* Mesa de lectura:
+          - Continuo (por defecto): lectura vertical limpia en móvil y PC
+          - Páginas: hoja individual auto-escalada en móvil (580x780) y doble hoja en PC (1160x780) */}
       <main
         className={`flex-1 ${
-          fitVp ? "pb-16 lg:pb-4 lg:min-h-0 lg:p-4 lg:flex lg:flex-col lg:overflow-hidden" : "lg:py-3 lg:px-5 lg:pb-8"
+          fitVp ? "min-h-0 p-2.5 sm:p-4 flex flex-col overflow-hidden" : "lg:py-3 lg:px-5 lg:pb-8"
         }`}
       >
         {modoLectura === "revista" ? (
@@ -783,40 +844,31 @@ export default function MitosEdicionClient({ initialSlug }: { initialSlug?: stri
             ref={stageRef}
             onTouchStart={onTouchStart}
             onTouchEnd={onTouchEnd}
-            className="w-full lg:flex-1 lg:min-h-0 lg:flex lg:items-center lg:justify-center"
+            className="w-full flex-1 min-h-0 flex items-center justify-center"
           >
-            {scale !== null ? (
+            <div
+              style={{
+                width: `${Math.round(canvasW * scale)}px`,
+                height: `${Math.round(MASTER_H * scale)}px`,
+              }}
+              className="relative shrink-0"
+            >
               <div
                 style={{
-                  width: `${Math.round(MASTER_W * scale)}px`,
-                  height: `${Math.round(MASTER_H * scale)}px`,
+                  width: `${canvasW}px`,
+                  height: `${MASTER_H}px`,
+                  transform: `scale(${scale})`,
+                  transformOrigin: "top left",
                 }}
-                className="relative shrink-0"
               >
                 <div
-                  style={{
-                    width: `${MASTER_W}px`,
-                    height: `${MASTER_H}px`,
-                    transform: `scale(${scale})`,
-                    transformOrigin: "top left",
-                  }}
+                  key={`${activeSpreadIdx}-${activeSide ?? "both"}`}
+                  className={`w-full h-full ${turnDir === "next" ? "mag-turn-next" : "mag-turn-prev"}`}
                 >
-                  <div
-                    key={spreadIdx}
-                    className={`w-full h-full ${turnDir === "next" ? "mag-turn-next" : "mag-turn-prev"}`}
-                  >
-                    {renderSpread(spreadIdx)}
-                  </div>
+                  {renderSpread(activeSpreadIdx, activeSide)}
                 </div>
               </div>
-            ) : (
-              <div
-                key={spreadIdx}
-                className={`w-full ${turnDir === "next" ? "mag-turn-next" : "mag-turn-prev"}`}
-              >
-                {renderSpread(spreadIdx)}
-              </div>
-            )}
+            </div>
           </div>
         ) : (
           <div className="max-w-[1160px] w-full mx-auto space-y-4 lg:space-y-3 pb-6 lg:pb-0">
@@ -827,20 +879,18 @@ export default function MitosEdicionClient({ initialSlug }: { initialSlug?: stri
         )}
       </main>
 
-      {/* Barra inferior de paginación: fija abajo en PC; en móvil se oculta al bajar */}
+      {/* Barra inferior de paginación (pegada abajo en móvil y PC en modo Páginas) */}
       {modoLectura === "revista" && (
         <div
-          className={`fixed inset-x-0 bottom-0 lg:static z-30 shrink-0 bg-white/95 backdrop-blur-md border-t border-black/10 transition-all duration-300 ease-out ${
-            ocultoScroll
-              ? "translate-y-full opacity-0 pointer-events-none lg:translate-y-0 lg:opacity-100 lg:pointer-events-auto"
-              : "translate-y-0 opacity-100"
+          className={`z-30 shrink-0 bg-white/95 backdrop-blur-md border-t border-black/10 transition-all duration-300 ease-out ${
+            !fitVp && ocultoScroll ? "translate-y-full opacity-0" : "translate-y-0 opacity-100"
           }`}
         >
           <div className="max-w-[1280px] mx-auto px-3 sm:px-4 lg:px-8 py-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] lg:py-2 flex items-center justify-between gap-3">
             <button
               type="button"
-              disabled={spreadIdx === 0}
-              onClick={() => irA(spreadIdx - 1)}
+              disabled={currentStep === 0}
+              onClick={() => irPaso(-1)}
               className="inline-flex items-center gap-1.5 px-3 sm:px-4 py-1.5 text-[11px] sm:text-xs font-bold uppercase tracking-[0.12em] border border-black/20 text-[#111] hover:bg-[#111] hover:text-white disabled:opacity-30 disabled:pointer-events-none transition cursor-pointer"
             >
               <span className="material-symbols-outlined text-[16px]">arrow_back</span>
@@ -849,17 +899,17 @@ export default function MitosEdicionClient({ initialSlug }: { initialSlug?: stri
 
             <div className="flex flex-col items-center">
               <span className="text-[10px] font-mono uppercase tracking-[0.18em] text-neutral-500">
-                {actual.paginas} · {spreadIdx + 1}/{total}
+                {isMobile ? `Hoja ${currentStep + 1} / ${totalSteps}` : `${actual.paginas} · ${currentStep + 1}/${totalSteps}`}
               </span>
-              <div className="flex items-center gap-1 mt-1">
+              <div className="hidden sm:flex items-center gap-1 mt-1">
                 {SPREADS.map((s, i) => (
                   <button
                     key={s.id}
                     type="button"
                     aria-label={`Ir a ${s.titulo}`}
-                    onClick={() => irA(i)}
+                    onClick={() => irASpread(i)}
                     className={`h-1.5 rounded-full transition-all cursor-pointer ${
-                      i === spreadIdx ? "w-5 bg-[#0b4d2c]" : "w-1.5 bg-black/20 hover:bg-black/40"
+                      i === activeSpreadIdx ? "w-5 bg-[#0b4d2c]" : "w-1.5 bg-black/20 hover:bg-black/40"
                     }`}
                   />
                 ))}
@@ -868,8 +918,8 @@ export default function MitosEdicionClient({ initialSlug }: { initialSlug?: stri
 
             <button
               type="button"
-              disabled={spreadIdx === total - 1}
-              onClick={() => irA(spreadIdx + 1)}
+              disabled={currentStep === totalSteps - 1}
+              onClick={() => irPaso(1)}
               className="inline-flex items-center gap-1.5 px-3 sm:px-4 py-1.5 text-[11px] sm:text-xs font-bold uppercase tracking-[0.12em] bg-[#0b4d2c] text-white hover:brightness-110 disabled:opacity-30 disabled:pointer-events-none transition cursor-pointer"
             >
               <span>Siguiente</span>
@@ -914,9 +964,9 @@ export default function MitosEdicionClient({ initialSlug }: { initialSlug?: stri
                   <button
                     key={s.id}
                     type="button"
-                    onClick={() => irA(i)}
+                    onClick={() => irASpread(i)}
                     className={`w-full text-left py-2.5 px-2 flex items-start justify-between gap-3 hover:bg-neutral-50 transition cursor-pointer ${
-                      i === spreadIdx ? "bg-emerald-50/70" : ""
+                      i === activeSpreadIdx ? "bg-emerald-50/70" : ""
                     }`}
                   >
                     <div>

@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 
 const TITULO = 'Edición Especial: May Yushin · Mitos y Leyendas de la Selva';
 const DESC =
-  'Revista digital de colección de De la Selva (BogaHub): El Chullachaqui, El Tunche, La Yacumama, La Sachamama, El Bufeo Colorado, La Ayaymama, La Runamula, El Mapinguari, El Motelo Mama y los lugares sagrados de Ucayali.';
+  'Edición especial de colección de De la Selva (BogaHub): El Chullachaqui, El Tunche, La Yacumama, La Sachamama, El Bufeo Colorado, La Ayaymama, La Runa Mula, El Mapinguari y El Motelo Mama.';
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://bogahub.app';
 

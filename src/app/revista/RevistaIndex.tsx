@@ -246,7 +246,7 @@ function VistaEdiciones() {
       num: "Edición Especial",
       anio: "2026",
       titulo: "May Yushin · Mitos y Leyendas de la Selva",
-      sub: "Revista digital de colección en doble página: Chullachaqui, Tunche, Yacumama, Sachamama, Bufeo Colorado, Mapinguari, Motelo Mama y más.",
+      sub: "Edición de colección de mitos y leyendas amazónicas: Chullachaqui, Tunche, Yacumama, Sachamama, Bufeo Colorado, Mapinguari, Motelo Mama y más.",
       estado: "Nueva",
       estadoColor: "#b67d0b",
       img: "/edicion-mitos/portada.jpg",
@@ -257,7 +257,7 @@ function VistaEdiciones() {
         pie: "Ucayali & la Amazonía · Edición Especial",
       },
       href: "/revista/mitos-y-leyendas",
-      cta: "Leer revista digital",
+      cta: "Abrir edición",
       externo: false,
     },
     {
