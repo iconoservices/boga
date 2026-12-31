@@ -80,23 +80,31 @@ const PORTALES = [
 // manda al portal que la resuelve; la guía completa (clima, plata, etc.)
 // vive en /guia. Tarjetas compactas (ícono + texto), sin foto.
 const GUIA_PUCALLPA = [
-  { href: '/inmuebles', icon: 'real_estate_agent', titulo: 'Dónde quedarte', sub: 'Alquiler y venta de cuartos, casas y terrenos', color: '#8B7FD4', img: 'https://upload.wikimedia.org/wikipedia/commons/thumb/3/32/La_catedral_de_Pucallpa_2022.jpg/500px-La_catedral_de_Pucallpa_2022.jpg' },
+  { href: '/inmuebles', icon: 'real_estate_agent', titulo: 'Dónde quedarte', sub: 'Alquiler y venta de cuartos, casas y terrenos', color: '#8B7FD4', img: '/guia/donde-quedarte.jpg' },
   // { href: '/transporte', icon: 'local_taxi',   titulo: 'Cómo moverte',   sub: 'Mototaxi, auto o moto con chofer verificado',       color: '#E4655A', img: 'https://upload.wikimedia.org/wikipedia/commons/thumb/8/8d/Jir%C3%B3n_Sucre_Pucallpa.jpg/500px-Jir%C3%B3n_Sucre_Pucallpa.jpg' },
-  { href: '/eventos', icon: 'map', titulo: 'Qué hacer', sub: 'Yarinacocha, Boquerón, ferias y agenda cultural', color: '#EBB05C', img: 'https://upload.wikimedia.org/wikipedia/commons/thumb/2/2c/Laguna_de_Yarinacocha_desde_un_bote_01.jpg/500px-Laguna_de_Yarinacocha_desde_un_bote_01.jpg' },
-  { href: '/explore', icon: 'ramen_dining', titulo: 'Dónde comer', sub: 'Huariques, menús del día y cocina de la selva', color: '#E8894A', img: 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/11/Tacacho_con_cecina.jpg/500px-Tacacho_con_cecina.jpg' },
-  { href: '/trabajos', icon: 'construction', titulo: 'Buscar trabajo', sub: 'Técnicos de confianza y bolsa de empleo local', color: '#3E9B5F', img: 'https://upload.wikimedia.org/wikipedia/commons/thumb/d/d4/Textiler%C3%ADa_shipiba_en_pucalla.jpg/500px-Textiler%C3%ADa_shipiba_en_pucalla.jpg' },
-  { href: '/explore', icon: 'storefront', titulo: 'Qué comprar', sub: 'Pescado y carne fresca, abarrotes y artesanía', color: '#D97742', img: 'https://upload.wikimedia.org/wikipedia/commons/thumb/7/73/Feria_Artesanal_por_el_Mes_Patrio%2C%2C_estudiantes_observando_las_l%C3%ADneas_shipibas.jpg/500px-Feria_Artesanal_por_el_Mes_Patrio%2C%2C_estudiantes_observando_las_l%C3%ADneas_shipibas.jpg' },
+  { href: '/eventos', icon: 'map', titulo: 'Qué hacer', sub: 'Yarinacocha, Boquerón, ferias y agenda cultural', color: '#EBB05C', img: '/guia/que-hacer.jpg' },
+  { href: '/market?cat=Comida', icon: 'ramen_dining', titulo: 'Dónde comer', sub: 'Huariques, menús del día y cocina de la selva', color: '#E8894A', img: '/guia/donde-comer.jpg' },
+  { href: '/trabajos', icon: 'construction', titulo: 'Buscar trabajo', sub: 'Técnicos de confianza y bolsa de empleo local', color: '#3E9B5F', img: '/guia/buscar-trabajo.jpg' },
+  { href: '/explore', icon: 'storefront', titulo: 'Qué comprar', sub: 'Pescado y carne fresca, abarrotes y artesanía', color: '#D97742', img: '/guia/que-comprar.jpg' },
 ];
 
 // Atajo a /negocios compartido vía DigitalizaNegocioBanner.
 
-function SectionHead({ title, href, cta = 'Ver todo' }: { title: string; href: string; cta?: string }) {
+function SectionHead({ title, href, cta = 'Ver todo', sub }: { title: string; href: string; cta?: string; sub?: string }) {
   return (
-    <div className="flex items-end justify-between">
-      <h2 className="font-headline-lg font-extrabold tracking-tight text-on-surface text-lg sm:text-xl lg:text-2xl leading-tight">{title}</h2>
-      <Link href={href} className="font-label-md text-[12px] text-primary shrink-0 flex items-center gap-0.5 whitespace-nowrap">
-        {cta}
-        <span className="material-symbols-outlined text-[14px]">arrow_forward</span>
+    <div className="flex items-center justify-between gap-3">
+      <div className="min-w-0">
+        <h2 className="font-headline-lg font-extrabold tracking-tight text-on-surface text-[17px] sm:text-xl lg:text-2xl leading-tight">
+          {title}
+        </h2>
+        {sub && <p className="font-body-md text-secondary text-[11px] sm:text-xs mt-0.5">{sub}</p>}
+      </div>
+      <Link
+        href={href}
+        className="group font-label-md text-[11px] sm:text-xs font-bold text-primary bg-primary/[0.08] hover:bg-primary/15 px-2.5 py-1 rounded-full shrink-0 inline-flex items-center gap-0.5 whitespace-nowrap transition-colors"
+      >
+        <span>{cta}</span>
+        <span className="material-symbols-outlined text-[14px] transition-transform group-hover:translate-x-0.5">arrow_forward</span>
       </Link>
     </div>
   );
@@ -529,102 +537,90 @@ export default function HomeClient({ inicial }: { inicial: HomeData }) {
       {/* En móvil: "¿Qué buscas hoy?" + buscador encima del banner */}
       <BuscadorMovilInicio />
 
-      {/* Portada rotativa + panel "Los 8 Portales de BogaHub" (lado a lado en escritorio) */}
-      <div className="max-w-[1440px] mx-auto w-full px-container-margin lg:px-8 pt-1 pb-3 lg:pt-6 lg:pb-0 bg-white lg:bg-transparent border-b border-surface-container-highest lg:border-0">
+      {/* Portada rotativa + panel "Los Portales de BogaHub" (lado a lado en escritorio) */}
+      <div className="max-w-[1440px] mx-auto w-full px-container-margin lg:px-8 pt-1.5 pb-3 lg:pt-6 lg:pb-0 bg-white lg:bg-transparent">
         <div className="lg:grid lg:grid-cols-[1.7fr_1fr] lg:gap-5 lg:items-stretch">
-          <div className="rounded-2xl overflow-hidden shadow-xs lg:shadow-none">
+          <div className="rounded-2xl overflow-hidden shadow-[0_6px_22px_rgba(0,0,0,0.07)] lg:shadow-none ring-1 ring-black/[0.05] lg:ring-0">
             <PortadaCarrusel notas={notasRevista} promos={promoBanners} style={bannerStyle} cargando={pendientes.includes('revista') || pendientes.includes('promos')} />
           </div>
           <PortalesPanel />
         </div>
+
+        {/* En móvil: accesos rápidos estilo super-app justo debajo del banner */}
+        <div className="lg:hidden grid grid-cols-3 gap-2 pt-3.5">
+          {PORTALES.map((p) => (
+            <Link
+              key={p.href}
+              href={p.href}
+              className="group flex items-center gap-2 px-2.5 py-2 rounded-2xl bg-surface-container-low/75 hover:bg-surface-container border border-black/[0.04] active:scale-[0.97] transition-all min-w-0"
+            >
+              <span
+                className="w-8 h-8 rounded-xl flex items-center justify-center shadow-xs shrink-0"
+                style={{ backgroundColor: p.color }}
+              >
+                <span className="material-symbols-outlined text-white text-[17px]" style={{ fontVariationSettings: "'FILL' 1" }}>
+                  {p.icon}
+                </span>
+              </span>
+              <span className="font-headline-sm text-[12px] font-extrabold text-on-surface truncate leading-tight">
+                {p.label}
+              </span>
+            </Link>
+          ))}
+        </div>
       </div>
 
+      <main className="max-w-[1440px] mx-auto w-full flex flex-col gap-3 lg:gap-8 pt-3 pb-10 lg:pt-8 lg:pb-12 px-container-margin lg:px-8">
 
-      <main className="max-w-[1440px] mx-auto w-full flex flex-col gap-2.5 lg:gap-10 pt-2.5 pb-9 lg:pt-8 lg:pb-12 px-container-margin lg:px-8">
-
-        {/* Lo que se pide en Market — productos reales de todas las categorías, justo
-            debajo de la tira de portales */}
+        {/* Lo que se pide en Market — productos reales de todas las categorías */}
         {comidaProducts.length > 0 && (
-          <section className="-mx-container-margin lg:mx-0 bg-white border-y lg:border border-surface-container-highest lg:rounded-2xl py-4 px-container-margin lg:p-5 shadow-xs flex flex-col gap-3.5">
-            <div className="flex items-end justify-between gap-4">
-              <h2 className="font-headline-lg font-extrabold tracking-tight text-on-surface text-lg sm:text-xl lg:text-2xl leading-tight">Lo que se pide en Market</h2>
-              <Link href="/explore" className="group shrink-0 font-label-md text-[12px] text-primary flex items-center gap-0.5 whitespace-nowrap">
-                Ver todo
-                <span className="material-symbols-outlined text-[14px] transition-transform group-hover:translate-x-0.5">arrow_forward</span>
-              </Link>
-            </div>
+          <section className="-mx-container-margin lg:mx-0 bg-white lg:border lg:border-surface-container-highest lg:rounded-2xl py-4 px-container-margin lg:p-5 lg:shadow-xs flex flex-col gap-3.5">
+            <SectionHead title="Lo que se pide en Market" href="/market" cta="Ver todo" />
             <div className={CAROUSEL} style={{ scrollbarWidth: 'none' }}>
-              {comidaProducts.map((p) => (
-                <Link
-                  href={hrefProducto(p.storeSlug, p.storeExternalUrl, p.id)}
-                  key={p.id}
-                  target={esFuera(hrefProducto(p.storeSlug, p.storeExternalUrl, p.id)) ? '_blank' : undefined}
-                  rel={esFuera(hrefProducto(p.storeSlug, p.storeExternalUrl, p.id)) ? 'noopener' : undefined}
-                  className="group bg-white border border-surface-container-highest rounded-2xl overflow-hidden shadow-sm hover:border-primary/30 hover:shadow-md transition-all min-w-[150px] w-[150px] snap-start shrink-0"
-                >
-                  <div className="aspect-square bg-surface-container-low overflow-hidden">
-                    <img loading="lazy" src={p.image} alt={p.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
-                  </div>
-                  <div className="p-2.5 flex flex-col gap-0.5">
-                    <span className="font-label-md text-[9px] text-secondary uppercase tracking-wide truncate">{p.storeName}</span>
-                    <h3 className="font-headline-sm text-xs text-on-surface leading-tight line-clamp-1">{p.name}</h3>
-                    <span className={`font-price-lg ${p.priceAnterior && p.priceAnterior > p.price ? 'text-red-600 font-bold' : 'text-slate-900 font-extrabold'} text-sm mt-0.5`}>
-                      S/ {p.price.toFixed(2)}
-                      {p.priceAnterior && p.priceAnterior > p.price && (
-                        <span className="ml-1.5 text-[11px] font-normal text-secondary line-through">S/ {p.priceAnterior.toFixed(2)}</span>
+              {comidaProducts.map((p) => {
+                const target = hrefProducto(p.storeSlug, p.storeExternalUrl, p.id);
+                const enOferta = Boolean(p.priceAnterior && p.priceAnterior > p.price);
+                return (
+                  <Link
+                    href={target}
+                    key={p.id}
+                    target={esFuera(target) ? '_blank' : undefined}
+                    rel={esFuera(target) ? 'noopener' : undefined}
+                    className="group bg-white border border-black/[0.06] rounded-2xl overflow-hidden shadow-[0_3px_12px_rgba(0,0,0,0.04)] hover:border-primary/30 hover:shadow-md transition-all min-w-[152px] w-[152px] sm:min-w-[168px] sm:w-[168px] snap-start shrink-0 flex flex-col"
+                  >
+                    <div className="relative aspect-square bg-surface-container-low overflow-hidden">
+                      <img loading="lazy" src={p.image} alt={p.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                      {enOferta && (
+                        <span className="absolute top-2 left-2 bg-red-600 text-white text-[9px] font-black uppercase tracking-wide px-2 py-0.5 rounded-full shadow-xs">
+                          Oferta
+                        </span>
                       )}
-                    </span>
-                  </div>
-                </Link>
-              ))}
+                    </div>
+                    <div className="p-2.5 flex flex-col gap-1 flex-1">
+                      <span className="font-label-md text-[9px] font-bold text-secondary/80 uppercase tracking-wider truncate">{p.storeName}</span>
+                      <h3 className="font-headline-sm text-[12px] font-bold text-on-surface leading-snug line-clamp-2 min-h-[2.4em]">
+                        {p.name}
+                      </h3>
+                      <div className="flex items-baseline gap-1.5 mt-auto pt-0.5">
+                        <span className={`font-price-lg ${enOferta ? 'text-red-600 font-black' : 'text-slate-900 font-black'} text-[14px]`}>
+                          S/ {p.price.toFixed(2)}
+                        </span>
+                        {enOferta && p.priceAnterior && (
+                          <span className="text-[10px] font-medium text-secondary/70 line-through">S/ {p.priceAnterior.toFixed(2)}</span>
+                        )}
+                      </div>
+                    </div>
+                  </Link>
+                );
+              })}
             </div>
           </section>
         )}
 
-
-
-        {/* En móvil: tarjeta limpia estilo app "Todo Pucallpa en un solo lugar" a ancho completo */}
-        <section className="lg:hidden -mx-container-margin px-container-margin py-4 bg-surface-container-lowest border-y border-surface-container-high shadow-xs flex flex-col gap-3">
-          <div>
-            <h2 className="font-headline-lg font-extrabold tracking-tight text-base leading-tight text-on-surface">
-              Todo Pucallpa en un solo lugar
-            </h2>
-            <p className="font-body-md text-secondary text-[11px] mt-0.5">
-              Todo lo que necesitas en la ciudad, en una sola app.
-            </p>
-          </div>
-          <div className="grid grid-cols-3 gap-2">
-            {PORTALES.map((p) => (
-              <Link
-                key={p.href}
-                href={p.href}
-                className="group flex flex-col items-center text-center gap-1.5 px-2 py-2.5 bg-surface-container-low hover:bg-surface-container border border-surface-container-high/60 rounded-xl active:scale-[0.97] transition-all min-w-0"
-              >
-                <span
-                  className="w-10 h-10 rounded-2xl flex items-center justify-center shadow-xs shrink-0"
-                  style={{ backgroundColor: p.color }}
-                >
-                  <span className="material-symbols-outlined text-white text-[20px]" style={{ fontVariationSettings: "'FILL' 1" }}>
-                    {p.icon}
-                  </span>
-                </span>
-                <span className="min-w-0 w-full leading-tight">
-                  <span className="block font-headline-sm text-[12px] font-extrabold text-on-surface truncate">
-                    {p.label}
-                  </span>
-                  <span className="block font-body-md text-[10px] text-secondary line-clamp-1 mt-0.5">
-                    {p.sub}
-                  </span>
-                </span>
-              </Link>
-            ))}
-          </div>
-        </section>
-
         {/* Qué hacer en Pucallpa hoy — estilo tarjeta legible con fecha en calendario */}
         {queHacer.length > 0 && (
-          <section className="-mx-container-margin lg:mx-0 bg-white border-y lg:border border-surface-container-highest lg:rounded-2xl py-4 px-container-margin lg:p-5 shadow-xs flex flex-col gap-4">
-            <SectionHead title="Qué hacer en Pucallpa hoy" href="/eventos" cta="Ver eventos" />
+          <section className="-mx-container-margin lg:mx-0 bg-white lg:border lg:border-surface-container-highest lg:rounded-2xl py-4 px-container-margin lg:p-5 lg:shadow-xs flex flex-col gap-3.5">
+            <SectionHead title="Qué hacer en Pucallpa hoy" href="/eventos" cta="Ver agenda" />
             <div className={CAROUSEL} style={{ scrollbarWidth: 'none' }}>
               {queHacer.map((e) => (
                 <Link
@@ -767,13 +763,7 @@ export default function HomeClient({ inicial }: { inicial: HomeData }) {
         {/* Tiendas de comida — solo rubro comida/bebida, con su logo y sus productos */}
         {tiendasComida.length > 0 && (
           <section className="-mx-container-margin lg:mx-0 bg-white border-y lg:border border-surface-container-highest lg:rounded-2xl py-4 px-container-margin lg:p-5 shadow-xs flex flex-col gap-4">
-            <div className="flex items-end justify-between gap-4">
-              <h2 className="font-headline-lg font-extrabold tracking-tight text-on-surface text-lg sm:text-xl lg:text-2xl leading-tight">Tiendas de comida</h2>
-              <Link href="/explore" className="group shrink-0 font-label-md text-[12px] text-primary flex items-center gap-0.5 whitespace-nowrap">
-                Ver todas
-                <span className="material-symbols-outlined text-[14px] transition-transform group-hover:translate-x-0.5">arrow_forward</span>
-              </Link>
-            </div>
+            <SectionHead title="Tiendas de comida" href="/market?cat=Comida" cta="Ver todas" />
             <div className={CAROUSEL} style={{ scrollbarWidth: 'none' }}>
               {tiendasComida.map((t) => (
                 <Link
@@ -819,10 +809,10 @@ export default function HomeClient({ inicial }: { inicial: HomeData }) {
           </section>
         )}
 
-        {/* Digitaliza tu negocio — 4ta fila del Inicio (mismo estilo que banner de vuelos) */}
+        {/* Digitaliza tu negocio — 4ta fila del Inicio (mismo estilo ancho completo que banner de vuelos) */}
         <Link
           href="/negocios"
-          className="group relative overflow-hidden rounded-2xl text-white p-5 sm:p-7 lg:px-9 lg:py-8 lg:pr-16 flex items-center justify-between gap-4 active:scale-[0.99] transition-transform shadow-sm"
+          className="group relative overflow-hidden -mx-container-margin lg:mx-0 rounded-none lg:rounded-2xl text-white p-5 sm:p-7 lg:px-9 lg:py-8 lg:pr-16 flex items-center justify-between gap-4 active:scale-[0.99] transition-transform shadow-sm"
           style={{
             background: 'linear-gradient(135deg, #16141a 0%, #4b1218 52%, #991b22 85%, #c9342d 100%)',
           }}
@@ -858,23 +848,13 @@ export default function HomeClient({ inicial }: { inicial: HomeData }) {
         </Link>
 
         {/* Guía rápida — ¿Primera vez en Pucallpa? */}
-        <section className="-mx-container-margin lg:mx-0 bg-white border-y lg:border border-surface-container-highest lg:rounded-2xl py-4 px-container-margin lg:p-5 shadow-xs flex flex-col gap-4">
-          <div className="flex flex-col gap-1">
-            <div className="flex items-end justify-between gap-4">
-              <h2 className="font-headline-lg font-extrabold tracking-tight text-on-surface text-lg sm:text-xl lg:text-2xl leading-tight">¿Primera vez en Pucallpa?</h2>
-              <Link
-                href="/guia"
-                className="group shrink-0 font-label-md text-[12px] text-primary flex items-center gap-0.5 whitespace-nowrap"
-              >
-                Guía completa
-                <span className="material-symbols-outlined text-[14px] transition-transform group-hover:translate-x-0.5">arrow_forward</span>
-              </Link>
-            </div>
-            <p className="font-body-md text-secondary text-xs">
-              <span className="sm:hidden">Lo esencial para moverte, dormir y comer.</span>
-              <span className="hidden sm:inline">Lo esencial para moverte, dormir, comer y pasarla bien.</span>
-            </p>
-          </div>
+        <section className="-mx-container-margin lg:mx-0 bg-white lg:border lg:border-surface-container-highest lg:rounded-2xl py-4 px-container-margin lg:p-5 lg:shadow-xs flex flex-col gap-3.5">
+          <SectionHead
+            title="¿Primera vez en Pucallpa?"
+            href="/guia"
+            cta="Guía completa"
+            sub="Lo esencial para moverte, dormir, comer y pasarla bien."
+          />
           <div className={CAROUSEL} style={{ scrollbarWidth: 'none' }}>
             {GUIA_PUCALLPA.map((g) => (
               <Link
@@ -929,8 +909,13 @@ export default function HomeClient({ inicial }: { inicial: HomeData }) {
 
         {/* Trabajos y oficios — solo datos reales; sin ninguno, no se muestra */}
         {(empleosHome.length > 0 || oficiosHome.length > 0) && (
-          <section className="-mx-container-margin lg:mx-0 bg-white border-y lg:border border-surface-container-highest lg:rounded-2xl py-4 px-container-margin lg:p-5 shadow-xs flex flex-col gap-4">
-            <SectionHead title="Trabajos" href="/trabajos" cta="Ver todo" />
+          <section className="-mx-container-margin lg:mx-0 bg-white lg:border lg:border-surface-container-highest lg:rounded-2xl py-4 px-container-margin lg:p-5 lg:shadow-xs flex flex-col gap-3.5">
+            <SectionHead
+              title="Trabajos"
+              href="/trabajos"
+              cta="Ver todo"
+              sub="Empleos y oficios disponibles en Pucallpa"
+            />
 
             {empleosHome.length > 0 && (
               <div className={CAROUSEL} style={{ scrollbarWidth: 'none' }}>
@@ -938,25 +923,53 @@ export default function HomeClient({ inicial }: { inicial: HomeData }) {
                   <Link
                     href="/trabajos"
                     key={e.id}
-                    className="group min-w-[260px] w-[260px] lg:min-w-[290px] lg:w-[290px] snap-start shrink-0 self-start bg-white border border-surface-container-highest rounded-2xl p-3 flex flex-col gap-2.5 shadow-sm hover:border-primary/30 hover:shadow-md transition-all"
+                    className="group min-w-[272px] w-[272px] lg:min-w-[300px] lg:w-[300px] snap-start shrink-0 bg-white border border-black/[0.06] rounded-2xl p-3.5 flex flex-col gap-3 shadow-[0_4px_14px_rgba(0,0,0,0.04)] hover:border-emerald-500/40 hover:shadow-md active:scale-[0.98] transition-all"
                   >
                     <div className="flex items-start gap-3">
-                      <div className="w-14 h-14 rounded-xl overflow-hidden shrink-0 bg-primary-fixed flex items-center justify-center">
+                      <div className="w-16 h-16 rounded-xl overflow-hidden shrink-0 bg-emerald-50 ring-1 ring-black/[0.06] flex items-center justify-center">
                         {e.img ? (
-                          <img src={e.img} alt={e.puesto} loading="lazy" referrerPolicy="no-referrer" className="w-full h-full object-cover" />
+                          <img src={e.img} alt={e.puesto} loading="lazy" referrerPolicy="no-referrer" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
                         ) : (
-                          <span className="material-symbols-outlined text-primary text-[24px]">work</span>
+                          <span className="material-symbols-outlined text-emerald-700 text-[26px]">work</span>
                         )}
                       </div>
                       <div className="min-w-0 flex-1">
-                        <h3 className="font-headline-sm text-sm text-on-surface leading-tight line-clamp-2">{e.puesto}</h3>
-                        <span className="block font-label-md text-[11px] text-secondary line-clamp-1 mt-0.5">{[e.negocio, e.zona].filter(Boolean).join(' · ')}</span>
+                        <h3 className="font-headline-sm font-extrabold text-[13px] sm:text-sm text-on-surface leading-snug line-clamp-2 group-hover:text-emerald-700 transition-colors">
+                          {e.puesto}
+                        </h3>
+                        {e.negocio && (
+                          <span className="block text-[11px] font-bold text-on-surface/80 truncate mt-1">
+                            {e.negocio}
+                          </span>
+                        )}
+                        {e.zona && (
+                          <span className="flex items-center gap-0.5 text-[10px] font-medium text-secondary truncate mt-0.5">
+                            <span className="material-symbols-outlined text-[12px] text-secondary/70 shrink-0">location_on</span>
+                            <span className="truncate">{e.zona}</span>
+                          </span>
+                        )}
                       </div>
                     </div>
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      {e.tipo && <span className="bg-surface-container-low text-secondary text-[10px] font-label-md px-2 py-0.5 rounded-full border border-surface-container-highest">{e.tipo}</span>}
-                      {e.pago && <span className="bg-primary-fixed text-primary text-[10px] font-label-md px-2 py-0.5 rounded-full">{e.pago}</span>}
-                      {haceCuanto(e.subido) && <span className="text-secondary/70 font-label-md text-[10px] ml-auto">{haceCuanto(e.subido)}</span>}
+
+                    <div className="flex items-center gap-1.5 pt-2.5 border-t border-surface-container-low">
+                      {e.tipo && (
+                        <span className="bg-emerald-50 text-emerald-700 border border-emerald-200/70 text-[10px] font-bold px-2.5 py-0.5 rounded-full shrink-0">
+                          {e.tipo}
+                        </span>
+                      )}
+                      {e.pago && (
+                        <span className="bg-primary/10 text-primary text-[10px] font-extrabold px-2.5 py-0.5 rounded-full truncate">
+                          {e.pago}
+                        </span>
+                      )}
+                      {haceCuanto(e.subido) && (
+                        <span className="text-secondary/75 text-[10px] font-semibold ml-auto shrink-0">
+                          {haceCuanto(e.subido)}
+                        </span>
+                      )}
+                      <span className="material-symbols-outlined text-secondary/40 group-hover:text-emerald-700 group-hover:translate-x-0.5 transition text-[16px] shrink-0">
+                        chevron_right
+                      </span>
                     </div>
                   </Link>
                 ))}
@@ -966,21 +979,35 @@ export default function HomeClient({ inicial }: { inicial: HomeData }) {
             {oficiosHome.length > 0 && (
               <div className={CAROUSEL} style={{ scrollbarWidth: 'none' }}>
                 {oficiosHome.map((s) => (
-                  <Link href="/trabajos" key={s.id} className="min-w-[240px] w-[240px] lg:min-w-[280px] lg:w-[280px] snap-start shrink-0 bg-white border border-surface-container-highest rounded-2xl p-3 flex items-center gap-3 shadow-sm hover:border-primary/30 hover:shadow-md transition-all">
-                    <div className="w-14 h-14 rounded-xl overflow-hidden shrink-0 bg-surface-container-low">
+                  <Link
+                    href="/trabajos"
+                    key={s.id}
+                    className="group min-w-[248px] w-[248px] lg:min-w-[280px] lg:w-[280px] snap-start shrink-0 bg-white border border-black/[0.06] rounded-2xl p-3 flex items-center gap-3 shadow-[0_4px_14px_rgba(0,0,0,0.04)] hover:border-emerald-500/40 hover:shadow-md active:scale-[0.98] transition-all"
+                  >
+                    <div className="w-14 h-14 rounded-xl overflow-hidden shrink-0 bg-emerald-50 ring-1 ring-black/[0.06]">
                       {s.img ? (
-                        <img loading="lazy" src={s.img} alt={s.nombre} className="w-full h-full object-cover" />
+                        <img loading="lazy" src={s.img} alt={s.nombre} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
                       ) : (
-                        <div className="w-full h-full flex items-center justify-center text-secondary/40"><span className="material-symbols-outlined text-[24px]">construction</span></div>
+                        <div className="w-full h-full flex items-center justify-center text-emerald-700/70">
+                          <span className="material-symbols-outlined text-[24px]">construction</span>
+                        </div>
                       )}
                     </div>
                     <div className="min-w-0 flex-1">
-                      <span className="font-headline-sm text-sm text-on-surface leading-tight line-clamp-1">{s.nombre}</span>
-                      <span className="block font-label-md text-[11px] text-secondary line-clamp-1">{s.oficio}</span>
-                      <span className="font-label-md text-[10px] text-secondary/70 flex items-center gap-0.5 mt-0.5">
-                        <span className="material-symbols-outlined text-[12px]">location_on</span>{s.zona}
+                      <span className="block font-headline-sm font-extrabold text-[13px] text-on-surface leading-tight line-clamp-1 group-hover:text-emerald-700 transition-colors">
+                        {s.nombre}
+                      </span>
+                      <span className="inline-block text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full mt-1 max-w-full truncate">
+                        {s.oficio}
+                      </span>
+                      <span className="text-[10px] font-medium text-secondary flex items-center gap-0.5 mt-1">
+                        <span className="material-symbols-outlined text-[12px] shrink-0">location_on</span>
+                        <span className="truncate">{s.zona}</span>
                       </span>
                     </div>
+                    <span className="material-symbols-outlined text-secondary/40 group-hover:text-emerald-700 group-hover:translate-x-0.5 transition text-[18px] shrink-0">
+                      chevron_right
+                    </span>
                   </Link>
                 ))}
               </div>
@@ -1044,15 +1071,22 @@ export default function HomeClient({ inicial }: { inicial: HomeData }) {
         )}
 
         {/* Qué es BogaHub */}
-        <section className="bg-on-surface text-background rounded-2xl p-6 lg:p-10">
-          <span className="font-label-md text-[10px] uppercase tracking-[0.25em] text-background/50">Qué es BogaHub</span>
-          <p className="font-headline-lg font-extrabold tracking-tight text-lg lg:text-2xl leading-snug mt-2 max-w-[46ch]">
-            BogaHub es el sistema operativo digital de Pucallpa: una super-app que reúne el comercio,
-            la movilidad segura, el trabajo, los inmuebles, los viajes y el estilo de vida de la ciudad
-            en un solo lugar.
+        <section
+          className="rounded-2xl p-5 sm:p-7 lg:p-10 text-white shadow-sm relative overflow-hidden"
+          style={{ background: 'linear-gradient(135deg, #1b1716 0%, #2d201d 55%, #471819 100%)' }}
+        >
+          <span className="inline-flex items-center gap-1.5 font-label-md text-[10px] font-extrabold uppercase tracking-[0.2em] text-white/60">
+            <span className="w-1.5 h-1.5 rounded-full bg-primary" />
+            Qué es BogaHub
+          </span>
+          <p className="font-headline-lg font-extrabold tracking-tight text-base sm:text-lg lg:text-2xl leading-snug mt-2.5 max-w-[46ch]">
+            BogaHub es la super-app de Pucallpa: comercio, agenda cultural, trabajo, inmuebles, viajes y tiendas locales en un solo lugar.
           </p>
-          <Link href="/negocios" className="inline-flex items-center gap-1 mt-4 font-label-md text-[12px] text-primary-fixed">
-            ¿Tienes un negocio? Vende con BogaHub
+          <Link
+            href="/negocios"
+            className="inline-flex items-center gap-1.5 mt-4 bg-white text-slate-900 hover:bg-white/90 px-4 py-2 rounded-full font-headline-sm text-xs font-extrabold shadow-sm active:scale-95 transition-all"
+          >
+            <span>¿Tienes un negocio? Vende con BogaHub</span>
             <span className="material-symbols-outlined text-[15px]">arrow_forward</span>
           </Link>
         </section>
@@ -1073,31 +1107,31 @@ function BuscadorMovilInicio() {
   };
 
   return (
-    <form onSubmit={buscar} className="lg:hidden px-container-margin pt-3 pb-3 flex items-center gap-2">
+    <form onSubmit={buscar} className="lg:hidden bg-white px-container-margin pt-2.5 pb-2 flex items-center gap-2">
       <div className="relative flex items-center flex-1 min-w-0">
-        <span className="material-symbols-outlined absolute left-3.5 text-secondary/70 text-[19px] pointer-events-none">
+        <span className="material-symbols-outlined absolute left-3.5 text-secondary/65 text-[18px] pointer-events-none">
           search
         </span>
         <input
           type="search"
           value={busqueda}
           onChange={(e) => setBusqueda(e.target.value)}
-          placeholder="¿Qué buscas hoy? Negocios, productos..."
-          className="w-full h-11 pl-10 pr-10 rounded-2xl bg-white border border-surface-container-highest text-sm text-on-surface placeholder:text-secondary/75 focus:outline-none focus:border-primary/60 focus:ring-2 focus:ring-primary/15 transition-all"
+          placeholder="Buscar en Pucallpa…"
+          className="w-full h-10 pl-10 pr-9 rounded-full bg-surface-container-low border border-black/[0.06] text-[13px] text-on-surface placeholder:text-secondary/70 focus:outline-none focus:bg-white focus:border-primary/50 focus:ring-2 focus:ring-primary/15 transition-all"
         />
         {busqueda && (
           <button
             type="button"
             onClick={() => setBusqueda('')}
             aria-label="Limpiar búsqueda"
-            className="absolute right-3 w-6 h-6 rounded-full bg-surface-container text-secondary flex items-center justify-center hover:text-on-surface active:scale-90 transition"
+            className="absolute right-2.5 w-6 h-6 rounded-full bg-surface-container text-secondary flex items-center justify-center hover:text-on-surface active:scale-90 transition"
           >
-            <span className="material-symbols-outlined text-[15px]">close</span>
+            <span className="material-symbols-outlined text-[14px]">close</span>
           </button>
         )}
       </div>
       <div className="shrink-0">
-        <CitySwitcher variant="mobile" />
+        <CitySwitcher variant="pill" />
       </div>
     </form>
   );

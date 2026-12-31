@@ -279,6 +279,7 @@ export function CombosCarrusel({
   titulo,
   icono = '🔥',
   extra,
+  estilo = 'default',
 }: {
   t: StoreTheme;
   productos: Producto[];
@@ -290,8 +291,12 @@ export function CombosCarrusel({
   icono?: string;
   /** Algo a la derecha del título, junto a "Ver todos" (ej. la cuenta regresiva de la oferta). */
   extra?: React.ReactNode;
+  /** 'condensado': tipografía condensada alta tipo app de delivery (títulos, nombres y precios con decimales arriba). */
+  estilo?: 'default' | 'condensado';
 }) {
   if (!productos || productos.length === 0) return null;
+  const cond = estilo === 'condensado';
+  const fontCond = "'Barlow Condensed', sans-serif";
 
   const tieneCombos = productos.some((p) => p.esCombo);
   const tieneOfertas = productos.some((p) => Boolean(p.priceAnterior) && p.priceAnterior! > p.price);
@@ -303,39 +308,47 @@ export function CombosCarrusel({
 
   return (
     <section className="mb-6 animate-fade-in">
-      <div className={`px-5 md:px-6 flex items-center justify-between gap-3 ${extra ? 'mb-2' : 'mb-3'}`}>
-        <h3 className={`${TXT.lead} font-black uppercase italic tracking-tight flex items-center gap-1.5 min-w-0`} style={{ color: t.onSurface }}>
+      <div className={`${cond ? 'px-3 sm:px-5 lg:px-0' : 'px-5 md:px-6'} flex items-center justify-between gap-3 ${extra ? 'mb-2' : 'mb-3'}`}>
+        <h3
+          className={
+            cond
+              ? 'text-[23px] sm:text-[26px] font-extrabold uppercase tracking-tight leading-none flex items-center gap-1.5 min-w-0'
+              : `${TXT.lead} font-black uppercase italic tracking-tight flex items-center gap-1.5 min-w-0`
+          }
+          style={{ color: t.onSurface, ...(cond ? { fontFamily: fontCond } : {}) }}
+        >
           {icono && <span className="text-amber-500">{icono}</span>} {encabezado}
         </h3>
         {onVerMas && (
           <button
             onClick={onVerMas}
-            className={`${TXT.small} font-bold flex items-center gap-0.5 whitespace-nowrap shrink-0 hover:underline active:scale-95 transition-transform`}
+            className={`${TXT.small} font-bold flex items-center gap-0.5 whitespace-nowrap shrink-0 hover:underline active:scale-95 transition-transform cursor-pointer`}
             style={{ color: t.primary }}
           >
-            Ver todos <span className="material-symbols-outlined text-[16px]">arrow_forward</span>
+            {cond ? 'Ver todas' : 'Ver todos'} <span className="material-symbols-outlined text-[16px]">{cond ? 'chevron_right' : 'arrow_forward'}</span>
           </button>
         )}
       </div>
-      {extra && <div className="px-5 md:px-6 mb-3">{extra}</div>}
+      {extra && <div className={`${cond ? 'px-3 sm:px-5 lg:px-0' : 'px-5 md:px-6'} mb-3`}>{extra}</div>}
 
       <div
-        className="flex gap-3 overflow-x-auto hide-scrollbar px-5 md:px-6 pb-2 snap-x scroll-px-5 md:scroll-px-6"
+        className={`flex gap-3 overflow-x-auto hide-scrollbar ${cond ? 'px-3 sm:px-5 lg:px-0 scroll-px-3 sm:scroll-px-5 lg:scroll-px-0' : 'px-5 md:px-6 scroll-px-5 md:scroll-px-6'} pb-2 snap-x`}
         style={{ scrollbarWidth: 'none' }}
       >
         {productos.map((product) => {
           const pct = product.priceAnterior && product.priceAnterior > product.price
             ? `-${Math.round((1 - product.price / product.priceAnterior) * 100)}%`
             : null;
+          const [entero, decimales] = product.price.toFixed(2).split('.');
 
           return (
             <div
               key={product.id}
               onClick={() => onSelect(product)}
-              className="w-[170px] sm:w-[195px] shrink-0 snap-start rounded-2xl overflow-hidden group relative cursor-pointer border shadow-sm hover:shadow-md transition-all duration-300 flex flex-col"
-              style={{ background: t.surface, borderColor: `${t.outlineVariant}40` }}
+              className={`${cond ? 'w-[186px] sm:w-[205px]' : 'w-[170px] sm:w-[195px]'} shrink-0 snap-start rounded-2xl overflow-hidden group relative cursor-pointer border shadow-sm hover:shadow-md transition-all duration-300 flex flex-col`}
+              style={{ background: t.surface, borderColor: `${t.outlineVariant}38` }}
             >
-              <div className="aspect-[4/3] overflow-hidden relative bg-black/5">
+              <div className={`${cond ? 'aspect-square' : 'aspect-[4/3]'} overflow-hidden relative bg-black/5`}>
                 <BotonFavorito producto={product} className="absolute top-2 right-2 z-10" />
                 <img
                   src={product.images?.[0] || product.image}
@@ -357,18 +370,42 @@ export function CombosCarrusel({
                 </div>
               </div>
 
-              <div className="p-3 flex flex-col flex-1">
-                <h4 className={`font-bold ${TXT.body} leading-tight mb-1 line-clamp-2`} style={{ color: t.onSurface }}>
+              <div className={`${cond ? 'p-3.5' : 'p-3'} flex flex-col flex-1`}>
+                <h4
+                  className={
+                    cond
+                      ? 'font-extrabold text-[18px] uppercase leading-[1.08] tracking-tight mb-1.5 line-clamp-2'
+                      : `font-bold ${TXT.body} leading-tight mb-1 line-clamp-2`
+                  }
+                  style={{ color: t.onSurface, ...(cond ? { fontFamily: fontCond } : {}) }}
+                >
                   {product.name}
                 </h4>
-                <p className={`${TXT.micro} mb-2 line-clamp-2 flex-1`} style={{ color: t.onSurfaceVariant }}>
+                <p
+                  className={
+                    cond
+                      ? 'text-[11px] leading-[1.35] mb-3 line-clamp-3 flex-1'
+                      : `${TXT.micro} mb-2 line-clamp-2 flex-1`
+                  }
+                  style={{ color: t.onSurfaceVariant }}
+                >
                   {product.desc || (product.presentaciones?.length ? product.presentaciones.map((x) => x.label).join(' · ') : '')}
                 </p>
-                <div className="flex justify-between items-center mt-auto pt-1 border-t" style={{ borderColor: `${t.outlineVariant}25` }}>
+                <div className={`flex justify-between items-center mt-auto ${cond ? 'pt-1' : 'pt-1 border-t'}`} style={cond ? undefined : { borderColor: `${t.outlineVariant}25` }}>
                   <div className="flex flex-col">
-                    <span className={`font-extrabold ${TXT.lead}`} style={{ color: t.primary }}>
-                      {product.sinPrecio ? 'Consultar precio' : soles(product.price)}
-                    </span>
+                    {cond && !product.sinPrecio ? (
+                      <span
+                        className="font-extrabold text-[22px] leading-none tracking-tight inline-flex items-start"
+                        style={{ color: t.onSurface, fontFamily: fontCond }}
+                      >
+                        <span>S/ {entero}</span>
+                        <span className="text-[12px] leading-none mt-0.5 ml-0.5">.{decimales}</span>
+                      </span>
+                    ) : (
+                      <span className={`font-extrabold ${TXT.lead}`} style={{ color: t.primary }}>
+                        {product.sinPrecio ? 'Consultar precio' : soles(product.price)}
+                      </span>
+                    )}
                     {!product.sinPrecio && product.priceAnterior && product.priceAnterior > product.price && (
                       <span className={`${TXT.micro} font-medium line-through`} style={{ color: t.onSurfaceVariant }}>
                         {soles(product.priceAnterior)}
@@ -881,7 +918,7 @@ export function CartPanel({
     const nombreCuenta = user?.user_metadata?.name || user?.user_metadata?.full_name || '';
     setNombre((n) => n || cliente?.nombre || previo?.nombre || nombreCuenta);
     setCelular((c) => c || cliente?.telefono || previo?.telefono || '');
-    setDireccion((d) => d || cliente?.direccion || '');
+    setDireccion((d) => d || cliente?.direccion || previo?.direccion || '');
   }, [cliente, user]);
 
   const telefono = normalizarCelular(celular);
@@ -1175,7 +1212,7 @@ export function CartPanel({
                   <button
                     type="button"
                     onClick={() => {
-                      guardarCliente({ nombre: nombre.trim(), telefono });
+                      guardarCliente({ nombre: nombre.trim(), telefono, direccion: direccion.trim() });
                       guardarEnCuenta({ nombre: nombre.trim(), telefono, direccion: direccion.trim() });
                       setEditandoDatos(false);
                     }}
@@ -1207,7 +1244,7 @@ export function CartPanel({
             <button
               onClick={async () => {
                 if (!telefono || pagando) return;
-                guardarCliente({ nombre: nombre.trim(), telefono });
+                guardarCliente({ nombre: nombre.trim(), telefono, direccion: direccion.trim() });
                 guardarEnCuenta({ nombre: nombre.trim(), telefono, direccion: direccion.trim() });
                 setPagando(true);
                 try { await onPagarOnline({ nombre: nombre.trim(), telefono, entrega, direccion: direccion.trim() }); } finally { setPagando(false); }
@@ -1283,7 +1320,7 @@ export function CartPanel({
                     type="button"
                     onClick={() => {
                       if (!telefono) return;
-                      guardarCliente({ nombre: nombre.trim(), telefono });
+                      guardarCliente({ nombre: nombre.trim(), telefono, direccion: direccion.trim() });
                       guardarEnCuenta({ nombre: nombre.trim(), telefono, direccion: direccion.trim() });
                       setConfirmandoEnvio(false);
                       onConfirmar({ nombre: nombre.trim(), telefono, entrega, direccion: direccion.trim() });

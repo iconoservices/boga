@@ -3,6 +3,7 @@ import { supabase } from '@/lib/supabase';
 import { enMarketplace } from '@/lib/modulos';
 import { COLS_OFERTA, aplicarOferta } from '@/lib/ofertas';
 import { hoyLima } from '@/lib/fechaLima';
+import { claveFechaEvento } from '@/lib/eventos';
 
 // Catálogo completo del marketplace (todas las tiendas + productos), en UN
 // endpoint cacheado. /market y /explore lo consumen en vez de pegarle a
@@ -84,15 +85,21 @@ export async function GET(request: Request) {
 
         if (configEvento?.valor === 'true') {
           const hoy = hoyLima();
-          const { data: proxEvento } = await supabase
+          const { data: eventosActivos } = await supabase
             .from('events')
             .select('id,titulo,lugar,dia,mes,fecha,img,descripcion')
             .eq('status', 'activo')
             .or(`fecha.is.null,fecha.gte.${hoy}`)
             .order('fecha', { ascending: true, nullsFirst: false })
             .order('orden', { ascending: true })
-            .limit(1)
-            .maybeSingle();
+            .order('created_at', { ascending: true });
+
+          const [proxEvento] = (eventosActivos ?? [])
+            .filter((e) => Boolean(e.img))
+            .sort((a, b) =>
+              claveFechaEvento({ fecha: a.fecha ?? '', dia: a.dia ?? '', mes: a.mes ?? '' }, hoy)
+                .localeCompare(claveFechaEvento({ fecha: b.fecha ?? '', dia: b.dia ?? '', mes: b.mes ?? '' }, hoy)),
+            );
 
           if (proxEvento && proxEvento.img) {
             const tag = `Próximo Evento · ${proxEvento.dia || ''} ${proxEvento.mes || ''}`.trim();
@@ -123,7 +130,7 @@ export async function GET(request: Request) {
   const [stores, products, banners, estilo, configRow] = await Promise.all([
     supabase
       .from('stores')
-      .select('slug,name,tagline,marketplace_category,template,hero_image,hero_alt,logo_image,theme,categories,status,external_url,subdominio_activo,modulos'),
+      .select('slug,name,tagline,marketplace_category,template,hero_image,hero_alt,logo_image,whatsapp,theme,categories,status,external_url,subdominio_activo,modulos'),
     productosConOferta(),
     supabase
       .from('market_banners')

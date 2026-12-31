@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useRef } from 'react';
 import type { StoreConfig } from '@/lib/stores.config';
 import { fetchProductosDeTienda } from '@/lib/catalogo';
 import { plantillaConReserva, esReservable } from '@/lib/reserva';
@@ -15,6 +15,12 @@ import { useDetalleProducto } from './useDetalleProducto';
 import { hoyLima } from '@/lib/fechaLima';
 import { llevaIgv } from '@/lib/igv';
 import { leerAfiliadoRef } from '@/lib/pedidos';
+import {
+  CART_SYNC_EVENT,
+  claveDeItem,
+  leerMarketCart,
+  syncStoreToMarketStorage,
+} from '@/lib/cartSync';
 
 /** AAAA-MM-DD de dentro de N días (hora de Perú). Solo para las demos de plantilla. */
 const diaDentroDe = (dias: number) => {
@@ -48,25 +54,61 @@ export function useCatalogo(store: StoreConfig, initialProductId?: string) {
   const cartStorageKey = store.demoDePlantilla ? null : `boga_cart_${store.slug}`;
   const [cart, setCart] = useState<Record<string, number>>({});
   const [cartListo, setCartListo] = useState(false);
+  const userMutatedCartRef = useRef(false);
 
-  useEffect(() => {
-    setCartListo(false);
-    if (!cartStorageKey) { setCart({}); setCartListo(true); return; }
+  const leerCarritoTienda = (storageKey: string, slug: string): Record<string, number> => {
     try {
-      const saved = localStorage.getItem(cartStorageKey);
+      const saved = localStorage.getItem(storageKey);
       if (saved) {
         const parsed = JSON.parse(saved);
         if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
-          setCart(parsed as Record<string, number>);
+          return parsed as Record<string, number>;
         }
-      } else {
-        setCart({});
       }
-    } catch {
-      setCart({});
-    }
+      // Si todavía no había clave de tienda, revisa si Boga Market ya tiene productos de esta tienda.
+      const fromMarket = leerMarketCart().filter((it) => it.storeSlug === slug);
+      if (fromMarket.length > 0) {
+        const merged: Record<string, number> = {};
+        for (const it of fromMarket) {
+          const clave = claveDeItem(it);
+          if (clave && it.quantity > 0) merged[clave] = (merged[clave] ?? 0) + it.quantity;
+        }
+        return merged;
+      }
+    } catch { /* sin storage */ }
+    return {};
+  };
+
+  useEffect(() => {
+    setCartListo(false);
+    userMutatedCartRef.current = false;
+    if (!cartStorageKey) { setCart({}); setCartListo(true); return; }
+    setCart(leerCarritoTienda(cartStorageKey, store.slug));
     setCartListo(true);
-  }, [cartStorageKey]);
+  }, [cartStorageKey, store.slug]);
+
+  // Escucha cambios hechos desde el carrito global de Boga Market (mismo tab o en otra pestaña)
+  useEffect(() => {
+    if (!cartStorageKey) return;
+    const onCartSync = (ev: Event) => {
+      const detail = (ev as CustomEvent<{ source?: string; storeSlug?: string }>).detail;
+      if (detail?.source !== 'market') return;
+      if (detail.storeSlug && detail.storeSlug !== store.slug) return;
+      userMutatedCartRef.current = false;
+      setCart(leerCarritoTienda(cartStorageKey, store.slug));
+    };
+    const onStorage = (ev: StorageEvent) => {
+      if (ev.key !== cartStorageKey) return;
+      userMutatedCartRef.current = false;
+      setCart(leerCarritoTienda(cartStorageKey, store.slug));
+    };
+    window.addEventListener(CART_SYNC_EVENT, onCartSync);
+    window.addEventListener('storage', onStorage);
+    return () => {
+      window.removeEventListener(CART_SYNC_EVENT, onCartSync);
+      window.removeEventListener('storage', onStorage);
+    };
+  }, [cartStorageKey, store.slug]);
 
   useEffect(() => {
     if (!cartStorageKey || !cartListo) return;
@@ -170,16 +212,42 @@ export function useCatalogo(store: StoreConfig, initialProductId?: string) {
   const cartCount = cartItems.reduce((n, l) => n + l.qty, 0);
   const subtotal = cartItems.reduce((n, l) => n + l.precio * l.qty, 0);
 
+  // Propaga al carrito global de Boga Market solo cuando el usuario modificó el carrito en la tienda
+  useEffect(() => {
+    if (!cartStorageKey || !cartListo || !userMutatedCartRef.current) return;
+    userMutatedCartRef.current = false;
+    syncStoreToMarketStorage(
+      {
+        slug: store.slug,
+        name: store.name,
+        logoImage: store.logoImage,
+        whatsapp: store.whatsapp,
+        externalUrl: store.externalUrl,
+      },
+      cartItems.map((l) => ({
+        clave: l.clave,
+        id: l.producto.id,
+        pres: l.pres?.label,
+        name: l.pres ? nombreConPresentacion(l.producto.name, l.pres.label) : l.producto.name,
+        price: l.precio,
+        quantity: l.qty,
+        img: l.producto.image,
+      }))
+    );
+  }, [cartItems, cartStorageKey, cartListo, store.slug, store.name, store.logoImage, store.whatsapp, store.externalUrl]);
+
   // Con presentaciones, quien llama elige la medida (el modal del producto); si no llega ninguna, va la primera.
   const addToCart = (p: Producto, pres?: Presentacion, cantidad = 1) => {
     const medida = pres ?? p.presentaciones?.[0];
     const clave = claveLinea(p.id, medida?.label);
     const n = Math.max(1, Math.floor(cantidad) || 1);
+    userMutatedCartRef.current = true;
     setCart((c) => ({ ...c, [clave]: (c[clave] ?? 0) + n }));
     avisarAgregado(medida ? nombreConPresentacion(p.name, medida.label) : p.name);
   };
   // `clave` es el id del producto (igual que siempre) o, con presentacion, "id|medida".
-  const removeFromCart = (clave: string) =>
+  const removeFromCart = (clave: string) => {
+    userMutatedCartRef.current = true;
     setCart((c) => {
       const qty = (c[clave] ?? 0) - 1;
       const next = { ...c };
@@ -187,7 +255,11 @@ export function useCatalogo(store: StoreConfig, initialProductId?: string) {
       else next[clave] = qty;
       return next;
     });
-  const vaciarCarrito = () => setCart({});
+  };
+  const vaciarCarrito = () => {
+    userMutatedCartRef.current = true;
+    setCart({});
+  };
 
   // Cobro online (tarjeta / Yape por Izipay): solo si la tienda lo tiene activo (módulo + claves), y no con productos de muestra.
   const [cobraOnline, setCobraOnline] = useState(false);
