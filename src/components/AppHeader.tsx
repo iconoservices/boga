@@ -68,6 +68,8 @@ export default function AppHeader({
   const marcaSeccion =
     pathname.startsWith('/market') || pathname.startsWith('/explore')
       ? { label: 'Boga Market', href: '/market', logo: '/logo-mark.svg' }
+      : pathname.startsWith('/emergencias')
+        ? { label: 'Emergencias', href: '/emergencias', logo: '/logo-mark.svg' }
       : pathname.startsWith('/eventos')
         ? { label: 'Boga Agenda', href: '/eventos', logo: '/logo-mark.svg' }
         : pathname.startsWith('/trabajos')

@@ -72,6 +72,7 @@ export const PRODUCTOS_MOSTRADOR: ProductoMostrador[] = [
     beneficios: ['Fotos grandes de tus modelos y trabajos', 'Cotización directa por WhatsApp', 'Se instala como app en el celular', 'Tu propio link para compartir'],
     plantillas: ['uniformes', 'rack', 'hogar'],
     estado: 'listo',
+    banner: '/productos/catalogo-taller.jpg',
   },
   {
     slug: 'academia-deportiva',
@@ -83,6 +84,7 @@ export const PRODUCTOS_MOSTRADOR: ProductoMostrador[] = [
     beneficios: ['Carnet con QR para cada alumno', 'Asistencia en segundos', 'Aviso al padre de familia', 'Tu propio link para compartir'],
     plantillas: ['academia'],
     estado: 'listo',
+    banner: '/productos/academia-deportiva.jpg',
   },
   {
     slug: 'pagina-empresa',
@@ -94,6 +96,7 @@ export const PRODUCTOS_MOSTRADOR: ProductoMostrador[] = [
     beneficios: ['Presentación de tu empresa', 'Tus servicios con fotos', 'Contacto directo por WhatsApp', 'Tu propio link para compartir'],
     plantillas: ['empresa', 'gas'],
     estado: 'listo',
+    banner: '/productos/pagina-empresa.jpg',
   },
   {
     slug: 'salon-belleza',
@@ -105,6 +108,7 @@ export const PRODUCTOS_MOSTRADOR: ProductoMostrador[] = [
     beneficios: ['Servicios con fotos y precios', 'Reservar cita por WhatsApp', 'Se instala como app en el celular', 'Tu propio link para compartir'],
     plantillas: ['belleza', 'sweetkittynails'],
     estado: 'listo',
+    banner: '/productos/salon-belleza.jpg',
   },
   {
     slug: 'discoteca-eventos',
@@ -116,6 +120,7 @@ export const PRODUCTOS_MOSTRADOR: ProductoMostrador[] = [
     beneficios: ['Cartelera de próximos eventos', 'Combos, botellas y boxes VIP', 'Entradas y reservas por WhatsApp', 'Tu propio link para compartir'],
     plantillas: ['discoteca', 'cartelera'],
     estado: 'listo',
+    banner: '/productos/discoteca-eventos.jpg',
   },
   {
     slug: 'veterinaria',
@@ -140,6 +145,7 @@ export const PRODUCTOS_MOSTRADOR: ProductoMostrador[] = [
     plantillas: [],
     estado: 'proximamente',
     nota: 'Todavía la estamos armando.',
+    banner: '/productos/invitacion-de-boda.jpg',
   },
   {
     slug: 'botica',
@@ -152,6 +158,7 @@ export const PRODUCTOS_MOSTRADOR: ProductoMostrador[] = [
     plantillas: [],
     estado: 'proximamente',
     nota: 'Todavía la estamos armando.',
+    banner: '/productos/botica.jpg',
   },
   {
     slug: 'medio-digital',
@@ -164,6 +171,7 @@ export const PRODUCTOS_MOSTRADOR: ProductoMostrador[] = [
     plantillas: [],
     estado: 'proximamente',
     nota: 'Todavía la estamos armando.',
+    banner: '/productos/medio-digital.jpg',
   },
 ];
 

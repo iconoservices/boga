@@ -16,6 +16,7 @@ export const HUBS: Hub[] = [
   { href: '/viajes',      label: 'Pasajes',     icon: 'directions_boat' },
   { href: '/productos',   label: 'Productos',   icon: 'inventory_2' },
   { href: '/inmuebles',   label: 'Inmuebles',   icon: 'real_estate_agent' },
+  { href: '/emergencias', label: 'Emergencias', icon: 'emergency' },
   // { href: '/sorteos',     label: 'Sorteos',     icon: 'confirmation_number' },
   { href: '/negocios',    label: 'Negocios',    long: 'Para Negocios', icon: 'work', apart: true },
 ];

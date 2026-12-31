@@ -5,7 +5,7 @@
 
 export const RUTAS_HUB = [
   '/explore', '/promotions', '/market', '/pension', '/trabajos', '/transporte', '/inmuebles', '/viajes',
-  '/eventos', '/sorteos', '/productos', '/revista', '/guia',
+  '/eventos', '/sorteos', '/productos', '/revista', '/guia', '/emergencias',
 ] as const;
 
 /** ¿Esta ruta es el Inicio o un hub de BogaHub? */

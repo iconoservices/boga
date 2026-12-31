@@ -35,6 +35,7 @@ const ROUTES: { path: string; changeFrequency: MetadataRoute.Sitemap[number]['ch
   { path: '/viajes/vuelos', changeFrequency: 'weekly', priority: 0.6 },
   { path: '/promotions', changeFrequency: 'daily', priority: 0.6 },
   { path: '/negocios', changeFrequency: 'monthly', priority: 0.6 },
+  { path: '/emergencias', changeFrequency: 'monthly', priority: 0.8 },
   // /vende-con-boga redirige a /negocios#registro — no va en el sitemap.
 ];
 

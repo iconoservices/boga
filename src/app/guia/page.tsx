@@ -108,6 +108,15 @@ export default function GuiaPage() {
                       <p key={i} className="font-body-md text-secondary text-[13px] leading-relaxed">{p}</p>
                     ))}
                   </div>
+                  {t.id === 'emergencias' && (
+                    <Link
+                      href="/emergencias"
+                      className="inline-flex items-center gap-1 mt-3 text-xs font-extrabold text-primary hover:underline"
+                    >
+                      <span>Ver directorio completo de emergencias y llamar en 1 toque</span>
+                      <span className="material-symbols-outlined text-[15px]">arrow_forward</span>
+                    </Link>
+                  )}
                 </div>
               </div>
             ))}
